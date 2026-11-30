@@ -31,6 +31,7 @@ import RequestQuoteBox from '@/components/RequestQuoteBox';
 import SampleTrapModal from '@/components/SampleTrapModal';
 import TrustStrip from '@/components/TrustStrip';
 import CollectionSiblings from '@/components/CollectionSiblings';
+import ColourAcrossCollections from '@/components/ColourAcrossCollections';
 import DocumentsDownloads from '@/components/DocumentsDownloads';
 import { useAuth } from '@/lib/auth-context';
 import { track } from '@/lib/track';
@@ -43,7 +44,7 @@ import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
 
-export default function ProductDetailClient({ slug, initialProduct = null, initialSiblings = [], suppliesCatalog = null, documents = [] }) {
+export default function ProductDetailClient({ slug, initialProduct = null, initialSiblings = [], initialColourMatches = [], suppliesCatalog = null, documents = [] }) {
   const router = useRouter();
   const { user: currentUser, isLoadingAuth } = useAuth();
   const authResolved = !isLoadingAuth;
@@ -572,6 +573,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               comparing colours never bounces the page back to the top (Abram). ── */}
           {initialSiblings?.length >= 2 && (
             <CollectionSiblings siblings={initialSiblings} current={product} hidePrice={hidePrice} />
+          )}
+
+          {/* ── Same colour, other collections/widths (Nov 30 2026): Tosca-style brands
+              sell one colour in 2–4 widths as separate indexed PDPs. Real links. ── */}
+          {initialColourMatches?.length > 0 && (
+            <ColourAcrossCollections matches={initialColourMatches} current={product} hidePrice={hidePrice} />
           )}
 
           {/* Brand */}

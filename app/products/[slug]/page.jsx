@@ -94,6 +94,39 @@ const getSiblings = cache(async (product) => {
   }
 });
 
+// Same colour, other collections (Nov 30 2026, Abram: Tosca "Marble Grey" lives in
+// Monarch 7½" / Noble 6½" / Royal Oak 6" / Magic 5" as four flat, indexed PDPs and
+// search "feels all over the place"). These stay separate products (different
+// width/thickness/price/locking — and each page earns its own traffic), so instead
+// of variants we SSR a "also available in" strip: same brand + colour + category,
+// different collection. Real links, crawlable. [] when nothing else matches.
+const COLOUR_MATCH_COLUMNS = 'id, slug, name, colour, brand, collection, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, in_stock, dimensions, thickness, grade';
+const getColourMatches = cache(async (product) => {
+  try {
+    if (!product?.brand || !product?.colour || !product?.category) return [];
+    if (product.is_variant || product.parent_product_id) return [];
+    const supabase = getSupabaseServerClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from('products')
+      .select(COLOUR_MATCH_COLUMNS)
+      .eq('brand', product.brand)
+      .eq('category', product.category)
+      .ilike('colour', product.colour)
+      .eq('is_variant', false)
+      .eq('is_archived_variant', false)
+      .neq('id', product.id)
+      .not('slug', 'is', null)
+      .order('price_per_sqft', { ascending: true, nullsFirst: false })
+      .limit(12);
+    if (error) return [];
+    // Different collection only — same-collection rows are the sibling strip's job.
+    return (data || []).filter((r) => r.collection && r.collection !== product.collection);
+  } catch {
+    return [];
+  }
+});
+
 // Dynamic metadata based on product slug
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -145,7 +178,7 @@ export default async function ProductDetailPage({ params }) {
   const childVariants = product?.is_parent_product
     ? await getChildVariants(product.id)
     : [];
-  const siblings = await getSiblings(product);
+  const [siblings, colourMatches] = await Promise.all([getSiblings(product), getColourMatches(product)]);
   // Manufacturer documents (Docs P3, Sep 14 2026): brand-level + this
   // collection's warranty / install / care / TDS / SDS PDFs, served from
   // /docs/<path>. Child variants resolve through their parent's brand +
@@ -225,7 +258,7 @@ export default async function ProductDetailPage({ params }) {
           </div>
         )
       }>
-        <ProductDetailClient slug={slug} initialProduct={product} initialSiblings={siblings} suppliesCatalog={suppliesCatalog} documents={documents} />
+        <ProductDetailClient slug={slug} initialProduct={product} initialSiblings={siblings} initialColourMatches={colourMatches} suppliesCatalog={suppliesCatalog} documents={documents} />
       </Suspense>
     </>
   );

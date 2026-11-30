@@ -94,6 +94,8 @@ async function buildClientCache() {
           : (p.price_per_sqft ?? 0),
         hide_price: p.hide_price !== false, // default true (hidden) unless explicitly false
         category: p.category || '',
+        colour: p.colour || '',
+        collection: p.collection || '',
         _name: (p.name || '').toLowerCase(),
         // Brand + consumer alias (e.g. Triforest → Toucan) so "toucan" finds the planks
         _brand: ((p.brand || '') + ' ' + (getBrandAlias(p.brand)?.alias || '')).trim().toLowerCase(),
@@ -127,20 +129,58 @@ function clientSearch(query, limit) {
     .map(function(p) { return Object.assign({}, p, { score: scoreProduct(p, terms) }); })
     .filter(function(p) { return p.score > 0; })
     .sort(function(a, b) { return b.score - a.score; });
+  // Nov 30 2026 (Abram): one colour sold in several collections/widths (Tosca
+  // "Marble Grey" = Monarch 7½" / Noble 6½" / Royal Oak 6" / Magic 5") used to fill
+  // the dropdown with 4 near-identical rows. Collapse same brand + colour + category
+  // into ONE row ("Marble Grey · Tosca Floors · 4 options · from C$3.79") placed at
+  // its best-scoring member; tapping it opens that member's PDP, where the
+  // "also available in" strip lists the rest. Group key needs a real colour value.
   var seen = new Set();
+  var groupIndex = {};
   var results = [];
   for (var i = 0; i < scored.length; i++) {
     var p = scored[i];
-    if (!seen.has(p.slug)) {
-      seen.add(p.slug);
-      var clean = {
-        id: p.id, slug: p.slug, name: p.name, brand: p.brand,
-        image_url: p.image_url, price_per_sqft: p.price_per_sqft, hide_price: p.hide_price, category: p.category,
-        kind: 'product'
-      };
-      results.push(clean);
+    if (seen.has(p.slug)) continue;
+    seen.add(p.slug);
+    var gkey = p.colour && p.brand ? (p._brand + '|' + p._category + '|' + p._colour) : null;
+    if (gkey && groupIndex[gkey] !== undefined) {
+      var g = results[groupIndex[gkey]];
+      g.optionCount += 1;
+      g.isMulti = true;
+      if (!p.hide_price && p.price_per_sqft) {
+        if (g.priceLow == null || p.price_per_sqft < g.priceLow) g.priceLow = p.price_per_sqft;
+        if (g.priceHigh == null || p.price_per_sqft > g.priceHigh) g.priceHigh = p.price_per_sqft;
+      }
+      continue;
     }
-    if (results.length >= limit) break;
+    var clean = {
+      id: p.id, slug: p.slug, name: p.name, brand: p.brand, colour: p.colour, collection: p.collection,
+      image_url: p.image_url, price_per_sqft: p.price_per_sqft, hide_price: p.hide_price, category: p.category,
+      kind: 'product', isMulti: false, optionCount: 1,
+      priceLow: (!p.hide_price && p.price_per_sqft) ? p.price_per_sqft : null,
+      priceHigh: (!p.hide_price && p.price_per_sqft) ? p.price_per_sqft : null
+    };
+    if (gkey) groupIndex[gkey] = results.length;
+    results.push(clean);
+    // Keep scanning past the limit so later members still fold into an existing
+    // group; only stop adding NEW rows.
+    if (results.length >= limit) {
+      for (var k = i + 1; k < scored.length; k++) {
+        var q = scored[k];
+        if (seen.has(q.slug)) continue;
+        var qk = q.colour && q.brand ? (q._brand + '|' + q._category + '|' + q._colour) : null;
+        if (qk && groupIndex[qk] !== undefined) {
+          seen.add(q.slug);
+          var gg = results[groupIndex[qk]];
+          gg.optionCount += 1; gg.isMulti = true;
+          if (!q.hide_price && q.price_per_sqft) {
+            if (gg.priceLow == null || q.price_per_sqft < gg.priceLow) gg.priceLow = q.price_per_sqft;
+            if (gg.priceHigh == null || q.price_per_sqft > gg.priceHigh) gg.priceHigh = q.price_per_sqft;
+          }
+        }
+      }
+      break;
+    }
   }
 
   // Accessories score on the RAW query terms (no flooring synonym expansion —
@@ -367,11 +407,22 @@ export default function AdvancedSearchBar({ onClose }) {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-amber-700">{product.name}</p>
-                        {product.brand && <p className="text-xs text-slate-500 mt-0.5">{product.brand}</p>}
+                        <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-amber-700">
+                          {product.isMulti ? product.colour : product.name}
+                        </p>
+                        {product.brand && (
+                          <p className="text-xs text-slate-500 mt-0.5 truncate">
+                            {product.brand}{product.isMulti ? " \u00b7 " + product.optionCount + " widths/collections" : ""}
+                          </p>
+                        )}
                       </div>
                       <div className="flex-shrink-0 text-right">
-                        {product.hide_price ? (
+                        {product.isMulti && product.priceLow != null ? (
+                          <>
+                            <span className="text-sm font-bold text-amber-600">{(product.priceLow !== product.priceHigh ? "from " : "") + "C$" + Number(product.priceLow).toFixed(2)}</span>
+                            <span className="block text-xs text-slate-400">/sq.ft</span>
+                          </>
+                        ) : product.hide_price ? (
                           <span className="text-xs font-medium text-amber-600">Call for Pricing</span>
                         ) : (
                           <>
