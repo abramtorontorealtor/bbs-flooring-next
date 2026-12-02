@@ -50,7 +50,7 @@ const data = {
     },
     {
       "q": "What does hardwood flooring cost in Ajax?",
-      "a": "Engineered hardwood starts from $3.69/sqft, with select sale SKUs from $3.00/sqft, and solid hardwood starts from $5.10/sqft up to $7.25/sqft depending on species and plank width. Installation is $2.25–$3.25/sqft for solid hardwood, nail-down or glue-down depending on your subfloor. We install both across Ajax, from Pickering Village to Audley. Call (647) 428-1111 for a free in-home estimate."
+      "a": "Engineered hardwood starts from $3.69/sqft, with select sale SKUs from $3.00/sqft, and solid hardwood starts from $5.35/sqft up to $7.59/sqft depending on species and plank width. Installation is $2.25–$3.25/sqft for solid hardwood, nail-down or glue-down depending on your subfloor. We install both across Ajax, from Pickering Village to Audley. Call (647) 428-1111 for a free in-home estimate."
     },
     {
       "q": "How does flooring installation work in Ajax?",
@@ -78,11 +78,11 @@ const data = {
     },
     {
       "q": "How much is solid hardwood flooring in Ajax?",
-      "a": "Solid hardwood starts from $5.10/sqft, ranging up to $7.25/sqft depending on species and plank width, plus $2.25–$3.25/sqft for nail-down or glue-down installation. It's a strong fit for the older character homes around Pickering Village, since solid hardwood can be refinished again down the road. Call (647) 428-1111 for a free in-home estimate."
+      "a": "Solid hardwood starts from $5.35/sqft, ranging up to $7.59/sqft depending on species and plank width, plus $2.25–$3.25/sqft for nail-down or glue-down installation. It's a strong fit for the older character homes around Pickering Village, since solid hardwood can be refinished again down the road. Call (647) 428-1111 for a free in-home estimate."
     },
     {
       "q": "Do you carry wide plank hardwood flooring in Ajax?",
-      "a": "Yes — wide-plank profiles are available in both engineered hardwood (from $3.69/sqft) and solid hardwood (from $5.10/sqft), and they suit the open-concept main floors common in Ajax's 1990s-and-newer two-storeys. Installation runs $2.25–$3.25/sqft. Call (647) 428-1111 or visit the showroom to see plank widths in person."
+      "a": "Yes — wide-plank profiles are available in both engineered hardwood (from $3.69/sqft) and solid hardwood (from $5.35/sqft), and they suit the open-concept main floors common in Ajax's 1990s-and-newer two-storeys. Installation runs $2.25–$3.25/sqft. Call (647) 428-1111 or visit the showroom to see plank widths in person."
     }
   ],
   "mapEmbed": "<iframe src=\"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d46152.08375618454!2d-79.06828945484807!3d43.84752495804362!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89d4dfbd8540c497%3A0x5037b28c7231b40!2sAjax%2C%20ON!5e0!3m2!1sen!2sca!4v1708795400000!5m2!1sen!2sca\" width=\"100%\" height=\"100%\" style=\"border:0;\" allowFullScreen=\"\" loading=\"lazy\"></iframe>",
@@ -137,8 +137,8 @@ const data = {
       {
         "heading": "What Flooring Installation Costs in Ajax",
         "paragraphs": [
-          "Installation rates in Ajax follow the same pricing whether you're near the waterfront or out past Audley. Floating installation for vinyl plank or laminate runs $2.00/sqft. Solid hardwood, installed by nail-down or glue-down depending on the subfloor, runs $2.25–$3.25/sqft. Materials start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank, $3.69/sqft for engineered hardwood, and $5.10/sqft for solid hardwood, up to $7.25/sqft depending on species and width.",
-          "For a typical 750 sqft Ajax main floor, engineered hardwood at $3.69/sqft in material plus $2.25/sqft for glue-down installation works out to roughly $4,455 before removing the existing floor. The same 750 sqft in solid hardwood, starting at $5.10/sqft in material, adds roughly $1,000 more to the material line alone. Use our quote calculator for a number specific to your square footage and product."
+          "Installation rates in Ajax follow the same pricing whether you're near the waterfront or out past Audley. Floating installation for vinyl plank or laminate runs $2.00/sqft. Solid hardwood, installed by nail-down or glue-down depending on the subfloor, runs $2.25–$3.25/sqft. Materials start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank, $3.69/sqft for engineered hardwood, and $5.35/sqft for solid hardwood, up to $7.59/sqft depending on species and width.",
+          "For a typical 750 sqft Ajax main floor, engineered hardwood at $3.69/sqft in material plus $2.25/sqft for glue-down installation works out to roughly $4,455 before removing the existing floor. The same 750 sqft in solid hardwood, starting at $5.35/sqft in material, adds roughly $1,250 more to the material line alone. Use our quote calculator for a number specific to your square footage and product."
         ],
         "link": { "href": "/quote-calculator", "label": "Quote Calculator" }
       },

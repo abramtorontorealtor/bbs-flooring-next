@@ -102,7 +102,7 @@ export default function FlooringComparisonGuideClient() {
               </thead>
               <tbody>
                 {[
-                  ['Price at BBS', '$3.00–$8.99/sqft', '$5.10–$7.59/sqft', '$2.19–$4.35/sqft', '$1.49–$3.39/sqft'],
+                  ['Price at BBS', '$3.00–$8.99/sqft', '$5.35–$7.59/sqft', '$2.19–$4.35/sqft', '$1.49–$3.39/sqft'],
                   ['Options at BBS', '600+ products', '100+ products', '340+ products', '170+ products'],
                   ['Waterproof', '❌ Moisture-resistant', '❌ No', '✅ 100% waterproof', '⚠️ Water-resistant only'],
                   ['Durability', '25–50 years', '50–100 years', '15–25 years', '10–20 years'],
@@ -186,18 +186,18 @@ export default function FlooringComparisonGuideClient() {
           <h2 className="text-3xl font-bold text-stone-900 mb-6">Solid Hardwood Deep Dive</h2>
           <div className="flex gap-3 mb-4">
             <span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">83 OPTIONS</span>
-            <span className="text-stone-400 text-sm mt-0.5">$5.10–$7.59/sqft · Avg $6.05/sqft</span>
+            <span className="text-stone-400 text-sm mt-0.5">$5.35–$7.59/sqft · Avg $6.08/sqft</span>
           </div>
           <p className="text-stone-600 text-lg leading-relaxed mb-6">
             Solid hardwood is a single piece of wood from top to bottom — typically ¾" thick. It&apos;s the original, the benchmark, and still the gold standard for homes with wood subfloors. Nothing matches its longevity: a solid hardwood floor can be sanded and refinished 5–7 times over its life, meaning it can literally last a century.
           </p>
           <p className="text-stone-600 leading-relaxed mb-6">
-            BBS carries 100+ solid hardwood options from 6 brands: Wickham (31 options, $5.50–$7.25/sqft), Impressive (18, $5.25/sqft), Northernest (18, $5.10–$6.50/sqft), Appalachian (18, $5.99–$6.39/sqft), Sherwood Forest Products (16, $5.99–$6.99/sqft), and NAF (2, $7.19–$7.59/sqft). Species include White Oak, Red Oak, Hard Maple, and Hickory.
+            BBS carries 100+ solid hardwood options from 6 brands: Wickham (31 options, $5.50–$7.25/sqft), Impressive (18, $5.40–$5.65/sqft), Northernest (18, $5.35–$6.50/sqft), Appalachian (18, $5.99–$6.39/sqft), Sherwood Forest Products (16, $5.60–$6.60/sqft), and NAF (2, $7.59/sqft). Species include White Oak, Red Oak, Hard Maple, and Hickory.
           </p>
           <p className="text-stone-600 leading-relaxed mb-6">
             The{' '}
             <Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Fraser by Northernest</Link>
-            {' '}(4.75" Hard Maple, $5.10/sqft) is our most accessible solid hardwood entry point — a true Canadian Maple that can be sanded and refinished for decades. At the premium end, the{' '}
+            {' '}(4.75" Hard Maple, $5.35/sqft) is our most accessible solid hardwood entry point — a true Canadian Maple that can be sanded and refinished for decades. At the premium end, the{' '}
             <Link href="/products/natural-wickham-solid-maple-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Natural by Wickham</Link>
             {' '}(Solid Maple, $7.25/sqft) is a heritage-grade floor built to last a century.
           </p>
@@ -219,7 +219,7 @@ export default function FlooringComparisonGuideClient() {
                 <li>• Cannot install over concrete</li>
                 <li>• Not suitable for basements or radiant heat</li>
                 <li>• Expands/contracts with humidity changes</li>
-                <li>• Higher price point ($5.10–$7.59/sqft)</li>
+                <li>• Higher price point ($5.35–$7.59/sqft)</li>
                 <li>• Requires nail-down on wood subfloor</li>
                 <li>• Limited width options vs engineered</li>
               </ul>
@@ -409,7 +409,7 @@ export default function FlooringComparisonGuideClient() {
                   ['Engineered Hardwood', 'Budget', '$3.00–$3.99', '$2.25', '$5.25–$6.24', '$2,625–$3,120'],
                   ['Engineered Hardwood', 'Mid-Range', '$4.19–$6.19', '$2.25–$3.25', '$6.44–$9.44', '$3,220–$4,720'],
                   ['Engineered Hardwood', 'Premium', '$6.19–$8.99', '$3.25–$4.25', '$9.44–$13.24', '$4,720–$6,620'],
-                  ['Solid Hardwood', 'Standard', '$5.10–$6.39', '$2.25', '$7.35–$8.64', '$3,675–$4,320'],
+                  ['Solid Hardwood', 'Standard', '$5.35–$6.39', '$2.25', '$7.60–$8.64', '$3,800–$4,320'],
                   ['Solid Hardwood', 'Premium', '$5.99–$7.25', '$2.25–$3.25', '$8.24–$10.50', '$4,120–$5,250'],
                   ['Vinyl (LVP/SPC)', 'Budget', '$1.79–$2.49', '$2.00', '$4.19–$4.49', '$2,095–$2,245'],
                   ['Vinyl (LVP/SPC)', 'Mid-Range', '$2.49–$3.19', '$2.00', '$4.49–$5.19', '$2,245–$2,595'],
@@ -538,7 +538,7 @@ export default function FlooringComparisonGuideClient() {
                   Fraser — Northernest 4.75&quot; Maple
                 </Link>
               </h3>
-              <p className="text-amber-600 font-semibold text-sm mb-3">$5.10/sqft · Refinishable for 50+ Years</p>
+              <p className="text-amber-600 font-semibold text-sm mb-3">$5.35/sqft · Refinishable for 50+ Years</p>
               <p className="text-stone-600 text-sm leading-relaxed mb-4">Our most accessible solid hardwood — Canadian Hard Maple, nail-down installation, refinishable 5–7 times. The floor that can outlast the house.</p>
               <Link href="/solid-hardwood-flooring" className="text-sm text-amber-700 underline hover:text-amber-800">Browse all solid hardwood →</Link>
             </div>
@@ -561,7 +561,7 @@ export default function FlooringComparisonGuideClient() {
 
           <div className="space-y-3">
             {[
-              ['What is the most durable type of flooring?', 'Solid hardwood is the most durable long-term — it can be refinished 5–7 times and last 50–100 years. For day-to-day scratch and water resistance, vinyl (LVP/SPC) is the toughest. BBS carries 100+ solid hardwood options from $5.10/sqft and 340+ vinyl options from $2.19/sqft ($1.79 on clearance).'],
+              ['What is the most durable type of flooring?', 'Solid hardwood is the most durable long-term — it can be refinished 5–7 times and last 50–100 years. For day-to-day scratch and water resistance, vinyl (LVP/SPC) is the toughest. BBS carries 100+ solid hardwood options from $5.35/sqft and 340+ vinyl options from $2.19/sqft ($1.79 on clearance).'],
               ['Is hardwood or vinyl better value for money?', 'Vinyl offers the best upfront value at $1.79–$3.59/sqft material + $2.00/sqft installation. Hardwood costs more upfront but adds more resale value and lasts longer. For a 500 sqft room: vinyl costs $2,095–$2,795 installed vs $2,370–$6,620 for engineered hardwood.'],
               ['What is the cheapest flooring option at BBS?', 'Laminate from Tosca Floors starts at $1.49/sqft. With installation at $2.00/sqft, total cost starts around $3.49/sqft — about $1,745 for a 500 sqft room. Vinyl starts at $1.79/sqft material.'],
               ['Can you mix flooring types in the same house?', 'Absolutely — most GTA homeowners do. Engineered hardwood in living areas, vinyl in basements and kitchens, laminate in bedrooms or rental units. BBS installs transition strips between different flooring types for a clean look.'],

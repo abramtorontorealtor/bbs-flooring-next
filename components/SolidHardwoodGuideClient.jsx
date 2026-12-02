@@ -21,7 +21,7 @@ export default function SolidHardwoodGuideClient() {
           <div className="flex flex-wrap justify-center gap-4 mt-8 text-sm text-amber-200">
             <span>✔ 75+ options in stock</span>
             <span>✔ 5 brands compared</span>
-            <span>✔ From $5.10/sqft</span>
+            <span>✔ From $5.35/sqft</span>
           </div>
         </div>
       </section>
@@ -54,7 +54,7 @@ export default function SolidHardwoodGuideClient() {
           Quick Answer: Best Solid Hardwood Flooring in the GTA
         </h2>
         <p className="text-gray-700 leading-relaxed">
-          BBS Flooring carries 100+ solid hardwood options (55+ in stock) from $5.10&#8211;$7.59/sqft across four brands: Wickham, Sherwood Forest, Northernest, Appalachian, and NAF. &#190;&quot; thick solid planks that can be refinished 5&#8211;7 times. Professional nail-down installation from $2.25/sqft. Showroom: 6061 Hwy 7, Markham | <a href="tel:6474281111" className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900">(647) 428-1111</a> | <a href="https://bbsflooring.ca" className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900">bbsflooring.ca</a>
+          BBS Flooring carries 100+ solid hardwood options (55+ in stock) from $5.35&#8211;$7.59/sqft across four brands: Wickham, Sherwood Forest, Northernest, Appalachian, and NAF. &#190;&quot; thick solid planks that can be refinished 5&#8211;7 times. Professional nail-down installation from $2.25/sqft. Showroom: 6061 Hwy 7, Markham | <a href="tel:6474281111" className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900">(647) 428-1111</a> | <a href="https://bbsflooring.ca" className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900">bbsflooring.ca</a>
         </p>
       </section>
 
@@ -143,7 +143,7 @@ export default function SolidHardwoodGuideClient() {
                   <td className="p-3 text-slate-600">1,450 lbf</td>
                   <td className="p-3 text-slate-600">Fine, uniform grain. Naturally light with creamy-white tones. Hardest domestic species.</td>
                   <td className="p-3 text-slate-600">High-traffic areas, households with kids/pets. Clean, contemporary aesthetic.</td>
-                  <td className="p-3 text-slate-600 font-medium">$5.10–$6.50/sqft</td>
+                  <td className="p-3 text-slate-600 font-medium">$5.35–$6.60/sqft</td>
                 </tr>
                 <tr className="bg-slate-50">
                   <td className="p-3 font-semibold text-slate-800">Hickory</td>
@@ -189,7 +189,7 @@ export default function SolidHardwoodGuideClient() {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-700 mb-2">Ideal Rooms &amp; Styles</p>
-                  <p className="text-slate-600">High-traffic hallways, family rooms, and homes with kids or pets. Pairs with Scandinavian, modern, and contemporary interiors. BBS entry point: <Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Fraser Northernest Maple — $5.10/sqft</Link>.</p>
+                  <p className="text-slate-600">High-traffic hallways, family rooms, and homes with kids or pets. Pairs with Scandinavian, modern, and contemporary interiors. BBS entry point: <Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Fraser Northernest Maple — $5.35/sqft</Link>.</p>
                 </div>
               </div>
             </div>
@@ -352,7 +352,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-slate-800">Price at BBS</td>
-                  <td className="p-3 text-slate-600 font-medium">$5.10–$7.59/sqft</td>
+                  <td className="p-3 text-slate-600 font-medium">$5.35–$7.59/sqft</td>
                   <td className="p-3 text-slate-600 font-medium">$3.00–$8.99/sqft</td>
                 </tr>
                 <tr className="bg-slate-50">
@@ -434,14 +434,14 @@ export default function SolidHardwoodGuideClient() {
                   </h3>
                   <p className="text-slate-500 text-sm">11 options · Value leader</p>
                 </div>
-                <span className="text-green-700 font-bold">$5.10–$5.49/sqft</span>
+                <span className="text-green-700 font-bold">$5.35–$5.89/sqft</span>
               </div>
               <p className="text-slate-600 text-sm mb-3">
-                The most affordable entry point for solid hardwood. Northernest maple starts at just $5.10/sqft — the lowest price for genuine ¾&quot; solid hardwood in the GTA. Available in hard maple and white oak with Select (ABC) and Character (ABCD) grades. Great for large-area projects where budget matters.
+                The most affordable entry point for solid hardwood. Northernest maple starts at just $5.35/sqft — the lowest price for genuine ¾&quot; solid hardwood in the GTA. Available in hard maple and white oak with Select (ABC) and Character (ABCD) grades. Great for large-area projects where budget matters.
               </p>
               <p className="text-sm">
                 <span className="text-slate-500">Featured product: </span>
-                <Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Fraser Northernest 4¾&quot; Maple — $5.10/sqft</Link>
+                <Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Fraser Northernest 4¾&quot; Maple — $5.35/sqft</Link>
               </p>
             </div>
 
@@ -477,7 +477,7 @@ export default function SolidHardwoodGuideClient() {
               <tbody className="divide-y divide-slate-200">
                 <tr>
                   <td className="p-3 font-medium text-slate-800">Material (solid hardwood)</td>
-                  <td className="p-3 text-slate-600">$5.10–$7.25/sqft</td>
+                  <td className="p-3 text-slate-600">$5.35–$7.59/sqft</td>
                   <td className="p-3 text-slate-500">Depends on species, brand, and grade</td>
                 </tr>
                 <tr className="bg-slate-50">
@@ -513,8 +513,8 @@ export default function SolidHardwoodGuideClient() {
             <h3 className="text-lg font-semibold text-slate-800 mb-4">Sample Project: 500 sqft Living Area</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-600">Material (<Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Northernest Maple Select @ $5.10/sqft</Link> × 525 sqft)</span>
-                <span className="font-semibold text-slate-800">$2,678</span>
+                <span className="text-slate-600">Material (<Link href="/products/fraser-4-3-4-maple-northernest-solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Northernest Maple Select @ $5.35/sqft</Link> × 525 sqft)</span>
+                <span className="font-semibold text-slate-800">$2,809</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Installation — nail-down ($3.50/sqft × 500 sqft)</span>
@@ -526,7 +526,7 @@ export default function SolidHardwoodGuideClient() {
               </div>
               <div className="flex justify-between border-t border-slate-300 pt-3">
                 <span className="text-slate-900 font-bold">Total (budget)</span>
-                <span className="text-amber-700 font-bold text-lg">$5,003</span>
+                <span className="text-amber-700 font-bold text-lg">$5,134</span>
               </div>
             </div>
             <div className="mt-4 space-y-3 text-sm border-t border-slate-300 pt-4">
@@ -824,7 +824,7 @@ export default function SolidHardwoodGuideClient() {
           <h2 className="text-3xl font-bold text-slate-900 mb-8">Frequently Asked Questions</h2>
           <div className="space-y-6">
             {[
-              { q: 'How much does solid hardwood flooring cost in Toronto?', a: 'At BBS Flooring in Markham, solid hardwood ranges from $5.10–$7.59/sqft for material. Installation adds $3.50/sqft (nail-down). For a typical 500 sqft project, total installed cost is approximately $4,300–$5,875 before flooring removal.' },
+              { q: 'How much does solid hardwood flooring cost in Toronto?', a: 'At BBS Flooring in Markham, solid hardwood ranges from $5.35–$7.59/sqft for material. Installation adds $3.50/sqft (nail-down). For a typical 500 sqft project, total installed cost is approximately $4,425–$5,545 before flooring removal.' },
               { q: 'What is the difference between solid and engineered hardwood?', a: 'Solid hardwood is a single piece of wood (¾" thick) that can be refinished 5–10 times. Engineered has a wood veneer over plywood — more stable but refinishable only 1–3 times. Solid is the premium choice for main floors; engineered is better for basements and over concrete.' },
               { q: 'How long does solid hardwood flooring last?', a: 'Solid hardwood lasts 75–100+ years with proper maintenance. The ¾" thickness allows 5–10 refinishing cycles over the floor\'s lifetime. Many century-old Toronto homes still have original solid hardwood floors.' },
               { q: 'Can solid hardwood be installed in a basement?', a: 'No. Solid hardwood should never go below grade — moisture from concrete causes cupping, buckling, and warping. Solid hardwood requires controlled humidity (35–55% RH) that below-grade environments cannot provide. Use engineered hardwood (from $3.19/sqft) or vinyl for basements.' },
@@ -834,7 +834,7 @@ export default function SolidHardwoodGuideClient() {
               { q: 'How often does solid hardwood need to be refinished?', a: 'Typically every 10–15 years for heavily used floors, or every 20–25 years for bedrooms and low-traffic areas. A screen-and-recoat (lighter process) can be done every 5–7 years to maintain the finish before a full sand is needed. Solid hardwood\'s ¾" thickness allows 5–10 full refinishing cycles.' },
               { q: 'Does solid hardwood increase home value?', a: 'Yes. Real estate professionals consistently rank hardwood as the #1 flooring for resale value. Solid hardwood commands a premium over engineered, vinyl, and laminate in the GTA market.' },
               { q: 'How long does installation take?', a: 'A standard 500 sqft room takes 2–3 days including subfloor prep. Acclimation (3–7 days before install) is separate. Larger projects scale proportionally. BBS handles everything in one visit — removal, prep, install, baseboards.' },
-              { q: 'What brands of solid hardwood do you carry?', a: 'Wickham (31 options, $5.50–$7.25), Northernest (11, $5.10–$5.49), Appalachian (18, $5.99–$6.39), Sherwood Forest (16, $5.49–$6.99), and NAF (2, $7.19–$7.59). All are ¾" thick, pre-finished, tongue-and-groove. Visit our Markham showroom.' },
+              { q: 'What brands of solid hardwood do you carry?', a: 'Wickham (31 options, $5.50–$7.25), Northernest (11, $5.35–$5.89), Appalachian (18, $5.99–$6.39), Sherwood Forest (16, $5.60–$6.60), and NAF (2, $7.59). All are ¾" thick, pre-finished, tongue-and-groove. Visit our Markham showroom.' },
             ].map((faq, i) => (
               <details key={i} className="group border border-slate-200 rounded-xl">
                 <summary className="p-5 cursor-pointer font-semibold text-slate-800 group-open:border-b group-open:border-slate-200 list-none flex justify-between items-center">

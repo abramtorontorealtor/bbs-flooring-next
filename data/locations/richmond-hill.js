@@ -58,7 +58,7 @@ const data = {
     },
     {
       "q": "What's the best hardwood flooring for Richmond Hill homes?",
-      "a": "Wide-plank engineered hardwood is a strong fit for Richmond Hill homes, since it holds up on plywood subfloor and over the concrete slabs common in newer builds. Solid hardwood remains popular in older detached homes with existing hardwood subfloor. Both are available from $3.69/sqft and $5.10/sqft respectively at our Markham showroom."
+      "a": "Wide-plank engineered hardwood is a strong fit for Richmond Hill homes, since it holds up on plywood subfloor and over the concrete slabs common in newer builds. Solid hardwood remains popular in older detached homes with existing hardwood subfloor. Both are available from $3.69/sqft and $5.35/sqft respectively at our Markham showroom."
     },
     {
       "q": "Do you install laminate and vinyl flooring in Richmond Hill?",
@@ -141,7 +141,7 @@ const data = {
       {
         "heading": "What flooring installation costs in Richmond Hill",
         "paragraphs": [
-          "Materials and installation are priced separately, and both matter for the final number. In-stock laminate starts from $1.49/sqft, waterproof vinyl plank from $1.89/sqft, engineered hardwood from $3.69/sqft, and solid hardwood from $5.10 to $7.25/sqft. Installation runs about $2.00/sqft for floating vinyl or laminate and $2.25 to $3.25/sqft for nailed or glued solid hardwood, with old flooring removal at $1.00 to $1.50/sqft depending on material.",
+          "Materials and installation are priced separately, and both matter for the final number. In-stock laminate starts from $1.49/sqft, waterproof vinyl plank from $1.89/sqft, engineered hardwood from $3.69/sqft, and solid hardwood from $5.35 to $7.59/sqft. Installation runs about $2.00/sqft for floating vinyl or laminate and $2.25 to $3.25/sqft for nailed or glued solid hardwood, with old flooring removal at $1.00 to $1.50/sqft depending on material.",
           "For a typical 1,800 sqft Richmond Hill main floor, engineered hardwood at $4.50/sqft plus $2.75/sqft installation and removal works out to roughly $13,000-$14,000 installed, with the exact number depending on the product, subfloor condition, and how much old flooring has to come out first. The only way to get a firm number is a measurement, but you can get a rough starting range with our online quote calculator."
         ],
         "link": { "href": "/quote-calculator", "label": "Estimate your project cost" }

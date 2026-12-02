@@ -80,7 +80,7 @@ export default function FlooringCostGuideClient() {
               <tbody>
                 {[
                   ['Engineered Hardwood', '600+ options', '$3.00–$8.99/sqft', '$4.89/sqft', 'Woden ($3.00) · Falcon ($3.39)'],
-                  ['Solid Hardwood', '100+ options', '$5.10–$7.59/sqft', '$6.05/sqft', 'Northernest ($5.10) · Sherwood ($6.99)'],
+                  ['Solid Hardwood', '100+ options', '$5.35–$7.59/sqft', '$6.08/sqft', 'Northernest ($5.35) · Sherwood ($6.60)'],
                   ['Vinyl (LVP/SPC)', '340+ options', '$2.19–$4.35/sqft', '$2.75/sqft', 'Falcon ($2.19) · Triforest ($2.29)'],
                   ['Laminate', '170+ options', '$1.49–$3.39/sqft', '$2.39/sqft', 'Tosca ($1.49) · Triforest ($2.29)'],
                 ].map(([type, options, range, avg, value], i) => (

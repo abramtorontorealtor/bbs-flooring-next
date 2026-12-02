@@ -594,7 +594,7 @@ export default function LaminateFlooringGuideClient() {
                   <td className="p-3 font-medium text-slate-800">Price at BBS</td>
                   <td className="p-3 text-emerald-700 font-semibold">$1.49–$3.29/sqft</td>
                   <td className="p-3 text-slate-600">$1.79–$3.59/sqft</td>
-                  <td className="p-3 text-slate-600">$5.10–$7.25/sqft</td>
+                  <td className="p-3 text-slate-600">$5.35–$7.59/sqft</td>
                 </tr>
                 <tr className="bg-slate-50">
                   <td className="p-3 font-medium text-slate-800">Waterproof</td>
@@ -763,7 +763,7 @@ export default function LaminateFlooringGuideClient() {
               { q: 'How much does laminate flooring cost in Toronto?', a: 'At BBS Flooring, laminate material ranges from $1.49–$3.29/sqft. Installation is $2.00/sqft for floating click-lock. A typical 500 sqft project costs $1,745–$2,645 total installed — the most affordable hard-surface option in the GTA.' },
               { q: 'Is laminate flooring waterproof?', a: 'Modern "waterproof" laminate handles surface spills for 24–72 hours. But it\'s not fully waterproof like vinyl — prolonged water exposure can still cause HDF core swelling. For bathrooms and wet areas, use vinyl instead.' },
               { q: 'What AC rating do I need?', a: 'AC4 is the sweet spot for most homes — handles kids, pets, and heavy traffic. AC3 works for bedrooms and low-traffic rooms. AC5 is commercial-grade, ideal for rentals and businesses.' },
-              { q: 'Can laminate be refinished?', a: 'No. Laminate\'s surface is a printed image under a wear layer — it can\'t be sanded or restained. When it wears through (15–25 years), replace it. This is why solid hardwood ($5.10+/sqft) commands a premium — it lasts forever.' },
+              { q: 'Can laminate be refinished?', a: 'No. Laminate\'s surface is a printed image under a wear layer — it can\'t be sanded or restained. When it wears through (15–25 years), replace it. This is why solid hardwood ($5.35+/sqft) commands a premium — it lasts forever.' },
               { q: 'Is 12mm laminate good enough?', a: 'Yes. 12mm is BBS\'s minimum standard — it feels solid, hides subfloor imperfections, and sounds good. 14mm (NAF) is premium with pre-attached underpad. We don\'t carry anything under 12mm.' },
               { q: 'Can laminate go in a basement?', a: 'In dry basements with a moisture barrier, yes. If your basement has any history of water, use vinyl (LVP) — it\'s 100% waterproof. Our installers test moisture during the free measurement.' },
               { q: 'Does laminate need underlay?', a: 'Yes, unless pre-attached (NAF 14mm). Underlay absorbs sound, adds comfort, and provides a moisture barrier. Never double-layer underlay — it weakens click-lock joints.' },

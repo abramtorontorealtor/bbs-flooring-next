@@ -189,7 +189,7 @@ const data = {
       },
       {
         "type": "Solid Hardwood",
-        "bbs": "From $5.10",
+        "bbs": "From $5.35",
         "bigBox": "$6.99 – $11.99",
         "specialty": "$8.99 – $14.99"
       },

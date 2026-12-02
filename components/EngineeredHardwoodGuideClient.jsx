@@ -116,7 +116,7 @@ export default function EngineeredHardwoodGuideClient() {
               </thead>
               <tbody>
                 {[
-                  ['Price at BBS', '$3.00–$8.99/sqft', '$5.10–$7.59/sqft'],
+                  ['Price at BBS', '$3.00–$8.99/sqft', '$5.35–$7.59/sqft'],
                   ['Options at BBS', '600+ options, 10 brands', '100+ options, 6 brands'],
                   ['Construction', 'Multi-layer (veneer + plywood core)', 'Single piece of wood, 3/4" thick'],
                   ['Install over concrete', '✅ Yes — glue-down or floating', '❌ No — nail-down on wood only'],

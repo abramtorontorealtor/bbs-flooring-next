@@ -58,7 +58,7 @@ export const PRODUCT_TYPES = {
     shortLabel: 'Solid Hardwood',
     dbCategory: 'solid_hardwood',
     categoryPage: '/solid-hardwood',
-    priceFrom: '$5.10',
+    priceFrom: '$5.35',
     icon: 'Hammer',
     features: ['Solid 3/4" Wood', 'Sand & Refinish for Decades', 'Timeless Resale Value', 'Wide-Plank & Hand-Scraped Options'],
     bestFor: ['Heritage Homes', 'Main Floors', 'Living & Dining Rooms', 'Long-Term Value', 'Wood Subfloors'],
@@ -185,7 +185,7 @@ For established Markham homes with wood subfloors — particularly in Unionville
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation is available and quoted during your free in-home estimate. We also offer stair matching — custom treads and risers to match your new hardwood floors.`,
     },
@@ -193,7 +193,7 @@ Professional installation is available and quoted during your free in-home estim
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Markham?',
-        answer: 'At BBS Flooring in Markham, engineered hardwood starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank and hand-scraped options range from $4.99 to $6.99/sqft. These prices beat most Markham competitors because we sell direct — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring in Markham, engineered hardwood starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank and hand-scraped options range from $4.99 to $6.99/sqft. These prices beat most Markham competitors because we sell direct — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },
       {
         question: 'What is the best hardwood flooring for Markham homes?',
@@ -347,7 +347,7 @@ For Scarborough's bungalows and backsplits in West Hill and Highland Creek, wide
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, carpet replacements |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Bungalows, heritage homes, wood subfloors |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Bungalows, heritage homes, wood subfloors |
 
 Delivery available across Scarborough — free warehouse pickup or delivery from $140. Professional installation quoted during your free in-home estimate.`,
     },
@@ -355,7 +355,7 @@ Delivery available across Scarborough — free warehouse pickup or delivery from
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Scarborough?',
-        answer: 'BBS Flooring offers hardwood flooring for Scarborough homes starting from $3.19/sqft for engineered and $5.10/sqft for solid hardwood. We sell at wholesale-to-public pricing — no middleman markup. Our Markham showroom is just 15 minutes from Scarborough via the 401. Call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring offers hardwood flooring for Scarborough homes starting from $3.19/sqft for engineered and $5.35/sqft for solid hardwood. We sell at wholesale-to-public pricing — no middleman markup. Our Markham showroom is just 15 minutes from Scarborough via the 401. Call (647) 428-1111 for a free quote.',
       },
       {
         question: 'Do you install hardwood flooring in Agincourt and Malvern?',
@@ -515,7 +515,7 @@ Every installation includes: professional subfloor assessment, old flooring remo
 | Luxury Vinyl Plank (LVP) | $1.79/sqft | Basements, kitchens, whole-home |
 | Laminate | $1.49/sqft | Bedrooms, living rooms, budget renos |
 | Engineered Hardwood | $3.19/sqft | Main floors, executive homes |
-| Solid Hardwood | $5.10/sqft | Heritage homes, wood subfloors |
+| Solid Hardwood | $5.35/sqft | Heritage homes, wood subfloors |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -613,7 +613,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -703,7 +703,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -793,7 +793,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -883,7 +883,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -973,7 +973,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -1062,7 +1062,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -1152,7 +1152,7 @@ Our installation team handles everything from subfloor preparation and moisture 
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation and stair matching quoted during your free in-home estimate. Premium brands in stock: Vidar, NAF, Wickham, Appalachian, Triforest, Woden, Canadian Standard, Northernest.`,
     },
@@ -1160,7 +1160,7 @@ Professional installation and stair matching quoted during your free in-home est
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Toronto?',
-        answer: 'At BBS Flooring, engineered hardwood for Toronto homes starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring, engineered hardwood for Toronto homes starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },      {
         question: 'What is the best hardwood flooring for Toronto homes?',
         answer: 'Engineered hardwood is the most popular choice for Toronto homes — it handles Ontario\'s seasonal humidity swings and works over both wood and concrete subfloors. Wide-plank European white oak in matte or brushed finish is our top seller. Visit BBS Flooring at 6061 Highway 7 to see our full collection.',
@@ -1241,7 +1241,7 @@ Our installation team handles everything from subfloor preparation and moisture 
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation and stair matching quoted during your free in-home estimate. Premium brands in stock: Vidar, NAF, Wickham, Appalachian, Triforest, Woden, Canadian Standard, Northernest.`,
     },
@@ -1249,7 +1249,7 @@ Professional installation and stair matching quoted during your free in-home est
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Vaughan?',
-        answer: 'At BBS Flooring, engineered hardwood for Vaughan homes starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring, engineered hardwood for Vaughan homes starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },      {
         question: 'What is the best hardwood flooring for Vaughan homes?',
         answer: 'Engineered hardwood is the most popular choice for Vaughan homes — it handles Ontario\'s seasonal humidity swings and works over both wood and concrete subfloors. Wide-plank European white oak in matte or brushed finish is our top seller. Visit BBS Flooring at 6061 Highway 7 to see our full collection.',
@@ -1416,7 +1416,7 @@ Our installation team handles everything from subfloor preparation and moisture 
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation and stair matching quoted during your free in-home estimate. Premium brands in stock: Vidar, NAF, Wickham, Appalachian, Triforest, Woden, Canadian Standard, Northernest.`,
     },
@@ -1424,7 +1424,7 @@ Professional installation and stair matching quoted during your free in-home est
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Richmond Hill?',
-        answer: 'At BBS Flooring, engineered hardwood for Richmond Hill homes starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring, engineered hardwood for Richmond Hill homes starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },      {
         question: 'What is the best hardwood flooring for Richmond Hill homes?',
         answer: 'Engineered hardwood is the most popular choice for Richmond Hill homes — it handles Ontario\'s seasonal humidity swings and works over both wood and concrete subfloors. Wide-plank European white oak in matte or brushed finish is our top seller. Visit BBS Flooring at 6061 Highway 7 to see our full collection.',
@@ -1763,7 +1763,7 @@ Our installation team handles everything from subfloor preparation and moisture 
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation and stair matching quoted during your free in-home estimate. Premium brands in stock: Vidar, NAF, Wickham, Appalachian, Triforest, Woden, Canadian Standard, Northernest.`,
     },
@@ -1771,7 +1771,7 @@ Professional installation and stair matching quoted during your free in-home est
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Ajax?',
-        answer: 'At BBS Flooring, engineered hardwood for Ajax homes starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring, engineered hardwood for Ajax homes starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },      {
         question: 'What is the best hardwood flooring for Ajax homes?',
         answer: 'Engineered hardwood is the most popular choice for Ajax homes — it handles Ontario\'s seasonal humidity swings and works over both wood and concrete subfloors. Wide-plank European white oak in matte or brushed finish is our top seller. Visit BBS Flooring at 6061 Highway 7 to see our full collection.',
@@ -1852,7 +1852,7 @@ Every installation project starts with a free in-home estimate. Our team will as
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },
@@ -1942,7 +1942,7 @@ Our installation team handles everything from subfloor preparation and moisture 
 |---|---|---|
 | Engineered Hardwood (12mm) | $3.19 – $4.99/sqft | Main floors, condos, radiant heat |
 | Premium Engineered (15mm+) | $4.99 – $6.99/sqft | Executive homes, wide-plank, luxury finishes |
-| Solid Hardwood (3/4") | $5.10 – $7.25/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood (3/4") | $5.35 – $7.59/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation and stair matching quoted during your free in-home estimate. Premium brands in stock: Vidar, NAF, Wickham, Appalachian, Triforest, Woden, Canadian Standard, Northernest.`,
     },
@@ -1950,7 +1950,7 @@ Professional installation and stair matching quoted during your free in-home est
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Oshawa?',
-        answer: 'At BBS Flooring, engineered hardwood for Oshawa homes starts from $3.19/sqft and solid hardwood from $5.10/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring, engineered hardwood for Oshawa homes starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank options range from $4.99 to $6.99/sqft. We sell at wholesale-to-public pricing — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },      {
         question: 'What is the best hardwood flooring for Oshawa homes?',
         answer: 'Engineered hardwood is the most popular choice for Oshawa homes — it handles Ontario\'s seasonal humidity swings and works over both wood and concrete subfloors. Wide-plank European white oak in matte or brushed finish is our top seller. Visit BBS Flooring at 6061 Highway 7 to see our full collection.',
@@ -2339,10 +2339,10 @@ Professional installation quoted during your free in-home estimate. Popular bran
     productType: 'solid-hardwood',
     citySlug: 'markham',
     city: 'Markham',
-    title: 'Solid Hardwood Flooring Markham | From $5.10/sqft',
-    metaDescription: 'Shop solid hardwood flooring in Markham from $5.10/sqft. Real 3/4" wood, refinishable for decades, oak/maple/hickory. 80+ options at our Highway 7 showroom. Free estimate — (647) 428-1111.',
+    title: 'Solid Hardwood Flooring Markham | From $5.35/sqft',
+    metaDescription: 'Shop solid hardwood flooring in Markham from $5.35/sqft. Real 3/4" wood, refinishable for decades, oak/maple/hickory. 80+ options at our Highway 7 showroom. Free estimate — (647) 428-1111.',
     h1: 'Solid Hardwood Flooring in Markham',
-    heroSubtitle: 'Real 3/4" solid hardwood from $5.10/sqft — refinishable for generations. See 80+ options at our Markham showroom on Highway 7.',
+    heroSubtitle: 'Real 3/4" solid hardwood from $5.35/sqft — refinishable for generations. See 80+ options at our Markham showroom on Highway 7.',
     content: {
       intro: `Looking for genuine solid hardwood flooring in Markham? BBS Flooring stocks 80+ solid 3/4" hardwood floors at our showroom at 6061 Highway 7, Unit B. Unlike engineered or laminate, solid hardwood can be sanded and refinished multiple times over its lifetime — which is why it remains the choice for Markham's heritage homes and homeowners building for the long term.`,
 
@@ -2359,13 +2359,13 @@ Because solid hardwood is milled from a single piece of wood, it can be refinish
 
 We'll tell you honestly when engineered is the smarter call (over concrete, in condos, or with radiant heat) — solid hardwood is the right answer for the right home, not every home.`,
 
-      pricingSection: `Solid hardwood pricing at BBS Flooring starts from $5.10/sqft for the material. Here's the range:
+      pricingSection: `Solid hardwood pricing at BBS Flooring starts from $5.35/sqft for the material. Here's the range:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
-| Solid Oak (3/4", strip) | $5.10 – $6.25/sqft | Heritage homes, classic looks, refinishing later |
-| Solid Maple / Birch | $5.75 – $6.75/sqft | Bright modern interiors, durability |
-| Wide-Plank Solid Hickory | $6.25 – $7.25/sqft | Estate homes, statement floors, hardest wear |
+| Solid Red & White Oak (3/4") | $5.89 – $6.99/sqft | Heritage homes, classic looks, refinishing later |
+| Solid Maple (3/4") | $5.35 – $6.60/sqft | Bright modern interiors, durability |
+| Solid Walnut (4 3/4") | $7.59/sqft | Estate homes, statement floors, rich dark tone |
 
 Prices are for material. Nail-down installation and on-site sanding/finishing are quoted at your free in-home estimate. Solid hardwood also pairs with matching custom stair treads — ask us about whole-home continuity.`,
     },
@@ -2373,7 +2373,7 @@ Prices are for material. Nail-down installation and on-site sanding/finishing ar
     faqs: [
       {
         question: 'How much does solid hardwood flooring cost in Markham?',
-        answer: 'At BBS Flooring in Markham, solid hardwood starts from $5.10/sqft for the material. Solid oak runs $5.10–$6.25, maple and birch $5.75–$6.75, and wide-plank hickory $6.25–$7.25/sqft. Nail-down installation and on-site finishing are quoted separately. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring in Markham, solid hardwood starts from $5.35/sqft for the material. Solid maple runs $5.35–$6.60, red and white oak $5.89–$6.99, and walnut $7.59/sqft. Nail-down installation and on-site finishing are quoted separately. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },
       {
         question: 'Is solid hardwood better than engineered hardwood for Markham homes?',
@@ -2415,10 +2415,10 @@ Prices are for material. Nail-down installation and on-site sanding/finishing ar
     productType: 'solid-hardwood',
     citySlug: 'toronto',
     city: 'Toronto',
-    title: 'Solid Hardwood Flooring Toronto | From $5.10/sqft',
-    metaDescription: 'Solid hardwood flooring for Toronto homes from $5.10/sqft. Real 3/4" oak, maple & hickory — refinishable for decades, ideal for century homes. 80+ options. Free estimate — (647) 428-1111.',
+    title: 'Solid Hardwood Flooring Toronto | From $5.35/sqft',
+    metaDescription: 'Solid hardwood flooring for Toronto homes from $5.35/sqft. Real 3/4" oak, maple & hickory — refinishable for decades, ideal for century homes. 80+ options. Free estimate — (647) 428-1111.',
     h1: 'Solid Hardwood Flooring in Toronto',
-    heroSubtitle: 'Genuine 3/4" solid hardwood from $5.10/sqft — built for Toronto\'s century homes and forever homes. 80+ options to choose from.',
+    heroSubtitle: 'Genuine 3/4" solid hardwood from $5.35/sqft — built for Toronto\'s century homes and forever homes. 80+ options to choose from.',
     content: {
       intro: `Toronto's older housing stock and solid hardwood were made for each other. BBS Flooring supplies 80+ solid 3/4" hardwood floors — real oak, maple, and hickory — to Toronto homeowners from our Markham showroom, with delivery and installation across the city. If you own a century home or you're renovating for the long haul, solid hardwood is the floor that lasts generations.`,
 
@@ -2435,13 +2435,13 @@ Unlike engineered hardwood (a real-wood veneer over a plywood core), solid hardw
 
 For condos, concrete subfloors, or radiant heat anywhere in Toronto, we'll point you to engineered hardwood instead — solid is the right floor for the right home.`,
 
-      pricingSection: `Solid hardwood for Toronto homes starts from $5.10/sqft (material). The range:
+      pricingSection: `Solid hardwood for Toronto homes starts from $5.35/sqft (material). The range:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
-| Solid Oak (3/4", strip) | $5.10 – $6.25/sqft | Century homes, classic Toronto interiors |
-| Solid Maple / Birch | $5.75 – $6.75/sqft | Bright modern renovations |
-| Wide-Plank Solid Hickory | $6.25 – $7.25/sqft | Statement floors, hardest wear |
+| Solid Red & White Oak (3/4") | $5.89 – $6.99/sqft | Century homes, classic Toronto interiors |
+| Solid Maple (3/4") | $5.35 – $6.60/sqft | Bright modern renovations |
+| Solid Walnut (4 3/4") | $7.59/sqft | Statement floors, rich dark tone |
 
 Prices are for material; nail-down install and on-site sand-and-finish are quoted at your free estimate. We deliver across Toronto and handle stair matching for whole-home continuity.`,
     },
@@ -2449,7 +2449,7 @@ Prices are for material; nail-down install and on-site sand-and-finish are quote
     faqs: [
       {
         question: 'How much does solid hardwood flooring cost in Toronto?',
-        answer: 'At BBS Flooring, solid hardwood for Toronto homes starts from $5.10/sqft for material. Solid oak is $5.10–$6.25, maple/birch $5.75–$6.75, and wide-plank hickory $6.25–$7.25/sqft. Installation and finishing are quoted separately. We deliver across Toronto — call (647) 428-1111 for a free estimate.',
+        answer: 'At BBS Flooring, solid hardwood for Toronto homes starts from $5.35/sqft for material. Solid maple is $5.35–$6.60, red and white oak $5.89–$6.99, and walnut $7.59/sqft. Installation and finishing are quoted separately. We deliver across Toronto — call (647) 428-1111 for a free estimate.',
       },
       {
         question: 'Is solid hardwood good for Toronto century homes?',
@@ -3158,12 +3158,12 @@ All prices include the flooring material. Installation is quoted at your free in
     productType: 'solid-hardwood',
     citySlug: 'vaughan',
     city: 'Vaughan',
-    title: 'Solid Hardwood Flooring Vaughan | Real Wood from $5.10/sqft',
-    metaDescription: 'Solid hardwood flooring in Vaughan from $5.10/sqft. Real 3/4" wood, sand and refinish for decades, timeless resale value. Free estimate — (647) 428-1111.',
+    title: 'Solid Hardwood Flooring Vaughan | Real Wood from $5.35/sqft',
+    metaDescription: 'Solid hardwood flooring in Vaughan from $5.35/sqft. Real 3/4" wood, sand and refinish for decades, timeless resale value. Free estimate — (647) 428-1111.',
     h1: 'Solid Hardwood Flooring in Vaughan',
-    heroSubtitle: 'Real 3/4" solid hardwood from $5.10/sqft — refinishable for decades, timeless resale value for Vaughan homes. Delivery and installation from our Markham showroom.',
+    heroSubtitle: 'Real 3/4" solid hardwood from $5.35/sqft — refinishable for decades, timeless resale value for Vaughan homes. Delivery and installation from our Markham showroom.',
     content: {
-      intro: `BBS Flooring brings premium solid hardwood from $5.10/sqft to Vaughan homeowners. With genuine 3/4" solid oak, maple, and hickory that can be sanded and refinished for generations, solid hardwood is the floor of choice for Vaughan's luxury homes and heritage properties. We deliver and install across Vaughan — Woodbridge, Maple, Kleinburg, Thornhill, and Concord — from our Markham showroom on Highway 7.`,
+      intro: `BBS Flooring brings premium solid hardwood from $5.35/sqft to Vaughan homeowners. With genuine 3/4" solid oak, maple, and hickory that can be sanded and refinished for generations, solid hardwood is the floor of choice for Vaughan's luxury homes and heritage properties. We deliver and install across Vaughan — Woodbridge, Maple, Kleinburg, Thornhill, and Concord — from our Markham showroom on Highway 7.`,
 
       whyVinylHere: `Vaughan is one of the GTA's premier luxury markets, and solid hardwood is what its high-end homes are built for. In the executive estates of Kleinburg and the established custom homes of Woodbridge, buyers expect real 3/4" hardwood — and they pay for it at resale. Solid hardwood's defining advantage is longevity: it can be sanded and refinished many times over decades, so a single floor outlasts every trend and can be restored to new repeatedly.
 
@@ -3178,13 +3178,13 @@ Vaughan's solid, wood-subfloor construction in its detached and custom homes is 
 
 We'll help you choose the species, grade, and plank width to match your home during your free estimate.`,
 
-      pricingSection: `Solid hardwood for Vaughan homes starts from $5.10/sqft. The range:
+      pricingSection: `Solid hardwood for Vaughan homes starts from $5.35/sqft. The range:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
-| Standard Oak (2 1/4"–3 1/4") | $5.10 – $6.49/sqft | Main floors, traditional layouts, resale value |
-| Wide-Plank Oak & Maple (4"–5") | $6.49 – $8.49/sqft | Living and dining rooms, open-concept homes |
-| Premium Hickory & Hand-Scraped | $8.49 – $11.99/sqft | Executive estates, statement floors, luxury renos |
+| Solid Maple (3/4") | $5.35 – $6.60/sqft | Main floors, traditional layouts, resale value |
+| Solid Red & White Oak (3/4") | $5.89 – $6.99/sqft | Living and dining rooms, open-concept homes |
+| Solid Walnut (4 3/4") | $7.59/sqft | Executive estates, statement floors, luxury renos |
 
 All prices include the flooring material. Installation is quoted at your free in-home estimate. We deliver across Vaughan.`,
     },
@@ -3192,11 +3192,11 @@ All prices include the flooring material. Installation is quoted at your free in
     faqs: [
       {
         question: 'How much does solid hardwood flooring cost in Vaughan?',
-        answer: 'At BBS Flooring, solid hardwood for Vaughan starts from $5.10/sqft. Standard oak is $5.10–$6.49, wide-plank oak and maple $6.49–$8.49, and premium hickory or hand-scraped $8.49–$11.99/sqft. Installation is quoted separately. We deliver across Vaughan — call (647) 428-1111.',
+        answer: 'At BBS Flooring, solid hardwood for Vaughan starts from $5.35/sqft. Solid maple is $5.35–$6.60, red and white oak $5.89–$6.99, and walnut $7.59/sqft. Installation is quoted separately. We deliver across Vaughan — call (647) 428-1111.',
       },
       {
         question: 'Is solid hardwood worth it for a Vaughan luxury home?',
-        answer: 'Yes — solid hardwood is the strongest flooring signal of quality to luxury buyers in markets like Kleinburg and Woodbridge. It can be refinished for decades and adds lasting resale value. BBS Flooring carries premium solid oak, maple, and hickory from $5.10/sqft. Call (647) 428-1111.',
+        answer: 'Yes — solid hardwood is the strongest flooring signal of quality to luxury buyers in markets like Kleinburg and Woodbridge. It can be refinished for decades and adds lasting resale value. BBS Flooring carries premium solid oak, maple, and hickory from $5.35/sqft. Call (647) 428-1111.',
       },
       {
         question: 'How many times can solid hardwood be refinished?',
@@ -3485,7 +3485,7 @@ Every project starts with a free in-home estimate. We assess your subfloor, meas
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Condos, basements, kitchens, rentals, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Condos over concrete, main floors, open-concept |
-| Solid Hardwood | From $5.10/sqft | Century homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Century homes, wood subfloors, long-term value |
 
 Professional installation is quoted during your free in-home estimate, based on your project (subfloor condition, furniture moving, old floor removal, trim, and any condo building requirements). Call (647) 428-1111 to book.`,
     },
@@ -3569,7 +3569,7 @@ Every project starts with a free in-home estimate. We assess your subfloor, meas
 | Luxury Vinyl Plank (LVP) | From $1.79/sqft | Basements, kitchens, bathrooms, high-traffic areas |
 | Laminate | From $1.49/sqft | Bedrooms, living rooms, rentals, budget renovations |
 | Engineered Hardwood | From $3.19/sqft | Main floors, open-concept, executive homes |
-| Solid Hardwood | From $5.10/sqft | Heritage homes, wood subfloors, long-term value |
+| Solid Hardwood | From $5.35/sqft | Heritage homes, wood subfloors, long-term value |
 
 Professional installation pricing is quoted during your free in-home estimate, based on your specific project (subfloor condition, furniture moving, old floor removal, trim work). Call (647) 428-1111 to book your free estimate.`,
     },

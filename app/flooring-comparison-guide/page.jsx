@@ -6,7 +6,7 @@ import DeepPageCapture from '@/components/DeepPageCapture';
 const faqItems = [
   {
     question: 'What is the most durable type of flooring?',
-    answer: 'Solid hardwood is the most durable long-term — it can be refinished 5–7 times and last 50–100 years. For scratch and water resistance, vinyl (LVP/SPC) is the most durable day-to-day option. BBS carries 83 solid hardwood options from $5.10/sqft and 280+ vinyl options from $2.19/sqft ($1.79 on clearance).',
+    answer: 'Solid hardwood is the most durable long-term — it can be refinished 5–7 times and last 50–100 years. For scratch and water resistance, vinyl (LVP/SPC) is the most durable day-to-day option. BBS carries 75 solid hardwood options from $5.35/sqft and 280+ vinyl options from $2.19/sqft ($1.79 on clearance).',
   },
   {
     question: 'Is hardwood or vinyl flooring better value?',

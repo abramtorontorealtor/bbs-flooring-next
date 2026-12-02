@@ -54,7 +54,7 @@ const data = {
     },
     {
       "q": "What does hardwood flooring cost in Pickering?",
-      "a": "Engineered hardwood starts at $3.69/sqft regular (occasional sale SKUs from $3.00/sqft), and solid hardwood runs $5.10-$7.25/sqft. Installation adds $2.25-$3.25/sqft for solid hardwood, nailed or glued down. Which one makes sense depends on your subfloor — plywood supports either, while a concrete main floor generally calls for engineered. Bring your square footage into the showroom or call (647) 428-1111 for exact numbers."
+      "a": "Engineered hardwood starts at $3.69/sqft regular (occasional sale SKUs from $3.00/sqft), and solid hardwood runs $5.35-$7.59/sqft. Installation adds $2.25-$3.25/sqft for solid hardwood, nailed or glued down. Which one makes sense depends on your subfloor — plywood supports either, while a concrete main floor generally calls for engineered. Bring your square footage into the showroom or call (647) 428-1111 for exact numbers."
     },
     {
       "q": "Solid or engineered hardwood — which is right for a Pickering home?",
@@ -137,14 +137,14 @@ const data = {
       {
         "heading": "What flooring installation costs in Pickering",
         "paragraphs": [
-          "In-stock flooring at BBS starts at $1.49/sqft for laminate, $1.89/sqft for vinyl plank (clearance runs from $1.69/sqft), $3.69/sqft for engineered hardwood (occasional sale SKUs from $3.00/sqft), and $5.10-$7.25/sqft for solid hardwood. Installation is priced separately: $2.00/sqft to float vinyl or laminate, $2.25-$3.25/sqft to nail or glue down solid hardwood. If old flooring is coming out first, carpet removal is $1.00/sqft and vinyl, laminate, or hardwood removal is $1.50/sqft. Stairs are quoted per step after we've actually seen them, since every staircase is a little different.",
+          "In-stock flooring at BBS starts at $1.49/sqft for laminate, $1.89/sqft for vinyl plank (clearance runs from $1.69/sqft), $3.69/sqft for engineered hardwood (occasional sale SKUs from $3.00/sqft), and $5.35-$7.59/sqft for solid hardwood. Installation is priced separately: $2.00/sqft to float vinyl or laminate, $2.25-$3.25/sqft to nail or glue down solid hardwood. If old flooring is coming out first, carpet removal is $1.00/sqft and vinyl, laminate, or hardwood removal is $1.50/sqft. Stairs are quoted per step after we've actually seen them, since every staircase is a little different.",
           "For a realistic Pickering home around 1,800 sqft — say a Seaton or Brock Ridge main floor going from carpet to engineered hardwood — expect roughly $1,800 for carpet removal, $6,600 for engineered hardwood material at the regular starting price, and $4,050-$5,850 for installation, putting the whole job in the $12,500-$14,300 range before stairs. Vinyl plank jobs run lower, and laminate lower still. Use the quote calculator for a number specific to your square footage and product choice, or call for a free in-home measurement."
         ],
         "bullets": [
           "Laminate: from $1.49/sqft material",
           "Vinyl plank: from $1.89/sqft regular, clearance from $1.69/sqft",
           "Engineered hardwood: from $3.69/sqft regular, sale SKUs from $3.00/sqft",
-          "Solid hardwood: $5.10-$7.25/sqft",
+          "Solid hardwood: $5.35-$7.59/sqft",
           "Installation: $2.00/sqft floating, $2.25-$3.25/sqft nail/glue"
         ],
         "link": { "href": "/quote-calculator", "label": "Estimate your project cost" }

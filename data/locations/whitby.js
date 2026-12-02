@@ -46,11 +46,11 @@ const data = {
   "faqs": [
     {
       "q": "What does flooring installation cost in Whitby?",
-      "a": "At BBS Flooring, laminate installation starts from $2.00/sqft floating on top of material from $1.49/sqft, vinyl plank installs the same way on top of material from $1.89/sqft, and solid hardwood nail or glue-down runs $2.25-$3.25/sqft on top of hardwood from $5.10/sqft. A 1,800 sqft Whitby main floor in engineered hardwood typically runs $10,000-$14,000 installed. Use our quote calculator or call (647) 428-1111 for numbers specific to your home."
+      "a": "At BBS Flooring, laminate installation starts from $2.00/sqft floating on top of material from $1.49/sqft, vinyl plank installs the same way on top of material from $1.89/sqft, and solid hardwood nail or glue-down runs $2.25-$3.25/sqft on top of hardwood from $5.35/sqft. A 1,800 sqft Whitby main floor in engineered hardwood typically runs $10,000-$14,000 installed. Use our quote calculator or call (647) 428-1111 for numbers specific to your home."
     },
     {
       "q": "Where can I find hardwood flooring in Whitby?",
-      "a": "Hardwood flooring is the most-searched flooring term for Whitby, and BBS Flooring supplies and installs it across the city from our Markham showroom, about 40 minutes away. We carry solid hardwood from $5.10/sqft and engineered hardwood from $3.69/sqft in brands like Vidar, NAF, and Canadian Standard. Call (647) 428-1111 or visit the showroom to see samples before you buy."
+      "a": "Hardwood flooring is the most-searched flooring term for Whitby, and BBS Flooring supplies and installs it across the city from our Markham showroom, about 40 minutes away. We carry solid hardwood from $5.35/sqft and engineered hardwood from $3.69/sqft in brands like Vidar, NAF, and Canadian Standard. Call (647) 428-1111 or visit the showroom to see samples before you buy."
     },
     {
       "q": "Is vinyl flooring good for Whitby homes?",
@@ -74,7 +74,7 @@ const data = {
     },
     {
       "q": "Is engineered or solid hardwood better for Whitby homes?",
-      "a": "Engineered hardwood, from $3.69/sqft, is the safer choice over concrete slab in Brooklin and Taunton North's newer builds, since it's more dimensionally stable than solid wood. Solid hardwood, from $5.10/sqft, works well over plywood subfloor in Whitby's older neighbourhoods like downtown Whitby and Williamsburg, and can be refinished multiple times over its life. We help you choose based on your subfloor and budget."
+      "a": "Engineered hardwood, from $3.69/sqft, is the safer choice over concrete slab in Brooklin and Taunton North's newer builds, since it's more dimensionally stable than solid wood. Solid hardwood, from $5.35/sqft, works well over plywood subfloor in Whitby's older neighbourhoods like downtown Whitby and Williamsburg, and can be refinished multiple times over its life. We help you choose based on your subfloor and budget."
     },
     {
       "q": "Do you carry pet-friendly flooring for Whitby homes?",
@@ -137,7 +137,7 @@ const data = {
       {
         "heading": "What flooring installation costs in Whitby",
         "paragraphs": [
-          "Materials at BBS Flooring start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank (some clearance runs from $1.69/sqft), $3.69/sqft for engineered hardwood, and $5.10/sqft for solid hardwood. Installation is priced separately: laminate and vinyl plank float in at $2.00/sqft, solid hardwood is nailed or glued down for $2.25-$3.25/sqft, and old flooring removal runs $1.00/sqft for carpet or $1.50/sqft for hardwood and vinyl/laminate.",
+          "Materials at BBS Flooring start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank (some clearance runs from $1.69/sqft), $3.69/sqft for engineered hardwood, and $5.35/sqft for solid hardwood. Installation is priced separately: laminate and vinyl plank float in at $2.00/sqft, solid hardwood is nailed or glued down for $2.25-$3.25/sqft, and old flooring removal runs $1.00/sqft for carpet or $1.50/sqft for hardwood and vinyl/laminate.",
           "For a typical Whitby main floor around 1,800 sqft, engineered hardwood at $3.69/sqft plus $2.00/sqft installation lands near $10,200 before removal or stairs; solid hardwood runs higher once nail-down labour is added. Delivery is free for warehouse pickup, $140 to your garage, or $200 brought inside. Use our quote calculator for a number specific to your square footage."
         ],
         "link": { "href": "/quote-calculator", "label": "Try the quote calculator" }

@@ -6,7 +6,7 @@ import DeepPageCapture from '@/components/DeepPageCapture';
 const faqItems = [
   {
     question: 'How much does solid hardwood flooring cost in Toronto?',
-    answer: 'At BBS Flooring in Markham, solid hardwood ranges from $5.10–$7.25/sqft for material. Installation adds $2.25/sqft (nail-down) or $3.25/sqft (glue-down). For a typical 500 sqft project, total installed cost is approximately $3,675–$5,250. We offer free in-home measurements with detailed quotes.',
+    answer: 'At BBS Flooring in Markham, solid hardwood ranges from $5.35–$7.59/sqft for material. Installation adds $2.25/sqft (nail-down) or $3.25/sqft (glue-down). For a typical 500 sqft project, total installed cost is approximately $3,800–$5,420. We offer free in-home measurements with detailed quotes.',
   },
   {
     question: 'What is the difference between solid and engineered hardwood?',
@@ -42,13 +42,13 @@ const faqItems = [
   },
   {
     question: 'What brands of solid hardwood do you carry?',
-    answer: 'BBS Flooring carries 83 solid hardwood products from 4 premium Canadian brands: Wickham Hardwood Flooring (31 options, $5.50–$7.25/sqft), Appalachian Flooring (18 options, $5.99–$6.39/sqft), Northernest (18 options, $5.10–$6.50/sqft), and Sherwood Forest Products (16 options, $5.99–$6.99/sqft). Visit our Markham showroom to see samples.',
+    answer: 'BBS Flooring carries 83 solid hardwood products from 4 premium Canadian brands: Wickham Hardwood Flooring (31 options, $5.50–$7.25/sqft), Appalachian Flooring (18 options, $5.99–$6.39/sqft), Northernest (18 options, $5.35–$6.50/sqft), and Sherwood Forest Products (16 options, $5.60–$6.60/sqft). Visit our Markham showroom to see samples.',
   },
 ];
 
 export const metadata = {
   title: 'Solid Hardwood Flooring Guide 2026 | Species, Grades & Pricing',
-  description: 'Complete guide to solid hardwood flooring in Canada. Compare oak, maple, hickory species, understand grades, and see real 2026 pricing. 83 options from $5.10/sqft at BBS Flooring Markham.',
+  description: 'Complete guide to solid hardwood flooring in Canada. Compare oak, maple, hickory species, understand grades, and see real 2026 pricing. 75 options from $5.35/sqft at BBS Flooring Markham.',
   alternates: { canonical: '/solid-hardwood-guide' },
 };
 

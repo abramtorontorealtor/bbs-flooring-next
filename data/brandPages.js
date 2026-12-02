@@ -101,7 +101,7 @@ export const northernestFlooringData = {
 <p>Prices range from <strong>$3.99 to $7.49/sqft</strong> — the upper end being their premium European oak wide planks with hand-scraped or wire-brushed finishes. The sub-$5 options are genuinely hard to beat for the quality you're getting.</p>`
     },
     {
-      heading: 'Solid Hardwood — 18 Options from $5.10/sqft',
+      heading: 'Solid Hardwood — 18 Options from $5.35/sqft',
       body: `<p>For purists who want ¾" solid hardwood, Northernest offers <strong>red oak, white oak, hickory, and maple</strong>. These are nail-down over plywood subfloor — the classic installation method that's been proven for decades.</p>
 <p>Solid hardwood can be sanded and refinished multiple times over its lifetime, making it a genuine buy-it-once investment. It's the right choice for main floors and living areas where you want permanence.</p>`
     },
@@ -733,7 +733,7 @@ export const impressiveFlooringData = {
     },
     {
       heading: 'Canadian-Made Hardwood We Stock Right Now',
-      body: `<p><a href="/northernest-flooring">Northernest</a> is our deepest Canadian-made line: <strong>63 engineered hardwood options</strong> in Hickory and White Oak from <strong>$3.49/sqft</strong> to $6.99, <strong>11 solid hardwood options</strong> in Maple, Red Oak and White Oak at $5.10–$5.49/sqft, and 10 laminate options at $2.89/sqft.</p>
+      body: `<p><a href="/northernest-flooring">Northernest</a> is our deepest Canadian-made line: <strong>63 engineered hardwood options</strong> in Hickory and White Oak from <strong>$3.49/sqft</strong> to $6.99, <strong>11 solid hardwood options</strong> in Maple, Red Oak and White Oak at $5.35–$5.89/sqft, and 10 laminate options at $2.89/sqft.</p>
 <p>For solid, Sherwood Forest Products has <strong>16 Maple and Red Oak options from $5.49 to $6.99/sqft</strong>, and Wickham Hardwood Flooring has <strong>31 Maple and Red Oak options</strong> (call for pricing). In total we have 131 Canadian-made options in stock — see them all on our <a href="/canadian-made-flooring-gta">Canadian-made flooring</a> page.</p>`
     },
     {
@@ -745,7 +745,7 @@ export const impressiveFlooringData = {
   faqItems: [
     { question: 'Is Impressive flooring available at BBS Flooring right now?', answer: 'No. Impressive is temporarily unavailable at BBS Flooring. None of their products are in stock and we are not taking new Impressive orders at the moment. We do stock other Canadian-made hardwood from Northernest, Sherwood Forest and Wickham. Call (647) 428-1111 and we\u2019ll help you find a close match.' },
     { question: 'Is Impressive flooring Canadian-made?', answer: 'Impressive\u2019s hardwood is Canadian-made \u2014 White Oak engineered and Red Oak solid, milled in Canada. Their vinyl and laminate lines are imported. Note that Impressive is temporarily unavailable at BBS.' },
-    { question: 'What Canadian-made hardwood does BBS have in stock instead?', answer: 'Northernest has 63 engineered options (Hickory and White Oak) from $3.49 to $6.99 per square foot and 11 solid options (Maple, Red Oak, White Oak) at $5.10\u2013$5.49. Sherwood Forest Products has 16 solid Maple and Red Oak options from $5.49 to $6.99, and Wickham has 31 solid Maple and Red Oak options \u2014 call for pricing.' },
+    { question: 'What Canadian-made hardwood does BBS have in stock instead?', answer: 'Northernest has 63 engineered options (Hickory and White Oak) from $3.49 to $6.99 per square foot and 11 solid options (Maple, Red Oak, White Oak) at $5.35\u2013$5.89. Sherwood Forest Products has 16 solid Maple and Red Oak options from $5.60 to $6.60, and Wickham has 31 solid Maple and Red Oak options \u2014 call for pricing.' },
     { question: 'Is there a cheaper engineered hardwood option at BBS?', answer: 'Yes. Northernest Canadian-made engineered hardwood starts at $3.49 per square foot, and our own BBS Reserve label has engineered oak from $3.49/sqft on sale, with vinyl plank from $1.79/sqft. See the engineered hardwood page for everything in stock.' },
     { question: 'Where can I see Canadian-made hardwood in the GTA?', answer: 'BBS Flooring at 6061 Highway 7, Unit B, Markham has Canadian-made hardwood samples on display. Walk-ins welcome Monday\u2013Saturday. We offer free in-home measurements across the GTA.' },
   ],
@@ -763,9 +763,9 @@ export const impressiveFlooringData = {
 export const canadianMadeFlooringData = {
   route: 'CanadianMadeFlooringGta',
   title: 'Canadian-Made Flooring GTA | Domestic Hardwood in Markham',
-  description: 'Canadian-made flooring in the GTA: BBS Flooring in Markham stocks engineered hardwood from $3.49/sqft and solid from $5.10/sqft. Call (647) 428-1111.',
+  description: 'Canadian-made flooring in the GTA: BBS Flooring in Markham stocks engineered hardwood from $3.49/sqft and solid from $5.35/sqft. Call (647) 428-1111.',
   h1: 'Canadian-Made Flooring in the GTA',
-  subtitle: 'Real domestic hardwood, in stock in Markham. Canadian-made engineered White Oak and Hickory from $3.49/sqft and solid Maple, Red Oak and White Oak from $5.10/sqft. Free measurements across the GTA.',
+  subtitle: 'Real domestic hardwood, in stock in Markham. Canadian-made engineered White Oak and Hickory from $3.49/sqft and solid Maple, Red Oak and White Oak from $5.35/sqft. Free measurements across the GTA.',
   parentPage: null,
   schemaType: 'product',
   content: [
@@ -780,8 +780,8 @@ export const canadianMadeFlooringData = {
 <p>Want to compare more engineered options, including our own <a href="/bbs-reserve">BBS Reserve</a> label? Browse the full <a href="/engineered-hardwood">engineered hardwood</a> range.</p>`
     },
     {
-      heading: 'Canadian-Made Solid Hardwood — from $5.10/sqft',
-      body: `<p>For classic ¾" solid hardwood milled in Canada, Northernest has <strong>11 solid options in Maple, Red Oak and White Oak at $5.10–$5.49/sqft</strong>. Sherwood Forest Products adds <strong>16 Maple and Red Oak options from $5.49 to $6.99/sqft</strong>, and Wickham Hardwood Flooring carries <strong>31 Maple and Red Oak options</strong> (call for pricing). Nail-down solid hardwood is the buy-it-once floor — sandable and refinishable for decades.</p>`
+      heading: 'Canadian-Made Solid Hardwood — from $5.35/sqft',
+      body: `<p>For classic ¾" solid hardwood milled in Canada, Northernest has <strong>11 solid options in Maple, Red Oak and White Oak at $5.35–$5.89/sqft</strong>. Sherwood Forest Products adds <strong>16 Maple and Red Oak options from $5.49 to $6.99/sqft</strong>, and Wickham Hardwood Flooring carries <strong>31 Maple and Red Oak options</strong> (call for pricing). Nail-down solid hardwood is the buy-it-once floor — sandable and refinishable for decades.</p>`
     },
     {
       heading: 'See It in Markham Before You Buy',
@@ -789,10 +789,10 @@ export const canadianMadeFlooringData = {
     },
   ],
   faqItems: [
-    { question: 'Where can I buy Canadian-made flooring in the GTA?', answer: 'BBS Flooring at 6061 Highway 7, Unit B, Markham stocks 131 Canadian-made options \u2014 engineered hardwood and solid hardwood from Northernest, Sherwood Forest Products and Wickham, plus Northernest laminate. Engineered starts at $3.49/sqft and solid at $5.10/sqft. Call (647) 428-1111 or visit the Markham showroom.' },
+    { question: 'Where can I buy Canadian-made flooring in the GTA?', answer: 'BBS Flooring at 6061 Highway 7, Unit B, Markham stocks 131 Canadian-made options \u2014 engineered hardwood and solid hardwood from Northernest, Sherwood Forest Products and Wickham, plus Northernest laminate. Engineered starts at $3.49/sqft and solid at $5.35/sqft. Call (647) 428-1111 or visit the Markham showroom.' },
     { question: 'What flooring brands are Canadian-made?', answer: 'At BBS Flooring, our in-stock Canadian-made brands are Northernest (63 engineered hardwood, 11 solid hardwood and 10 laminate options), Sherwood Forest Products (16 solid hardwood options) and Wickham Hardwood Flooring (31 solid hardwood options).' },
     { question: 'Is Canadian-made hardwood better for Ontario homes?', answer: 'Canadian-made hardwood is milled for Canadian climate conditions, which typically means better dimensional stability through Ontario\u2019s dry winters and humid summers. Because it isn\u2019t shipped across an ocean and acclimatized in a distant factory, it\u2019s built from the start for the conditions it will actually live in.' },
-    { question: 'How much does Canadian-made flooring cost in the GTA?', answer: 'At BBS Flooring, Canadian-made engineered hardwood starts at $3.49 per square foot and runs to $6.99 (Northernest). Canadian-made solid hardwood starts at $5.10 per square foot from Northernest, with Sherwood Forest at $5.49\u2013$6.99. Wickham solid is call-for-pricing. Prices are for in-stock inventory at our Markham showroom.' },
+    { question: 'How much does Canadian-made flooring cost in the GTA?', answer: 'At BBS Flooring, Canadian-made engineered hardwood starts at $3.49 per square foot and runs to $6.99 (Northernest). Canadian-made solid hardwood starts at $5.35 per square foot from Northernest, with Sherwood Forest at $5.60\u2013$6.60. Wickham solid is call-for-pricing. Prices are for in-stock inventory at our Markham showroom.' },
     { question: 'Do you deliver Canadian-made flooring across the GTA?', answer: 'Yes. BBS Flooring delivers across the GTA \u2014 warehouse pickup is free, garage delivery is $140, and inside-home delivery is $200. We also offer free in-home measurements throughout Markham, Richmond Hill, Vaughan, Scarborough, Toronto, and Durham.' },
   ],
   hideBrandFilter: true,
@@ -810,9 +810,9 @@ export const canadianMadeFlooringData = {
 export const canadianMadeFlooringTorontoData = {
   route: 'CanadianMadeFlooringToronto',
   title: 'Canadian-Made Flooring Toronto | Domestic Hardwood Delivered',
-  description: 'Buy Canadian-made flooring in Toronto — engineered hardwood from $3.49/sqft and solid from $5.10/sqft. In stock in Markham, free measurements across Toronto. (647) 428-1111.',
+  description: 'Buy Canadian-made flooring in Toronto — engineered hardwood from $3.49/sqft and solid from $5.35/sqft. In stock in Markham, free measurements across Toronto. (647) 428-1111.',
   h1: 'Canadian-Made Flooring in Toronto',
-  subtitle: 'Domestic hardwood — engineered White Oak and Hickory from $3.49/sqft, solid Maple, Red Oak and White Oak from $5.10/sqft — built for Toronto homes. In stock now, with free in-home measurements across the city.',
+  subtitle: 'Domestic hardwood — engineered White Oak and Hickory from $3.49/sqft, solid Maple, Red Oak and White Oak from $5.35/sqft — built for Toronto homes. In stock now, with free in-home measurements across the city.',
   parentPage: null,
   schemaType: 'product',
   content: [
@@ -828,7 +828,7 @@ export const canadianMadeFlooringTorontoData = {
     {
       heading: 'Canadian-Made Engineered & Solid — from $3.49/sqft',
       body: `<p>Our Canadian-made engineered hardwood is from <a href="/northernest-flooring">Northernest</a> — <strong>63 options in Hickory and White Oak from $3.49/sqft to $6.99</strong>. Engineered construction installs over concrete and in condos and basements where solid hardwood can't go — a big deal for Toronto's condo and older-home mix.</p>
-<p>For classic ¾" solid hardwood milled in Canada, pricing starts at <strong>$5.10/sqft</strong> (Northernest Maple, Red Oak and White Oak), with Sherwood Forest Products from $5.49 and Wickham Hardwood Flooring on call-for-pricing — the buy-it-once floor for main-floor living areas.</p>`
+<p>For classic ¾" solid hardwood milled in Canada, pricing starts at <strong>$5.35/sqft</strong> (Northernest Maple, Red Oak and White Oak), with Sherwood Forest Products from $5.60 and Wickham Hardwood Flooring on call-for-pricing — the buy-it-once floor for main-floor living areas.</p>`
     },
     {
       heading: 'Delivery & Measurement Across Toronto',
@@ -836,11 +836,11 @@ export const canadianMadeFlooringTorontoData = {
     },
   ],
   faqItems: [
-    { question: 'Where can I buy Canadian-made flooring in Toronto?', answer: 'BBS Flooring stocks 131 Canadian-made options serving Toronto \u2014 hardwood from Northernest, Sherwood Forest Products and Wickham \u2014 from our Markham showroom at 6061 Highway 7, Unit B. Engineered starts at $3.49/sqft, solid at $5.10/sqft. We deliver across Toronto and offer free in-home measurements throughout North York, Scarborough, Etobicoke, and downtown. Call (647) 428-1111.' },
+    { question: 'Where can I buy Canadian-made flooring in Toronto?', answer: 'BBS Flooring stocks 131 Canadian-made options serving Toronto \u2014 hardwood from Northernest, Sherwood Forest Products and Wickham \u2014 from our Markham showroom at 6061 Highway 7, Unit B. Engineered starts at $3.49/sqft, solid at $5.35/sqft. We deliver across Toronto and offer free in-home measurements throughout North York, Scarborough, Etobicoke, and downtown. Call (647) 428-1111.' },
     { question: 'Is Canadian-made hardwood better for Toronto\u2019s climate?', answer: 'Yes \u2014 Canadian-made hardwood is milled and acclimatized for Canadian conditions, so it handles Toronto\u2019s dry heated winters and humid summers with better dimensional stability than imported product finished in a distant factory. It\u2019s built from the start for the climate it will live in.' },
     { question: 'Do you deliver Canadian-made flooring in Toronto?', answer: 'Yes. BBS Flooring delivers across Toronto \u2014 warehouse pickup is free, garage delivery is $140, and inside-home delivery is $200. We also offer free in-home measurements throughout Toronto and the GTA.' },
     { question: 'What Canadian-made flooring is good for a Toronto condo?', answer: 'For condos, Canadian-made engineered hardwood is the strongest choice \u2014 its dimensionally-stable core installs over concrete subfloors that solid hardwood can\u2019t handle. Northernest\u2019s engineered line (Hickory and White Oak) starts at $3.49/sqft. For fully below-grade or moisture-heavy spaces, waterproof vinyl is also worth considering.' },
-    { question: 'How much does Canadian-made flooring cost in Toronto?', answer: 'At BBS Flooring, Canadian-made engineered hardwood starts at $3.49 per square foot and runs to $6.99, and Canadian-made solid hardwood starts at $5.10 per square foot. Wickham solid is call-for-pricing. Prices are for in-stock inventory delivered across Toronto.' },
+    { question: 'How much does Canadian-made flooring cost in Toronto?', answer: 'At BBS Flooring, Canadian-made engineered hardwood starts at $3.49 per square foot and runs to $6.99, and Canadian-made solid hardwood starts at $5.35 per square foot. Wickham solid is call-for-pricing. Prices are for in-stock inventory delivered across Toronto.' },
   ],
   hideBrandFilter: true,
   productFilter: (p) => (p.is_canadian === true) || has(p.made_in, 'canada'),

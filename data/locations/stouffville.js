@@ -46,7 +46,7 @@ const data = {
   "faqs": [
     {
       "q": "How much does hardwood flooring cost in Stouffville?",
-      "a": "Engineered hardwood starts at $3.69/sqft and solid hardwood from $5.10 to $7.25/sqft, depending on species and width. Installation is priced separately — solid hardwood nail-or-glue installs run $2.25 to $3.25/sqft. We offer free in-home estimates throughout Whitchurch-Stouffville. Call (647) 428-1111 for a quote on your specific home."
+      "a": "Engineered hardwood starts at $3.69/sqft and solid hardwood from $5.35 to $7.59/sqft, depending on species and width. Installation is priced separately — solid hardwood nail-or-glue installs run $2.25 to $3.25/sqft. We offer free in-home estimates throughout Whitchurch-Stouffville. Call (647) 428-1111 for a quote on your specific home."
     },
     {
       "q": "What does staircase refinishing cost in Stouffville?",
@@ -123,8 +123,8 @@ const data = {
       {
         "heading": "What flooring installation costs in Stouffville",
         "paragraphs": [
-          "BBS Flooring's current in-stock pricing applies the same in Stouffville as it does at our Markham showroom: laminate starts at $1.49/sqft, vinyl plank from $1.89/sqft (clearance runs occasionally drop to $1.69/sqft), engineered hardwood from $3.69/sqft, and solid hardwood from $5.10 to $7.25/sqft depending on species and width. Installation is priced separately — floating-floor installs (vinyl plank, laminate) run $2.00/sqft, solid hardwood nail-or-glue installs run $2.25 to $3.25/sqft, and removal of old flooring is $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
-          "For a realistic example, a 1,500 sqft Stouffville main floor in vinyl plank runs about $2,835 in material at $1.89/sqft, plus roughly $3,000 for a $2.00/sqft floating install, before delivery. Solid hardwood on the same footprint runs closer to $7,650 in material at $5.10/sqft, plus $3,375 to $4,875 for a nail-or-glue install. Add $200 for inside-house delivery, or pick up free at our warehouse. Run your own numbers with the quote calculator, or call for a free in-home estimate before you commit to a product."
+          "BBS Flooring's current in-stock pricing applies the same in Stouffville as it does at our Markham showroom: laminate starts at $1.49/sqft, vinyl plank from $1.89/sqft (clearance runs occasionally drop to $1.69/sqft), engineered hardwood from $3.69/sqft, and solid hardwood from $5.35 to $7.59/sqft depending on species and width. Installation is priced separately — floating-floor installs (vinyl plank, laminate) run $2.00/sqft, solid hardwood nail-or-glue installs run $2.25 to $3.25/sqft, and removal of old flooring is $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
+          "For a realistic example, a 1,500 sqft Stouffville main floor in vinyl plank runs about $2,835 in material at $1.89/sqft, plus roughly $3,000 for a $2.00/sqft floating install, before delivery. Solid hardwood on the same footprint runs closer to $8,025 in material at $5.35/sqft, plus $3,375 to $4,875 for a nail-or-glue install. Add $200 for inside-house delivery, or pick up free at our warehouse. Run your own numbers with the quote calculator, or call for a free in-home estimate before you commit to a product."
         ],
         "link": { "href": "/quote-calculator", "label": "Try the quote calculator" }
       },

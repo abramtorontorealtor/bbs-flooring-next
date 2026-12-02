@@ -55,7 +55,7 @@ const data = {
     },
     {
       "q": "Do you sell hardwood floorboards in Newmarket?",
-      "a": "Yes — BBS Flooring supplies and installs both solid hardwood, from $5.10/sqft, and engineered hardwood, from $3.69/sqft, for Newmarket homes. Solid hardwood suits older homes on plywood subfloors, while engineered handles concrete basements and radiant-heat areas better. Bring your room dimensions to our Markham showroom or call (647) 428-1111 for a free in-home estimate."
+      "a": "Yes — BBS Flooring supplies and installs both solid hardwood, from $5.35/sqft, and engineered hardwood, from $3.69/sqft, for Newmarket homes. Solid hardwood suits older homes on plywood subfloors, while engineered handles concrete basements and radiant-heat areas better. Bring your room dimensions to our Markham showroom or call (647) 428-1111 for a free in-home estimate."
     },
     {
       "q": "What laminate floorboard options do you have for Newmarket homes?",
@@ -142,7 +142,7 @@ const data = {
       {
         "heading": "What flooring installation costs in Newmarket",
         "paragraphs": [
-          "Material prices at BBS Flooring start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank (clearance SKUs from $1.69/sqft), $3.69/sqft for engineered hardwood, and $5.10/sqft for solid hardwood. Installation is separate: floating floors like vinyl plank and laminate run about $2.00/sqft, while solid hardwood nail-down or glue-down installation runs $2.25-$3.25/sqft depending on the subfloor. If you're replacing old flooring, removal adds $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
+          "Material prices at BBS Flooring start from $1.49/sqft for laminate, $1.89/sqft for vinyl plank (clearance SKUs from $1.69/sqft), $3.69/sqft for engineered hardwood, and $5.35/sqft for solid hardwood. Installation is separate: floating floors like vinyl plank and laminate run about $2.00/sqft, while solid hardwood nail-down or glue-down installation runs $2.25-$3.25/sqft depending on the subfloor. If you're replacing old flooring, removal adds $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
           "For a 900-sqft Newmarket main floor in vinyl plank, that's roughly $1.89/sqft material plus $2.00/sqft floating installation — about $3.89/sqft, or roughly $3,500 for the room, before removal of whatever's underneath. Engineered hardwood on the same footprint starts higher on material. Use our quote calculator for a number based on your actual square footage and product choice."
         ],
         "link": { "href": "/quote-calculator", "label": "Try the quote calculator" }

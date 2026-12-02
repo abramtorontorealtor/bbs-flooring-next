@@ -62,7 +62,7 @@ const data = {
     },
     {
       "q": "How much does hardwood flooring cost in Woodbridge?",
-      "a": "At BBS Flooring, engineered hardwood starts from $3.69/sqft and solid hardwood from $5.10/sqft. A typical Woodbridge home (2,500-4,000 sqft) costs $9,000-$16,000 for materials. We offer free in-home estimates with no obligation. Call (647) 428-1111."
+      "a": "At BBS Flooring, engineered hardwood starts from $3.69/sqft and solid hardwood from $5.35/sqft. A typical Woodbridge home (2,500-4,000 sqft) costs $9,000-$16,000 for materials. We offer free in-home estimates with no obligation. Call (647) 428-1111."
     },
     {
       "q": "Do you install flooring in Woodbridge condos?",

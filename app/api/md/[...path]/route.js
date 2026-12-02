@@ -197,7 +197,7 @@ export async function GET(request, { params }) {
 - **Engineered Hardwood:** 572 options from $3.19/sqft (including 240 Vidar premium call-for-pricing)
 - **Vinyl/SPC:** 241 options from $1.79/sqft — 100% waterproof
 - **Laminate:** 99 options from $1.49/sqft
-- **Solid Hardwood:** 83 options from $5.10/sqft
+- **Solid Hardwood:** 75 options from $5.35/sqft
 - **Installation:** from $2.00/sqft labour (WSIB-insured, own crew)
 - **Free in-home measurement** anywhere in the GTA
 
