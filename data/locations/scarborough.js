@@ -1,9 +1,10 @@
 // /flooring-in/scarborough — city hub content. Edit here; aggregated by data/locationData.js.
 const data = {
   "city": "Scarborough",
-  "title": "Flooring Scarborough — Hardwood & Vinyl From $1.49/sqft + Installation | BBS Flooring",
+  "title": "Flooring Scarborough — Laminate, Vinyl & Hardwood Store + Installation From $1.49/sqft | BBS Flooring",
+  "h1": "Flooring Store Serving Scarborough: Laminate, Vinyl & Hardwood, Installed",
   "description": "Hardwood, vinyl & laminate flooring in Scarborough from $1.49/sqft — buy supply-only or installed by our own crews (floating from $2.00/sqft). 15-20 min from Markham. Free estimate: (647) 428-1111.",
-  "content": "BBS Flooring provides flooring installation across Scarborough, from Agincourt and Wexford to Malvern, Birch Cliff, and Scarborough Village. Our Markham showroom sits about 15-20 minutes north of most Scarborough neighbourhoods via Markham Road, McCowan Road, or Highway 401, and our installation crews cover the whole city. A lot of Scarborough's flooring work involves the area's 1960s-80s bungalows, back-splits, and two-storey homes — stair refinishing, carpet-to-hardwood conversions, and replacing original hardwood or parquet with engineered hardwood or waterproof vinyl plank. We also carry laminate flooring and clearance vinyl for homeowners working with a tighter budget. Whether you're after hardwood flooring for a Scarborough main floor or a full flooring store visit to compare samples, we handle the measuring, subfloor prep, and installation from start to finish.",
+  "content": "BBS Flooring is a flooring store and installer serving Scarborough from our showroom at 6061 Highway 7, Unit B, in Markham. We don't have a Scarborough location. Our Markham showroom sits about 15-20 minutes north of most Scarborough neighbourhoods via Markham Road, McCowan Road, or Highway 401, and our installation crews cover the whole city. You can buy laminate, waterproof vinyl plank, engineered hardwood and solid hardwood supply-only, with free warehouse pickup or delivery to your Scarborough address, or have it installed by our own crews. Much of our Scarborough work is in 1960s-80s bungalows, back-splits and two-storey homes: carpet-to-hardwood conversions, stair refinishing, and replacing original hardwood or parquet, from Agincourt and Wexford to Malvern, Birch Cliff and Scarborough Village.",
   "landmarks": [
     "Scarborough Town Centre",
     "Agincourt",
@@ -90,8 +91,16 @@ const data = {
   ],
   "faqs": [
     {
+      "q": "Where can I buy laminate flooring in Scarborough?",
+      "a": "BBS Flooring sells laminate to Scarborough homeowners from its showroom at 6061 Highway 7, Unit B, Markham, about 15-20 minutes north of Scarborough. We stock 140+ laminate floors from 8 brands, all 12 mm or thicker, from $1.49/sqft. Pick up free, get delivery to Scarborough for $140, or have our own crews install it for $2.00/sqft. Open Monday to Saturday, 10am to 5pm. Call (647) 428-1111."
+    },
+    {
+      "q": "Does BBS Flooring have a store in Scarborough?",
+      "a": "No. Our only showroom is at 6061 Highway 7, Unit B in Markham, near Highway 7 and Markham Road, about 15-20 minutes north of most of Scarborough. We deliver to Scarborough, install across Scarborough with our own crews, and do free in-home measurements there."
+    },
+    {
       "q": "How much does flooring installation cost in Scarborough?",
-      "a": "At BBS Flooring, materials start at $1.49/sqft for laminate, $1.89/sqft for vinyl plank, $3.69/sqft for engineered hardwood, and $5.10/sqft for solid hardwood. Installation is separate — floating installation runs $2.00/sqft, and hardwood nail-down or glue-down runs $2.25-$3.25/sqft. A typical Scarborough main floor lands somewhere between $2,000 and $6,000 depending on size and product. We offer free in-home estimates across Scarborough. Call (647) 428-1111."
+      "a": "At BBS Flooring, materials start at $1.49/sqft for laminate, $1.89/sqft for vinyl plank, $3.69/sqft for engineered hardwood, and $5.35/sqft for solid hardwood. Installation is separate — floating installation runs $2.00/sqft, and hardwood nail-down or glue-down runs $2.25-$3.25/sqft. A typical Scarborough main floor lands somewhere between $2,000 and $6,000 depending on size and product. We offer free in-home estimates across Scarborough. Call (647) 428-1111."
     },
     {
       "q": "Is there a hardwood flooring sale at BBS Flooring right now?",
@@ -139,16 +148,31 @@ const data = {
     "intro": "Scarborough's mix of 1960s-80s bungalows, back-splits, and newer condos near Scarborough Town Centre means flooring installation looks different block to block. Here's what a professional installation involves and costs, how stair refinishing works, which products fit which home, and why homeowners across Scarborough drive north to our Markham showroom instead of a big-box store.",
     "sections": [
       {
+        "heading": "Where to Buy Laminate Flooring in Scarborough",
+        "paragraphs": [
+          "BBS Flooring stocks more than 140 laminate floors from 8 brands at its Markham showroom, 15-20 minutes north of Scarborough. Every one is 12 mm or thicker, rated AC3 to AC5 for wear, and priced from $1.49 to $3.39/sqft. Most are waterproof laminate lines suited to kitchens and entryways.",
+          "Buy it supply-only and pick up free from our warehouse, or have it delivered to your Scarborough address for $140 to the garage or $200 inside the house. If you'd rather not install it yourself, our own crews install floating laminate for $2.00/sqft and back the work with a 2-year workmanship warranty.",
+          "Laminate suits bedrooms, living rooms, hallways and rental units. For a Scarborough basement on concrete we'll steer you to waterproof vinyl plank instead."
+        ],
+        "bullets": [
+          "Brands: Triforest, NAF, Simba, Evergreen, Tosca, Falcon, Northernest, Woden",
+          "Thickness: 12 mm to 14 mm",
+          "Wear rating: AC3, AC4 and AC5",
+          "Showroom: 6061 Highway 7, Unit B, Markham. Monday to Saturday, 10am to 5pm"
+        ],
+        "link": { "href": "/laminate", "label": "See all laminate flooring" }
+      },
+      {
         "heading": "What Flooring Installation Costs in Scarborough",
         "paragraphs": [
-          "At BBS Flooring, laminate starts from $1.49/sqft, vinyl plank from $1.89/sqft (clearance SKUs are sometimes available from $1.69/sqft, marked on clearance), engineered hardwood from $3.69/sqft (sale SKUs from $3.00/sqft), and solid hardwood from $5.10 to $7.25/sqft. Installation is priced separately: floating installation for vinyl or laminate runs $2.00/sqft, solid hardwood nail-down or glue-down installation runs $2.25-$3.25/sqft, and removal of old flooring is $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
+          "At BBS Flooring, laminate starts from $1.49/sqft, vinyl plank from $1.89/sqft (clearance SKUs are sometimes available from $1.69/sqft, marked on clearance), engineered hardwood from $3.69/sqft (sale SKUs from $3.00/sqft), and solid hardwood from $5.35 to $7.59/sqft. Installation is priced separately: floating installation for vinyl or laminate runs $2.00/sqft, solid hardwood nail-down or glue-down installation runs $2.25-$3.25/sqft, and removal of old flooring is $1.00/sqft for carpet or $1.50/sqft for vinyl, laminate, or hardwood.",
           "For a realistic example, a 900 sqft main floor in a typical Scarborough bungalow or back-split installed with vinyl plank at $1.89/sqft in materials plus $2.00/sqft floating installation comes to roughly $3,500 before removal or subfloor repair. Costs shift with subfloor condition, stairs, and transitions, which is why we recommend a free in-home estimate or our online quote calculator for a number specific to your home."
         ],
         "bullets": [
           "Laminate from $1.49/sqft",
           "Vinyl plank from $1.89/sqft (clearance from $1.69/sqft)",
           "Engineered hardwood from $3.69/sqft (sale SKUs from $3.00/sqft)",
-          "Solid hardwood from $5.10-$7.25/sqft",
+          "Solid hardwood from $5.35-$7.59/sqft",
           "Floating installation $2.00/sqft; hardwood nail/glue installation $2.25-$3.25/sqft"
         ],
         "link": { "href": "/quote-calculator", "label": "Get an instant estimate" }

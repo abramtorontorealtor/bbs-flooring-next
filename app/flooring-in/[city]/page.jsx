@@ -86,13 +86,12 @@ export default async function LocationPage({ params }) {
               'https://www.instagram.com/bbsflooring',
               'https://g.co/kgs/N1qmHvP',
             ],
-            ...(data.isFlagship ? {
-              priceRange: '$$',
-              hasMap: GOOGLE_MAPS_URL,
-              openingHoursSpecification: [
-                { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '10:00', closes: '17:00' },
-              ],
-            } : {}),
+            ...(data.isFlagship ? { priceRange: '$$' } : {}),
+            // Hours + map are true for the one Markham showroom on every hub (Dec 2026: engines cite pages that state them).
+            hasMap: GOOGLE_MAPS_URL,
+            openingHoursSpecification: [
+              { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '10:00', closes: '17:00' },
+            ],
             address: {
               '@type': 'PostalAddress',
               streetAddress: '6061 Highway 7, Unit B',
@@ -122,9 +121,9 @@ export default async function LocationPage({ params }) {
             <span className="text-sm font-medium">Serving {data.city}</span>
           </div>
           <h1 className="text-5xl font-bold text-slate-800 mb-6">
-            {data.isFlagship
+            {data.h1 || (data.isFlagship
               ? `Flooring Store in ${data.city} — Hardwood, Vinyl & Laminate`
-              : `Hardwood & Vinyl Flooring Installation in ${data.city}`}
+              : `Hardwood & Vinyl Flooring Installation in ${data.city}`)}
           </h1>
           <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
             {data.content}

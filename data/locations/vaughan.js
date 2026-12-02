@@ -1,9 +1,10 @@
 // /flooring-in/vaughan — city hub content. Edit here; aggregated by data/locationData.js.
 const data = {
   "city": "Vaughan",
-  "title": "Flooring Vaughan — Hardwood & Vinyl From $1.49/sqft + Installation | BBS Flooring",
+  "title": "Flooring Vaughan — Hardwood, Vinyl & Laminate Store + Installation From $1.49/sqft | BBS Flooring",
+  "h1": "Flooring Store Serving Vaughan & Woodbridge: Hardwood, Vinyl & Laminate, Installed",
   "description": "Hardwood, engineered & waterproof vinyl flooring in Vaughan from $1.49/sqft — supply-only or installed by our own crews (floating from $2.00/sqft). (647) 428-1111.",
-  "content": "BBS Flooring serves Vaughan homeowners across Kleinburg, Maple, Woodbridge, Concord, and Thornhill with hardwood flooring, engineered hardwood, and vinyl plank installation. Our Markham showroom sits roughly 25 to 35 minutes east along Highway 7 or the 407, and our install crews cover every part of Vaughan. Whether you're refinishing original oak in a Concord family home, choosing waterproof vinyl for a walkout basement in Woodbridge, or fitting a condo near Vaughan Metropolitan Centre with acoustic underlay, we carry the products and the experience to do it right. We're a family-owned flooring store, not a big box — buying direct from manufacturers across 15 brands, running our own installation crews, and backing every job with a 2-year workmanship warranty.",
+  "content": "BBS Flooring is a family-owned flooring store and installer serving Vaughan, Woodbridge, Maple, Kleinburg, Concord and Thornhill from our showroom at 6061 Highway 7, Unit B, in Markham. We don't have a Vaughan location. Our Markham showroom sits roughly 25 to 35 minutes east along Highway 7 or the 407, and our install crews cover every part of Vaughan. Whether you're refinishing original oak in a Concord family home, choosing waterproof vinyl for a walkout basement in Woodbridge, or fitting a condo near Vaughan Metropolitan Centre with acoustic underlay, we carry the products and the experience to do it right. We're a family-owned flooring store, not a big box — buying direct from manufacturers across 15 brands, running our own installation crews, and backing every job with a 2-year workmanship warranty.",
   "landmarks": [
     "Vaughan Mills",
     "Canada's Wonderland area",
@@ -45,12 +46,16 @@ const data = {
   ],
   "faqs": [
     {
-      "q": "How much does hardwood flooring cost in Vaughan?",
-      "a": "Engineered hardwood starts from $3.69/sqft regular (sale SKUs from $3.00), and solid hardwood runs $5.10-$7.25/sqft. Installation adds $2.25-$3.25/sqft for nail-down or glue-down solid hardwood. A typical Vaughan family room around 400 sqft runs roughly $2,400-$4,200 for engineered hardwood plus installation. Call (647) 428-1111 or use our quote calculator for an exact number."
+      "q": "Which flooring store serves Vaughan and Woodbridge?",
+      "a": "BBS Flooring serves Vaughan and Woodbridge from its showroom at 6061 Highway 7, Unit B, Markham, roughly 25 to 35 minutes east via Highway 7 or the 407. We're family-owned (since 2012), keep over 900 floors in stock across hardwood, vinyl and laminate, and install with our own crews under a 2-year workmanship warranty. Open Monday to Saturday, 10am to 5pm. Call (647) 428-1111 or book a free in-home estimate in Vaughan."
     },
     {
-      "q": "Where can I find a flooring store that serves Vaughan?",
-      "a": "BBS Flooring is a Markham-based flooring store serving Vaughan, roughly 25 to 35 minutes east via Highway 7 or the 407. We're family-owned, buy direct from 15 manufacturer brands, and run our own installation crews rather than subcontracting. Visit the showroom for samples or call (647) 428-1111 for a free in-home estimate."
+      "q": "Does BBS Flooring have a showroom in Vaughan?",
+      "a": "No. Our only showroom is in Markham at 6061 Highway 7, Unit B. We deliver to Vaughan, install across Vaughan with our own crews, and bring pricing to you with a free in-home estimate."
+    },
+    {
+      "q": "How much does hardwood flooring cost in Vaughan?",
+      "a": "Engineered hardwood starts from $3.69/sqft regular (sale SKUs from $3.00), and solid hardwood runs $5.35-$7.59/sqft. Installation adds $2.25-$3.25/sqft for nail-down or glue-down solid hardwood. A typical Vaughan family room around 400 sqft runs roughly $2,400-$4,200 for engineered hardwood plus installation. Call (647) 428-1111 or use our quote calculator for an exact number."
     },
     {
       "q": "What's the best vinyl flooring for a Vaughan basement?",
@@ -133,7 +138,7 @@ const data = {
       {
         "heading": "What Flooring Installation Costs in Vaughan",
         "paragraphs": [
-          "Laminate starts from $1.49/sqft, vinyl plank from $1.89/sqft (clearance from $1.69), engineered hardwood from $3.69/sqft regular (sale SKUs from $3.00), and solid hardwood from $5.10-$7.25/sqft. Installation is quoted separately: floating vinyl or laminate runs $2.00/sqft, solid hardwood nail-down or glue-down $2.25-$3.25/sqft, carpet removal $1.00/sqft, hardwood or vinyl removal $1.50/sqft. Delivery is free for warehouse pickup, $140 for a garage drop, or $200 inside the house.",
+          "Laminate starts from $1.49/sqft, vinyl plank from $1.89/sqft (clearance from $1.69), engineered hardwood from $3.69/sqft regular (sale SKUs from $3.00), and solid hardwood from $5.35-$7.59/sqft. Installation is quoted separately: floating vinyl or laminate runs $2.00/sqft, solid hardwood nail-down or glue-down $2.25-$3.25/sqft, carpet removal $1.00/sqft, hardwood or vinyl removal $1.50/sqft. Delivery is free for warehouse pickup, $140 for a garage drop, or $200 inside the house.",
           "For a typical Vaughan main floor around 1,000 sqft, engineered hardwood materials alone land between roughly $3,700 and $4,600, plus installation. A 600 sqft basement in vinyl plank runs closer to $1,100-$1,600 in materials. These are starting-price ranges, not fixed quotes — subfloor condition, product choice, and stairs change the final number. Use our quote calculator for a number based on your actual square footage."
         ],
         "link": { "href": "/quote-calculator", "label": "quote calculator" }
