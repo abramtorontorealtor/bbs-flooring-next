@@ -3,20 +3,17 @@ import { MapPin } from 'lucide-react';
 import { getInstallCityPages } from '@/data/cityProductData';
 
 /**
- * InstallCityLinks — internal-link mesh from the /installation hub and the
- * /flooring-installation-cost page down to the 10 dedicated city install pages.
+ * InstallCityLinks — "Flooring Installation by City" block on the /installation
+ * hub and the /flooring-installation-cost page.
  *
- * SEO purpose (Jul 2026 authority-concentration fix): the city install pages
- * (/flooring-installation-{city}) already link UP to the hub, cost guide, and
- * sibling cities, but the hub + cost page linked back to NONE of them — leaving
- * them effectively orphaned and stuck on page 2-4. This block flows authority
- * from the two strongest install pages down to the city cluster, with exact
- * city-name anchors ("Flooring Installation in {City}") to disambiguate which
- * page owns each "flooring installation {city}" query.
+ * Dec 3 2026: links go to the /flooring-in/<city> hubs. The dedicated
+ * /flooring-installation-<city> pages have been noindexed since Aug 2026
+ * (Phase D), so links into them fed pages that cannot rank. The hub is the
+ * page that should own "flooring installation <city>".
  */
 export default function InstallCityLinks({
   title = 'Flooring Installation by City',
-  subtitle = 'Local installation crews across Markham, Toronto, York Region & Durham. Find the dedicated page for your city:',
+  subtitle = 'Local installation crews across Markham, Toronto, York Region & Durham. Find your city:',
   excludeSlug = null,
 }) {
   const cities = getInstallCityPages().filter((c) => c.slug !== excludeSlug);
@@ -29,10 +26,10 @@ export default function InstallCityLinks({
         <p className="text-slate-500 text-center mb-8 max-w-2xl mx-auto">{subtitle}</p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {cities.map(({ slug, city }) => (
+          {cities.map(({ slug, city, citySlug }) => (
             <Link
               key={slug}
-              href={`/${slug}`}
+              href={`/flooring-in/${citySlug}`}
               className="group flex items-center gap-2 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl px-4 py-3 transition-all"
               title={`Flooring Installation in ${city}`}
             >

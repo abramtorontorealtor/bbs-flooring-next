@@ -200,7 +200,7 @@ export const flooringShowroomMarkhamData = {
     },
     {
       heading: 'Flooring by Type at Our Markham Store',
-      body: `<p>Looking for something specific? Our Markham flooring store stocks every major category in depth: <a href="/vinyl-flooring-markham">vinyl flooring in Markham</a>, <a href="/hardwood-flooring-markham">hardwood flooring in Markham</a>, and <a href="/laminate-flooring-markham">laminate flooring in Markham</a>. Prefer to browse first? See our full <a href="/flooring-in/markham">Markham flooring guide</a> with neighbourhood recommendations and transparent pricing.</p>`
+      body: `<p>Looking for something specific? Our Markham flooring store stocks every major category in depth: <a href="/vinyl">vinyl flooring</a>, <a href="/engineered-hardwood">engineered hardwood</a>, <a href="/solid-hardwood">solid hardwood</a>, and <a href="/laminate">laminate flooring</a>. Prefer to browse first? See our full <a href="/flooring-in/markham">Markham flooring guide</a> with neighbourhood recommendations and transparent pricing.</p>`
     },
     {
       heading: 'Serving the Entire GTA',

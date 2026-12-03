@@ -47,8 +47,8 @@ const DATA = {
   spokeLinks: [
     { href: '/stair-recapping', label: 'Stair Recapping & Cladding', description: 'New hardwood treads over your existing staircase — no demolition' },
     { route: 'StairRefinishing', label: 'Staircase Refinishing & Staining', description: 'Restore existing hardwood stairs with sanding, staining & finishing' },
-    { href: '/hardwood-flooring-scarborough', label: 'Hardwood Flooring Scarborough', description: 'Match your new stairs to real hardwood floors throughout the home' },
-    { href: '/engineered-hardwood-flooring-scarborough', label: 'Engineered Hardwood Scarborough', description: 'Stable real-wood floors for basements and older subfloors' },
+    { href: '/flooring-in/scarborough', label: 'Hardwood Flooring Scarborough', description: 'Match your new stairs to real hardwood floors throughout the home' },
+    { href: '/engineered-hardwood', label: 'Engineered Hardwood Flooring', description: 'Stable real-wood floors for basements and older subfloors' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Scarborough' },
   ],
 };

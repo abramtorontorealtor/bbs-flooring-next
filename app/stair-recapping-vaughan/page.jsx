@@ -47,8 +47,8 @@ const DATA = {
   spokeLinks: [
     { href: '/carpet-to-hardwood-stairs-vaughan', label: 'Carpet to Hardwood Stairs Vaughan', description: 'Rip out the carpet and recap with beautiful hardwood treads' },
     { href: '/stair-recapping', label: 'Stair Recapping & Cladding', description: 'How recapping works — process, pricing and material options' },
-    { href: '/hardwood-flooring-vaughan', label: 'Hardwood Flooring Vaughan', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
-    { href: '/engineered-hardwood-flooring-vaughan', label: 'Engineered Hardwood Vaughan', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
+    { href: '/flooring-in/vaughan', label: 'Hardwood Flooring Vaughan', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
+    { href: '/engineered-hardwood', label: 'Engineered Hardwood Flooring', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Vaughan' },
   ],
 };

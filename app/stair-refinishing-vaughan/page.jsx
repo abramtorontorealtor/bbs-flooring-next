@@ -47,7 +47,7 @@ const DATA = {
   spokeLinks: [
     { href: '/stair-recapping-vaughan', label: 'Stair Recapping Vaughan', description: 'New hardwood treads over the structure when treads can\'t be saved' },
     { href: '/carpet-to-hardwood-stairs-vaughan', label: 'Carpet to Hardwood Stairs Vaughan', description: 'Rip out the carpet and reveal or install hardwood treads' },
-    { href: '/hardwood-flooring-vaughan', label: 'Hardwood Flooring Vaughan', description: 'Match your refinished stairs to freshly refinished hardwood floors' },
+    { href: '/flooring-in/vaughan', label: 'Hardwood Flooring Vaughan', description: 'Match your refinished stairs to freshly refinished hardwood floors' },
     { route: 'HardwoodRefinishing', label: 'Hardwood Floor Refinishing', description: 'Sand & restain your main-floor hardwood to match the stairs' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Vaughan' },
   ],

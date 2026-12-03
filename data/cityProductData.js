@@ -4086,6 +4086,15 @@ export function getAllCityProductSlugs() {
   return Object.keys(cityProductPages);
 }
 
+// ── Helper: slugs Google may index (sitemap only) ────────────────────────────
+// Every entry flagged noindex: true (Phase D, Aug 2026) stays a live page for
+// visitors but is left out of the sitemap. Dec 3 2026.
+export function getIndexableCityProductSlugs() {
+  return Object.entries(cityProductPages)
+    .filter(([, p]) => !p.noindex)
+    .map(([slug]) => slug);
+}
+
 // ── Helper: look up page data by slug ────────────────────────────────────────
 export function getCityProductPage(slug) {
   return cityProductPages[slug] || null;
@@ -4093,10 +4102,11 @@ export function getCityProductPage(slug) {
 
 // ── Helper: install-only city pages (slug + city), for internal-link mesh ─────
 // Powers the "Flooring Installation by City" link block on /installation and
-// /flooring-installation-cost so authority flows from the hub + cost page down
-// to the dedicated city install pages (they already link back up).
+// /flooring-installation-cost. citySlug is the /flooring-in/<citySlug> hub the
+// block links to: the city install pages are noindexed (Phase D), so the hub is
+// the page that should rank for "flooring installation <city>".
 export function getInstallCityPages() {
   return Object.entries(cityProductPages)
     .filter(([, p]) => p.isInstallationPage)
-    .map(([slug, p]) => ({ slug, city: p.city }));
+    .map(([slug, p]) => ({ slug, city: p.city, citySlug: slug.replace(/^flooring-installation-/, '') }));
 }

@@ -573,21 +573,21 @@ export default function HomePage() {
               <svg className="w-5 h-5 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div className="px-5 pb-6 pt-2">
-          {/* Professional Installation by City — dedicated install-page links (install-intent anchors) */}
+          {/* Professional Installation by City — install-intent anchors to the /flooring-in/<city> hubs (the city install pages are noindexed) */}
           <div className="mb-10">
             <h3 className="text-xl font-bold text-slate-800 mb-4">Professional Flooring Installation by City</h3>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {[
-                { label: 'Flooring Installation Markham', href: '/flooring-installation-markham' },
-                { label: 'Flooring Installation Toronto', href: '/flooring-installation-toronto' },
-                { label: 'Flooring Installation Scarborough', href: '/flooring-installation-scarborough' },
-                { label: 'Flooring Installation Richmond Hill', href: '/flooring-installation-richmond-hill' },
-                { label: 'Flooring Installation Vaughan', href: '/flooring-installation-vaughan' },
-                { label: 'Flooring Installation Pickering', href: '/flooring-installation-pickering' },
-                { label: 'Flooring Installation Ajax', href: '/flooring-installation-ajax' },
-                { label: 'Flooring Installation Whitby', href: '/flooring-installation-whitby' },
-                { label: 'Flooring Installation Newmarket', href: '/flooring-installation-newmarket' },
-                { label: 'Flooring Installation Oshawa', href: '/flooring-installation-oshawa' },
+                { label: 'Flooring Installation Markham', href: '/flooring-in/markham' },
+                { label: 'Flooring Installation Toronto', href: '/flooring-in/toronto' },
+                { label: 'Flooring Installation Scarborough', href: '/flooring-in/scarborough' },
+                { label: 'Flooring Installation Richmond Hill', href: '/flooring-in/richmond-hill' },
+                { label: 'Flooring Installation Vaughan', href: '/flooring-in/vaughan' },
+                { label: 'Flooring Installation Pickering', href: '/flooring-in/pickering' },
+                { label: 'Flooring Installation Ajax', href: '/flooring-in/ajax' },
+                { label: 'Flooring Installation Whitby', href: '/flooring-in/whitby' },
+                { label: 'Flooring Installation Newmarket', href: '/flooring-in/newmarket' },
+                { label: 'Flooring Installation Oshawa', href: '/flooring-in/oshawa' },
               ].map(link => (
                 <Link key={link.href} href={link.href} className="text-slate-700 hover:text-amber-600 transition-colors font-medium">
                   {link.label} →
@@ -596,25 +596,25 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Popular Flooring by City */}
+          {/* Popular Flooring by City — product anchors to the /flooring-in/<city> hubs (the product×city pages are noindexed) */}
           <div className="mb-10">
             <h3 className="text-xl font-bold text-slate-800 mb-4">Popular Flooring by City</h3>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {[
-                { label: 'Vinyl Flooring Markham', href: '/vinyl-flooring-markham' },
-                { label: 'Hardwood Flooring Toronto', href: '/hardwood-flooring-toronto' },
-                { label: 'Engineered Hardwood Markham', href: '/engineered-hardwood-flooring-markham' },
-                { label: 'Laminate Flooring Scarborough', href: '/laminate-flooring-scarborough' },
-                { label: 'Vinyl Flooring Richmond Hill', href: '/vinyl-flooring-richmond-hill' },
-                { label: 'Hardwood Flooring Vaughan', href: '/hardwood-flooring-vaughan' },
-                { label: 'Vinyl Flooring Toronto', href: '/vinyl-flooring-toronto' },
-                { label: 'Laminate Flooring Markham', href: '/laminate-flooring-markham' },
-                { label: 'Engineered Hardwood Toronto', href: '/engineered-hardwood-flooring-toronto' },
-                { label: 'Hardwood Flooring Pickering', href: '/hardwood-flooring-pickering' },
-                { label: 'Vinyl Flooring Scarborough', href: '/vinyl-flooring-scarborough' },
-                { label: 'Laminate Flooring Vaughan', href: '/laminate-flooring-vaughan' },
+                { label: 'Vinyl Flooring Markham', href: '/flooring-in/markham' },
+                { label: 'Hardwood Flooring Toronto', href: '/flooring-in/toronto' },
+                { label: 'Engineered Hardwood Markham', href: '/flooring-in/markham' },
+                { label: 'Laminate Flooring Scarborough', href: '/flooring-in/scarborough' },
+                { label: 'Vinyl Flooring Richmond Hill', href: '/flooring-in/richmond-hill' },
+                { label: 'Hardwood Flooring Vaughan', href: '/flooring-in/vaughan' },
+                { label: 'Vinyl Flooring Toronto', href: '/flooring-in/toronto' },
+                { label: 'Laminate Flooring Markham', href: '/flooring-in/markham' },
+                { label: 'Engineered Hardwood Toronto', href: '/flooring-in/toronto' },
+                { label: 'Hardwood Flooring Pickering', href: '/flooring-in/pickering' },
+                { label: 'Vinyl Flooring Scarborough', href: '/flooring-in/scarborough' },
+                { label: 'Laminate Flooring Vaughan', href: '/flooring-in/vaughan' },
               ].map(link => (
-                <Link key={link.href} href={link.href} className="text-amber-700 underline underline-offset-2 decoration-amber-300 hover:text-amber-900 hover:decoration-amber-500 transition-colors">
+                <Link key={link.label} href={link.href} className="text-amber-700 underline underline-offset-2 decoration-amber-300 hover:text-amber-900 hover:decoration-amber-500 transition-colors">
                   {link.label}
                 </Link>
               ))}

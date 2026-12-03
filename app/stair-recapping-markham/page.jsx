@@ -47,7 +47,7 @@ const DATA = {
   spokeLinks: [
     { href: '/carpet-to-hardwood-stairs', label: 'Carpet to Hardwood Stairs', description: 'Rip out the carpet and recap with beautiful hardwood treads' },
     { href: '/stair-refinishing-markham', label: 'Stair Refinishing in Markham', description: 'Sand & restain existing hardwood stairs to like-new' },
-    { href: '/hardwood-flooring-markham', label: 'Hardwood Flooring Markham', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
+    { href: '/flooring-in/markham', label: 'Hardwood Flooring Markham', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
     { href: '/engineered-hardwood', label: 'Engineered Hardwood', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Markham' },
   ],

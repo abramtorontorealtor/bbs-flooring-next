@@ -1,35 +1,17 @@
 import Link from 'next/link';
 
-const CITY_LINKS = {
-  'engineered-hardwood': [
-    { city: 'Markham', href: '/engineered-hardwood-flooring-markham' },
-    { city: 'Toronto', href: '/engineered-hardwood-flooring-toronto' },
-    { city: 'Scarborough', href: '/engineered-hardwood-flooring-scarborough' },
-    { city: 'Richmond Hill', href: '/engineered-hardwood-flooring-richmond-hill' },
-    { city: 'Vaughan', href: '/engineered-hardwood-flooring-vaughan' },
-  ],
-  vinyl: [
-    { city: 'Markham', href: '/vinyl-flooring-markham' },
-    { city: 'Toronto', href: '/vinyl-flooring-toronto' },
-    { city: 'Scarborough', href: '/vinyl-flooring-scarborough' },
-    { city: 'Richmond Hill', href: '/vinyl-flooring-richmond-hill' },
-    { city: 'Vaughan', href: '/vinyl-flooring-vaughan' },
-  ],
-  laminate: [
-    { city: 'Markham', href: '/laminate-flooring-markham' },
-    { city: 'Toronto', href: '/laminate-flooring-toronto' },
-    { city: 'Scarborough', href: '/laminate-flooring-scarborough' },
-    { city: 'Richmond Hill', href: '/laminate-flooring-richmond-hill' },
-    { city: 'Vaughan', href: '/laminate-flooring-vaughan' },
-  ],
-  'solid-hardwood': [
-    { city: 'Markham', href: '/hardwood-flooring-markham' },
-    { city: 'Toronto', href: '/hardwood-flooring-toronto' },
-    { city: 'Scarborough', href: '/hardwood-flooring-scarborough' },
-    { city: 'Richmond Hill', href: '/hardwood-flooring-richmond-hill' },
-    { city: 'Vaughan', href: '/hardwood-flooring-vaughan' },
-  ],
-};
+// Dec 3 2026: the "<Product> by City" chips go to the /flooring-in/<city> hubs.
+// They used to point at the /<product>-flooring-<city> pages, which have been
+// noindexed since Aug 2026 (Phase D) and cannot rank.
+const FEATURED_CITIES = [
+  { city: 'Markham', href: '/flooring-in/markham' },
+  { city: 'Toronto', href: '/flooring-in/toronto' },
+  { city: 'Scarborough', href: '/flooring-in/scarborough' },
+  { city: 'Richmond Hill', href: '/flooring-in/richmond-hill' },
+  { city: 'Vaughan', href: '/flooring-in/vaughan' },
+];
+
+const CATEGORIES_WITH_CITY_CHIPS = new Set(['engineered-hardwood', 'vinyl', 'laminate', 'solid-hardwood']);
 
 const GENERAL_CITY_LINKS = [
   { city: 'Markham', href: '/flooring-in/markham' },
@@ -49,11 +31,11 @@ const GENERAL_CITY_LINKS = [
 ];
 
 /**
- * Server component that renders city×product cross-links on category pages.
+ * Server component that renders city cross-links on category pages.
  * @param {{ category: string, productLabel: string }} props
  */
 export default function CityLinks({ category, productLabel }) {
-  const cityProductLinks = CITY_LINKS[category] || [];
+  const cityProductLinks = CATEGORIES_WITH_CITY_CHIPS.has(category) ? FEATURED_CITIES : [];
 
   return (
     <div className="mt-8">

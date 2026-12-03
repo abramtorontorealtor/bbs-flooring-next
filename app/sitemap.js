@@ -1,6 +1,6 @@
 import { getSupabaseServerClient } from '@/lib/supabase';
 import { locationData } from '@/data/locationData';
-import { getAllCityProductSlugs } from '@/data/cityProductData';
+import { getIndexableCityProductSlugs } from '@/data/cityProductData';
 import { stairsImages, flooringImages, commercialImages } from '@/data/galleryImages';
 import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
 
@@ -170,7 +170,8 @@ export default async function sitemap() {
   }
 
   // ── City × Product type pages (SEO landing pages) ──
-  for (const slug of getAllCityProductSlugs()) {
+  // Only the ones without noindex: a sitemap lists pages we want indexed.
+  for (const slug of getIndexableCityProductSlugs()) {
     entries.push({
       url: `${SITE_URL}/${slug}`,
       lastModified: now,

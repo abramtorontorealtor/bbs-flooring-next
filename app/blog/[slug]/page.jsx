@@ -28,21 +28,11 @@ const NEIGHBOURHOOD_TO_CITY = {
   'Bridle Path': 'toronto',
 };
 
-// Live city×product pages (data/cityProductData.js). Only link if the cell exists.
-const LIVE_CITY_PRODUCT = new Set([
-  'engineered-hardwood', // category, always live
-  'flooring-installation-ajax', 'flooring-installation-markham', 'flooring-installation-newmarket',
-  'flooring-installation-oshawa', 'flooring-installation-pickering', 'flooring-installation-richmond-hill',
-  'flooring-installation-scarborough', 'flooring-installation-vaughan',
-  'hardwood-flooring-ajax', 'hardwood-flooring-markham', 'hardwood-flooring-oshawa',
-  'hardwood-flooring-richmond-hill', 'hardwood-flooring-scarborough', 'hardwood-flooring-toronto',
-  'hardwood-flooring-vaughan',
-  'laminate-flooring-markham', 'laminate-flooring-newmarket', 'laminate-flooring-richmond-hill',
-  'laminate-flooring-scarborough',
-  'vinyl-flooring-ajax', 'vinyl-flooring-markham', 'vinyl-flooring-pickering',
-  'vinyl-flooring-richmond-hill', 'vinyl-flooring-scarborough', 'vinyl-flooring-toronto',
-  'vinyl-flooring-vaughan',
-]);
+// City×product pages (data/cityProductData.js) have all been noindexed since
+// Aug 2026 (Phase D), so posts no longer link to them: the city hub and the
+// category page carry the links instead. Add a slug here only if its page is
+// indexable again.
+const LIVE_CITY_PRODUCT = new Set([]);
 
 const PRODUCT_CATEGORY_PAGE = {
   vinyl: '/vinyl',

@@ -47,8 +47,8 @@ const DATA = {
   spokeLinks: [
     { href: '/stair-recapping', label: 'Stair Recapping & Cladding', description: 'New hardwood treads over your existing staircase — no demolition' },
     { route: 'StairRefinishing', label: 'Staircase Refinishing & Staining', description: 'Restore existing hardwood stairs with sanding, staining & finishing' },
-    { href: '/hardwood-flooring-richmond-hill', label: 'Hardwood Flooring Richmond Hill', description: 'Match your new stairs to real hardwood floors throughout the home' },
-    { href: '/engineered-hardwood-flooring-richmond-hill', label: 'Engineered Hardwood Richmond Hill', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
+    { href: '/flooring-in/richmond-hill', label: 'Hardwood Flooring Richmond Hill', description: 'Match your new stairs to real hardwood floors throughout the home' },
+    { href: '/engineered-hardwood', label: 'Engineered Hardwood Flooring', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Richmond Hill' },
   ],
 };

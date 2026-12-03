@@ -47,8 +47,8 @@ const DATA = {
   spokeLinks: [
     { href: '/carpet-to-hardwood-stairs-richmond-hill', label: 'Carpet to Hardwood Stairs Richmond Hill', description: 'Rip out the carpet and recap with beautiful hardwood treads' },
     { href: '/stair-recapping', label: 'Stair Recapping & Cladding', description: 'How recapping works — process, pricing and material options' },
-    { href: '/hardwood-flooring-richmond-hill', label: 'Hardwood Flooring Richmond Hill', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
-    { href: '/engineered-hardwood-flooring-richmond-hill', label: 'Engineered Hardwood Richmond Hill', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
+    { href: '/flooring-in/richmond-hill', label: 'Hardwood Flooring Richmond Hill', description: 'Match your recapped stairs to real hardwood floors throughout the home' },
+    { href: '/engineered-hardwood', label: 'Engineered Hardwood Flooring', description: 'Stable real-wood floors for concrete and radiant-heat homes' },
     { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Richmond Hill' },
   ],
 };

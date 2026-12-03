@@ -52,7 +52,7 @@ const SPOKE_LINKS = [
   { href: '/stair-recapping-markham', label: 'Stair Recapping Markham', description: 'New hardwood treads over your existing staircase — no demolition' },
   { href: '/stair-refinishing-markham', label: 'Stair Refinishing Markham', description: 'Sand & restain existing hardwood stairs to like-new' },
   { href: '/carpet-to-hardwood-stairs', label: 'Carpet to Hardwood Stairs', description: 'Rip out the carpet and build beautiful hardwood stairs' },
-  { href: '/hardwood-flooring-markham', label: 'Hardwood Flooring Markham', description: 'Match your renovated stairs to real hardwood floors throughout the home' },
+  { href: '/flooring-in/markham', label: 'Hardwood Flooring Markham', description: 'Match your renovated stairs to real hardwood floors throughout the home' },
   { route: 'FreeMeasurement', label: 'Free In-Home Measurement', description: 'Book a free stair assessment and quote in Markham' },
 ];
 
