@@ -11,6 +11,7 @@ import FinancingBanner from '@/components/FinancingBanner';
 import { Analytics } from '@/components/analytics';
 import { flooringImages } from '@/data/galleryImages';
 import { GOOGLE_RATING, CDN_GALLERY } from '@/lib/service-constants';
+import { INSTALL_COST_FAQ as FAQ_ITEMS } from '@/data/installCostFaq';
 import {
   ServiceHero,
   GoogleReviews,
@@ -36,12 +37,12 @@ const TOC_ITEMS = [
 
 /* ── Pricing Data ── */
 const INSTALL_PRICING = [
-  { type: 'Luxury Vinyl (SPC)', material: '$1.79–$5.00', labour: 'From $2.00', total: '$3.79–$7.25', note: 'Click-lock floating install', popular: true },
-  { type: 'Laminate', material: '$1.79–$5.00', labour: 'From $2.00', total: '$3.79–$7.25', note: 'Click-lock floating install' },
-  { type: 'Engineered Hardwood (Nail-Down)', material: '$3.00–$7.25', labour: 'From $2.25', total: '$5.25–$9.50', note: 'Over plywood subfloor' },
-  { type: 'Engineered Hardwood (Glue-Down)', material: '$3.00–$7.25', labour: 'From $3.25', total: '$6.25–$10.50', note: 'Over concrete subfloor' },
-  { type: 'Engineered Hardwood (Herringbone)', material: '$3.00–$7.25', labour: 'From $4.25', total: '$7.25–$11.50', note: 'Premium pattern — glue-down' },
-  { type: 'Solid Hardwood (Nail-Down)', material: '$5.00–$12.00', labour: 'From $2.25', total: '$7.25–$14.25', note: 'Over plywood subfloor only' },
+  { type: 'Vinyl Plank (SPC)', material: '$2.29–$4.35', labour: '$2.00', total: '$4.29–$6.35', note: 'Floating click-lock. Condo install $2.25', popular: true },
+  { type: 'Laminate', material: '$2.09–$3.39', labour: '$2.00', total: '$4.09–$5.39', note: 'Floating click-lock. Condo install $2.25' },
+  { type: 'Engineered Hardwood (Nail-Down)', material: '$3.69–$8.99', labour: '$2.25', total: '$5.94–$11.24', note: 'Planks 6½" and under, plywood subfloor' },
+  { type: 'Engineered Hardwood (Glue + Nail)', material: '$3.69–$8.99', labour: '$3.25', total: '$6.94–$12.24', note: 'Required for planks wider than 6½"' },
+  { type: 'Herringbone Hardwood', material: '$6.99', labour: '$3.25–$4.25', total: '$10.24–$11.24', note: 'Nail-only $3.25, glue + nail $4.25' },
+  { type: 'Solid Hardwood (Nail-Down)', material: '$5.35–$7.59', labour: '$2.25', total: '$7.60–$9.84', note: 'Over plywood subfloor only' },
   { type: 'Tile', material: 'Varies', labour: 'From $10.00', total: 'From $10.00/sqft+', note: 'Ceramic, porcelain, or natural stone' },
 ];
 
@@ -136,26 +137,14 @@ const EXAMPLE_PROJECTS = [
 
 /* ── Calculator Types ── */
 const CALC_TYPES = [
-  { label: 'Luxury Vinyl (SPC)', materialLow: 1.79, materialHigh: 5.00, installLow: 2.00, installHigh: 2.25 },
-  { label: 'Engineered Hardwood', materialLow: 3.00, materialHigh: 7.25, installLow: 2.25, installHigh: 4.25 },
-  { label: 'Solid Hardwood', materialLow: 5.00, materialHigh: 12.00, installLow: 2.25, installHigh: 2.25 },
-  { label: 'Laminate', materialLow: 1.79, materialHigh: 5.00, installLow: 2.00, installHigh: 2.25 },
+  { label: 'Vinyl Plank (SPC)', materialLow: 2.29, materialHigh: 4.35, installLow: 2.00, installHigh: 2.25 },
+  { label: 'Engineered Hardwood', materialLow: 3.69, materialHigh: 8.99, installLow: 2.25, installHigh: 4.25 },
+  { label: 'Solid Hardwood', materialLow: 5.35, materialHigh: 7.59, installLow: 2.25, installHigh: 2.25 },
+  { label: 'Laminate', materialLow: 2.09, materialHigh: 3.39, installLow: 2.00, installHigh: 2.25 },
 ];
 
 const HST_RATE = 0.13;
 const MINIMUM_QUOTE = 500;
-
-/* ── FAQ ── */
-const FAQ_ITEMS = [
-  { question: 'How much does it cost to install 1,000 sqft of flooring?', answer: 'For 1,000 sqft, expect roughly $3,790–$7,250 for vinyl or laminate, $5,250–$9,500 for engineered hardwood (nail-down), or $7,250–$14,250 for solid hardwood. These ranges include material + professional installation. Use our calculator above for your exact room size, or call (647) 428-1111 for a free quote.' },
-  { question: 'Does BBS Flooring offer free estimates?', answer: 'Yes. We provide free in-home measurements and quotes anywhere in the GTA — Markham, Toronto, Scarborough, Pickering, Ajax, Whitby, Richmond Hill, Vaughan, and surrounding areas. No obligation. Call (647) 428-1111 to book.' },
-  { question: 'Is it cheaper to buy flooring and install yourself?', answer: 'DIY saves on labour, but risks costly mistakes. Improper subfloor prep, wrong expansion gaps, and bad transitions can cause buckling, squeaking, or water damage within months — and there\'s no warranty. Our professional installation includes subfloor prep, moisture testing, trim, furniture moving, and warranty on both material and labour.' },
-  { question: 'How long does flooring installation take?', answer: 'A typical 500 sqft room takes 1–2 days for vinyl or laminate, 2–3 days for hardwood. Larger homes (1,000+ sqft) usually take 3–5 days. This includes old floor removal if needed. We give you an exact timeline during your free measurement appointment.' },
-  { question: 'Do you charge extra to move furniture?', answer: 'No. BBS Flooring moves standard household furniture at no extra charge. Heavy items like pianos, pool tables, or gun safes may require specialty movers, but regular beds, dressers, sofas — we handle it all.' },
-  { question: 'What\'s included in the installation cost?', answer: 'Professional installation by our WSIB-insured crew, subfloor assessment, moisture testing for concrete, proper expansion gaps, transitions between rooms, furniture moving, and post-install cleanup. Material, delivery, old floor removal, and baseboards are separate line items — all quoted upfront with no hidden fees.' },
-  { question: 'How does flooring installation pricing work in the GTA?', answer: 'GTA flooring installation is priced per square foot. Material varies by product ($1.79–$12.00/sqft), and labour depends on the material and install method — floating floors (vinyl/laminate) are the most affordable, while glue-down and herringbone are premium. Total project cost = material + labour + removal (if needed) + trim + delivery. We confirm your exact per-sqft rate at your free measurement and itemize everything in your written quote.' },
-  { question: 'Can I supply my own material and have you install it?', answer: 'We prefer to supply and install together — it means we guarantee both the material and the workmanship. If you supply your own material, we\'ll install it but the material warranty is between you and your supplier. Labour warranty still applies.' },
-];
 
 const SPOKE_LINKS = [
   { route: 'Installation', label: 'All Installation Services', description: 'Full service list — floors, stairs, removal, refinishing, and free measurement' },
@@ -235,12 +224,12 @@ export default function FlooringInstallationCostClient() {
           '📏 Free In-Home Measurement',
           '🚛 Free Furniture Moving',
         ]}
-        titleLine1="Flooring Installation"
-        titleLine2="Cost Guide"
+        titleLine1="Flooring Installation Cost"
+        titleLine2="per Sq Ft, by Material"
         subtitle="Transparent pricing from a local, family-owned company. Material + professional installation — no hidden fees, free in-home measurements across the GTA."
         pricingPills={[
           { value: 'From $2', label: 'per sqft — professional install' },
-          { value: 'From $3.79', label: 'per sqft installed (with material)' },
+          { value: 'From $4.09', label: 'per sqft installed (with material)' },
           { value: 'FREE', label: 'in-home measurement' },
         ]}
         primaryCTA={{ text: '📏 Book Free Measurement', route: 'FreeMeasurement' }}
@@ -266,9 +255,12 @@ export default function FlooringInstallationCostClient() {
       {/* ─── Installation Pricing ─── */}
       <section id="pricing" className="pt-10 pb-12 md:pt-14 md:pb-16 bg-white scroll-mt-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">Installation Pricing per Sqft</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">Flooring Installation Cost per Sq Ft: Laminate, Vinyl &amp; Hardwood</h2>
+          <p className="text-slate-700 text-center mb-4 max-w-3xl mx-auto">
+            Flooring installation in the GTA, Ontario costs <strong>$2.00 per sq ft for laminate or vinyl plank</strong> ($2.25 in a condo), <strong>$2.25 for nail-down hardwood</strong>, <strong>$3.25 for glue + nail hardwood</strong> (planks wider than 6½&quot;) and <strong>$3.25–$4.25 for herringbone</strong>. That is labour only. With material, most floors land between $4.09 and $12.24 per sq ft installed.
+          </p>
           <p className="text-slate-500 text-center mb-10 max-w-2xl mx-auto">
-            Material + professional installation by our WSIB-insured crew. All prices in CAD. Furniture moving included free.
+            Installed by our own WSIB-insured crew. Material ranges are the regular prices of what we have in stock; lines on sale start lower. All prices in CAD, before HST. Furniture moving included free.
           </p>
 
           {/* Desktop table */}
@@ -572,10 +564,10 @@ export default function FlooringInstallationCostClient() {
           <div className="space-y-4">
             {[
               { tip: 'Buy material + installation together', desc: 'Bundled pricing is always cheaper than sourcing material separately and hiring an installer. We guarantee both material and workmanship.', icon: '📦' },
-              { tip: 'Check our Clearance section', desc: 'In-stock overstocks at up to 30% off. Same quality products, fraction of the price. First come, first served.', icon: '🏷️', link: '/clearance' },
+              { tip: 'Check the flooring on sale', desc: 'In-stock lines marked down below the regular prices in the table above. Quantities are limited.', icon: '🏷️', link: '/clearance' },
               { tip: 'Ask about contractor pricing', desc: 'If you\'re a contractor, builder, or buying for multiple rooms/units, we offer volume discounts on material and labour.', icon: '🏗️', link: '/contractor-flooring' },
               { tip: 'Get a free measurement first', desc: 'Accurate measurements prevent over-ordering material. We measure every room for free — no obligation.', icon: '📏', link: '/free-measurement' },
-              { tip: 'Consider vinyl for high-ROI areas', desc: 'Waterproof vinyl at $3.79–$7.25/sqft total is 40–50% cheaper than hardwood, and it\'s perfect for basements, kitchens, and condos.', icon: '💧' },
+              { tip: 'Consider vinyl for high-ROI areas', desc: 'Waterproof vinyl plank at $4.29–$6.35/sqft installed costs less than hardwood ($5.94/sqft and up), and it suits basements, kitchens, and condos.', icon: '💧' },
               { tip: 'Use 0% financing to spread the cost', desc: 'Finance your full project at 0% interest. A $6,000 main floor becomes ~$250/month. No reason to wait.', icon: '💳', link: '/financing' },
             ].map((item, i) => (
               <div key={i} className="flex gap-4 bg-white border border-slate-200 rounded-xl p-5">

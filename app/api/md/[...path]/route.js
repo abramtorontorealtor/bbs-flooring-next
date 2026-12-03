@@ -99,12 +99,14 @@ const SERVICES = {
     pricing: ['Free — $0. No obligation.'],
   },
   'flooring-installation-cost': {
-    title: 'Flooring Installation Cost Guide — Toronto & GTA 2026',
+    title: 'Flooring Installation Cost per Sq Ft — Toronto & GTA',
     desc: 'Complete cost breakdown for flooring installation in Toronto and the GTA. Material + labour pricing with real examples.',
     pricing: [
-      'Vinyl/laminate total: ~$4.19–$5.59/sqft (material + install)',
-      'Engineered hardwood total: ~$5.44–$9.24/sqft (material + install)',
-      'Solid hardwood total: ~$7.35–$9.50/sqft (material + install)',
+      'Installation labour: laminate / vinyl plank $2.00/sqft (condo $2.25) · hardwood nail-down $2.25 · hardwood glue + nail $3.25 · herringbone $3.25–$4.25',
+      'Laminate installed: ~$4.09–$5.39/sqft (material + install)',
+      'Vinyl plank installed: ~$4.29–$6.35/sqft (material + install)',
+      'Engineered hardwood installed: ~$5.94–$12.24/sqft (material + install)',
+      'Solid hardwood installed: ~$7.60–$9.84/sqft (material + install)',
     ],
   },
   'contractor-flooring': {
