@@ -1,5 +1,6 @@
 'use client';
 
+import { MATERIAL as M, LABOUR as L, INSTALLED as I, TRIM, money, priceRange } from '@/data/flooringCostFigures';
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -37,12 +38,12 @@ const TOC_ITEMS = [
 
 /* ── Pricing Data ── */
 const INSTALL_PRICING = [
-  { type: 'Vinyl Plank (SPC)', material: '$2.29–$4.35', labour: '$2.00', total: '$4.29–$6.35', note: 'Floating click-lock. Condo install $2.25', popular: true },
-  { type: 'Laminate', material: '$2.09–$3.39', labour: '$2.00', total: '$4.09–$5.39', note: 'Floating click-lock. Condo install $2.25' },
-  { type: 'Engineered Hardwood (Nail-Down)', material: '$3.69–$8.99', labour: '$2.25', total: '$5.94–$11.24', note: 'Planks 6½" and under, plywood subfloor' },
-  { type: 'Engineered Hardwood (Glue + Nail)', material: '$3.69–$8.99', labour: '$3.25', total: '$6.94–$12.24', note: 'Required for planks wider than 6½"' },
+  { type: 'Vinyl Plank (SPC)', material: priceRange(M.vinyl.low, M.vinyl.high), labour: money(L.floating), total: priceRange(I.vinyl.low, I.vinyl.high), note: 'Floating click-lock. Condo install $2.25', popular: true },
+  { type: 'Laminate', material: priceRange(M.laminate.low, M.laminate.high), labour: money(L.floating), total: priceRange(I.laminate.low, I.laminate.high), note: 'Floating click-lock. Condo install $2.25' },
+  { type: 'Engineered Hardwood (Nail-Down)', material: priceRange(M.engineered.low, M.engineered.high), labour: money(L.nailDown), total: priceRange(I.engineered.low, I.engineered.highNailDown), note: 'Planks 6½" and under, plywood subfloor' },
+  { type: 'Engineered Hardwood (Glue + Nail)', material: priceRange(M.engineered.low, M.engineered.high), labour: money(L.glueNail), total: priceRange(I.engineered.lowGlueNail, I.engineered.high), note: 'Required for planks wider than 6½"' },
   { type: 'Herringbone Hardwood', material: '$6.99', labour: '$3.25–$4.25', total: '$10.24–$11.24', note: 'Nail-only $3.25, glue + nail $4.25' },
-  { type: 'Solid Hardwood (Nail-Down)', material: '$5.35–$7.59', labour: '$2.25', total: '$7.60–$9.84', note: 'Over plywood subfloor only' },
+  { type: 'Solid Hardwood (Nail-Down)', material: priceRange(M.solid.low, M.solid.high), labour: money(L.nailDown), total: priceRange(I.solid.low, I.solid.high), note: 'Over plywood subfloor only' },
   { type: 'Tile', material: 'Varies', labour: 'From $10.00', total: 'From $10.00/sqft+', note: 'Ceramic, porcelain, or natural stone' },
 ];
 
@@ -54,8 +55,8 @@ const REMOVAL_PRICING = [
 ];
 
 const EXTRAS_PRICING = [
-  { item: 'Standard Baseboard Install', price: 'From $3.50/linear ft' },
-  { item: 'Shoe Moulding Install', price: 'From $1.75/linear ft' },
+  { item: 'Standard Baseboard Install', price: 'From ' + money(TRIM.baseboard) + '/linear ft' },
+  { item: 'Shoe Moulding Install', price: 'From ' + money(TRIM.shoe) + '/linear ft' },
   { item: 'Stair Recapping (New Treads)', price: 'From $185/step' },
   { item: 'Stair Refinishing', price: 'From $125/step' },
   { item: 'Garage Delivery', price: '$140 flat' },
@@ -137,10 +138,10 @@ const EXAMPLE_PROJECTS = [
 
 /* ── Calculator Types ── */
 const CALC_TYPES = [
-  { label: 'Vinyl Plank (SPC)', materialLow: 2.29, materialHigh: 4.35, installLow: 2.00, installHigh: 2.25 },
-  { label: 'Engineered Hardwood', materialLow: 3.69, materialHigh: 8.99, installLow: 2.25, installHigh: 4.25 },
-  { label: 'Solid Hardwood', materialLow: 5.35, materialHigh: 7.59, installLow: 2.25, installHigh: 2.25 },
-  { label: 'Laminate', materialLow: 2.09, materialHigh: 3.39, installLow: 2.00, installHigh: 2.25 },
+  { label: 'Vinyl Plank (SPC)', materialLow: M.vinyl.low, materialHigh: M.vinyl.high, installLow: L.floating, installHigh: L.floatingCondo },
+  { label: 'Engineered Hardwood', materialLow: M.engineered.low, materialHigh: M.engineered.high, installLow: L.nailDown, installHigh: L.herringboneGlueNail },
+  { label: 'Solid Hardwood', materialLow: M.solid.low, materialHigh: M.solid.high, installLow: L.nailDown, installHigh: L.nailDown },
+  { label: 'Laminate', materialLow: M.laminate.low, materialHigh: M.laminate.high, installLow: L.floating, installHigh: L.floatingCondo },
 ];
 
 const HST_RATE = 0.13;

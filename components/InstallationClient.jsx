@@ -67,8 +67,8 @@ const REMOVAL_PRICING = [
 ];
 
 const TRIM_DELIVERY = [
-  { title: 'Standard Baseboard Install', price: 'From $3.50/linear ft' },
-  { title: 'Shoe Moulding Install', price: 'From $1.75/linear ft' },
+  { title: 'Standard Baseboard Install', price: 'From $3.00/linear ft' },
+  { title: 'Shoe Moulding Install', price: 'From $1.65/linear ft' },
   { title: 'Garage Delivery', price: '$140 flat rate' },
   { title: 'Inside Delivery', price: '$200 flat rate', note: 'Required for install jobs' },
 ];
