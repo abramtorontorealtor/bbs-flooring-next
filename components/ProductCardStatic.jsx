@@ -1,3 +1,4 @@
+import { activePromo, promoFromPrice, formatPromoUntil } from '@/lib/promo-price';
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -38,6 +39,9 @@ function getProductBadges(product) {
     } else if (product.is_clearance) {
       badges.push({ key: 'deal', label: 'Sale', className: 'bg-red-500 text-white' });
     }
+  } else if (promoFromPrice(product) != null) {
+    // hide_price brand with a live supplier promo (lib/promo-price.js)
+    badges.push({ key: 'deal', label: 'Promo', className: 'bg-red-500 text-white' });
   }
   return badges.slice(0, 2);
 }
@@ -52,6 +56,9 @@ export default function ProductCardStatic({ product, priority = false }) {
   const autoBadges = getProductBadges(product);
   const isFastPickup = product.in_stock !== false && FAST_PICKUP_BRANDS.some(b => (product.brand || '').toLowerCase().includes(b));
   const hidePrice = product.hide_price === true;
+  // Promo-only pricing: lowest promo price while the supplier promo is live, else null.
+  const promoFrom = hidePrice ? promoFromPrice(product) : null;
+  const promoEnds = promoFrom != null ? formatPromoUntil(activePromo(product)?.until) : '';
   const hasSale = !hidePrice && product.sale_price_per_sqft && product.price_per_sqft && product.sale_price_per_sqft < product.price_per_sqft;
   const displayPrice = hasSale ? product.sale_price_per_sqft : product.price_per_sqft;
   const href = createPageUrl(`ProductDetail?slug=${product.slug || product.sku || product.id}`);
@@ -112,7 +119,14 @@ export default function ProductCardStatic({ product, priority = false }) {
           <div className="mb-1.5">
             {hidePrice ? (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-sm font-semibold text-amber-600">Call for Pricing</span>
+                {promoFrom != null ? (
+                  <span className="text-sm leading-tight">
+                    <span className="font-bold text-red-600">Promo from C${promoFrom.toFixed(2)}</span>
+                    <span className="text-xs font-normal text-slate-500">/sqft{promoEnds ? ` · ends ${promoEnds}` : ''}</span>
+                  </span>
+                ) : (
+                  <span className="text-sm font-semibold text-amber-600">Call for Pricing</span>
+                )}
                 <div className="flex gap-1 ml-auto">
                   <a href={callUrl()} aria-label="Call us"
                     className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">

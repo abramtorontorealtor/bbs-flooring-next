@@ -9,7 +9,9 @@ import { Analytics, setEnhancedUserData, splitName } from '@/components/analytic
 import { callUrl, smsUrl, whatsappUrl, PHONE_DISPLAY } from '@/lib/contact';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
 
-export default function RequestQuoteBox({ product, selectedVariant = null, pricePerSqft = null }) {
+// promo = { price, until, label } when the selected option is on a live supplier promo
+// (lib/promo-price.js). The lead then records the exact price the shopper was shown.
+export default function RequestQuoteBox({ product, selectedVariant = null, pricePerSqft = null, promo = null }) {
   const isMTO = !!selectedVariant?.made_to_order;
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
 
@@ -55,6 +57,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         if (selectedVariant.sku) lines.push(`Variant SKU: ${selectedVariant.sku}`);
         const parts = [selectedVariant.pattern, selectedVariant.width, selectedVariant.grade, selectedVariant.veneer].filter(Boolean);
         if (parts.length) lines.push(`Configuration: ${parts.join(' · ')}`);
+        if (promo?.price) lines.push(`PROMO PRICE SHOWN: C$${Number(promo.price).toFixed(2)}/sqft (${promo.label}, ends ${promo.until})`);
         if (isMTO) lines.push(`MADE TO ORDER width — lead time ${selectedVariant.lead_time || '~2 weeks'}, production fee C$${selectedVariant.mto_fee || 250}, final sale${pricePerSqft ? `, C$${Number(pricePerSqft).toFixed(2)}/sqft` : ''}`);
       }
       if (form.message.trim()) lines.push(`\nCustomer note: ${form.message.trim()}`);
@@ -138,7 +141,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
       <div>
         <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
           <Phone className="w-5 h-5 text-amber-600" />
-          {isMTO ? 'Request a Made-to-Order Quote' : `Get Pricing for ${product.name}`}
+          {isMTO ? 'Request a Made-to-Order Quote' : promo?.price ? `Reserve ${product.name} at C$${Number(promo.price).toFixed(2)}/sqft` : `Get Pricing for ${product.name}`}
         </h3>
         <p className="text-sm text-slate-500 mt-1">
           {isMTO

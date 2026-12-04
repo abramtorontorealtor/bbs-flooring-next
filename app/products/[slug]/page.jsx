@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import ProductDetailClient from '@/components/ProductDetailClient';
 import { entities } from '@/lib/base44-compat-server';
 import { getSupabaseServerClient } from '@/lib/supabase';
-import { generateProductMetaTags, generateProductSchema } from '@/lib/seo';
+import { generateProductMetaTags, generateProductSchema, generatePromoProductSchema } from '@/lib/seo';
 import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
 import { slimKitCatalog } from '@/lib/installKit';
 import { getProductDocuments } from '@/lib/productDocuments';
@@ -204,7 +204,8 @@ export default async function ProductDetailPage({ params }) {
   // Emitting without either just generates GSC validation errors.
   const productSchema = (product && !hidePrice)
     ? generateProductSchema(product, 'https://bbsflooring.ca', childVariants, { hidePrice, siblings, documents })
-    : null;
+    // hide_price colour with options on a live supplier promo: schema for those options only (else null).
+    : generatePromoProductSchema(product, 'https://bbsflooring.ca', { documents });
 
   return (
     <>

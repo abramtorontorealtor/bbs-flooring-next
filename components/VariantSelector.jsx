@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Check, ChevronDown } from 'lucide-react';
 import WidthComparisonBars from '@/components/WidthComparisonBars';
 import CompareGradesTable from '@/components/CompareGradesTable';
+import { activePromo, variantPromoPrice, promoVariants, formatPromoUntil, variantOptionLabel } from '@/lib/promo-price';
 
 function displayPattern(pattern) {
   return pattern === 'Standard' ? 'Standard Plank' : pattern;
@@ -37,6 +38,19 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     catch { return []; }
   }, [product.variants_json]);
 
+  // Promo-only pricing (hide_price brands): options on the supplier's current promo show a
+  // price, everything else stays "call for pricing". Empty list = no promo = nothing changes.
+  const promo = useMemo(() => (hidePrice ? activePromo(product) : null), [hidePrice, product]);
+  const promoList = useMemo(() => (promo ? promoVariants(product) : []), [promo, product]);
+  // Cheapest promo option inside a pattern (+ width): used so the page opens on a priced option.
+  const cheapestPromo = useCallback((pattern, width) => {
+    const hit = promoList.find(({ variant: v }) =>
+      (!pattern || v.pattern === pattern) && (!width || v.width === width));
+    return hit ? hit.variant : null;
+  }, [promoList]);
+  // An option the shopper tapped in the promo list; the reset effects below honour it once.
+  const pendingRef = useRef(null);
+
   // All unique patterns
   const patternOptions = useMemo(() =>
     [...new Set(variants.map(v => v.pattern).filter(Boolean))],
@@ -48,10 +62,12 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     const urlPattern = searchParams.get('pattern');
     if (urlPattern && patternOptions.includes(urlPattern)) return urlPattern;
     if (!patternOptions.length) return '';
+    const promoFirst = cheapestPromo();
+    if (promoFirst?.pattern && patternOptions.includes(promoFirst.pattern)) return promoFirst.pattern;
     const counts = {};
     variants.forEach(v => { if (v.pattern) counts[v.pattern] = (counts[v.pattern] || 0) + 1; });
     return patternOptions.reduce((a, b) => (counts[a] >= counts[b] ? a : b));
-  }, [patternOptions, variants, searchParams]);
+  }, [patternOptions, variants, searchParams, cheapestPromo]);
 
   const [selectedPattern, setSelectedPattern] = useState('');
   const [selectedWidth, setSelectedWidth] = useState('');
@@ -96,8 +112,14 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
   // Reset width/grade when pattern changes (but respect URL params on first load)
   useEffect(() => {
     const urlWidth = searchParams.get('width');
-    if (urlWidth && widthOptions.includes(urlWidth)) {
+    const pend = pendingRef.current;
+    const promoWidth = cheapestPromo(selectedPattern)?.width;
+    if (pend && pend.pattern === selectedPattern && widthOptions.includes(pend.width)) {
+      setSelectedWidth(pend.width);
+    } else if (urlWidth && widthOptions.includes(urlWidth)) {
       setSelectedWidth(urlWidth);
+    } else if (promoWidth && widthOptions.includes(promoWidth)) {
+      setSelectedWidth(promoWidth);
     } else {
       setSelectedWidth(widthOptions[0] || '');
     }
@@ -105,8 +127,14 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
   useEffect(() => {
     const urlGrade = searchParams.get('grade');
-    if (urlGrade && gradeOptions.includes(urlGrade)) {
+    const pend = pendingRef.current;
+    const promoGrade = cheapestPromo(selectedPattern, selectedWidth)?.grade;
+    if (pend && pend.pattern === selectedPattern && pend.width === selectedWidth && gradeOptions.includes(pend.grade)) {
+      setSelectedGrade(pend.grade);
+    } else if (urlGrade && gradeOptions.includes(urlGrade)) {
       setSelectedGrade(urlGrade);
+    } else if (promoGrade && gradeOptions.includes(promoGrade)) {
+      setSelectedGrade(promoGrade);
     } else {
       setSelectedGrade(gradeOptions[0] || '');
     }
@@ -164,7 +192,34 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
   useEffect(() => {
     if (selectedVariant) onVariantChange(selectedVariant);
+    if (pendingRef.current && selectedVariant?.sku === pendingRef.current.sku) pendingRef.current = null;
   }, [selectedVariant]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Promo price of the selected option (null = this option is call-for-pricing).
+  const promoPrice = promo ? variantPromoPrice(product, selectedVariant) : null;
+  const promoUntil = promo ? formatPromoUntil(promo.until) : '';
+  const promoLabel = promo?.label || 'Promo';
+
+  // Jump straight to one promo option (tapped in the list under the selector).
+  const selectPromoVariant = (v) => {
+    if (!v || v.sku === selectedVariant?.sku) return;
+    pendingRef.current = v;
+    if (v.pattern) setSelectedPattern(v.pattern);
+    if (v.width) setSelectedWidth(v.width);
+    if (v.grade) setSelectedGrade(v.grade);
+    if (v.veneer) setSelectedVeneer(v.veneer);
+  };
+
+  // Promo price per grade for the pattern + width on screen (grade comparison cards).
+  const promoByGrade = useMemo(() => {
+    const map = {};
+    promoList.forEach(({ variant: v, price }) => {
+      if ((!selectedPattern || v.pattern === selectedPattern) && (!selectedWidth || v.width === selectedWidth) && v.grade && map[v.grade] == null) {
+        map[v.grade] = price;
+      }
+    });
+    return map;
+  }, [promoList, selectedPattern, selectedWidth]);
 
   // Report selection summary to parent for sticky bar
   useEffect(() => {
@@ -174,6 +229,9 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
       if (selectedWidth) parts.push(selectedWidth);
       if (selectedGrade) parts.push(selectedGrade);
       if (selectedVeneer && veneerOptions.length > 1) parts.push(selectedVeneer);
+      // The promo price rides along so the mobile bar and the pre-filled text/WhatsApp
+      // message carry the exact price the shopper saw.
+      if (promoPrice != null) parts.push(`${promoLabel} C$${promoPrice.toFixed(2)}/sqft`);
       onSelectionSummary(parts.length > 0 ? parts.join(' · ') : '');
     }
   }, [selectedPattern, selectedWidth, selectedGrade, selectedVeneer]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -414,6 +472,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
             selectedGrade={selectedGrade}
             onSelect={setSelectedGrade}
             hidePrice={hidePrice}
+            promoByGrade={promo ? promoByGrade : null}
           />
         ) : (
           <ChipGroup
@@ -462,7 +521,26 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
               )}
             </div>
           )}
-          <div className={`${!hidePrice ? 'mt-2 ' : ''}text-sm text-slate-600 space-y-1`}>
+          {hidePrice && promoPrice != null && (
+            <div>
+              <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full border border-red-300 mb-2">
+                🏷️ {promoLabel}{promoUntil ? ` · ends ${promoUntil}` : ''}
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-red-600">C${promoPrice.toFixed(2)}</span>
+                <span className="text-sm text-slate-500">/sqft</span>
+              </div>
+              {selectedVariant.sqft_box && (
+                <div className="text-xs text-slate-500 mt-1">
+                  C${(promoPrice * selectedVariant.sqft_box).toFixed(2)}/box
+                </div>
+              )}
+            </div>
+          )}
+          {hidePrice && promo && promoPrice == null && promoList.length > 0 && (
+            <p className="text-sm font-semibold text-amber-700">Call for pricing on this option</p>
+          )}
+          <div className={`${(!hidePrice || promo) ? 'mt-2 ' : ''}text-sm text-slate-600 space-y-1`}>
             <div className="flex flex-wrap gap-x-4 gap-y-0.5">
               <span><span className="font-medium text-slate-700">SKU:</span> {selectedVariant.sku}</span>
               {selectedVariant.dimensions && (
@@ -490,6 +568,38 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
               ⚠ Special Order — Contact us for availability
             </div>
           )}
+        </div>
+      )}
+
+      {/* Promo list: every option that has a price right now, cheapest first. Tap = select it. */}
+      {promoList.length > 0 && (
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50/60 p-3">
+          <p className="text-xs font-bold text-red-700 uppercase tracking-wider">
+            {promoLabel}{promoUntil ? ` · ends ${promoUntil}` : ''}
+          </p>
+          <p className="text-xs text-slate-600 mt-0.5">
+            {promoList.length === variants.length
+              ? 'Every option in this colour is on promo.'
+              : 'These options are on promo. Other widths and grades: call for pricing.'}
+          </p>
+          <div className="mt-2 flex flex-col gap-1.5">
+            {promoList.map(({ variant: v, price }) => {
+              const active = v.sku === selectedVariant?.sku;
+              return (
+                <button
+                  key={v.sku}
+                  type="button"
+                  onClick={() => selectPromoVariant(v)}
+                  className={`flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-left text-sm transition-all ${
+                    active ? 'border-red-400 bg-white shadow-sm' : 'border-slate-200 bg-white hover:border-red-300'
+                  }`}
+                >
+                  <span className="font-medium text-slate-700">{variantOptionLabel(v) || v.sku}</span>
+                  <span className="font-bold text-red-600 whitespace-nowrap">C${price.toFixed(2)}/sqft</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

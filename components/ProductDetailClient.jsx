@@ -1,5 +1,6 @@
 'use client';
 
+import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil } from '@/lib/promo-price';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
@@ -428,6 +429,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
   /* ── Derived display values ── */
   const hidePrice = product?.hide_price === true;
+  // Promo-only pricing (lib/promo-price.js): a hide_price colour can carry a live supplier
+  // promo. The price shows on promo options only; the page stays call / quote (no cart).
+  const promo = hidePrice ? activePromo(product) : null;
+  const promoPrice = (promo && product?.has_variants) ? variantPromoPrice(product, selectedJsonVariant) : null;
+  const promoForQuote = promoPrice != null ? { price: promoPrice, until: promo.until, label: promo.label || 'Promo' } : null;
   /* Phase F: care guide deep-link by category (only categories with a published guide) */
   const careGuide = (() => {
     const cat = (product?.category || '').toLowerCase();
@@ -554,6 +560,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             badges={[
               lotLeft && <Badge key="lot" className="bg-amber-500 text-slate-900 border-0 text-sm font-bold px-3 py-1">{lotLeft} left</Badge>,
               product.is_new_arrival && <Badge key="new" className="bg-emerald-500 text-white border-0">New Arrival</Badge>,
+              promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
               product.is_canadian && <Badge key="canada" className="bg-red-600 text-white border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
               !hidePrice && (product.is_on_sale || product.is_clearance) && (() => {
                 const pct = product.price_per_sqft > 0 && product.sale_price_per_sqft
@@ -850,7 +857,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           ═══════════════════════════════════════ */}
           {(hidePrice || isMadeToOrder) ? (
             <div ref={(el) => { buyBoxRef.current = el; quoteBoxRef.current = el; }}>
-              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} />
+              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} />
             </div>
           ) : (
           <div ref={buyBoxRef} className="border-2 border-amber-200 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white p-5 space-y-4">

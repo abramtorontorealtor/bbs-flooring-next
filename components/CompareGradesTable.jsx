@@ -52,7 +52,7 @@ function DotRating({ value, max = 3, color = 'amber' }) {
   );
 }
 
-export default function CompareGradesTable({ grades, variants, selectedGrade, onSelect, hidePrice = false }) {
+export default function CompareGradesTable({ grades, variants, selectedGrade, onSelect, hidePrice = false, promoByGrade = null }) {
   const gradeInfo = useMemo(() => {
     return grades
       .map(g => {
@@ -128,6 +128,13 @@ export default function CompareGradesTable({ grades, variants, selectedGrade, on
                     ? `C$${info.minPrice.toFixed(2)}/sqft`
                     : `C$${info.minPrice.toFixed(2)}–${info.maxPrice.toFixed(2)}/sqft`
                   }
+                </div>
+              )}
+
+              {/* Promo price (hide_price brands): only grades on the current promo show one */}
+              {hidePrice && promoByGrade && promoByGrade[info.grade] != null && (
+                <div className="text-sm font-bold mt-auto text-red-600">
+                  Promo C${promoByGrade[info.grade].toFixed(2)}/sqft
                 </div>
               )}
 
