@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 
 /**
- * One-off temporary closure popup (floating modal — does NOT affect page layout).
+ * One-off temporary notice popup (floating modal — does NOT affect page layout).
  *
- * Notice: showroom closed Thu Nov 19 – Sat Nov 21, 2026 (inventory count & showroom refresh). Phones off; text/WhatsApp/email/online quotes open.
+ * Notice: showroom visits are by appointment on Fri Dec 4, 2026 (one-day test of the
+ * winter appointment model). Phones are answered 10am–5pm as usual; Saturday is walk-in.
+ * Never says "closed": the store is open, a visit just needs a call or text first.
  *
- * Self-expiring: only renders through end of day November 21, 2026 America/Toronto.
+ * Self-expiring: only renders until 5:00 PM America/Toronto on December 4, 2026.
  * After that it renders nothing, so a forgotten popup cannot linger.
  * Dismissible per-visitor via sessionStorage (won't nag on every page view).
  *
@@ -15,9 +17,9 @@ import { useEffect, useState } from 'react';
  * reserves space in the document flow and cannot push/break the header layout.
  */
 
-// Show through 2026-11-22 05:00 UTC == 2026-11-22 00:00 ET (end of Nov 21 ET, EST).
-const EXPIRES_AT = Date.parse('2026-11-22T05:00:00Z');
-const DISMISS_KEY = 'bbs-closure-2026-11-19-21-dismissed';
+// Show until 2026-12-04 22:00 UTC == 2026-12-04 17:00 ET (EST, UTC-5).
+const EXPIRES_AT = Date.parse('2026-12-04T22:00:00Z');
+const DISMISS_KEY = 'bbs-appointment-2026-12-04-dismissed';
 
 export default function ClosurePopup() {
   const [show, setShow] = useState(false);
@@ -69,32 +71,41 @@ export default function ClosurePopup() {
         </button>
 
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-2xl">
-          <span aria-hidden="true">🕒</span>
+          <span aria-hidden="true">📅</span>
         </div>
 
         <h2 id="closure-title" className="text-lg font-bold text-slate-900">
-          Showroom Closed Nov 19–21
+          Showroom by appointment today
         </h2>
-        <p className="mt-1 text-sm font-medium text-amber-700">Thursday, Nov&nbsp;19 – Saturday, Nov&nbsp;21</p>
+        <p className="mt-1 text-sm font-medium text-amber-700">Friday, Dec&nbsp;4</p>
 
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Our showroom is closed Thu Nov&nbsp;19 – Sat Nov&nbsp;21 for our
-          annual inventory count &amp; showroom refresh. Back Monday Nov&nbsp;23
-          with new samples on the floor.
+          Coming to our Markham showroom today? Call or text{' '}
+          <a href="tel:6474281111" className="font-semibold text-slate-900 underline">647-428-1111</a>{' '}
+          first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
+          between 10am and 5pm.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Phones are off those days — text or WhatsApp{' '}
-          <a href="sms:6474281111" className="font-semibold text-slate-900 underline">647-428-1111</a>,
-          email{' '}
-          <a href="mailto:info@bbsflooring.ca" className="font-semibold text-slate-900 underline">info@bbsflooring.ca</a>,
-          or request a quote online. Online orders &amp; quote requests stay open
-          and we reply the same day.
+          Saturday is walk-in as usual, 10am to 5pm. Phones, online quotes and
+          orders are open today.
         </p>
 
+        <a
+          href="tel:6474281111"
+          className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+        >
+          Call 647-428-1111
+        </a>
+        <a
+          href="sms:6474281111"
+          className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        >
+          Text us
+        </a>
         <button
           type="button"
           onClick={dismiss}
-          className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+          className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400"
         >
           Got it
         </button>
