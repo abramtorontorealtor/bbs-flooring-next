@@ -158,8 +158,8 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
             </div>
           )}
 
-          {/* Main image */}
-          <div className="flex-1 relative">
+          {/* Main image. min-w-0: the mobile thumbnail strip must scroll inside this column, not widen it. */}
+          <div className="flex-1 relative min-w-0">
             <div
               ref={mainRef}
               className={`aspect-[4/3] md:aspect-square rounded-2xl overflow-hidden bg-slate-50 shadow-lg relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}

@@ -549,7 +549,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           Two-column on desktop, stacked on mobile.
           Gallery is sticky so buy box scrolls alongside.
       ═══════════════════════════════════════════════════ */}
-      <div className="grid lg:grid-cols-[1fr_minmax(380px,480px)] gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(380px,480px)] gap-8 lg:gap-12">
 
         {/* ── Left: Image Gallery ── */}
         <div className="animate-fade-in-up">
