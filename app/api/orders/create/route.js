@@ -6,6 +6,7 @@ import { getSuppliesCatalog, priceSupplyLine } from '@/lib/suppliesCatalog';
 import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { lotViolations, lotViolationMessage, reserveLotLines, lotAlertLine } from '@/lib/lot';
 import { PHONE_DISPLAY } from '@/lib/contact';
+import { priceOrderLine } from '@/lib/order-line-price';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -57,13 +58,32 @@ export async function POST(request) {
     if (itemIds.length) {
       const { data: prodRows } = await supabase
         .from('products')
-        .select('id, name, price_per_sqft, sale_price_per_sqft, in_stock, sqft_per_box, lot_boxes_left')
+        .select('id, name, price_per_sqft, sale_price_per_sqft, in_stock, sqft_per_box, lot_boxes_left, hide_price, promo, has_variants, variants_json')
         .in('id', itemIds);
       prods = prodRows || [];
       for (const p of prods) {
         priceMap[p.id] = (p.sale_price_per_sqft != null ? p.sale_price_per_sqft : p.price_per_sqft) || 0;
         if (p.in_stock === false) soldOut.push(p.name || p.id);
       }
+    }
+
+    // ── OPTION PRICING (Dec 5 2026): a line on a product sold by option is priced from
+    // that option, never from the parent row. Call-for-price brands (Vidar) can only be
+    // billed a live supplier promo on the exact option; anything else is refused here,
+    // before an order row or a Stripe authorization exists. See lib/order-line-price.js.
+    const prodById = Object.fromEntries(prods.map((p) => [p.id, p]));
+    const lineSqft = (it) => Number(it.actual_sqft || it.sqft || it.square_footage || 0);
+    const linePricing = new Map(); // item -> priceOrderLine() result, flooring lines only
+    const unpriced = [];
+    for (const it of orderData.items || []) {
+      const p = prodById[it.product_id || it.id];
+      const sqft = lineSqft(it);
+      if (!p || !(Number.isFinite(sqft) && sqft > 0)) continue;
+      const lp = priceOrderLine(p, it);
+      linePricing.set(it, lp);
+      const label = [p.name || p.id, it.variant_label].filter(Boolean).join(' · ');
+      if (lp.refuse === 'OUT_OF_STOCK' && !soldOut.includes(p.name || p.id)) soldOut.push(label);
+      if (lp.refuse === 'PRICE_UNAVAILABLE') unpriced.push(label);
     }
 
     // ── STOCK GATE (Oct 16 2026): server-side truth, not the ISR-cached PDP ──
@@ -77,6 +97,18 @@ export async function POST(request) {
           code: 'OUT_OF_STOCK',
           out_of_stock: soldOut,
           error: `${soldOut.length === 1 ? 'This item is' : 'These items are'} now sold out: ${soldOut.join(', ')}. Please remove ${soldOut.length === 1 ? 'it' : 'them'} from your cart or pick an in-stock colour.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    if (unpriced.length) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'PRICE_UNAVAILABLE',
+          price_unavailable: unpriced,
+          error: `The promo price on ${unpriced.join(', ')} is no longer available online. Please remove ${unpriced.length === 1 ? 'it' : 'them'} from your cart and call us at ${PHONE_DISPLAY} for current pricing.`,
         },
         { status: 409 }
       );
@@ -121,14 +153,21 @@ export async function POST(request) {
     const normalizedItems = [];
     for (const it of orderData.items || []) {
       const pid = it.product_id || it.id;
-      const unit = pid ? priceMap[pid] : null;
-      const sqft = Number(it.actual_sqft || it.sqft || it.square_footage || 0);
+      const lp = linePricing.get(it) || null;
+      const unit = lp ? lp.unit : (pid ? priceMap[pid] : null);
+      const sqft = lineSqft(it);
 
       // 1) Real product line — priced by trusted product_id × sqft.
       if (unit != null && Number.isFinite(sqft) && sqft > 0) {
         const lineTotal = Math.round(unit * sqft * 100) / 100;
         subtotal += unit * sqft;
-        normalizedItems.push({ ...it, unit_price: unit, line_total: lineTotal });
+        normalizedItems.push({
+          ...it,
+          unit_price: unit,
+          line_total: lineTotal,
+          // Record what the price was, so the order explains itself after the promo ends.
+          ...(lp?.source === 'promo' ? { price_source: 'promo', promo_label: lp.promo?.label || 'Promo', promo_until: lp.promo?.until || null } : {}),
+        });
         continue;
       }
 
