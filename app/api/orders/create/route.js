@@ -162,9 +162,14 @@ export async function POST(request) {
       if (unit != null && Number.isFinite(sqft) && sqft > 0) {
         const lineTotal = Math.round(unit * sqft * 100) / 100;
         subtotal += unit * sqft;
+        const sentUnit = Number(it.price_per_sqft);
         normalizedItems.push({
           ...it,
           unit_price: unit,
+          // Emails, the Telegram alert and order lookup print price_per_sqft, so the saved
+          // figure is the billed one. What the browser sent is kept only when it differed.
+          price_per_sqft: unit,
+          ...(Number.isFinite(sentUnit) && Math.abs(sentUnit - unit) > 0.0001 ? { client_price_per_sqft: sentUnit } : {}),
           line_total: lineTotal,
           // Record what the price was, so the order explains itself after the promo ends.
           ...(lp?.source === 'promo' ? { price_source: 'promo', promo_label: lp.promo?.label || 'Promo', promo_until: lp.promo?.until || null } : {}),
@@ -219,9 +224,12 @@ export async function POST(request) {
 
     // ── END-OF-LOT RESERVATION: atomically hold the boxes before the order row exists.
     // Skipped for custom-zone quote requests (nothing is being bought yet).
-    let lotRes = { items: orderData.items, reserved: [], failed: null };
+    // The order row saves the SERVER-priced lines (normalizedItems), never the browser's:
+    // until Dec 5 2026 it saved orderData.items, so unit_price / price_source / promo_until
+    // never reached the record and line_total was whatever the browser sent.
+    let lotRes = { items: normalizedItems, reserved: [], failed: null };
     if (!isCustomZone) {
-      lotRes = await reserveLotLines(supabase, orderData.items, prods);
+      lotRes = await reserveLotLines(supabase, normalizedItems, prods);
       if (lotRes.failed) {
         return NextResponse.json(
           {
