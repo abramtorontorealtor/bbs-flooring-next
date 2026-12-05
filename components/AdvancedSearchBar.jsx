@@ -22,7 +22,8 @@ let productCache = null;
 // indexed alongside flooring (Oct 5 2026). Before this the search bar only
 // knew the `products` table, so "underlay" / "vents" / "glue" were dead ends.
 let supplyCache = null;
-let cacheBuilding = false;
+// The one index download in flight, shared by every mounted search bar.
+let cachePromise = null;
 const CACHE_TTL = 30 * 60 * 1000;
 let lastCacheTime = 0;
 
@@ -72,15 +73,34 @@ async function fetchSupplyIndex() {
   }
 }
 
-async function buildClientCache() {
-  if (cacheBuilding) return;
-  cacheBuilding = true;
+// Resolves true when an index is usable, false when there is none.
+//
+// Dec 5 2026 (Abram, phone: "search hasn't been working unless I hit enter"):
+// the header mounts TWO search bars at once (the desktop one, hidden on phones,
+// and the mobile drawer). The old guard made the second caller return straight
+// away, so the mobile bar marked the index "ready" while it was still
+// downloading. A query typed in that window stuck on "Search loading" and
+// nothing re-ran it when the index landed. Every caller now waits on the same
+// promise, and the search effect re-runs when it settles.
+function buildClientCache() {
+  if (cachePromise) return cachePromise;
+  var run = loadClientCache();
+  cachePromise = run;
+  run.then(function() { if (cachePromise === run) cachePromise = null; });
+  return run;
+}
+
+async function loadClientCache() {
   try {
     // Lean grid API — card-level fields only. Supplies index in parallel;
     // a supplies failure never blocks flooring search.
     const [res, supplies] = await Promise.all([fetch('/api/products/grid'), fetchSupplyIndex()]);
-    const all = res.ok ? await res.json() : [];
-    supplyCache = supplies;
+    // A failed load is a failure, not an empty catalogue: it used to cache []
+    // and answer "No products found" for the next 30 minutes.
+    if (!res.ok) throw new Error('products/grid ' + res.status);
+    const all = await res.json();
+    if (!Array.isArray(all)) throw new Error('products/grid payload');
+    if (supplies.length > 0 || !supplyCache) supplyCache = supplies;
 
     productCache = all.filter(p => p.name && !p.is_archived_variant && !p.parent_product_id).map(p => {
       return {
@@ -111,12 +131,11 @@ async function buildClientCache() {
       };
     });
     lastCacheTime = Date.now();
-    // cache built silently — productCache.length products indexed
+    return true;
   } catch (err) {
     console.error('[Search] Cache build failed:', err);
-    productCache = null;
-  } finally {
-    cacheBuilding = false;
+    // A refresh that fails keeps the older index: stale results beat none.
+    return !!productCache;
   }
 }
 
@@ -226,6 +245,7 @@ export default function AdvancedSearchBar({ onClose }) {
   const [hasError, setHasError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [cacheReady, setCacheReady] = useState(!!productCache);
+  const [cacheFailed, setCacheFailed] = useState(false);
 
   const containerRef = useRef(null);
   const inputRef = useRef(null);
@@ -235,11 +255,20 @@ export default function AdvancedSearchBar({ onClose }) {
   // One flat list for keyboard navigation: flooring rows then accessory rows.
   const allRows = results.concat(supplyResults);
 
-  useEffect(function() {
-    if (!productCache || (Date.now() - lastCacheTime > CACHE_TTL)) {
-      buildClientCache().then(function() { setCacheReady(true); });
-    }
+  const loadIndex = useCallback(function() {
+    setCacheFailed(false);
+    buildClientCache().then(function(ok) {
+      setCacheReady(!!productCache);
+      setCacheFailed(!ok);
+    });
   }, []);
+
+  useEffect(function() {
+    if (!productCache || (Date.now() - lastCacheTime > CACHE_TTL)) loadIndex();
+  }, [loadIndex]);
+
+  // Index still downloading: the dropdown says so instead of showing an error.
+  const indexPending = !cacheReady && !cacheFailed;
 
   const handleFocus = useCallback(function() {
     if (results.length > 0 || supplyResults.length > 0) setShowDropdown(true);
@@ -256,19 +285,24 @@ export default function AdvancedSearchBar({ onClose }) {
       setIsLoading(false);
       return;
     }
+    if (!productCache) {
+      // No index yet. Keep the dropdown open on a loading line (or the failure
+      // line); cacheReady / cacheFailed change when the download settles and
+      // re-run this effect, so the results show up without another keystroke.
+      setResults([]);
+      setSupplyResults([]);
+      setHasError(cacheFailed);
+      setIsLoading(!cacheFailed);
+      setShowDropdown(true);
+      return;
+    }
     setIsLoading(true);
     setHasError(false);
     debounceRef.current = setTimeout(function() {
       try {
-        if (productCache) {
-          var found = clientSearch(trimmed, 8);
-          setResults(found.products);
-          setSupplyResults(found.supplies);
-        } else {
-          setResults([]);
-          setSupplyResults([]);
-          setHasError(true);
-        }
+        var found = clientSearch(trimmed, 8);
+        setResults(found.products);
+        setSupplyResults(found.supplies);
         setShowDropdown(true);
       } catch (err) {
         setResults([]);
@@ -280,7 +314,7 @@ export default function AdvancedSearchBar({ onClose }) {
       }
     }, 150);
     return function() { clearTimeout(debounceRef.current); };
-  }, [query, cacheReady]);
+  }, [query, cacheReady, cacheFailed]);
 
   useEffect(function() {
     function onClickOutside(e) {
@@ -365,7 +399,11 @@ export default function AdvancedSearchBar({ onClose }) {
           ref={inputRef}
           type="text"
           value={query}
-          onChange={function(e) { setQuery(e.target.value); }}
+          onChange={function(e) {
+            setQuery(e.target.value);
+            // The index download failed earlier: each new keystroke tries it again.
+            if (!productCache && cacheFailed) loadIndex();
+          }}
           onFocus={handleFocus}
           onKeyDown={handleKeyDown}
           placeholder="Search products, brands, species\u2026"
@@ -379,9 +417,15 @@ export default function AdvancedSearchBar({ onClose }) {
       </div>
       {showDropdown && (
         <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl z-[200] overflow-hidden">
-          {hasError && (
+          {indexPending && (
+            <div className="px-4 py-6 text-center text-sm text-slate-500 flex items-center justify-center gap-2" role="status">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading products…
+            </div>
+          )}
+          {hasError && !indexPending && (
             <div className="px-4 py-6 text-center text-sm text-slate-500">
-              Search loading — please try again in a moment.
+              Suggestions could not load. Tap below to see all results.
             </div>
           )}
           {!hasError && results.length === 0 && supplyResults.length === 0 && !isLoading && (
