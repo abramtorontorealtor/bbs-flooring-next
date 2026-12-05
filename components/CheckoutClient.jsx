@@ -362,6 +362,7 @@ export default function CheckoutClient() {
           product_id: item.product_id,
           product_name: item.product_name,
           sku: item.sku,
+          variant_label: item.variant_label,
           sqft_needed: item.sqft_needed,
           sqft_per_box: item.sqft_per_box,
           boxes_required: item.boxes_required,
@@ -406,6 +407,12 @@ export default function CheckoutClient() {
         // End-of-lot: server rejected because the lot can't cover the cart — surface its message as-is.
         if (orderResult.code === 'LOT_EXCEEDED') {
           toast.error(orderResult.error || 'Not enough boxes left in this lot. Please update your cart.');
+          setIsSubmitting(false);
+          return;
+        }
+        // Sold out, or a promo price that ended, since the cart was built: the server's message names the line.
+        if (orderResult.code === 'PRICE_UNAVAILABLE' || orderResult.code === 'OUT_OF_STOCK') {
+          toast.error(orderResult.error || 'An item in your cart is no longer available. Please update your cart.', { duration: 12000 });
           setIsSubmitting(false);
           return;
         }
@@ -1033,6 +1040,7 @@ export default function CheckoutClient() {
                     <div key={item.id} className="flex justify-between text-sm">
                       <div>
                         <p className="font-medium">{item.product_name}</p>
+                        {item.variant_label && <p className="text-slate-600">{item.variant_label}</p>}
                         <p className="text-slate-500">{(item.item_type === 'accessory' || item.item_type === 'transition')
                           ? formatItemQty(item)
                           : <>{item.boxes_required} boxes × {item.sqft_per_box} sq.ft</>}</p>

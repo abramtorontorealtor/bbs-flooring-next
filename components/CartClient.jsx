@@ -18,6 +18,7 @@ import CompleteInstallStrip from '@/components/CompleteInstallStrip';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { isSuppliesOnlyCart, hasNoFlooringLines } from '@/lib/fulfilment';
+import { priceOrderLine } from '@/lib/order-line-price';
 
 export default function CartClient() {
   const queryClient = useQueryClient();
@@ -62,7 +63,7 @@ export default function CartClient() {
       if (!supabase) return {};
       const { data } = await supabase
         .from('products')
-        .select('id, slug, in_stock, collection, brand, lot_boxes_left')
+        .select('id, slug, in_stock, collection, brand, lot_boxes_left, hide_price, promo, has_variants, variants_json')
         .in('id', productIds);
       const map = {};
       (data || []).forEach(p => { map[p.id] = p; });
@@ -77,11 +78,31 @@ export default function CartClient() {
     Object.values(cartProductMap).forEach(p => { m[p.id] = p.slug; });
     return m;
   }, [cartProductMap]);
+  // Call-for-price lines (Vidar promo options, Dec 2026): the order route bills the LIVE promo
+  // price on the exact option, or refuses the order (lib/order-line-price.js). Same check here,
+  // on fresh rows, so the shopper sees it in the cart: promo ended, option sold out, or the
+  // price is no longer the one saved on the line. item.id -> 'ended' | 'sold_out' | 'changed'.
+  const promoLineIssues = useMemo(() => {
+    const m = new Map();
+    cartItems.forEach((item) => {
+      if (item.item_type && item.item_type !== 'product') return;
+      const p = item.product_id ? cartProductMap[item.product_id] : null;
+      if (!p || p.hide_price !== true || p.in_stock === false) return;
+      const lp = priceOrderLine(p, item);
+      if (lp.refuse) m.set(item.id, lp.refuse === 'OUT_OF_STOCK' ? 'sold_out' : 'ended');
+      else if (Math.abs(lp.unit - Number(item.price_per_sqft)) > 0.004) m.set(item.id, 'changed');
+    });
+    return m;
+  }, [cartItems, cartProductMap]);
+  // Lines that block checkout until removed: sold out, or a promo line that can no longer be billed as shown.
   const outOfStockItems = useMemo(() => cartItems.filter((item) => {
     if (item.item_type && item.item_type !== 'product') return false;
+    if (promoLineIssues.has(item.id)) return true;
     const p = item.product_id ? cartProductMap[item.product_id] : null;
     return !!p && p.in_stock === false;
-  }), [cartItems, cartProductMap]);
+  }), [cartItems, cartProductMap, promoLineIssues]);
+  const promoIssue = (item) => { const k = promoLineIssues.get(item.id); return k && k !== 'sold_out' ? k : null; };
+  const hasPromoIssue = outOfStockItems.some((item) => !!promoIssue(item));
   const outOfStockIds = useMemo(() => new Set(outOfStockItems.map(i => i.id)), [outOfStockItems]);
   const hasOutOfStock = outOfStockItems.length > 0;
 
@@ -284,11 +305,12 @@ export default function CartClient() {
                             <Link href={`/products/${slugMap[item.product_id] || item.product_id}`} className="font-semibold text-slate-800 hover:text-amber-600 transition-colors block line-clamp-2">
                               {item.product_name}
                             </Link>
+                            {item.variant_label && <p className="text-sm text-slate-700 mt-1 truncate">{item.variant_label}</p>}
                             <p className="text-sm text-slate-500 mt-1 truncate">SKU: {item.sku}</p>
                             {outOfStockIds.has(item.id) && (
                               <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-                                <div className="font-semibold text-sm">Sold out since you added it</div>
-                                <div className="mt-0.5">Remove this line to check out, or pick an in-stock colour from the same collection.</div>
+                                <div className="font-semibold text-sm">{promoIssue(item) === 'ended' ? 'This promo price has ended' : promoIssue(item) === 'changed' ? 'This promo price has changed' : 'Sold out since you added it'}</div>
+                                <div className="mt-0.5">{promoIssue(item) ? 'Remove this line to check out, then add it again from the product page or call us for current pricing.' : 'Remove this line to check out, or pick an in-stock colour from the same collection.'}</div>
                                 <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                                   <Link href={`/products/${slugMap[item.product_id] || item.product_id}#collection-siblings-heading`} className="font-semibold underline hover:text-red-900">
                                     See in-stock colours →
@@ -728,10 +750,10 @@ export default function CartClient() {
               {hasOutOfStock && (
                 <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 flex gap-2">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <span>{outOfStockItems.length === 1 ? '1 item is' : `${outOfStockItems.length} items are`} now sold out. Remove {outOfStockItems.length === 1 ? 'it' : 'them'} (or swap for an in-stock colour) to continue to checkout.</span>
+                  <span>{outOfStockItems.length === 1 ? '1 item' : `${outOfStockItems.length} items`} {hasPromoIssue ? 'can no longer be ordered as shown' : (outOfStockItems.length === 1 ? 'is now sold out' : 'are now sold out')}. Remove {outOfStockItems.length === 1 ? 'it' : 'them'}{hasPromoIssue ? '' : ' (or swap for an in-stock colour)'} to continue to checkout.</span>
                 </div>
               )}
-              <Link href={hasOutOfStock ? '#' : '/checkout'} className="block" aria-disabled={hasOutOfStock} onClick={(e) => { if (hasOutOfStock) { e.preventDefault(); toast.error('Remove the sold-out item to continue.'); } }}>
+              <Link href={hasOutOfStock ? '#' : '/checkout'} className="block" aria-disabled={hasOutOfStock} onClick={(e) => { if (hasOutOfStock) { e.preventDefault(); toast.error(hasPromoIssue ? 'Remove the flagged item to continue.' : 'Remove the sold-out item to continue.'); } }}>
                 <Button
                   size="lg"
                   className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg disabled:opacity-60"

@@ -7,6 +7,7 @@ import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { lotViolations, lotViolationMessage, reserveLotLines, lotAlertLine } from '@/lib/lot';
 import { PHONE_DISPLAY } from '@/lib/contact';
 import { priceOrderLine } from '@/lib/order-line-price';
+import { variantOptionLabel } from '@/lib/promo-price';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -167,6 +168,9 @@ export async function POST(request) {
           line_total: lineTotal,
           // Record what the price was, so the order explains itself after the promo ends.
           ...(lp?.source === 'promo' ? { price_source: 'promo', promo_label: lp.promo?.label || 'Promo', promo_until: lp.promo?.until || null } : {}),
+          // Which option was bought (width / grade), read from the matched option, not the client.
+          // Order emails and the Telegram alert print it next to the product name.
+          ...(lp?.source === 'promo' ? { variant_label: variantOptionLabel(lp.variant) || it.variant_label || null } : {}),
         });
         continue;
       }

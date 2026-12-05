@@ -1,6 +1,6 @@
 'use client';
 
-import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil } from '@/lib/promo-price';
+import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil, variantOptionLabel } from '@/lib/promo-price';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
@@ -208,10 +208,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       ac_rating: product?.ac_rating,
     };
     if (product?.has_variants && selectedJsonVariant) {
+      // Call-for-price colour with a live supplier promo on this option: the promo price is the
+      // only price on the page (no regular / struck-through figure). Null for every other product.
+      const promoUnit = variantPromoPrice(product, selectedJsonVariant);
       return {
         ...base,
-        price_per_sqft: selectedJsonVariant.price_per_sqft,
-        sale_price_per_sqft: selectedJsonVariant.on_sale ? selectedJsonVariant.sale_price : null,
+        price_per_sqft: promoUnit != null ? promoUnit : selectedJsonVariant.price_per_sqft,
+        sale_price_per_sqft: promoUnit != null ? null : (selectedJsonVariant.on_sale ? selectedJsonVariant.sale_price : null),
         sqft_per_box: selectedJsonVariant.sqft_box,
         dimensions: selectedJsonVariant.dimensions || base.dimensions,
         grade: selectedJsonVariant.grade || base.grade,
@@ -294,7 +297,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     );
     observer.observe(buyBoxRef.current);
     return () => observer.disconnect();
-  }, [product]);
+    // selectedJsonVariant: the box under buyBoxRef swaps (quote box <-> buy box) per option.
+  }, [product, selectedJsonVariant]);
 
   /* ── Calculation ── */
   // A1 fix: never hard-gate Add-to-Cart behind sqft entry. If the shopper hasn't
@@ -355,6 +359,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       toast.error('This option is currently out of stock.');
       return;
     }
+    // Call-for-price colours sell online only on an option with a live supplier promo.
+    // The order route enforces the same rule (lib/order-line-price.js).
+    const promoUnit = product.hide_price === true ? variantPromoPrice(product, selectedJsonVariant) : null;
+    if (product.hide_price === true && promoUnit == null) {
+      toast.error('Please call us for pricing on this option.');
+      return;
+    }
     // A1: calculation now defaults to 1 box when no sqft entered, so this only
     // blocks the genuinely-uncalculable case (no pricing loaded).
     if (!calculation) {
@@ -371,10 +382,10 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       if (product.has_variants && selectedJsonVariant) {
         await entities.CartItem.create({
           session_id: sessionId, product_id: product.id, product_name: product.name,
-          variant_label: selectedJsonVariant.label || null, sku: selectedJsonVariant.sku,
+          variant_label: (promoUnit != null ? variantOptionLabel(selectedJsonVariant) : selectedJsonVariant.label) || null, sku: selectedJsonVariant.sku,
           sqft_needed: calculation.sqftNeeded, sqft_per_box: selectedJsonVariant.sqft_box,
           boxes_required: calculation.boxesRequired, actual_sqft: calculation.actualSqft,
-          price_per_sqft: selectedJsonVariant.on_sale ? selectedJsonVariant.sale_price : selectedJsonVariant.price_per_sqft,
+          price_per_sqft: promoUnit != null ? promoUnit : (selectedJsonVariant.on_sale ? selectedJsonVariant.sale_price : selectedJsonVariant.price_per_sqft),
           line_total: calculation.lineTotal, image_url: product.image_url,
         });
       } else {
@@ -430,10 +441,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   /* ── Derived display values ── */
   const hidePrice = product?.hide_price === true;
   // Promo-only pricing (lib/promo-price.js): a hide_price colour can carry a live supplier
-  // promo. The price shows on promo options only; the page stays call / quote (no cart).
+  // promo. The price shows on promo options only, and only those options can be added to the
+  // cart (canBuyPromo). Every other option stays call / quote.
   const promo = hidePrice ? activePromo(product) : null;
   const promoPrice = (promo && product?.has_variants) ? variantPromoPrice(product, selectedJsonVariant) : null;
   const promoForQuote = promoPrice != null ? { price: promoPrice, until: promo.until, label: promo.label || 'Promo' } : null;
+  const canBuyPromo = promoPrice != null;
   /* Phase F: care guide deep-link by category (only categories with a published guide) */
   const careGuide = (() => {
     const cat = (product?.category || '').toLowerCase();
@@ -447,6 +460,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const displayPrice = hasDiscount ? currentPricing.sale_price_per_sqft : currentPricing.price_per_sqft;
   // Made-to-order width/veneer (Impressive Canadian lines): never add-to-cart — route to the quote box.
   const isMadeToOrder = !!(product?.has_variants && selectedJsonVariant?.made_to_order);
+  // Quote box INSTEAD of the buy box: call-for-price option without a live promo, or made to order.
+  const quoteOnly = (hidePrice && !canBuyPromo) || isMadeToOrder;
   // Stock gate (Oct 16 2026): parent flag OR the selected width/grade variant's own
   // in_stock=false (VariantSelector shows "Special Order" for it — the button must
   // agree, not sell it). MTO variants are quote-only, handled separately.
@@ -855,14 +870,16 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           {/* ═══════════════════════════════════════
               BUY BOX or REQUEST QUOTE BOX
           ═══════════════════════════════════════ */}
-          {(hidePrice || isMadeToOrder) ? (
+          {quoteOnly ? (
             <div ref={(el) => { buyBoxRef.current = el; quoteBoxRef.current = el; }}>
               <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} />
             </div>
           ) : (
           <div ref={buyBoxRef} className="border-2 border-amber-200 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white p-5 space-y-4">
 
-            {/* Material / Installation toggle */}
+            {/* Material / Installation toggle. Not on promo options: the quote calculator and the
+                planner do not carry call-for-price colours. */}
+            {!canBuyPromo && (
             <div className="flex rounded-lg overflow-hidden border border-amber-300">
               <button onClick={() => setBuyMode('material')}
                 className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'material' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
@@ -873,8 +890,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 <Wrench className="w-3.5 h-3.5" />+ Installation
               </button>
             </div>
+            )}
 
-            {buyMode === 'material' ? (
+            {(canBuyPromo || buyMode === 'material') ? (
               <div className="space-y-3">
                 {/* ── 1. HERO: the sqft field is the one thing to do on this page (Oct 15 2026) ── */}
                 <SqftCalculator
@@ -883,13 +901,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   onSqftChange={setSqftNeeded}
                   currentSqft={sqftNeeded}
                 />
-                <Link
+                {!canBuyPromo && <Link
                   href={`/planner?product=${encodeURIComponent(product.slug || slug || '')}${parseFloat(sqftNeeded) > 0 ? `&sqft=${encodeURIComponent(sqftNeeded)}` : ''}`}
                   className="block text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline"
-                >Flooring more than one room? Plan the whole project →</Link>
+                >Flooring more than one room? Plan the whole project →</Link>}
 
                 {/* ── 2. Common sizes — secondary shortcut, fills the hero field ── */}
-                {!hidePrice && !isOutOfStock && currentPricing.price_per_sqft > 0 && (
+                {(!hidePrice || canBuyPromo) && !isOutOfStock && currentPricing.price_per_sqft > 0 && (
                   <div>
                     <p className="text-[11px] text-slate-500 mb-1">Or tap a common size:</p>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -969,7 +987,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 )}
 
                 {/* Sale urgency note — avoids the word "clearance" unless truly discontinued (Aug 20 rule) */}
-                {(product.is_on_sale || product.is_clearance) && !isOutOfStock && (
+                {!hidePrice && (product.is_on_sale || product.is_clearance) && !isOutOfStock && (
                   <div className="flex items-center gap-2 py-2 px-3 bg-red-50 border border-red-200 rounded-lg">
                     <span className="text-base">🏷️</span>
                     <p className="text-xs font-semibold text-red-800">
@@ -978,6 +996,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                         : 'Sale price — limited stock at this price'}
                     </p>
                   </div>
+                )}
+                {canBuyPromo && (
+                  <p className="text-xs font-semibold text-red-700">🏷️ {promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
                 )}
                 {/* Primary CTA: Add to Cart */}
                 <Button
@@ -1042,6 +1063,14 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             {/* Trust / risk-reversal strip — Stripe-secured, 14-day returns, price match, real phone */}
             <TrustStrip variant="compact" />
           </div>
+          )}
+
+          {/* Promo option on a call-for-price colour: the Reserve / quote box stays on the page,
+              right under the cart. The lead still records the promo price the shopper saw. */}
+          {canBuyPromo && !quoteOnly && (
+            <div ref={quoteBoxRef} className="mt-4">
+              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={null} promo={promoForQuote} />
+            </div>
           )}
 
           {/* ── S1 INSTALL KIT — ≤4 pre-checked accessories sized from the sqft
@@ -1283,14 +1312,14 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         sqftNeeded={sqftNeeded}
         setSqftNeeded={setSqftNeeded}
         calculation={calculation}
-        variantLabel={selectedJsonVariant?.label || null}
+        variantLabel={(canBuyPromo ? variantOptionLabel(selectedJsonVariant) : selectedJsonVariant?.label) || null}
         isOutOfStock={isOutOfStock}
         isAddingToCart={isAddingToCart}
         onAddToCart={handleAddToCart}
-        hidePrice={hidePrice || isMadeToOrder}
+        hidePrice={quoteOnly}
         productName={product?.name || ''}
         selectionSummary={selectionSummary}
-        onScrollToQuote={(hidePrice || isMadeToOrder) ? scrollToQuoteBox : null}
+        onScrollToQuote={quoteOnly ? scrollToQuoteBox : null}
       />
 
       {/* ── Sample-in-person trap modal ── */}
