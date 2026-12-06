@@ -45,7 +45,7 @@ export default function CookieConsent() {
   return (
     // Compact by design (Sep 15 2026 audit): the old card ate ~30% of a phone's first
     // screen and covered the homepage category strip. One line of copy, buttons inline.
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 animate-slide-up">
+    <div data-sticky-bar className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 animate-slide-up">
       <div className="max-w-3xl mx-auto bg-slate-900 text-white rounded-xl sm:rounded-2xl shadow-2xl px-3 py-2.5 sm:px-5 sm:py-3.5 flex flex-row items-center gap-3">
         <div className="flex-1 text-xs sm:text-sm leading-snug">
           <p>

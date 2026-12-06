@@ -33,7 +33,7 @@ export default function StickyAddToCart({
       : productName;
 
     return (
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t-2 border-amber-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
+      <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t-2 border-amber-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
         <div className="px-3 py-2.5 safe-bottom">
           {/* Selected variant summary strip */}
           {selectionSummary && (
@@ -112,7 +112,7 @@ export default function StickyAddToCart({
   const hasCalc = calculation && parseFloat(sqftNeeded) > 0;
 
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t-2 border-amber-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
+    <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t-2 border-amber-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
       {/* Variant label strip */}
       {variantLabel && (
         <div className="px-4 pt-2 pb-0">

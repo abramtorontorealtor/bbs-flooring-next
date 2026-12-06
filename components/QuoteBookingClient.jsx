@@ -541,7 +541,7 @@ export default function QuoteBookingClient() {
 
       {/* Sticky Mobile CTA */}
       {showStickyBar && (
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
+        <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <Button onClick={scrollToForm} className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3">
               Book Free Measurement

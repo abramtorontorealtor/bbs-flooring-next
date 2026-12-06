@@ -101,6 +101,15 @@
   }
 }
 
+/* Search dropdown open (AdvancedSearchBar puts the class on <html>): the
+   phone's bottom bars sit at the same z-index as the header and come later in
+   the page, so they painted over the results. Hidden until the list closes. */
+@media (max-width: 1023px) {
+  html.bbs-search-open [data-sticky-bar] {
+    display: none !important;
+  }
+}
+
 /* Safe area for notched/home-indicator devices */
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));

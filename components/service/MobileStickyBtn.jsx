@@ -26,7 +26,7 @@ export default function MobileStickyBtn({ text, route = 'FreeMeasurement', href 
   const linkHref = href || createPageUrl(route);
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-xl safe-area-inset-bottom">
+    <div data-sticky-bar className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-xl safe-area-inset-bottom">
       {href ? (
         <a
           href={linkHref}

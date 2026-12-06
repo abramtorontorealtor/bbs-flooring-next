@@ -78,7 +78,7 @@ export default function StickyMobileCTA() {
   const showFinder = open === false;
 
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
+    <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
       <div className="flex items-stretch divide-x divide-slate-200">
         <a
           href="tel:6474281111"

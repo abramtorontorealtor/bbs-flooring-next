@@ -26,6 +26,10 @@ let supplyCache = null;
 let cachePromise = null;
 const CACHE_TTL = 30 * 60 * 1000;
 let lastCacheTime = 0;
+// How many search dropdowns are open right now (the header mounts two bars).
+// While it is above zero <html> carries `bbs-search-open`, and globals.css
+// hides the phone's bottom bars so they cannot cover the results.
+let openDropdowns = 0;
 
 const SYNONYMS = {
   'lvp': 'vinyl', 'spc': 'vinyl', 'wpc': 'vinyl',
@@ -249,7 +253,12 @@ export default function AdvancedSearchBar({ onClose }) {
 
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const dropdownRef = useRef(null);
   const debounceRef = useRef(null);
+  // True when the last change of the highlighted row came from the arrow keys.
+  const keyNavRef = useRef(false);
+  // Height the dropdown may take, in px. null = not measured yet (CSS 70vh applies).
+  const [maxHeight, setMaxHeight] = useState(null);
   const router = useRouter();
 
   // One flat list for keyboard navigation: flooring rows then accessory rows.
@@ -324,6 +333,59 @@ export default function AdvancedSearchBar({ onClose }) {
     return function() { document.removeEventListener('mousedown', onClickOutside); };
   }, []);
 
+  // Dec 5 2026 (Abram, iPhone: "the results list cannot scroll"): the header is
+  // fixed, so a list longer than the screen ran off the bottom where page
+  // scroll could not reach it, under the keyboard and the sticky cart bar.
+  // The dropdown now ends 8px above the bottom of the visible screen (the
+  // keyboard counts as not visible) and its rows scroll inside it.
+  useEffect(function() {
+    if (!showDropdown) return undefined;
+    var root = document.documentElement;
+    openDropdowns += 1;
+    root.classList.add('bbs-search-open');
+
+    var vv = window.visualViewport || null;
+    var frame = 0;
+    function fit() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(function() {
+        var el = dropdownRef.current;
+        if (!el) return;
+        var top = el.getBoundingClientRect().top;
+        var bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+        setMaxHeight(Math.max(160, Math.floor(bottom - top - 8)));
+      });
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    if (vv) {
+      vv.addEventListener('resize', fit);
+      vv.addEventListener('scroll', fit);
+    }
+    return function() {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
+      if (vv) {
+        vv.removeEventListener('resize', fit);
+        vv.removeEventListener('scroll', fit);
+      }
+      openDropdowns = Math.max(0, openDropdowns - 1);
+      if (openDropdowns === 0) root.classList.remove('bbs-search-open');
+    };
+  }, [showDropdown]);
+
+  // Arrow keys: keep the highlighted row inside the scrolling list.
+  useEffect(function() {
+    if (!keyNavRef.current) return;
+    keyNavRef.current = false;
+    var el = dropdownRef.current;
+    if (!el || activeIndex < 0) return;
+    var row = el.querySelector('[data-search-row="' + activeIndex + '"]');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex]);
+
   const navigateToProduct = useCallback(function(row) {
     var slug = typeof row === 'string' ? row : row.slug;
     var isSupply = !!(row && typeof row === 'object' && row.kind === 'supply');
@@ -370,9 +432,11 @@ export default function AdvancedSearchBar({ onClose }) {
   const handleKeyDown = function(e) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
+      keyNavRef.current = true;
       setActiveIndex(function(prev) { return Math.min(prev + 1, allRows.length - 1); });
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      keyNavRef.current = true;
       setActiveIndex(function(prev) { return Math.max(prev - 1, -1); });
     } else if (e.key === 'Enter') {
       if (activeIndex >= 0 && allRows[activeIndex]) {
@@ -416,7 +480,14 @@ export default function AdvancedSearchBar({ onClose }) {
         </span>
       </div>
       {showDropdown && (
-        <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl z-[200] overflow-hidden">
+        <div
+          ref={dropdownRef}
+          data-search-dropdown
+          className="absolute left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl z-[200] overflow-hidden flex flex-col max-h-[70vh]"
+          style={maxHeight ? { maxHeight: maxHeight + 'px' } : undefined}
+        >
+          {/* Rows scroll here; the "View all" footer below stays in view. */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-search-scroll>
           {indexPending && (
             <div className="px-4 py-6 text-center text-sm text-slate-500 flex items-center justify-center gap-2" role="status">
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -439,6 +510,7 @@ export default function AdvancedSearchBar({ onClose }) {
                 return (
                   <li key={product.id}>
                     <button
+                      data-search-row={idx}
                       className={"w-full flex items-center gap-3 px-4 py-3 transition-colors text-left group " + (idx === activeIndex ? "bg-amber-50" : "hover:bg-amber-50")}
                       onClick={function() { navigateToProduct(product); }}
                       onMouseEnter={function() { setActiveIndex(idx); }}
@@ -493,6 +565,7 @@ export default function AdvancedSearchBar({ onClose }) {
                   return (
                     <li key={s.id}>
                       <button
+                        data-search-row={idx}
                         className={"w-full flex items-center gap-3 px-4 py-3 transition-colors text-left group " + (idx === activeIndex ? "bg-amber-50" : "hover:bg-amber-50")}
                         onClick={function() { navigateToProduct(s); }}
                         onMouseEnter={function() { setActiveIndex(idx); }}
@@ -527,8 +600,9 @@ export default function AdvancedSearchBar({ onClose }) {
               </ul>
             </div>
           )}
+          </div>
           {query.trim().length >= 2 && (
-            <div className="border-t border-slate-100 bg-slate-50">
+            <div className="flex-shrink-0 border-t border-slate-100 bg-slate-50">
               {results.length > 0 && (
                 <button
                   onClick={navigateToAll}

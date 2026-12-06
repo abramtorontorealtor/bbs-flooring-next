@@ -186,7 +186,7 @@ export default function CarpetRemovalClient() {
 
       {/* Mobile Sticky CTA */}
       {showStickyBtn && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 px-4 py-3 shadow-xl">
+        <div data-sticky-bar className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 px-4 py-3 shadow-xl">
           <a
             href="#estimator"
             className="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl text-center text-base transition-colors"
