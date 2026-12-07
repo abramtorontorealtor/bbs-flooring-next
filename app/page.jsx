@@ -268,7 +268,7 @@ export default function HomePage() {
                 Call (647) 428-1111
               </a>
               <p className="text-center text-xs text-slate-300 mt-4">
-                A real person replies — usually within minutes.
+                A real person replies.
               </p>
             </div>
           </div>

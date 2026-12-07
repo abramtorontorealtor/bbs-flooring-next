@@ -328,7 +328,7 @@ export default function InstallationClient({ answerBlock = null }) {
         {/* ─── Final CTA ─── */}
         <FinalCTA
           title="Ready to Transform Your Space?"
-          subtitle="Book your free in-home measurement and get a detailed, no-obligation quote within 24 hours."
+          subtitle="Book your free in-home measurement and get a detailed, no-obligation quote."
           primaryCTA={{ text: 'Schedule Free Measurement', route: 'FreeMeasurement' }}
         />
       </div>

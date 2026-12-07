@@ -210,7 +210,7 @@ export default function CondoRequirementsClient() {
           <div className="grid sm:grid-cols-2 gap-4">
             {[
               ['📄 Paperwork', 'Certificate of Insurance and WSIB clearance certificate on request, plus underlay/acoustic spec sheets matched to your building\'s requirement.'],
-              ['📐 Free measurement', 'In-home measurement and product recommendation across the GTA — no obligation, quote within 24 hours.'],
+              ['📐 Free measurement', 'In-home measurement and product recommendation across the GTA — no obligation.'],
               ['🛗 Building logistics', 'Elevator booking coordination, moving-pad protection in hallways and elevators, and scheduling within your building\'s permitted work hours.'],
               ['🧹 Off-site waste removal', 'Old flooring and installation debris hauled off-site — not left in common garbage rooms, per most building rules.'],
               ['🛠️ Own crews, no subcontracting churn', 'BBS runs its own installation crews (not a rotating cast of subcontractors), scaled up for larger buildings without sacrificing quality control.'],

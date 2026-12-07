@@ -323,7 +323,7 @@ export const whiteOakFlooringData = {
     },
     {
       heading: 'White Oak Installation Across Toronto & the GTA',
-      body: `<p>Our own crews install white oak in Markham, Richmond Hill, Vaughan, Toronto, Scarborough, North York, Mississauga, Oakville and across the GTA. <a href="/installation">Installation</a> starts at $2.25/sqft for nail-down and we handle removal, subfloor prep, stairs and trim so the whole job is one quote. <a href="/free-measurement">Book a free in-home measurement</a> or call <a href="tel:+16474281111">(647) 428-1111</a> — same-day quotes.</p>`
+      body: `<p>Our own crews install white oak in Markham, Richmond Hill, Vaughan, Toronto, Scarborough, North York, Mississauga, Oakville and across the GTA. <a href="/installation">Installation</a> starts at $2.25/sqft for nail-down and we handle removal, subfloor prep, stairs and trim so the whole job is one quote. <a href="/free-measurement">Book a free in-home measurement</a> or call <a href="tel:+16474281111">(647) 428-1111</a>.</p>`
     },
   ],
   faqItems: [
@@ -371,7 +371,7 @@ export const walnutFlooringData = {
     },
     {
       heading: 'Walnut Installation Across Toronto & the GTA',
-      body: `<p>Our own crews install walnut in Markham, Richmond Hill, Vaughan, Toronto, North York, Scarborough, Mississauga, Oakville and across the GTA. <a href="/installation">Installation</a> starts at $2.25/sqft for nail-down; we also handle removal, subfloor prep, <a href="/stairs">matching walnut stairs</a> and trim in one quote. <a href="/free-measurement">Book a free in-home measurement</a> or call <a href="tel:+16474281111">(647) 428-1111</a> — same-day quotes.</p>`
+      body: `<p>Our own crews install walnut in Markham, Richmond Hill, Vaughan, Toronto, North York, Scarborough, Mississauga, Oakville and across the GTA. <a href="/installation">Installation</a> starts at $2.25/sqft for nail-down; we also handle removal, subfloor prep, <a href="/stairs">matching walnut stairs</a> and trim in one quote. <a href="/free-measurement">Book a free in-home measurement</a> or call <a href="tel:+16474281111">(647) 428-1111</a>.</p>`
     },
   ],
   faqItems: [

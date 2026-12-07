@@ -345,7 +345,7 @@ export default function HardwoodRefinishingClient() {
       {/* ─── Service Area ─── */}
       <ServiceAreaPills
         title="Hardwood Refinishing Across the GTA"
-        subtitle="Free in-home assessments anywhere in our service area. Same-day quotes available."
+        subtitle="Free in-home assessments anywhere in our service area."
         bg="bg-slate-50"
       />
 

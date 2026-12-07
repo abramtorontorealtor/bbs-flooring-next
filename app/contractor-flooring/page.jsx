@@ -3,7 +3,7 @@ import ContractorFlooringClient from '@/components/ContractorFlooringClient';
 import { faqSchema, contractorServiceSchema, JsonLd } from '@/lib/schemas';
 
 const FAQ_ITEMS = [
-  { question: 'Does BBS Flooring offer contractor pricing?', answer: 'Yes. Register for a trade account (free, approved within one business day) and every quote is priced as trade — hardwood, vinyl, laminate, stairs and supplies. No annual fees, no minimums.' },
+  { question: 'Does BBS Flooring offer contractor pricing?', answer: 'Yes. Register for a trade account (free) and every quote is priced as trade — hardwood, vinyl, laminate, stairs and supplies. No annual fees, no minimums.' },
   { question: 'Can contractors buy material only without installation?', answer: 'Absolutely. Many of our contractor clients purchase material only for their own crews to install. We also offer our WSIB-insured installation team if you need additional labour for a project.' },
   { question: 'Do you offer bulk discounts for large projects?', answer: 'Yes. Multi-unit developments, condo projects, and large residential renovations are quoted as a whole job, with pricing set per project. Contact us with your project details for a custom quote.' },
   { question: 'How quickly can I pick up material?', answer: 'In-stock products are available for same-day pickup at our Markham warehouse during business hours. For large orders, we stage material and have it ready — just call ahead. GTA-wide delivery is also available.' },
@@ -16,7 +16,7 @@ const FAQ_ITEMS = [
 
 export const metadata = {
   title: 'Contractor & Trade Flooring Pricing Markham | Pro Accounts',
-  description: 'Trade accounts for GTA contractors & builders: per-job trade pricing, 1,000+ products in stock, same-day Markham pickup, job-site delivery. No annual fee. Approved in one business day. (647) 428-1111.',
+  description: 'Trade accounts for GTA contractors & builders: per-job trade pricing, 1,000+ products in stock, same-day Markham pickup, job-site delivery. No annual fee. (647) 428-1111.',
   alternates: { canonical: '/contractor-flooring' },
 };
 

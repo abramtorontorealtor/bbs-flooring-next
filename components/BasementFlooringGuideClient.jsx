@@ -616,7 +616,7 @@ export default function BasementFlooringGuideClient() {
               {
                 step: '1',
                 title: 'Free In-Home Measurement & Assessment',
-                desc: 'A BBS technician visits your home, measures every room, and tests your concrete slab for moisture levels. We check for subfloor flatness, assess drainage conditions, and note any obstacles (support posts, HVAC runs, sump pumps). You get a detailed quote within 24 hours \u2014 no obligation, no pressure.',
+                desc: 'A BBS technician visits your home, measures every room, and tests your concrete slab for moisture levels. We check for subfloor flatness, assess drainage conditions, and note any obstacles (support posts, HVAC runs, sump pumps). You get a detailed quote \u2014 no obligation, no pressure.',
                 time: '45\u201360 min'
               },
               {

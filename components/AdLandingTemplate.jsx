@@ -20,7 +20,7 @@ const TRUST_BADGES = [
   { icon: Star, label: `Google ${GOOGLE_RATING}★`, sub: 'Verified Reviews' },
   { icon: Shield, label: 'Licensed & Insured', sub: 'Since 2012' },
   { icon: Truck, label: 'Free Measurements', sub: 'GTA-wide' },
-  { icon: Phone, label: 'Same-Day Quotes', sub: PHONE },
+  { icon: Phone, label: 'Call or Text', sub: PHONE },
 ];
 
 export default function AdLandingTemplate({
@@ -202,7 +202,7 @@ export default function AdLandingTemplate({
         <div className="bg-gradient-to-r from-slate-800 to-slate-700 text-white rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-bold mb-2">Ready to Transform Your Space?</h2>
           <p className="text-slate-300 mb-6">
-            Free in-home measurements across the GTA · No obligation · Same-day quotes
+            Free in-home measurements across the GTA · No obligation
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a

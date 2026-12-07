@@ -76,7 +76,7 @@ export const CARPET_REMOVAL_FAQS = [
 export const FREE_MEASUREMENT_FAQS = [
   {
     question: 'How does the free in-home measurement work?',
-    answer: 'Book online or call (647) 428-1111 to schedule a convenient time. Our flooring expert visits your home, measures every room you want floored, discusses your preferences, and provides a detailed, no-obligation quote — typically within 24 hours. The entire visit takes 30–60 minutes.',
+    answer: 'Book online or call (647) 428-1111 to schedule a convenient time. Our flooring expert visits your home, measures every room you want floored, discusses your preferences, and provides a detailed, no-obligation quote. The entire visit takes 30–60 minutes.',
   },
   {
     question: 'Is the measurement really free? Are there any hidden fees?',

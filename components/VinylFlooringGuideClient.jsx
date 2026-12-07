@@ -641,7 +641,7 @@ export default function VinylFlooringGuideClient() {
 
           <div className="space-y-4 mb-8">
             {[
-              { step: '1', title: 'Free In-Home Measurement', desc: 'We measure every room, assess your subfloor, and provide a no-obligation quote within 24 hours.' },
+              { step: '1', title: 'Free In-Home Measurement', desc: 'We measure every room, assess your subfloor, and provide a no-obligation quote.' },
               { step: '2', title: 'Material Selection', desc: 'Choose your vinyl at our Markham showroom (240+ options to see and touch) or from our online catalog.' },
               { step: '3', title: 'Subfloor Preparation', desc: 'Old flooring removal (if needed), levelling compounds for dips/bumps, and moisture testing on concrete.' },
               { step: '4', title: 'Click-Lock Installation', desc: 'Planks click together without glue. A 500 sqft room typically takes 1 day. We handle furniture moving, transitions, and trim.' },

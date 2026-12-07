@@ -59,7 +59,7 @@ const BENEFITS = [
 
 /* ── How It Works Steps ── */
 const STEPS = [
-  { num: '01', title: 'Register', desc: 'Register online — approved within one business day; your account is flagged as a trade account so every quote you send us is priced as trade.' },
+  { num: '01', title: 'Register', desc: 'Register online. Your account is flagged as a trade account so every quote you send us is priced as trade.' },
   { num: '02', title: 'Get Pricing', desc: 'Trade pricing quoted on every job — hardwood, vinyl, laminate, stairs and supplies.' },
   { num: '03', title: 'Order & Schedule', desc: 'Place orders online, by phone, or in-person. We\'ll coordinate pickup or delivery to your timeline.' },
   { num: '04', title: 'Grow Together', desc: 'Repeat jobs get faster — we know your specs, your sites and your timelines.' },
@@ -115,7 +115,7 @@ const GALLERY_IMAGES = [
 
 /* ── FAQ ── */
 const FAQ_ITEMS = [
-  { question: 'Does BBS Flooring offer contractor pricing?', answer: 'Yes. Register for a trade account (free, approved within one business day) and every quote is priced as trade — hardwood, vinyl, laminate, stairs and supplies. No annual fees, no minimums.' },
+  { question: 'Does BBS Flooring offer contractor pricing?', answer: 'Yes. Register for a trade account (free) and every quote is priced as trade — hardwood, vinyl, laminate, stairs and supplies. No annual fees, no minimums.' },
   { question: 'Can contractors buy material only without installation?', answer: 'Absolutely. Many of our contractor clients purchase material only for their own crews to install. We also offer our WSIB-insured installation team if you need additional labour for a project.' },
   { question: 'Do you offer bulk discounts for large projects?', answer: 'Yes. Multi-unit developments, condo projects, and large residential renovations are quoted as a whole job, with pricing set per project. Contact us with your project details for a custom quote.' },
   { question: 'How quickly can I pick up material?', answer: 'In-stock products are available for same-day pickup at our Markham warehouse during business hours. For large orders, we stage material and have it ready — just call ahead. GTA-wide delivery is also available.' },

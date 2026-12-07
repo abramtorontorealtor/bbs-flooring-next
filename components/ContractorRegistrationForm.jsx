@@ -94,7 +94,7 @@ export default function ContractorRegistrationForm() {
           <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-slate-800 mb-3">Application Received!</h2>
           <p className="text-slate-600 text-lg mb-2">
-            Thanks — you&apos;re in. We approve trade accounts within one business day and will call you at {form.phone}. Already have a BBS account with this email? It&apos;s now flagged as a trade account.
+            Thanks — you&apos;re in. We&apos;ll review your application and call you at {form.phone}. Already have a BBS account with this email? It&apos;s now flagged as a trade account.
           </p>
           <p className="text-sm text-slate-500">
             Need immediate assistance? Call us at{' '}
@@ -113,7 +113,7 @@ export default function ContractorRegistrationForm() {
           <h2 className="text-3xl font-bold text-slate-800">Open a Contractor Account</h2>
         </div>
         <p className="text-slate-600 mb-8 text-lg">
-          Trade pricing quoted per job. Fill out the form and we&apos;ll approve your trade account within one business day.
+          Trade pricing quoted per job. Fill out the form and we&apos;ll review your trade account application.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">

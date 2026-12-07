@@ -627,7 +627,7 @@ export default function CartClient() {
                 </div>
               )}
               {!isTrade && (
-                <p className="text-xs text-slate-500">Contractor or builder? <Link href="/contractor-flooring" className="text-amber-700 underline">Apply for a trade account</Link> — approved within one business day.</p>
+                <p className="text-xs text-slate-500">Contractor or builder? <Link href="/contractor-flooring" className="text-amber-700 underline">Apply for a trade account</Link>.</p>
               )}
 
               {/* Coupon Code */}
