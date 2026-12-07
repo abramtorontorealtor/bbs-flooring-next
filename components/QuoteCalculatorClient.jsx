@@ -548,7 +548,7 @@ export default function QuoteCalculatorClient() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quote: quoteData, is_member: quoteData.is_member }),
       });
-      toast.success('Quote sent! We\'ll follow up within 24 hours. Check your email for details.');
+      toast.success('Quote sent! We\'ll follow up with you. Check your email for details.');
     } catch (error) {
       console.error('Error sending quote emails:', error);
       toast.error('Quote saved, but email failed to send.');

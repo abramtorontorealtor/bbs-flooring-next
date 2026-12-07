@@ -102,7 +102,7 @@ export default function StickyAddToCart({
 
           {/* Fallback: no quote box — show number below buttons */}
           {!onScrollToQuote && (
-            <p className="text-center text-[10px] text-slate-400 mt-1.5">{PHONE_DISPLAY} · Usually replies within 1 hour</p>
+            <p className="text-center text-[10px] text-slate-400 mt-1.5">{PHONE_DISPLAY} · Call or text</p>
           )}
         </div>
       </div>

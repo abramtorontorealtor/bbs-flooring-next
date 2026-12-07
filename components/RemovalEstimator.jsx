@@ -213,7 +213,7 @@ export default function RemovalEstimator({
             >
               {loading ? 'Submitting...' : `🔒 Lock In My ${creditLabel} →`}
             </button>
-            <p className="text-xs text-center text-slate-400">No spam. No obligation. We&apos;ll call within 1 business hour.</p>
+            <p className="text-xs text-center text-slate-400">No spam. No obligation. We&apos;ll call you to confirm.</p>
           </form>
         </div>
       </div>

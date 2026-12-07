@@ -119,7 +119,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         </div>
         <h3 className="text-lg font-bold text-slate-900 mb-2">Quote Request Sent!</h3>
         <p className="text-sm text-slate-600 mb-4">
-          We&apos;ll text or call you shortly — usually within an hour — with pricing for{' '}
+          We&apos;ll text or call you with pricing for{' '}
           <span className="font-medium text-slate-800">{product.name}</span>.
         </p>
         <p className="text-sm text-slate-600">
@@ -212,13 +212,13 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         {/* Speed + no-obligation reassurance directly under the CTA */}
         <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-          Free, no obligation · usually replies within 1 hour
+          Free, no obligation
         </p>
       </form>
 
       {/* ── Prefer to message us? — 3-channel row ── */}
       <div>
-        <p className="text-xs text-slate-400 text-center mb-2">Or reach us instantly · usually replies within 1 hour</p>
+        <p className="text-xs text-slate-400 text-center mb-2">Or call, text or message us</p>
         <div className="grid grid-cols-3 gap-2">
           {/* Call */}
           <a

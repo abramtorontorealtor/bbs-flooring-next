@@ -134,7 +134,7 @@ export const GENERAL_FAQ_SECTIONS = [
       },
       {
         question: 'How do I contact BBS Flooring?',
-        answer: 'Phone: (647) 428-1111 (call or text). Email: info@bbsflooring.ca. Visit: 6061 Highway 7, Unit B, Markham, ON. Online: bbsflooring.ca/contact. We respond to all inquiries within 24 hours.',
+        answer: 'Phone: (647) 428-1111 (call or text). Email: info@bbsflooring.ca. Visit: 6061 Highway 7, Unit B, Markham, ON. Online: bbsflooring.ca/contact.',
       },
       {
         question: 'Do you have reviews I can read?',

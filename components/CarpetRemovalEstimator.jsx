@@ -227,7 +227,7 @@ export default function CarpetRemovalEstimator() {
             >
               {loading ? 'Locking In...' : '🔒 Lock In My $100 Credit →'}
             </button>
-            <p className="text-xs text-center text-slate-400">No spam. No obligation. We&apos;ll call within 1 business hour.</p>
+            <p className="text-xs text-center text-slate-400">No spam. No obligation. We&apos;ll call you to confirm.</p>
           </form>
         </div>
       </div>

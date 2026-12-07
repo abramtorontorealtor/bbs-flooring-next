@@ -115,14 +115,14 @@ export default function ContactClient() {
           <div>
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
               <h2 className="text-2xl font-bold text-slate-900 mb-2">Send Us a Message</h2>
-              <p className="text-slate-500 text-sm mb-6">We typically respond within a few hours during business hours.</p>
+              <p className="text-slate-500 text-sm mb-6">We read every message and get back to you as soon as we can.</p>
 
               {submitted ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
                   <h3 className="text-xl font-bold text-slate-900 mb-2">Message Sent!</h3>
                   <p className="text-slate-500 mb-4">
-                    Thanks for reaching out! We typically respond within 2 business hours.
+                    Thanks for reaching out! We&apos;ll get back to you as soon as we can.
                   </p>
                   <p className="text-slate-400 text-sm mb-6">
                     Need an answer sooner? Call us directly at{' '}

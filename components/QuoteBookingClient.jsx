@@ -507,7 +507,7 @@ export default function QuoteBookingClient() {
             <div className="mt-8 bg-amber-50 rounded-2xl p-5">
               <h3 className="text-lg font-bold text-slate-800 mb-2">What Happens Next:</h3>
               <ol className="space-y-1.5 list-decimal list-inside text-slate-700 text-sm">
-                <li>We confirm your appointment (usually same day)</li>
+                <li>We confirm your appointment</li>
                 <li>Our measurer visits your home — no cost, no pressure</li>
                 <li>You receive a detailed, itemized quote by email</li>
                 <li>Decide on your timeline — we work around your schedule</li>

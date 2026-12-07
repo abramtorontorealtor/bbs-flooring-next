@@ -14,7 +14,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 
 const STATUS_CONFIG = {
-  pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Awaiting Confirmation', icon: '⏳', message: 'We received your request and will confirm your appointment within a few hours.' },
+  pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Awaiting Confirmation', icon: '⏳', message: 'We received your request and will be in touch to confirm your appointment.' },
   confirmed: { color: 'bg-green-100 text-green-800', label: 'Confirmed', icon: '✅', message: 'Your appointment is confirmed. We\'ll see you soon!' },
   completed: { color: 'bg-blue-100 text-blue-800', label: 'Completed', icon: '✓', message: 'This appointment has been completed. Thank you for choosing BBS Flooring!' },
   cancelled: { color: 'bg-red-100 text-red-800', label: 'Cancelled', icon: '✗', message: 'This appointment has been cancelled.' },
