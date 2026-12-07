@@ -5,6 +5,7 @@ import { sendQuoteToCustomer, sendQuoteAdminNotification } from '@/lib/email';
 import { sendTelegramAlert, formatQuoteAlert } from '@/lib/telegram';
 import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { buildLeadContext } from '@/lib/leadContext';
+import { normalizeInstallMethod } from '@/lib/installMethods';
 
 export async function POST(request) {
   try {
@@ -82,7 +83,8 @@ export async function POST(request) {
       source: 'quote',
     });
 
-    const emailQuote = savedQuote || quote;
+    // install_method has no column on quotes: carry it from the request into the alert and the admin email.
+    const emailQuote = { ...(savedQuote || quote), install_method: normalizeInstallMethod(quote.install_method) };
 
     // Lead-context enrichment for the admin email + Telegram alert (bounded; null on failure).
     let leadContext = null;

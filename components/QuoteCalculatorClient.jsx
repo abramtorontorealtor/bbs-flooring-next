@@ -504,6 +504,8 @@ export default function QuoteCalculatorClient() {
       needs_baseboards: formData.needs_baseboards, baseboard_cost: quote.baseboardCost,
       needs_shoe_moulding: formData.needs_shoe_moulding, shoe_moulding_cost: quote.shoeMouldingCost,
       flooring_cost: quote.flooringCost, installation_cost: quote.installationCost,
+      install_method: isHardwood(selectedProduct) ? formData.hardwood_install_method
+        : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
       delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
       customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
     };
