@@ -397,3 +397,73 @@ test('admin retry_sync: requireAdmin enforced; unknown booking → 404', async (
   assert.equal(nf.status, 404);
   assert.equal(nf.body.success, false);
 });
+
+// ── phone agent: email optional (Dec 8 2026) ────────────────────────────────
+const PHONE_SECRET = 'phone-agent-secret-0123456789abcdef';
+const phoneReq = (body, secret = PHONE_SECRET) => ({
+  json: async () => body,
+  headers: { get: (k) => (String(k).toLowerCase() === 'x-bbs-phone-agent' ? secret : null) },
+});
+const NO_EMAIL = (() => { const { customer_email: _drop, ...rest } = BOOKING; return rest; })();
+const phoneSetup = (secret = PHONE_SECRET) => { const ctx = setup(); ctx.deps.phoneAgentSecret = secret; return ctx; };
+
+test('confirm (phone agent): header + no email → 200, row email null, no customer email, admin email + Telegram sent', async () => {
+  const ctx = phoneSetup();
+  const res = await handleConfirm(phoneReq({ booking: NO_EMAIL }), ctx.deps);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.success, true);
+  assert.equal(res.body.emailSent, false);
+  const row = [...ctx.db.rows.values()][0];
+  assert.equal(row.customer_email, null);
+  assert.equal(row.status, 'pending');
+  assert.deepEqual(ctx.email.sent.map((s) => s.name), ['adminNotification'], 'admin email only');
+  assert.equal(ctx.telegram.alerts.length, 1, 'Telegram alert sent');
+  // Abram confirms it in the CRM: still no customer email attempted.
+  ctx.email.sent.length = 0;
+  const c = await ctx.deps.lifecycle.confirm(row.id);
+  assert.equal(c.success, true);
+  assert.equal(ctx.email.sent.length, 0);
+  // A retry of the same call replays the saved booking (dedupe on the phone number).
+  const dup = await handleConfirm(phoneReq({ booking: NO_EMAIL }), ctx.deps);
+  assert.equal(dup.body.duplicate, true);
+  assert.equal(dup.body.bookingId, res.body.bookingId);
+  assert.equal(ctx.db.calls.insert, 1);
+});
+
+test('confirm (phone agent): header + email → normal booking with the customer email', async () => {
+  const ctx = phoneSetup();
+  const res = await handleConfirm(phoneReq({ booking: BOOKING }), ctx.deps);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.emailSent, true);
+  assert.equal([...ctx.db.rows.values()][0].customer_email, 'karen@example.com');
+  assert.ok(ctx.email.sent.some((s) => s.name === 'requestReceived'));
+});
+
+test('confirm: no email is refused without a valid phone-agent header (web form unchanged)', async () => {
+  const cases = [
+    ['no header, secret set', phoneSetup(), req({ booking: NO_EMAIL })],
+    ['wrong secret', phoneSetup(), phoneReq({ booking: NO_EMAIL }, 'phone-agent-secret-0123456789abcdeX')],
+    ['empty header', phoneSetup(), phoneReq({ booking: NO_EMAIL }, '')],
+    ['secret unset on the server', setup(), phoneReq({ booking: NO_EMAIL })],
+    ['secret under 24 chars, header matches it', phoneSetup('short-secret'), phoneReq({ booking: NO_EMAIL }, 'short-secret')],
+    ['blank email string, no header', phoneSetup(), req({ booking: { ...NO_EMAIL, customer_email: '   ' } })],
+  ];
+  for (const [label, ctx, request] of cases) {
+    const res = await handleConfirm(request, ctx.deps);
+    assert.equal(res.status, 400, label);
+    assert.equal(res.body.error, 'Customer email is required', label);
+    assert.equal(ctx.db.calls.insert, 0, label);
+    assert.equal(ctx.email.sent.length + ctx.telegram.alerts.length, 0, label);
+  }
+});
+
+test('confirm (phone agent): no email needs a full phone number', async () => {
+  for (const phone of [undefined, '', '555-0100']) {
+    const ctx = phoneSetup();
+    const res = await handleConfirm(phoneReq({ booking: { ...NO_EMAIL, customer_phone: phone } }), ctx.deps);
+    assert.equal(res.status, 400, String(phone));
+    assert.match(res.body.error, /phone number is required/);
+    assert.equal(ctx.db.calls.insert, 0);
+  }
+});
+

@@ -114,10 +114,10 @@ test('R1: notifier bounds each sender; one hung email does not block the others 
   };
   const telegram = { formatBookingAlert: () => 'x', sendTelegramAlert: ok };
   const notify = createBookingNotifier({ email, telegram, logger: silentLogger, timeouts: FAST });
-  const r = await notify('created', { booking: { id: 'b' } });
+  const r = await notify('created', { booking: { id: 'b', customer_email: 'k@example.com' } });
   assert.deepEqual(r, { customerEmailSent: false, adminEmailSent: true, telegramSent: true });
   const t2 = createBookingNotifier({ email: { ...email, sendBookingRequestReceived: ok }, telegram: { ...telegram, sendTelegramAlert: never }, logger: silentLogger, timeouts: FAST });
-  assert.deepEqual(await t2('created', { booking: { id: 'b' } }), { customerEmailSent: true, adminEmailSent: true, telegramSent: false });
+  assert.deepEqual(await t2('created', { booking: { id: 'b', customer_email: 'k@example.com' } }), { customerEmailSent: true, adminEmailSent: true, telegramSent: false });
 });
 
 test('R1: confirm route answers 200 with bookingId when identifyVisitor never settles', { timeout: 3000 }, async () => {
