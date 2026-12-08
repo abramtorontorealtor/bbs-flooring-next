@@ -24,6 +24,7 @@ import { useAuth } from '@/lib/auth-context';
 import { Analytics } from '@/components/analytics';
 import { validatePhone } from '@/lib/validations';
 import { track } from '@/lib/track';
+import { isPatternFloor, hardwoodMethodFor } from '@/lib/installMethods';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
 import RemovalEstimator from '@/components/RemovalEstimator';
 
@@ -313,6 +314,13 @@ export default function QuoteCalculatorClient() {
 
   const selectedProduct = products.find(p => p.id === formData.product_id);
 
+  // ─── Keep the hardwood method valid for the product: herringbone methods only on herringbone floors ───
+  useEffect(() => {
+    if (!selectedProduct || !isHardwood(selectedProduct)) return;
+    const valid = hardwoodMethodFor(selectedProduct, formData.hardwood_install_method);
+    if (valid !== formData.hardwood_install_method) setFormData(f => ({ ...f, hardwood_install_method: valid }));
+  }, [selectedProduct, formData.hardwood_install_method]);
+
   // ─── Resume saved quote via magic link ───
   useEffect(() => {
     if (!resumeToken || products.length === 0 || resumedQuote) return;
@@ -383,9 +391,10 @@ export default function QuoteCalculatorClient() {
   // ─── Install price helper ───
   const getInstallationPrice = (product) => {
     if (isHardwood(product)) {
-      if (formData.hardwood_install_method === 'naildown') return 2.25;
-      if (formData.hardwood_install_method === 'naildown_herringbone') return 3.25;
-      if (formData.hardwood_install_method === 'glue_nail_herringbone') return 4.25;
+      const method = hardwoodMethodFor(product, formData.hardwood_install_method);
+      if (method === 'naildown') return 2.25;
+      if (method === 'naildown_herringbone') return 3.25;
+      if (method === 'glue_nail_herringbone') return 4.25;
       return 3.25;
     }
     if (isVinylOrLaminate(product)) return formData.installation_type === 'house' ? 2.00 : 2.25;
@@ -504,7 +513,7 @@ export default function QuoteCalculatorClient() {
       needs_baseboards: formData.needs_baseboards, baseboard_cost: quote.baseboardCost,
       needs_shoe_moulding: formData.needs_shoe_moulding, shoe_moulding_cost: quote.shoeMouldingCost,
       flooring_cost: quote.flooringCost, installation_cost: quote.installationCost,
-      install_method: isHardwood(selectedProduct) ? formData.hardwood_install_method
+      install_method: isHardwood(selectedProduct) ? hardwoodMethodFor(selectedProduct, formData.hardwood_install_method)
         : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
       delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
       customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
@@ -779,13 +788,20 @@ export default function QuoteCalculatorClient() {
             {selectedProduct && isHardwood(selectedProduct) && (
               <div>
                 <Label className="mb-1.5 block">Installation Method</Label>
-                <Select value={formData.hardwood_install_method} onValueChange={(v) => setFormData(f => ({ ...f, hardwood_install_method: v }))}>
+                <Select value={hardwoodMethodFor(selectedProduct, formData.hardwood_install_method)} onValueChange={(v) => setFormData(f => ({ ...f, hardwood_install_method: v }))}>
                   <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="naildown">Nail Down (C$2.25/sqft — 6½″ & under)</SelectItem>
-                    <SelectItem value="glue_nail">Glue + Nail (C$3.25/sqft)</SelectItem>
-                    <SelectItem value="naildown_herringbone">Herringbone — Nail Only (C$3.25/sqft — 6½″ & under)</SelectItem>
-                    <SelectItem value="glue_nail_herringbone">Glue + Nail — Herringbone (C$4.25/sqft)</SelectItem>
+                    {isPatternFloor(selectedProduct) ? (
+                      <>
+                        <SelectItem value="naildown_herringbone">Herringbone — Nail Only (C$3.25/sqft — 6½″ & under)</SelectItem>
+                        <SelectItem value="glue_nail_herringbone">Glue + Nail — Herringbone (C$4.25/sqft)</SelectItem>
+                      </>
+                    ) : (
+                      <>
+                        <SelectItem value="naildown">Nail Down (C$2.25/sqft — 6½″ & under)</SelectItem>
+                        <SelectItem value="glue_nail">Glue + Nail (C$3.25/sqft)</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
                 {selectedProduct.name?.toLowerCase().includes('engineered') && (
