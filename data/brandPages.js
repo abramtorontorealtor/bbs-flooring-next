@@ -542,6 +542,73 @@ export const toscaFlooringData = {
 };
 
 // ══════════════════════════════════════════════════════════
+// ZINBAHR FLOORING — 21 products (engineered oak only), added Dec 10 2026.
+// Facts come from the price sheet + spec pages only: 3/4", multi-ply core, T&G nail down
+// with glue assist, lengths, sqft per box, RH 35 to 55%. NOT printed by the maker, so never
+// written here: finish type, warranty years, oak origin (white / European), bevel.
+// The three $4.49 floors (623, 625, 631) have a veneer under 2 mm: never state a veneer
+// figure for them and never say or imply they can be sanded and refinished (Abram, Dec 10).
+// ══════════════════════════════════════════════════════════
+
+export const zinbahrFlooringData = {
+  route: 'ZinbahrFlooring',
+  title: 'Zinbahr Flooring Markham | 3/4" Engineered Oak Hardwood',
+  description: 'Zinbahr engineered oak hardwood at BBS Flooring Markham: 21 floors, 3/4" thick, 6" and 7 1/2" wide, $4.49 to $6.19/sqft. Select, Character, Rustic and handscraped. Call (647) 428-1111.',
+  h1: 'Zinbahr Engineered Oak Hardwood Flooring',
+  subtitle: '21 engineered oak floors, all 3/4" thick, in 6" and 7 1/2" widths from $4.49 to $6.19/sqft. Select, Character, Rustic and handscraped, every price on the page, in stock at our Markham showroom.',
+  parentPage: { label: 'Engineered Hardwood', route: 'EngineeredHardwood' },
+  schemaType: 'product',
+  content: [
+    {
+      heading: 'One Build, 21 Looks',
+      body: `<p>Every Zinbahr floor we carry is built the same way: <strong>3/4" thick engineered oak</strong>, a real oak surface over a multi-ply core, tongue and groove, made for a nail down install. What changes from floor to floor is the width, the colour, the grade of the oak and the surface.</p>
+<p>That makes the line easy to shop. Pick a width, decide how much character you want in the wood, then pick a colour. Prices run <strong>$4.49 to $6.19/sqft</strong>, and every one is on its product page.</p>`
+    },
+    {
+      heading: 'Two Widths: 7 1/2" and 6"',
+      body: `<ul>
+<li><strong>7 1/2" wide: 15 floors, $4.49 to $6.19/sqft.</strong> Random lengths from 2 to 6.5 feet, and between half and all of the planks in an order are full length. Boxes cover 23.31 to 23.95 sqft. One floor, <a href="/products/macaron-character-full-length-zinbahr-7-5-oak-engineered-hardwood-641">Macaron Character Full Length</a>, is all 6.2-foot planks with no short boards mixed in.</li>
+<li><strong>6" wide: 6 floors, $5.16 to $5.59/sqft.</strong> Random lengths up to 6 feet, and between a third and a half of the planks are full length. Each box covers 18.60 sqft. The narrower plank suits smaller rooms and traditional layouts.</li>
+</ul>`
+    },
+    {
+      heading: 'Select, Character, Rustic or Handscraped: What the Grade Changes',
+      body: `<p>The grade is how much is going on in the wood. Same oak, same build, a different look:</p>
+<ul>
+<li><strong>Select</strong> is the calm one: soft tone shifts, light grain movement and small tight knots. See <a href="/products/toffee-select-zinbahr-7-5-oak-engineered-hardwood-628">Toffee Select</a> (7 1/2", $6.19) or <a href="/products/natural-select-zinbahr-6-oak-engineered-hardwood-651">Natural Select</a> (6", $5.59).</li>
+<li><strong>Character</strong> has more tone movement from plank to plank, with sound knots and filled natural markings. $5.16 in 6", $5.41 in 7 1/2". See <a href="/products/whiskey-character-zinbahr-7-5-oak-engineered-hardwood-649">Whiskey Character</a>.</li>
+<li><strong>Rustic</strong> has the most going on: prominent filled knots, fine grain splits, dark mineral streaks and wide tone variation. <a href="/products/whiskey-rustic-zinbahr-7-5-oak-engineered-hardwood-648">Whiskey Rustic</a> is $4.71.</li>
+<li><strong>Handscraped</strong> is a surface, not a grade: gentle waves sculpted along the grain with light distressing. Three 7 1/2" floors at $5.03: <a href="/products/natural-tone-handscraped-zinbahr-7-5-oak-engineered-hardwood-642">Natural Tone</a>, <a href="/products/smoke-tone-handscraped-zinbahr-7-5-oak-engineered-hardwood-647">Smoke Tone</a> and <a href="/products/whiskey-handscraped-zinbahr-7-5-oak-engineered-hardwood-643">Whiskey</a>.</li>
+</ul>
+<p>The Whiskey colour comes in all four, so it is the easiest way to see the grades side by side in the showroom. Several colours share one plank photo across grades, so judge the knots from a real sample.</p>`
+    },
+    {
+      heading: 'What You Get for the Price',
+      body: `<p>Every Zinbahr floor priced at <strong>$4.71/sqft and up has a 3 mm oak veneer</strong>: all six 6" floors, the three handscraped floors, and the 7 1/2" Rustic, Character and Select floors from Whiskey Rustic to Toffee Select.</p>
+<p>Three 7 1/2" Select colours are the entry-priced floors of the line at <strong>$4.49/sqft</strong>: <a href="/products/malibu-select-zinbahr-7-5-oak-engineered-hardwood-623">Malibu</a>, <a href="/products/oyster-white-select-zinbahr-7-5-oak-engineered-hardwood-625">Oyster White</a> and <a href="/products/cashmere-select-zinbahr-7-5-oak-engineered-hardwood-631">Cashmere</a>. Same 3/4" thickness, same 7 1/2" width, real oak on top.</p>`
+    },
+    {
+      heading: 'Installation and Care',
+      body: `<p>Zinbahr is tongue and groove for a <strong>nail down install, with glue assist recommended</strong>. Like any real wood floor, it needs indoor humidity kept between 35 and 55 percent all year.</p>
+<p>Wood tones shift with the light, so see the planks in person at our Markham showroom before you choose. BBS Flooring installs across the GTA and the measurement is free: <a href="/free-measurement">book a free measurement</a> or call <a href="tel:6474281111">(647) 428-1111</a>.</p>`
+    },
+  ],
+  faqItems: [
+    { question: 'How much does Zinbahr flooring cost?', answer: 'Zinbahr engineered oak is $4.49 to $6.19 per square foot at BBS Flooring in Markham. The 6" floors are $5.16 (Character) and $5.59 (Select). The 7 1/2" floors are $4.71 (Rustic), $5.03 (Handscraped), $5.41 to $5.50 (Character) and $6.19 (Select), plus three entry-priced Select colours at $4.49.' },
+    { question: 'How thick is Zinbahr engineered hardwood?', answer: 'Every Zinbahr floor we carry is 3/4 inch thick, with a real oak surface over a multi-ply core. The floors priced at $4.71/sqft and up have a 3 mm oak veneer.' },
+    { question: 'What is the difference between Zinbahr Select, Character and Rustic?', answer: 'The grade is how much natural marking shows in the oak. Select is the calmest, with soft tone shifts and small tight knots. Character has more tone movement, sound knots and filled natural markings. Rustic has the most: prominent filled knots, fine grain splits, mineral streaks and wide tone variation. The build is the same; grade changes the look and the price.' },
+    { question: 'What widths and lengths does Zinbahr come in?', answer: 'Two widths. The 7 1/2" floors come in random lengths from 2 to 6.5 feet, with between half and all of the planks full length; Macaron Character Full Length is all 6.2-foot planks. The 6" floors come in random lengths up to 6 feet, with between a third and a half of the planks full length.' },
+    { question: 'How is Zinbahr flooring installed?', answer: 'Zinbahr is a tongue and groove floor made for a nail down install, with glue assist recommended. Keep indoor humidity between 35 and 55 percent all year. BBS Flooring installs across the GTA and offers a free in-home measurement.' },
+    { question: 'Is Zinbahr Toffee the same floor as Caramel?', answer: 'Yes. Toffee Select (628) is also sold as Caramel, and Nordic Select (626 in 7 1/2", 644 in 6") is also sold as Scandi. Search by the code to be sure you are comparing the same floor.' },
+    { question: 'Where can I buy Zinbahr flooring in the GTA?', answer: 'BBS Flooring at 6061 Highway 7, Unit B, Markham carries 21 Zinbahr engineered oak floors, each with its price per square foot shown online. The showroom is open Monday to Saturday, 10am to 5pm. Call (647) 428-1111.' },
+  ],
+  hideBrandFilter: true,
+  productFilter: (p) => has(p.brand, 'zinbahr'),
+  productSessionKey: 'zinbahr',
+  productQueryKey: 'products-zinbahr',
+};
+
+// ══════════════════════════════════════════════════════════
 // APPALACHIAN FLOORING — 18 products (solid hardwood only)
 // ══════════════════════════════════════════════════════════
 

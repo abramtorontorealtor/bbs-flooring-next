@@ -30,7 +30,7 @@ Markdown mirrors of all key pages are available by appending `.md` to any URL (e
 ## Product Inventory (Live Data, Updated April 28 2026)
 
 ### Engineered Hardwood — 258 products (+ 192 Vidar call-for-pricing), $3.69–$7.59/sqft
-Brands: Northernest (65), NAF (56), Canadian Standard (48), Woden (44), Simba (17), Lee (14), Falcon (11), Vidar (192 — call for pricing)
+Brands: Northernest (65), NAF (56), Canadian Standard (48), Woden (44), Simba (17), Lee (14), Falcon (11), Zinbahr (21, added Dec 2026), Vidar (192 — call for pricing)
 Species: White Oak, European Oak, Hickory, Maple, Walnut, Birch, Ash, Sapele
 Widths: 3¼" to 9½" | Thicknesses: 1/2" to 3/4"
 
@@ -96,6 +96,7 @@ Rotating selection of discontinued, overstock, and promotional items at deep dis
 - [Appalachian Flooring](https://bbsflooring.ca/appalachian-flooring) — 18 solid hardwood
 - [Sherwood Forest](https://bbsflooring.ca/sherwood-flooring) — 16 solid hardwood
 - [Tosca Floors](https://bbsflooring.ca/tosca-flooring) — 20 laminate from $1.49/sqft
+- [Zinbahr Flooring](https://bbsflooring.ca/zinbahr-flooring) — 21 engineered oak floors, 3/4" thick, 6" and 7 1/2" wide, $4.49–$6.19/sqft
 - [Lee Flooring](https://bbsflooring.ca/lee-flooring) — 24 products
 - [Evergreen Building Materials](https://bbsflooring.ca/evergreen-flooring) — 16 laminate
 - [Golden Choice](https://bbsflooring.ca/golden-choice-flooring) — 6 laminate

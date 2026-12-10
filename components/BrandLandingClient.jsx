@@ -20,6 +20,7 @@ const BRAND_DATA_MAP = {
   simba: brandData.simbaFlooringData,
   'bbs-reserve': brandData.bbsReserveData,
   tosca: brandData.toscaFlooringData,
+  zinbahr: brandData.zinbahrFlooringData,
   appalachian: brandData.appalachianFlooringData,
   evergreen: brandData.evergreenFlooringData,
   sherwood: brandData.sherwoodFlooringData,

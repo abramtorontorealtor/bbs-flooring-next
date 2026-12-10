@@ -65,6 +65,7 @@ export default async function sitemap() {
     { path: '/simba-flooring', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/bbs-reserve',  priority: 0.7, changeFrequency: 'weekly' },
     { path: '/tosca-flooring', priority: 0.7, changeFrequency: 'weekly' },
+    { path: '/zinbahr-flooring', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/appalachian-flooring', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/evergreen-flooring', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/sherwood-flooring', priority: 0.7, changeFrequency: 'weekly' },
