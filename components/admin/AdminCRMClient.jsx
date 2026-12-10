@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { Fragment, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { describeItemQty, formatItemQty } from '@/lib/orderItemQty';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -135,6 +135,9 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
   const queryClient = useQueryClient();
   const urlParams = useSearchParams();
   const initialSource = urlParams.get('source') || 'all';
+  // ?lead=booking-<id> (calendar event link) opens that record once the lists load.
+  const deepLinkLeadId = urlParams.get('lead') || '';
+  const deepLinkDone = useRef(false);
   const [filterSource, setFilterSource] = useState(initialSource);
   const [filterStatus, setFilterStatus] = useState('active');
   const [searchTerm, setSearchTerm] = useState('');
@@ -669,6 +672,20 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
 
     return leads;
   }, [quotes, savedQuotes, bookings, orders, contactLeads]);
+
+  // ─── DEEP LINK (?lead=) ────────────────────────────────────────────────
+  useEffect(() => {
+    if (!deepLinkLeadId || deepLinkDone.current || isLoading) return;
+    deepLinkDone.current = true;
+    const lead = allLeads.find(l => l.id === deepLinkLeadId);
+    if (!lead) {
+      toast.error('That record was not found. It may have been deleted.');
+      return;
+    }
+    // Show it in the list behind the dialog too, even if it is closed / cancelled.
+    if (CLOSED_STATUSES.includes(lead.status)) setFilterStatus('all');
+    if (lead.source === 'order') openOrderLead(lead); else setSelectedLead(lead);
+  }, [deepLinkLeadId, isLoading, allLeads]);
 
   // ─── FILTERING & SORTING ───────────────────────────────────────────────
   const filteredLeads = useMemo(() => {

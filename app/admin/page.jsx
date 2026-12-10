@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import {
   Package, ShoppingCart, Users, FileText, Calendar,
@@ -61,7 +62,11 @@ const COLORS = {
   teal: 'border-teal-300 bg-teal-50 text-teal-700',
 };
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }) {
+  // Calendar events written before Dec 2026 link to /admin?tab=crm&source=booking.
+  const sp = (await searchParams) || {};
+  if (sp.tab === 'crm') redirect('/admin/crm?source=booking');
+
   const stats = await getStats();
 
   return (
