@@ -134,6 +134,15 @@ function mdResponse(markdown) {
   });
 }
 
+// Engineered hardwood veneers under 2 mm are not advertised: same test as the product page
+// spec table (ProductDetailClient). Vinyl / laminate wear layers are a different spec and always shown.
+function shownWearLayer(p) {
+  if (!p?.wear_layer) return null;
+  const mm = parseFloat(p.wear_layer);
+  if (p.category === 'engineered_hardwood' && !Number.isNaN(mm) && mm < 2) return null;
+  return p.wear_layer;
+}
+
 function productToMd(p) {
   const price = p.hide_price
     ? 'Call (647) 428-1111 for pricing'
@@ -147,7 +156,7 @@ function productToMd(p) {
     p.thickness && `Thickness: ${p.thickness}`,
     p.finish && `Finish: ${p.finish}`,
     p.grade && !["vinyl","vinyl_plank","laminate"].includes(p.category) && `Grade: ${p.grade}`,
-    p.wear_layer && `Wear Layer: ${p.wear_layer}`,
+    shownWearLayer(p) && `Wear Layer: ${p.wear_layer}`,
     p.ac_rating && `AC Rating: ${p.ac_rating}`,
     p.colour && `Colour: ${p.colour}`,
     p.is_waterproof && 'Waterproof: Yes (100%)',
@@ -390,7 +399,7 @@ For the full product catalog and pricing: https://bbsflooring.ca/llms-full.txt
         if (product.finish) md += `| Finish | ${product.finish} |\n`;
         if (product.grade && !["vinyl","vinyl_plank","laminate"].includes(product.category)) md += `| Grade | ${product.grade} |\n`;
         if (product.colour) md += `| Colour | ${product.colour} |\n`;
-        if (product.wear_layer) md += `| Wear Layer | ${product.wear_layer} |\n`;
+        if (shownWearLayer(product)) md += `| Wear Layer | ${product.wear_layer} |\n`;
         if (product.ac_rating) md += `| AC Rating | ${product.ac_rating} |\n`;
         if (product.is_waterproof) md += `| Waterproof | Yes (100%) |\n`;
         if (product.is_canadian) md += `| Made In | Canada |\n`;

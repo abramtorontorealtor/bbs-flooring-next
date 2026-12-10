@@ -23,7 +23,12 @@ export default function ProductComparison({ products, onRemove }) {
     { key: 'colour', label: 'Colour', format: (val) => val || '-' },
     { key: 'dimensions', label: 'Dimensions', format: (val) => val || '-' },
     { key: 'thickness', label: 'Thickness', format: (val) => val || '-' },
-    { key: 'wear_layer', label: 'Wear Layer', format: (val) => val || '-' },
+    // Engineered hardwood veneers under 2 mm are not advertised (same test as the product page spec table).
+    { key: 'wear_layer', label: 'Wear Layer', format: (val, p) => {
+      const mm = parseFloat(val);
+      if (p?.category === 'engineered_hardwood' && !Number.isNaN(mm) && mm < 2) return '-';
+      return val || '-';
+    }},
     { key: 'finish', label: 'Finish', format: (val) => val || '-' },
     { key: 'grade', label: 'Grade', format: (val) => val || '-' },
     { key: 'sqft_per_box', label: 'Sq.Ft per Box', format: (val) => val ? val.toFixed(2) : '-' },
