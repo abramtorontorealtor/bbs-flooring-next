@@ -36,6 +36,7 @@ export default function ContractorRegistrationForm() {
     trade_type: '',
     monthly_volume: '',
     message: '',
+    hp_ref: '', // honeypot — must stay empty; bots fill it
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -66,17 +67,20 @@ export default function ContractorRegistrationForm() {
       const data = await res.json();
       if (!data.success) throw new Error(data.error || 'Submission failed');
 
-      Analytics.trackEvent('contractor_registration', 'lead', form.trade_type || 'unknown');
-      // GA4 — generate_lead event
-      if (typeof window !== 'undefined' && window.gtag) {
-        window.gtag('event', 'generate_lead', {
-          event_category: 'contractor',
-          event_label: form.trade_type || 'contractor_registration',
-        });
-      }
-      // Meta Pixel — Lead event
-      if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-        window.fbq('track', 'Lead', { content_name: 'Contractor Registration' });
+      // Conversions only for persisted applications (spam-filtered = fake 200 with no `saved`).
+      if (data.saved) {
+        Analytics.trackEvent('contractor_registration', 'lead', form.trade_type || 'unknown');
+        // GA4 — generate_lead event
+        if (typeof window !== 'undefined' && window.gtag) {
+          window.gtag('event', 'generate_lead', {
+            event_category: 'contractor',
+            event_label: form.trade_type || 'contractor_registration',
+          });
+        }
+        // Meta Pixel — Lead event
+        if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+          window.fbq('track', 'Lead', { content_name: 'Contractor Registration' });
+        }
       }
       setSubmitted(true);
     } catch (err) {
@@ -197,6 +201,20 @@ export default function ContractorRegistrationForm() {
               placeholder="Tell us about your typical projects, materials you use, or anything else..."
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
+            />
+          </div>
+
+          {/* Honeypot — hidden from real users, catches bots. Do not remove. */}
+          <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' }}>
+            <label htmlFor="contractor-hp-ref">Leave this field blank</label>
+            <input
+              id="contractor-hp-ref"
+              name="hp_ref"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.hp_ref}
+              onChange={(e) => setForm({ ...form, hp_ref: e.target.value })}
             />
           </div>
 
