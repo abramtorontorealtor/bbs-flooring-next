@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
+import { shownPrice, formatPrice } from '@/lib/collection-groups';
 
 const MAX_SWATCHES = 4;
 
@@ -11,12 +12,25 @@ const MAX_SWATCHES = 4;
  * and the hydrated grid (CollectionCard) so the server HTML and the client DOM
  * match. The strip is the click motivator: a hero image alone reads as one
  * product and kills clicks (Abram, Sep 14 2026) — never shrink it to small print.
+ *
+ * Dec 16 2026 (Abram): colours of one collection do not always cost the same, and
+ * the card above shows only the hero colour's price. When they differ the strip
+ * states the range, the swatches at the hero's price come first, and (≥sm, where
+ * a swatch is wide enough) each swatch carries its own price.
  */
 export default function CollectionColourStrip({ group }) {
-  const { hero, colours = [], count = colours.length, maxDiscountPct = 0, discountsVary = false } = group;
+  const {
+    hero, colours = [], count = colours.length, maxDiscountPct = 0, discountsVary = false,
+    priceMin = null, priceMax = null, pricesVary = false,
+  } = group;
   if (!hero || count <= 1) return null;
 
-  const swatches = colours.slice(0, MAX_SWATCHES);
+  // Mixed-price collection: lead with the colours that cost what the card says.
+  const heroPrice = pricesVary ? shownPrice(hero) : null;
+  const ordered = heroPrice != null
+    ? [...colours.filter((c) => shownPrice(c) === heroPrice), ...colours.filter((c) => shownPrice(c) !== heroPrice)]
+    : colours;
+  const swatches = ordered.slice(0, MAX_SWATCHES);
   const extra = count - swatches.length;
   const heroHref = createPageUrl(`ProductDetail?slug=${hero.slug || hero.sku || hero.id}`);
   const seeAllHref = `${heroHref}#collection-siblings-heading`;
@@ -36,28 +50,45 @@ export default function CollectionColourStrip({ group }) {
           </span>
         )}
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5">
-        {swatches.map((c) => (
-          <Link
-            key={c.id || c.slug}
-            href={createPageUrl(`ProductDetail?slug=${c.slug || c.sku || c.id}`)}
-            title={c.name}
-            aria-label={c.name}
-            className="relative w-9 h-9 rounded-md overflow-hidden border border-white shadow-sm ring-1 ring-slate-200 hover:ring-2 hover:ring-amber-500 transition"
-          >
-            {c.image_url ? (
-              <Image
-                src={c.image_url}
-                alt={c.name || 'colour'}
-                fill
-                sizes="36px"
-                quality={50}
-                loading="lazy"
-                className="object-cover"
-              />
-            ) : null}
-          </Link>
-        ))}
+      {pricesVary && priceMin != null && priceMax != null && (
+        <p className="mt-0.5 text-[11px] leading-tight text-slate-700" data-price-range>
+          <span className="font-semibold">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span>
+          <span className="text-slate-500"> /sqft<span className="hidden sm:inline">, by colour</span></span>
+        </p>
+      )}
+      <div className={`mt-1.5 flex gap-1.5 ${pricesVary ? 'items-start' : 'items-center'}`}>
+        {swatches.map((c) => {
+          const price = pricesVary ? shownPrice(c) : null;
+          const label = price != null ? `${c.name}, ${formatPrice(price)} per sqft` : c.name;
+          return (
+            <Link
+              key={c.id || c.slug}
+              href={createPageUrl(`ProductDetail?slug=${c.slug || c.sku || c.id}`)}
+              title={label}
+              aria-label={label}
+              className="group/sw min-w-0 flex flex-col items-center gap-0.5"
+            >
+              <span className="relative block w-9 max-w-full h-9 rounded-md overflow-hidden border border-white shadow-sm ring-1 ring-slate-200 group-hover/sw:ring-2 group-hover/sw:ring-amber-500 transition">
+                {c.image_url ? (
+                  <Image
+                    src={c.image_url}
+                    alt={c.name || 'colour'}
+                    fill
+                    sizes="36px"
+                    quality={50}
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                ) : null}
+              </span>
+              {price != null && (
+                <span className="hidden sm:block text-[10px] leading-none font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                  {formatPrice(price)}
+                </span>
+              )}
+            </Link>
+          );
+        })}
         {extra > 0 && (
           <Link
             href={seeAllHref}
@@ -69,7 +100,7 @@ export default function CollectionColourStrip({ group }) {
         )}
         <Link
           href={seeAllHref}
-          className="ml-auto text-[11px] font-semibold text-amber-700 hover:text-amber-800 whitespace-nowrap"
+          className="ml-auto h-9 inline-flex items-center text-[11px] font-semibold text-amber-700 hover:text-amber-800 whitespace-nowrap"
         >
           See all {count} →
         </Link>

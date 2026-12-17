@@ -66,7 +66,7 @@ async function getChildVariants(parentId) {
 // one parent per colour, variants = width/grade) now get siblings too: other
 // parents of the same brand+collection. Child variants never do (filtered via
 // is_variant/parent_product_id). Returns [] (strip renders nothing) when < 2 rows.
-const SIBLING_COLUMNS = 'id, slug, name, colour, brand, collection, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, in_stock';
+const SIBLING_COLUMNS = 'id, slug, name, colour, brand, collection, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, starting_price, has_variants, hide_price, in_stock';
 const getSiblings = cache(async (product) => {
   try {
     if (!product?.brand || !product?.collection || !product?.category) return [];

@@ -17,6 +17,13 @@
  * the mobile scroller auto-centres the current colour so the next one is a flick
  * away. Compare 12 colours in 12 taps without scrolling.
  *
+ * Dec 16 2026 (Abram: "if I click another colour it'll show a different price and
+ * that can piss price shoppers off"): when the colours of a collection do not all
+ * cost the same, every swatch carries its own price, the strip is ordered low to
+ * high (same-price colours sit together; the order never depends on the current
+ * colour, so nothing moves while comparing) and a line under the heading states
+ * the range. Same-price collections render exactly as before.
+ *
  * Renders nothing when siblings.length < 2 (self is included in siblings).
  * Parent/variant products (Vidar, Impressive) never receive siblings — they
  * have VariantSelector — the server query already excludes them.
@@ -28,6 +35,7 @@ import Image from 'next/image';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Analytics } from '@/components/analytics';
 import { BRAND_PAGES } from '@/lib/breadcrumbs';
+import { shownPrice, priceSpread, formatPrice } from '@/lib/collection-groups';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
 // Desktop: 2 rows × 8 columns before collapsing behind "+N more"
@@ -63,7 +71,14 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
 
   const collection = current.collection;
   const brand = current.brand;
-  const total = siblings.length;
+  // Mixed-price collection: price on every swatch, cheapest first. Array.sort is
+  // stable, so colours at one price keep the server's name order.
+  const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(siblings);
+  const pricesVary = Boolean(spreadVaries);
+  const ordered = pricesVary
+    ? [...siblings].sort((a, b) => (shownPrice(a) ?? 1e9) - (shownPrice(b) ?? 1e9))
+    : siblings;
+  const total = ordered.length;
   const brandPage = BRAND_PAGES[brand];
   const hiddenCount = Math.max(0, total - DESKTOP_VISIBLE);
   const inStockCount = siblings.filter((p) => p.in_stock !== false).length;
@@ -79,10 +94,11 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
     const oos = p.in_stock === false;
     const onSale = !hidePrice && p.sale_price_per_sqft && p.price_per_sqft && Number(p.sale_price_per_sqft) < Number(p.price_per_sqft);
     const label = swatchLabel(p);
+    const price = pricesVary ? shownPrice(p) : null;
     const Wrapper = isCurrent ? 'div' : Link;
     const wrapperProps = isCurrent
       ? { 'aria-current': 'page' }
-      : { href: `/products/${p.slug}`, prefetch: false, scroll: false, onClick: () => handleClick(p), title: `${label} — ${brand} ${collection}` };
+      : { href: `/products/${p.slug}`, prefetch: false, scroll: false, onClick: () => handleClick(p), title: `${label} — ${brand} ${collection}${price != null ? ` — ${formatPrice(price)}/sqft` : ''}` };
 
     return (
       <Wrapper
@@ -116,6 +132,14 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         >
           {label}
         </span>
+        {price != null && (
+          <span
+            data-swatch-price
+            className={`block text-[11px] leading-tight tabular-nums ${onSale ? 'text-red-600' : 'text-slate-900'} ${isCurrent ? 'font-bold' : 'font-semibold'} ${oos ? 'opacity-60' : ''}`}
+          >
+            {formatPrice(price)}
+          </span>
+        )}
       </Wrapper>
     );
   };
@@ -143,6 +167,14 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         )}
       </div>
 
+      {pricesVary && (
+        <p className="-mt-1 mb-2 text-xs text-slate-600" data-price-range>
+          Price varies by colour:{' '}
+          <span className="font-semibold text-slate-800">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
+          <span className="hidden sm:inline"> Shown low to high.</span>
+        </p>
+      )}
+
       {/* Mobile: horizontal snap strip (~4.5 visible). Desktop: wrapping grid,
           max 2 rows then "+N more". */}
       <div
@@ -150,8 +182,9 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         className="flex sm:grid gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none pb-1 -mx-1 px-1 min-w-0 max-w-full [-webkit-overflow-scrolling:touch]
                    sm:grid-cols-6 md:grid-cols-8 [scrollbar-width:thin]"
       >
-        {siblings.map((p, idx) =>
-          renderSwatch(p, idx, idx >= DESKTOP_VISIBLE && !expanded ? 'sm:hidden' : '')
+        {ordered.map((p, idx) =>
+          // The current colour is never folded behind "+N more".
+          renderSwatch(p, idx, idx >= DESKTOP_VISIBLE && !expanded && p.id !== current.id ? 'sm:hidden' : '')
         )}
       </div>
 
