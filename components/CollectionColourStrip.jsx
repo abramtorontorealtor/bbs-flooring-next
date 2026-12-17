@@ -83,7 +83,7 @@ export default function CollectionColourStrip({ group }) {
               </span>
               {price != null && (
                 <span className="hidden sm:block text-[10px] leading-none font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-                  {formatPrice(price)}
+                  ${price.toFixed(2)}
                 </span>
               )}
             </Link>
