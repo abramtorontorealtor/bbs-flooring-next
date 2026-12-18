@@ -262,7 +262,7 @@ export default function CheckoutClient() {
   // S4: supplies-only carts default to free showroom pickup. Applied exactly
   // once, the first time a non-empty cart loads — never re-applied, so a user
   // who switches to delivery/inside afterwards is not fought. Flooring carts
-  // keep the 'delivery' default from useState above.
+  // start with nothing selected (Dec 2026): the visitor picks a row.
   useEffect(() => {
     if (appliedDefaultDeliveryRef.current) return;
     if (isLoading || cartItems.length === 0) return;
