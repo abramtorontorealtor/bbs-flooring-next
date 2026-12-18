@@ -1,47 +1,53 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hours';
 
 /**
- * One-off temporary notice popup (floating modal — does NOT affect page layout).
+ * Standing showroom notice (floating modal, does NOT affect page layout).
  *
- * Notice: showroom visits are by appointment on Wed Dec 16, 2026 (winter hours day,
- * Abram's call that morning). Phones are answered 10am–5pm as usual; Saturday is walk-in.
- * Never says "closed": the store is open, a visit just needs a call or text first.
- *
- * Self-expiring: only renders until 5:00 PM America/Toronto on December 16, 2026.
- * After that it renders nothing, so a forgotten popup cannot linger.
- * Dismissible per-visitor via sessionStorage (won't nag on every page view).
+ * Driven by the dated lists in lib/business-hours.js, so a new closure or a new
+ * by-appointment day is one line there, never a hand-edit here:
+ *   - by-appointment day (APPOINTMENT_DATES): shows until 5pm that day. Never says
+ *     "closed": the store is open, a visit just needs a call or text first.
+ *   - real closure (CLOSED_RANGES): shows from 5pm the evening before to the end of
+ *     the last closed day.
+ *   - any other day: renders nothing.
+ * Dismissible per visitor via sessionStorage, keyed per notice (won't nag on every page view).
  *
  * Rendered as a fixed-position overlay, so unlike the old top banner it never
  * reserves space in the document flow and cannot push/break the header layout.
  */
 
-// Show until 2026-12-16 22:00 UTC == 2026-12-16 17:00 ET (EST, UTC-5).
-const EXPIRES_AT = Date.parse('2026-12-16T22:00:00Z');
-const DISMISS_KEY = 'bbs-appointment-2026-12-16-dismissed';
+const PHONE_HREF = 'tel:6474281111';
+const PHONE_LABEL = '647-428-1111';
+const range = (from, to) => `${shortDateLabel(from)} to ${shortDateLabel(to)}`;
+const day = (ymd) => `${weekdayLabel(ymd)}, ${shortDateLabel(ymd)}`;
 
 export default function ClosurePopup() {
-  const [show, setShow] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
-    if (Date.now() >= EXPIRES_AT) return;
+    const n = showroomNotice();
+    if (!n) return;
     try {
-      if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+      if (sessionStorage.getItem(`bbs-notice-${n.key}-dismissed`) === '1') return;
     } catch (_) {
       // sessionStorage unavailable — still show the notice
     }
-    setShow(true);
+    setNotice(n);
   }, []);
 
-  if (!show) return null;
+  if (!notice) return null;
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(DISMISS_KEY, '1');
+      sessionStorage.setItem(`bbs-notice-${notice.key}-dismissed`, '1');
     } catch (_) {}
-    setShow(false);
+    setNotice(null);
   };
+
+  const closure = notice.kind === 'closure';
 
   return (
     <div
@@ -74,34 +80,78 @@ export default function ClosurePopup() {
           <span aria-hidden="true">📅</span>
         </div>
 
-        <h2 id="closure-title" className="text-lg font-bold text-slate-900">
-          Showroom by appointment today
-        </h2>
-        <p className="mt-1 text-sm font-medium text-amber-700">Wednesday, Dec&nbsp;16</p>
+        {closure ? (
+          <>
+            <h2 id="closure-title" className="text-lg font-bold text-slate-900">
+              Showroom closed for the holidays
+            </h2>
+            <p className="mt-1 text-sm font-medium text-amber-700">{range(notice.from, notice.to)}</p>
 
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Coming to our Markham showroom today? Call or text{' '}
-          <a href="tel:6474281111" className="font-semibold text-slate-900 underline">647-428-1111</a>{' '}
-          first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
-          between 10am and 5pm.
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Saturday is walk-in as usual, 10am to 5pm. Phones, online quotes and
-          orders are open today.
-        </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Our Markham showroom is closed {range(notice.from, notice.to)}.
+              {notice.back && (
+                <>
+                  {' '}We are back {day(notice.back)}
+                  {notice.backByAppointment ? ', by appointment that week: call or text first.' : '.'}
+                </>
+              )}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Online orders, instant quotes and free measurement bookings stay open
+              the whole time.
+            </p>
 
-        <a
-          href="tel:6474281111"
-          className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
-        >
-          Call 647-428-1111
-        </a>
-        <a
-          href="sms:6474281111"
-          className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-        >
-          Text us
-        </a>
+            <a
+              href="/quote-calculator"
+              onClick={dismiss}
+              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+            >
+              Get an instant quote
+            </a>
+            <a
+              href="/free-measurement"
+              onClick={dismiss}
+              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+            >
+              Book a free measurement
+            </a>
+          </>
+        ) : (
+          <>
+            <h2 id="closure-title" className="text-lg font-bold text-slate-900">
+              Showroom by appointment today
+            </h2>
+            <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
+
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Coming to our Markham showroom today? Call or text{' '}
+              <a href={PHONE_HREF} className="font-semibold text-slate-900 underline">{PHONE_LABEL}</a>{' '}
+              first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
+              between 10am and 5pm.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {notice.closureTomorrow
+                ? `We are closed for the holidays ${range(notice.closureTomorrow[0], notice.closureTomorrow[1])}. `
+                : notice.nextWalkIn
+                  ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm. `
+                  : ''}
+              Phones, online quotes and orders are open today.
+            </p>
+
+            <a
+              href={PHONE_HREF}
+              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+            >
+              Call {PHONE_LABEL}
+            </a>
+            <a
+              href="sms:6474281111"
+              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+            >
+              Text us
+            </a>
+          </>
+        )}
         <button
           type="button"
           onClick={dismiss}
