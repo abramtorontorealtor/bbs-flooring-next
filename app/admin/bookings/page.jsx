@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-// Bookings are now managed in the CRM
+// Bookings are managed in the CRM (Lead Command Center), filtered to bookings.
 export default function AdminBookingsRedirect() {
-  redirect('/admin?tab=crm&source=booking');
+  redirect('/admin/crm?source=booking');
 }

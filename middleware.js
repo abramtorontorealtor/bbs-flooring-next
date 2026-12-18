@@ -541,7 +541,8 @@ export async function middleware(request) {
     if (pathname.startsWith('/admin')) {
       if (error || !user) {
         const loginUrl = new URL('/login', request.url);
-        loginUrl.searchParams.set('redirect', pathname);
+        // Keep the query string so a deep link (?lead=, ?source=) survives the login bounce.
+        loginUrl.searchParams.set('redirect', pathname + (request.nextUrl.search || ''));
         return NextResponse.redirect(loginUrl);
       }
 

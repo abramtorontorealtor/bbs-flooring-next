@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react';
 /**
  * One-off temporary notice popup (floating modal — does NOT affect page layout).
  *
- * Notice: showroom visits are by appointment on Fri Dec 4, 2026 (one-day test of the
- * winter appointment model). Phones are answered 10am–5pm as usual; Saturday is walk-in.
+ * Notice: showroom visits are by appointment on Wed Dec 16, 2026 (winter hours day,
+ * Abram's call that morning). Phones are answered 10am–5pm as usual; Saturday is walk-in.
  * Never says "closed": the store is open, a visit just needs a call or text first.
  *
- * Self-expiring: only renders until 5:00 PM America/Toronto on December 4, 2026.
+ * Self-expiring: only renders until 5:00 PM America/Toronto on December 16, 2026.
  * After that it renders nothing, so a forgotten popup cannot linger.
  * Dismissible per-visitor via sessionStorage (won't nag on every page view).
  *
@@ -17,9 +17,9 @@ import { useEffect, useState } from 'react';
  * reserves space in the document flow and cannot push/break the header layout.
  */
 
-// Show until 2026-12-04 22:00 UTC == 2026-12-04 17:00 ET (EST, UTC-5).
-const EXPIRES_AT = Date.parse('2026-12-04T22:00:00Z');
-const DISMISS_KEY = 'bbs-appointment-2026-12-04-dismissed';
+// Show until 2026-12-16 22:00 UTC == 2026-12-16 17:00 ET (EST, UTC-5).
+const EXPIRES_AT = Date.parse('2026-12-16T22:00:00Z');
+const DISMISS_KEY = 'bbs-appointment-2026-12-16-dismissed';
 
 export default function ClosurePopup() {
   const [show, setShow] = useState(false);
@@ -77,7 +77,7 @@ export default function ClosurePopup() {
         <h2 id="closure-title" className="text-lg font-bold text-slate-900">
           Showroom by appointment today
         </h2>
-        <p className="mt-1 text-sm font-medium text-amber-700">Friday, Dec&nbsp;4</p>
+        <p className="mt-1 text-sm font-medium text-amber-700">Wednesday, Dec&nbsp;16</p>
 
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
           Coming to our Markham showroom today? Call or text{' '}
