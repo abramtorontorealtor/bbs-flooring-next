@@ -25,6 +25,7 @@ import { Analytics } from '@/components/analytics';
 import { validatePhone } from '@/lib/validations';
 import { track } from '@/lib/track';
 import { isPatternFloor, hardwoodMethodFor } from '@/lib/installMethods';
+import { TRIM, money } from '@/data/flooringCostFigures';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
 import RemovalEstimator from '@/components/RemovalEstimator';
 
@@ -443,8 +444,8 @@ export default function QuoteCalculatorClient() {
     const installationCost = sqft * installationRate;
     const removalRate = REMOVAL_PRICING[formData.removal_type].price;
     const removalCost = sqft * removalRate;
-    const baseboardCost = formData.needs_baseboards ? linearFeet * (1.61 + 2.00) : 0;
-    const shoeMouldingCost = formData.needs_shoe_moulding ? linearFeet * (0.66 + 1.25) : 0;
+    const baseboardCost = formData.needs_baseboards ? linearFeet * TRIM.baseboard : 0;
+    const shoeMouldingCost = formData.needs_shoe_moulding ? linearFeet * TRIM.shoe : 0;
     const deliveryCost = 200;
     const subtotal = flooringCost + installationCost + removalCost + baseboardCost + shoeMouldingCost + deliveryCost;
     const tax = subtotal * 0.13;
@@ -852,7 +853,7 @@ export default function QuoteCalculatorClient() {
                 onCheckedChange={(checked) => setFormData(f => ({ ...f, needs_baseboards: checked }))} />
               <div className="grid gap-1 leading-none">
                 <label htmlFor="baseboards" className="text-sm font-medium cursor-pointer">Add Baseboards</label>
-                <p className="text-xs text-slate-500">5&quot; standard baseboard — C$3.61/linear foot (material + install)</p>
+                <p className="text-xs text-slate-500">5&quot; standard baseboard — C{money(TRIM.baseboard)}/linear foot (material + install)</p>
                 <p className="text-xs text-slate-400 italic">Style upgrades available upon consultation</p>
               </div>
             </div>
@@ -863,7 +864,7 @@ export default function QuoteCalculatorClient() {
                 onCheckedChange={(checked) => setFormData(f => ({ ...f, needs_shoe_moulding: checked }))} />
               <div className="grid gap-1 leading-none">
                 <label htmlFor="moulding" className="text-sm font-medium cursor-pointer">Add Shoe Moulding</label>
-                <p className="text-xs text-slate-500">Standard shoe moulding — C$1.91/linear foot (material + install)</p>
+                <p className="text-xs text-slate-500">Standard shoe moulding — C{money(TRIM.shoe)}/linear foot (material + install)</p>
               </div>
             </div>
 
