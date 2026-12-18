@@ -239,6 +239,27 @@ export const Analytics = {
     return true;
   },
 
+  // E-transfer order placed: the money has NOT arrived, so this is its own event and
+  // never `purchase` (GA4 revenue = paid card orders only). Once per order per browser.
+  trackEtransferOrderOnce: (transactionId, { value, tax, items = [] } = {}) => {
+    if (typeof window === 'undefined' || !transactionId) return false;
+    const key = `bbs_etransfer_fired:${transactionId}`;
+    try {
+      if (window.localStorage.getItem(key)) return false;
+      window.localStorage.setItem(key, '1');
+    } catch { /* storage blocked: fall through and fire */ }
+    if (window.gtag) {
+      window.gtag('event', 'etransfer_order', {
+        transaction_id: transactionId,
+        value,
+        currency: 'CAD',
+        tax,
+        items,
+      });
+    }
+    return true;
+  },
+
   setEnhancedUserData,
 };
 

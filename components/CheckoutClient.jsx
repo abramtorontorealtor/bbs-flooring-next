@@ -49,6 +49,8 @@ export default function CheckoutClient() {
   const [orderNumber, setOrderNumber] = useState('');
   const [isStripeSuccess, setIsStripeSuccess] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  // Order button tapped with the terms box empty: ring the box until it is ticked.
+  const [termsNudge, setTermsNudge] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [resumeOrder, setResumeOrder] = useState(null);
@@ -196,31 +198,53 @@ export default function CheckoutClient() {
       setIsStripeSuccess(true);
       setOrderComplete(true);
       setOrderNumber(decodedOrderNum);
-      
-      // Fetch order details to get delivery_preference
-      fetch(`/api/orders/lookup?order_number=${encodeURIComponent(decodedOrderNum)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.order?.delivery_preference) {
-            setConfirmedDeliveryPref(data.order.delivery_preference);
-          }
-          // S4: server-derived truth for the supplies-only confirmation copy.
-          if (typeof data.order?.supplies_only === 'boolean') {
-            setSuppliesOnlyOrder(data.order.supplies_only);
-          }
-          // H7: GA4 purchase from SERVER totals (never the cart); deduped per order.
-          const a = data.order?.analytics;
-          if (a) {
-            Analytics.trackPurchaseOnce(decodedOrderNum, {
-              value: a.value,
-              tax: a.tax,
-              items: a.items || [],
-              paymentType: 'credit_card',
-            });
-          }
-        })
-        .catch(() => {}); // Non-critical — falls back to formData
-      
+
+      // Fetch order details (delivery_preference, supplies-only) and count the sale.
+      // `purchase` = PAID only (Dec 2026): landing on this URL proves nothing, the
+      // Stripe webhook does, and it can arrive after the visitor. So re-check the
+      // order for about 30 seconds and fire `purchase` only once the server says paid.
+      let cancelled = false;
+      let recheckTimer = null;
+      const RECHECK_MS = [2000, 3000, 5000, 8000, 12000];
+      const again = (attempt, status) => {
+        if (cancelled) return;
+        if (attempt < RECHECK_MS.length) {
+          recheckTimer = setTimeout(() => lookupOrder(attempt + 1), RECHECK_MS[attempt]);
+        } else {
+          trackStep('payment_unconfirmed', { status: status || 'unknown' });
+        }
+      };
+      const lookupOrder = (attempt) => {
+        fetch(`/api/orders/lookup?order_number=${encodeURIComponent(decodedOrderNum)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (cancelled) return;
+            const o = data.order;
+            if (!o) return; // unknown order number: nothing to count
+            if (o.delivery_preference) {
+              setConfirmedDeliveryPref(o.delivery_preference);
+            }
+            // S4: server-derived truth for the supplies-only confirmation copy.
+            if (typeof o.supplies_only === 'boolean') {
+              setSuppliesOnlyOrder(o.supplies_only);
+            }
+            if (!o.paid) { again(attempt, o.payment_status); return; }
+            // H7: GA4 purchase from SERVER totals (never the cart); deduped per order.
+            const a = o.analytics;
+            if (a) {
+              const fired = Analytics.trackPurchaseOnce(decodedOrderNum, {
+                value: a.value,
+                tax: a.tax,
+                items: a.items || [],
+                paymentType: 'credit_card',
+              });
+              if (fired) trackStep('payment_confirmed', { tries: attempt + 1 });
+            }
+          })
+          .catch(() => again(attempt, 'lookup_failed')); // Non-critical — the page falls back to formData
+      };
+      lookupOrder(0);
+
       // Clear cart
       const sid = localStorage.getItem('bbs_session_id');
       if (sid) {
@@ -233,6 +257,7 @@ export default function CheckoutClient() {
           window.dispatchEvent(new Event('cartUpdated'));
         });
       }
+      return () => { cancelled = true; if (recheckTimer) clearTimeout(recheckTimer); };
     } else if (resumeOrderNum) {
       // Customer returned from abandoned Stripe checkout or clicked recovery email
       setResumeOrder(decodeURIComponent(resumeOrderNum));
@@ -303,7 +328,9 @@ export default function CheckoutClient() {
     // Ontario). Must match orders/create server billing. (Fix Aug 14 2026.)
     const tax = (subtotal + deliveryFee) * taxRate;
     
-    const processingFee = formData.payment_method === 'credit_card' ? (subtotal + tax + deliveryFee) * 0.029 : 0;
+    // Out-of-zone = a freight quote request: no payment is taken, so no card fee
+    // (orders/create already bills it that way: paymentMethod is 'quote_request').
+    const processingFee = !isCustom && formData.payment_method === 'credit_card' ? (subtotal + tax + deliveryFee) * 0.029 : 0;
     const total = subtotal + tax + deliveryFee + processingFee;
     return { subtotal, rawSubtotal, discount, tax, deliveryFee, processingFee, total, totalBoxes, totalSqft };
   }, [cartItems, appliedCoupon, formData.delivery_preference, formData.payment_method, formData.shipping_postal_code]);
@@ -355,6 +382,16 @@ export default function CheckoutClient() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // The order button is no longer dead until the box is ticked (a dead button gives
+    // no hint why): say what is missing and bring the box into view.
+    if (!termsAccepted) {
+      trackStep('submit_blocked', { reason: 'terms' }, false);
+      toast.error('Please tick "I accept the Terms of Sale" to continue.');
+      setTermsNudge(true);
+      document.getElementById('terms-of-sale')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     const missingFields = [];
     if (!formData.customer_name) missingFields.push('Name');
@@ -530,16 +567,16 @@ export default function CheckoutClient() {
         // Clear abandoned cart dedup flag — order placed, not abandoned
         clearAbandonedTracking();
         
-        Analytics.trackPurchaseOnce(createdOrderNumber, {
-          value: totals.total,
-          tax: totals.tax,
+        // Not `purchase`: no money has arrived yet (Dec 2026). Its own event.
+        Analytics.trackEtransferOrderOnce(createdOrderNumber, {
+          value: Number(order?.total) || totals.total,
+          tax: Number(order?.tax) || totals.tax,
           items: cartItems.map(item => ({
             item_id: item.product_id || item.sku || item.supply_code || null,
             item_name: item.product_name || item.name || null,
             price: item.unit_price ?? item.price_per_sqft ?? null,
             quantity: item.actual_sqft ?? item.qty ?? item.quantity ?? 1,
           })),
-          paymentType: 'etransfer',
         });
         
         for (const item of cartItems) {
@@ -1180,7 +1217,7 @@ export default function CheckoutClient() {
                   <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
                 </div>
 
-                {formData.payment_method === 'etransfer' && (
+                {!isCustomZone && formData.payment_method === 'etransfer' && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-700 text-center">
                     💰 You&apos;re saving C${(totals.subtotal * 0.029).toFixed(2)} by choosing E-Transfer!
                   </div>
@@ -1206,12 +1243,12 @@ export default function CheckoutClient() {
                   );
                 })()}
 
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4">
+                <div id="terms-of-sale" className={`bg-slate-50 border rounded-lg p-4 mb-4 ${termsNudge && !termsAccepted ? 'border-red-400 ring-2 ring-red-200' : 'border-slate-200'}`}>
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={termsAccepted}
-                      onChange={(e) => { setTermsAccepted(e.target.checked); if (e.target.checked) trackStep('terms_accepted'); }}
+                      onChange={(e) => { setTermsAccepted(e.target.checked); if (e.target.checked) { setTermsNudge(false); trackStep('terms_accepted'); } }}
                       className="mt-1 w-4 h-4 accent-amber-500"
                     />
                     <div className="text-sm">
@@ -1232,7 +1269,7 @@ export default function CheckoutClient() {
                   type="submit"
                   size="lg"
                   className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={isSubmitting || !termsAccepted}
+                  disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <>
@@ -1251,7 +1288,9 @@ export default function CheckoutClient() {
                 <div className="flex items-start gap-2 text-xs text-slate-500">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <span>
-                    {formData.payment_method === 'credit_card' 
+                    {isCustomZone
+                      ? 'No payment now. We email you the freight quote first.'
+                      : formData.payment_method === 'credit_card' 
                       ? 'You will be directed to secure payment after placing your order.'
                       : 'After placing your order, you\'ll receive e-Transfer instructions via email.'}
                   </span>

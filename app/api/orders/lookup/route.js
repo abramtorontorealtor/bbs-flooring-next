@@ -28,6 +28,12 @@ export async function GET(request) {
     // Lets the Stripe-return confirmation render showroom-pickup copy.
     const { items, subtotal, tax, total, created_at, ...safe } = order;
 
+    // Paid = the card is authorized (manual capture: the hold is on the card) or the
+    // money is in. The Stripe webhook sets it and can land a few seconds after the
+    // visitor is back on the site, so the return page re-checks this flag before it
+    // counts a sale. E-transfer orders stay unpaid until we mark them paid.
+    const paid = ['authorized', 'captured', 'completed', 'paid'].includes(safe.payment_status);
+
     // H7: server-truth totals + product-only line facts for the GA4 `purchase`
     // event (never customer fields). Lets the Stripe-return page fire the
     // event without depending on the cart.
@@ -48,7 +54,7 @@ export async function GET(request) {
         quantity: i.actual_sqft ?? i.qty ?? i.quantity ?? 1,
       })),
     };
-    return NextResponse.json({ order: { ...safe, created_at, supplies_only: isSuppliesOnlyCart(items), analytics } });
+    return NextResponse.json({ order: { ...safe, paid, created_at, supplies_only: isSuppliesOnlyCart(items), analytics } });
   } catch (error) {
     console.error('Order lookup error:', error);
     return NextResponse.json({ error: 'Failed to look up order' }, { status: 500 });
