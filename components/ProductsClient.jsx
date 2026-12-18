@@ -794,7 +794,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
               {filters.brands[0] === 'Vidar Design Flooring' || filters.brands[0] === 'Vidar' ? (
                 <>
                   <h2 className="text-xl font-bold text-slate-800 mb-3">Why Markham Homeowners Choose Vidar Wide Plank</h2>
-                  <p className="text-slate-600 leading-relaxed text-sm">Vidar&apos;s UV-cured oil finish and 3mm dry-sawn wear layer offer superior stability for Southern Ontario&apos;s humid summers and dry winters. Visit our showroom at 6061 Highway 7 to see the full collection.</p>
+                  <p className="text-slate-600 leading-relaxed text-sm">Vidar&apos;s UV-cured oil finish and dry-sawn wear layer (3mm on many colours) offer superior stability for Southern Ontario&apos;s humid summers and dry winters. Visit our showroom at 6061 Highway 7 to see the full collection.</p>
                 </>
               ) : filters.brands[0] === 'Twelve Oaks' ? (
                 <>

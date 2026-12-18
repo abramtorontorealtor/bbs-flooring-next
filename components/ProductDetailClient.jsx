@@ -1294,7 +1294,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       {product.brand && (
         <section className="mt-16 bg-slate-50 rounded-2xl p-6 sm:p-8">
           {(product.brand.toLowerCase().includes('vidar')) ? (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Why Markham Homeowners Choose Vidar Wide Plank</h2><p className="text-sm text-slate-600 leading-relaxed">Vidar&apos;s UV-cured oil finish and 3mm dry-sawn wear layer offer superior stability for Southern Ontario&apos;s humid summers and dry winters. As an authorized Vidar dealer, BBS Flooring carries the full collection with expert installation available across the GTA.</p></>
+            <><h2 className="text-xl font-bold text-slate-900 mb-3">Why Markham Homeowners Choose Vidar Wide Plank</h2><p className="text-sm text-slate-600 leading-relaxed">Vidar&apos;s UV-cured oil finish and {is3mmPlus(currentPricing.wear_layer) ? '3mm dry-sawn wear layer' : 'dry-sawn wear layer'} offer superior stability for Southern Ontario&apos;s humid summers and dry winters. As an authorized Vidar dealer, BBS Flooring carries the full collection with expert installation available across the GTA.</p></>
           ) : (product.brand.toLowerCase().includes('twelve oaks')) ? (
             <><h2 className="text-xl font-bold text-slate-900 mb-3">The Twelve Oaks Durability Standard</h2><p className="text-sm text-slate-600 leading-relaxed">With FloorScore certification and commercial-grade wear layers, Twelve Oaks is the preferred choice for high-traffic GTA homes. Visit our Markham showroom to see the full Twelve Oaks collection.</p></>
           ) : getBrandAlias(product.brand)?.match === 'triforest' ? (
