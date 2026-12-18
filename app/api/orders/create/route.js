@@ -49,6 +49,11 @@ export async function POST(request) {
     // against the products table, then derive tax + delivery + processing here.
     const HST_RATE = 0.13; // Ontario
     const DELIVERY_FEES = { pickup: 0, delivery: 140, inside: 200 };
+    // Checkout no longer pre-selects delivery (Dec 2026): a missing or unknown choice
+    // must never fall through to a $0 delivery fee on an in-zone order.
+    if (!isCustomZone && !Object.hasOwn(DELIVERY_FEES, orderData?.delivery_preference ?? '')) {
+      return NextResponse.json({ success: false, error: 'Please choose delivery or pickup.' }, { status: 400 });
+    }
 
     const itemIds = (orderData.items || [])
       .map((it) => it.product_id || it.id)

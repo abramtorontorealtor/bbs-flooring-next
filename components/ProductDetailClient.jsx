@@ -413,7 +413,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       const trackProduct = (product.has_variants && selectedJsonVariant) ? product : (product.is_parent_product && selectedVariantId ? productVariants.find(v => v.id === selectedVariantId) || product : product);
       if (window.gtag) window.gtag('event', 'add_to_cart', { currency: 'CAD', value: calculation.lineTotal, items: [{ item_id: trackProduct.id, item_name: trackProduct.name, price: calculation.pricePerSqft, quantity: calculation.actualSqft }] });
       if (typeof window.fbq === 'function') window.fbq('track', 'AddToCart', { content_name: trackProduct.name, content_ids: [trackProduct.sku || trackProduct.id], content_type: 'product', value: calculation.lineTotal, currency: 'CAD' });
-      Analytics.trackAddToCart(trackProduct.name, calculation.lineTotal);
+      // (Dec 2026) the second GA4 add_to_cart (Analytics.trackAddToCart) is gone: the gtag call above is the one event.
       track('add_to_cart', {
         product_id: trackProduct.id,
         product_slug: slug,

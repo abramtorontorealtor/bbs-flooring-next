@@ -20,6 +20,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   'planner_room_add',
   'planner_add_all',
   'planner_install_cta',
+  // /checkout step events (Dec 2026): meta.step names the step
+  'checkout_step',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

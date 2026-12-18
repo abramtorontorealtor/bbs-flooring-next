@@ -21,6 +21,7 @@ import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
 import { formatItemQty } from '@/lib/orderItemQty';
+import { track } from '@/lib/track';
 
 export default function CheckoutClient() {
   const queryClient = useQueryClient();
@@ -34,7 +35,9 @@ export default function CheckoutClient() {
     shipping_address: '',
     shipping_city: '',
     shipping_postal_code: '',
-    delivery_preference: 'delivery',
+    // Dec 2026: nothing pre-selected. The old 'delivery' default put $140 in the
+    // total on page load, before the visitor had typed anything.
+    delivery_preference: '',
     delivery_location: 'garage',
     payment_method: 'credit_card',
     notes: '',
@@ -58,6 +61,22 @@ export default function CheckoutClient() {
   // Guards the supplies-only pickup default so it applies once on cart load and
   // never fights a user's later manual choice.
   const appliedDefaultDeliveryRef = useRef(false);
+
+  // Checkout step events (Dec 2026). Each step fires once per page load, to GA4
+  // and to first-party site_events, so we can see WHERE people leave. Never throws.
+  const firedStepsRef = useRef(new Set());
+  const trackStep = (step, extra = {}, once = true) => {
+    try {
+      if (once && firedStepsRef.current.has(step)) return;
+      firedStepsRef.current.add(step);
+      if (typeof window !== 'undefined' && window.gtag) {
+        window.gtag('event', 'checkout_step', { step, ...extra });
+        if (step === 'delivery_selected') window.gtag('event', 'add_shipping_info', { currency: 'CAD', shipping_tier: extra.choice });
+        if (step === 'payment_changed') window.gtag('event', 'add_payment_info', { currency: 'CAD', payment_type: extra.choice });
+      }
+      track('checkout_step', { meta: { step, ...extra } });
+    } catch { /* tracking must never break checkout */ }
+  };
 
   const isCustomZone = formData.shipping_postal_code && !['M', 'L'].includes(formData.shipping_postal_code.toUpperCase()[0]);
 
@@ -289,6 +308,23 @@ export default function CheckoutClient() {
     return { subtotal, rawSubtotal, discount, tax, deliveryFee, processingFee, total, totalBoxes, totalSqft };
   }, [cartItems, appliedCoupon, formData.delivery_preference, formData.payment_method, formData.shipping_postal_code]);
 
+  // Step: checkout seen with a real cart (not the confirmation or resume screens).
+  useEffect(() => {
+    if (isLoading || cartItems.length === 0 || orderComplete || resumeOrder) return;
+    trackStep('view', { value: Math.round(totals.rawSubtotal * 100) / 100, lines: cartItems.length });
+  }, [isLoading, cartItems, orderComplete, resumeOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Steps: contact details complete; delivery address complete.
+  useEffect(() => {
+    const digits = (formData.customer_phone || '').replace(/\D/g, '');
+    if (formData.customer_name.trim() && digits.length >= 10 && /\S+@\S+\.\S+/.test(formData.customer_email)) {
+      trackStep('contact_done');
+    }
+    if (formData.shipping_address.trim() && formData.shipping_city.trim() && formData.shipping_postal_code.trim().length >= 6) {
+      trackStep('address_done');
+    }
+  }, [formData]);
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -326,7 +362,16 @@ export default function CheckoutClient() {
     if (!formData.customer_phone) missingFields.push('Phone');
     
     if (missingFields.length > 0) {
+      trackStep('submit_blocked', { reason: 'contact' }, false);
       toast.error(`Missing required field(s): ${missingFields.join(', ')}`);
+      return;
+    }
+
+    // Nothing is pre-selected any more: a choice is required before an order exists.
+    if (!isCustomZone && !formData.delivery_preference) {
+      trackStep('submit_blocked', { reason: 'no_delivery_choice' }, false);
+      toast.error('Choose delivery or pickup to finish your order.');
+      document.getElementById('delivery-options')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
@@ -337,11 +382,13 @@ export default function CheckoutClient() {
       if (!formData.shipping_postal_code) missingAddress.push('Postal Code');
       
       if (missingAddress.length > 0) {
+        trackStep('submit_blocked', { reason: 'address' }, false);
         toast.error(`Missing address field(s): ${missingAddress.join(', ')}`);
         return;
       }
     }
 
+    trackStep('submit_attempt', { payment: isCustomZone ? 'quote_request' : formData.payment_method }, false);
     setIsSubmitting(true);
     isSubmittingRef.current = true;
     // S4: capture before the cart rows are deleted post-order.
@@ -420,6 +467,7 @@ export default function CheckoutClient() {
       }
 
       const { order, orderNumber: createdOrderNumber } = orderResult;
+      trackStep('order_created', { payment: isCustomZone ? 'quote_request' : formData.payment_method, delivery: isCustomZone ? 'custom_freight' : formData.delivery_preference });
 
       // If custom zone, show freight quote success page
       if (isCustomZone) {
@@ -777,6 +825,8 @@ export default function CheckoutClient() {
                       name="customer_name"
                       value={formData.customer_name}
                       onChange={handleInputChange}
+                      onFocus={() => trackStep('contact_start')}
+                      autoComplete="name"
                       required
                       className="mt-1"
                     />
@@ -787,8 +837,11 @@ export default function CheckoutClient() {
                       id="customer_phone"
                       name="customer_phone"
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={formData.customer_phone}
                       onChange={handleInputChange}
+                      onFocus={() => trackStep('contact_start')}
                       required
                       className="mt-1"
                       placeholder="647-XXX-XXXX"
@@ -801,8 +854,11 @@ export default function CheckoutClient() {
                     id="customer_email"
                     name="customer_email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={formData.customer_email}
                     onChange={handleInputChange}
+                    onFocus={() => trackStep('contact_start')}
                     onBlur={handleEmailBlur}
                     required
                     className="mt-1"
@@ -814,9 +870,9 @@ export default function CheckoutClient() {
             {/* Delivery Preference */}
             <Card className="w-full">
               <CardHeader>
-                <CardTitle>Delivery Preference</CardTitle>
+                <CardTitle>Delivery or Pickup</CardTitle>
               </CardHeader>
-              <CardContent className="w-full">
+              <CardContent className="w-full" id="delivery-options">
                 {isCustomZone ? (
                   <div className="bg-red-50 border-2 border-red-300 rounded-xl p-4">
                     <div className="flex items-start gap-3">
@@ -832,7 +888,7 @@ export default function CheckoutClient() {
                 ) : (
                   <RadioGroup
                     value={formData.delivery_preference}
-                    onValueChange={(value) => setFormData(prev => ({ ...prev, delivery_preference: value }))}
+                    onValueChange={(value) => { setFormData(prev => ({ ...prev, delivery_preference: value })); trackStep('delivery_selected', { choice: value }); }}
                     className="space-y-4"
                   >
                     <div className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'delivery' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
@@ -842,8 +898,9 @@ export default function CheckoutClient() {
                          <Truck className="w-5 h-5 text-amber-600" />
                          <div>
                            <span className="font-medium">Delivery to GTA</span>
-                           <p className="text-sm text-slate-500">$140 flat rate garage delivery</p>
+                           <p className="text-sm text-slate-500">Flat rate, to your garage</p>
                          </div>
+                         <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">$140</span>
                        </div>
                      </Label>
                     </div>
@@ -854,8 +911,9 @@ export default function CheckoutClient() {
                           <Truck className="w-5 h-5 text-amber-600" />
                           <div>
                             <span className="font-medium">Inside House Delivery</span>
-                            <p className="text-sm text-slate-500">Delivery inside your home • $200</p>
+                            <p className="text-sm text-slate-500">Delivery inside your home</p>
                           </div>
+                          <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">$200</span>
                         </div>
                       </Label>
                     </div>
@@ -864,7 +922,7 @@ export default function CheckoutClient() {
                       <Label htmlFor="pickup" className="flex-1 cursor-pointer">
                         <div className="flex items-start gap-3">
                           <Store className="w-5 h-5 text-amber-600 mt-0.5" />
-                          <div>
+                          <div className="flex-1">
                             <span className="font-medium">{suppliesOnly ? SUPPLIES_PICKUP_LABEL : 'Warehouse Pickup'}</span>
                             {suppliesOnly ? (
                               <>
@@ -880,6 +938,7 @@ export default function CheckoutClient() {
                               </div>
                             )}
                           </div>
+                          <span className="ml-auto font-semibold text-emerald-700 whitespace-nowrap">Free</span>
                         </div>
                       </Label>
                     </div>
@@ -903,6 +962,7 @@ export default function CheckoutClient() {
                         name="shipping_address"
                         value={formData.shipping_address}
                         onChange={handleInputChange}
+                        autoComplete="street-address"
                         required
                         className="mt-1"
                       />
@@ -915,6 +975,7 @@ export default function CheckoutClient() {
                           name="shipping_city"
                           value={formData.shipping_city}
                           onChange={handleInputChange}
+                          autoComplete="address-level2"
                           required
                           className="mt-1"
                         />
@@ -926,6 +987,8 @@ export default function CheckoutClient() {
                           name="shipping_postal_code"
                           value={formData.shipping_postal_code}
                           onChange={handleInputChange}
+                          autoComplete="postal-code"
+                          autoCapitalize="characters"
                           required
                           className="mt-1"
                           placeholder="L3P 3B2"
@@ -952,7 +1015,7 @@ export default function CheckoutClient() {
                 ) : (
                   <RadioGroup
                     value={formData.payment_method}
-                    onValueChange={(value) => setFormData(prev => ({ ...prev, payment_method: value }))}
+                    onValueChange={(value) => { setFormData(prev => ({ ...prev, payment_method: value })); trackStep('payment_changed', { choice: value }, false); }}
                     className="space-y-3"
                   >
                     <label 
@@ -1090,6 +1153,18 @@ export default function CheckoutClient() {
                       <span className="font-medium">C${totals.deliveryFee.toFixed(2)}</span>
                     </div>
                   )}
+                  {!isCustomZone && formData.delivery_preference === 'pickup' && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Pickup</span>
+                      <span className="font-medium text-emerald-700">Free</span>
+                    </div>
+                  )}
+                  {!isCustomZone && !formData.delivery_preference && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Delivery or pickup</span>
+                      <span className="font-medium text-slate-500">Choose above</span>
+                    </div>
+                  )}
                   {totals.processingFee > 0 && (
                     <div className="flex justify-between">
                       <span className="text-slate-600">Credit Card Processing Fee (2.9%)</span>
@@ -1101,7 +1176,7 @@ export default function CheckoutClient() {
                 <Separator />
 
                 <div className="flex justify-between text-lg">
-                  <span className="font-semibold">Total</span>
+                  <span className="font-semibold">{!isCustomZone && !formData.delivery_preference ? 'Total (before delivery)' : 'Total'}</span>
                   <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
                 </div>
 
@@ -1136,7 +1211,7 @@ export default function CheckoutClient() {
                     <input
                       type="checkbox"
                       checked={termsAccepted}
-                      onChange={(e) => setTermsAccepted(e.target.checked)}
+                      onChange={(e) => { setTermsAccepted(e.target.checked); if (e.target.checked) trackStep('terms_accepted'); }}
                       className="mt-1 w-4 h-4 accent-amber-500"
                     />
                     <div className="text-sm">
