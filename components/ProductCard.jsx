@@ -9,6 +9,7 @@ import SaveButton from './SaveButton';
 import { useAuth } from '@/lib/auth-context';
 import { callUrl, smsUrl, whatsappUrl } from '@/lib/contact';
 import { Analytics } from '@/components/analytics';
+import { veneerChip as veneerChipFor, veneerEventValue } from '@/lib/veneer';
 
 /* Inline SVGs — avoids importing entire lucide-react */
 function MapPinIcon({ className }) {
@@ -50,7 +51,9 @@ function getProductBadges(product) {
 
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
 
-const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index, listName }, ref) => {
+const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index, listName, veneerChip, veneerEvent }, ref) => {
+  // undefined = work it out from the product, null = show none, string = show that text
+  const chip = veneerChip === undefined ? veneerChipFor(product) : veneerChip;
   const isOutOfStock = product.in_stock === false;
   const autoBadges = getProductBadges(product);
   const { user: authUser } = useAuth();
@@ -60,7 +63,8 @@ const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index,
   const handleClick = () => {
     sessionStorage.setItem('products_scroll', window.scrollY.toString());
     sessionStorage.setItem('product_referrer', window.location.pathname + window.location.search);
-    if (listName) Analytics.trackSelectItem(product, index, listName);
+    // veneer_chip: '3plus' | 'option' | 'mixed' | 'none' (a collection card passes its own value)
+    if (listName) Analytics.trackSelectItem(product, index, listName, { veneer_chip: veneerEvent ?? veneerEventValue(chip, null) });
   };
 
   const getImageUrl = (url) => {
@@ -194,6 +198,11 @@ const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index,
 
           {/* Spec pills — compact, key info only */}
           <div className="flex flex-wrap gap-1 mt-auto">
+            {chip && (
+              <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-1.5 py-0.5 rounded whitespace-nowrap">
+                {chip}
+              </span>
+            )}
             {product.category && (
               <span className="text-[10px] font-medium text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded">
                 {product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}

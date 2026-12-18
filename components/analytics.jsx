@@ -186,9 +186,10 @@ export const Analytics = {
 
   // Grid-card click -> PDP. `index` = 0-based position in the rendered list
   // (position-CTR for Showroom Sort); `listName` matches view_item_list.
-  trackSelectItem: (product, index, listName = 'Product Listing') => {
+  trackSelectItem: (product, index, listName = 'Product Listing', extra = {}) => {
     if (typeof window === 'undefined' || !window.gtag || !product) return;
     window.gtag('event', 'select_item', {
+      ...extra,
       item_list_name: listName,
       items: [{
         item_id: product.sku || product.id,

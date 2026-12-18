@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabase';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import { veneerSpecValue } from '@/lib/veneer';
 
 export const revalidate = 3600; // 1-hour ISR (was 5-min; prices change a few times/mo, force-refresh via /api/revalidate after reconcile)
 
@@ -135,13 +136,13 @@ function mdResponse(markdown) {
   });
 }
 
-// Engineered hardwood veneers under 2 mm are not advertised: same test as the product page
-// spec table (ProductDetailClient). Vinyl / laminate wear layers are a different spec and always shown.
-function shownWearLayer(p) {
+// Wear layer / veneer spec: [label, value] or null. Engineered hardwood follows the one
+// veneer rule (real figure at 3mm+, else "Under 3mm"); other categories print the stored
+// wear layer as before (nothing when blank).
+function wearLayerSpec(p) {
+  if (p?.category === 'engineered_hardwood') return ['Veneer', veneerSpecValue(p.category, p.wear_layer)];
   if (!p?.wear_layer) return null;
-  const mm = parseFloat(p.wear_layer);
-  if (p.category === 'engineered_hardwood' && !Number.isNaN(mm) && mm < 2) return null;
-  return p.wear_layer;
+  return ['Wear Layer', p.wear_layer];
 }
 
 function productToMd(p) {
@@ -157,7 +158,7 @@ function productToMd(p) {
     p.thickness && `Thickness: ${p.thickness}`,
     p.finish && `Finish: ${p.finish}`,
     p.grade && !["vinyl","vinyl_plank","laminate"].includes(p.category) && `Grade: ${p.grade}`,
-    shownWearLayer(p) && `Wear Layer: ${p.wear_layer}`,
+    wearLayerSpec(p) && `${wearLayerSpec(p)[0]}: ${wearLayerSpec(p)[1]}`,
     p.ac_rating && `AC Rating: ${p.ac_rating}`,
     p.colour && `Colour: ${p.colour}`,
     p.is_waterproof && 'Waterproof: Yes (100%)',
@@ -400,7 +401,8 @@ For the full product catalog and pricing: https://bbsflooring.ca/llms-full.txt
         if (product.finish) md += `| Finish | ${product.finish} |\n`;
         if (product.grade && !["vinyl","vinyl_plank","laminate"].includes(product.category)) md += `| Grade | ${product.grade} |\n`;
         if (product.colour) md += `| Colour | ${product.colour} |\n`;
-        if (shownWearLayer(product)) md += `| Wear Layer | ${product.wear_layer} |\n`;
+        const wearSpec = wearLayerSpec(product);
+        if (wearSpec) md += `| ${wearSpec[0]} | ${wearSpec[1]} |\n`;
         if (product.ac_rating) md += `| AC Rating | ${product.ac_rating} |\n`;
         if (product.is_waterproof) md += `| Waterproof | Yes (100%) |\n`;
         if (product.is_canadian) md += `| Made In | Canada |\n`;

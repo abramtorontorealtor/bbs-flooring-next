@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { X, CheckCircle, XCircle, Minus } from 'lucide-react';
+import { veneerSpecValue } from '@/lib/veneer';
 
 export default function ProductComparison({ products, onRemove }) {
   const [open, setOpen] = useState(false);
@@ -23,10 +24,9 @@ export default function ProductComparison({ products, onRemove }) {
     { key: 'colour', label: 'Colour', format: (val) => val || '-' },
     { key: 'dimensions', label: 'Dimensions', format: (val) => val || '-' },
     { key: 'thickness', label: 'Thickness', format: (val) => val || '-' },
-    // Engineered hardwood veneers under 2 mm are not advertised (same test as the product page spec table).
+    // Engineered hardwood: one veneer rule (lib/veneer) — real value at 3mm+, else "Under 3mm".
     { key: 'wear_layer', label: 'Wear Layer', format: (val, p) => {
-      const mm = parseFloat(val);
-      if (p?.category === 'engineered_hardwood' && !Number.isNaN(mm) && mm < 2) return '-';
+      if (p?.category === 'engineered_hardwood') return veneerSpecValue(p.category, val);
       return val || '-';
     }},
     { key: 'finish', label: 'Finish', format: (val) => val || '-' },

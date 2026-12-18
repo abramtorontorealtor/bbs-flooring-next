@@ -41,6 +41,7 @@ import { hasRealImage } from '@/lib/imagePlaceholder';
 import { getBrandAlias, brandDisplayLabel, brandSpecValue } from '@/lib/brandAliases';
 import { lotLabel } from '@/lib/lot';
 import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
+import { veneerSpecValue, is3mmPlus, VENEER_CHIP } from '@/lib/veneer';
 
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
@@ -486,11 +487,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     if (currentPricing.finish) items.push({ label: 'Finish', value: currentPricing.finish });
     // Grade is a hardwood spec; vinyl rows carry wear-layer/AC values in this column — never render it on vinyl (Abram, Nov 7 2026).
     if (currentPricing.grade && !isVinyl) items.push({ label: 'Grade', value: currentPricing.grade });
-    // Only advertise wear layer/veneer of 2mm+ on engineered hardwood. Sub-2mm veneers are suppressed
-    // (DB value retained internally). Vinyl/laminate wear layers are a different spec and always shown.
-    const wearLayerMm = parseFloat(currentPricing.wear_layer);
-    const hideThinVeneer = product?.category === 'engineered_hardwood' && !Number.isNaN(wearLayerMm) && wearLayerMm < 2;
-    if (currentPricing.wear_layer && !hideThinVeneer) items.push({ label: 'Wear Layer', value: currentPricing.wear_layer });
+    // Engineered hardwood (Dec 18 2026): one veneer rule from lib/veneer: real value at 3mm+, else "Under 3mm", row always shown
+    // (DB value kept). Vinyl / laminate wear layers are a different spec and print as stored.
+    if (product?.category === 'engineered_hardwood') {
+      items.push({ label: 'Veneer Thickness', value: veneerSpecValue(product.category, currentPricing.wear_layer) });
+    } else {
+      if (currentPricing.wear_layer) items.push({ label: 'Wear Layer', value: currentPricing.wear_layer });
+    }
     if (currentPricing.ac_rating) items.push({ label: 'AC Rating', value: currentPricing.ac_rating });
     if (currentPricing.sqft_per_box) items.push({ label: 'Sqft/Box', value: currentPricing.sqft_per_box.toFixed(2) });
     return items;
@@ -618,6 +621,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               </span>
             )}
           </h1>
+
+          {/* 3mm+ veneer chip: follows the chosen option (currentPricing.wear_layer), engineered only */}
+          {product.category === 'engineered_hardwood' && is3mmPlus(currentPricing.wear_layer) && (
+            <div className="mb-3">
+              <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
+            </div>
+          )}
 
           {/* Reviews: product-level if present, otherwise the store-level Google
               rating (A5/A13 — every PDP now carries the GOOGLE_RATING★ Google trust badge

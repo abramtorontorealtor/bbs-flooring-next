@@ -134,7 +134,7 @@ export const ENGINEERED_HARDWOOD_FAQS = [
   },
   {
     question: 'How many times can engineered hardwood be refinished?',
-    answer: 'Depending on the veneer thickness (2mm-6mm), engineered hardwood can typically be refinished 1-3 times. Thicker veneer products allow more refinishing cycles.',
+    answer: 'It depends on the veneer, the real wood top layer. A thicker veneer leaves more wood to sand, so it can be refinished more often than a thin one. Every engineered floor we sell is labelled either 3mm or thicker or Under 3mm, and you can filter by it on our engineered hardwood page. Have a flooring professional check the floor before any sanding.',
   },
   {
     question: 'What brands of engineered hardwood do you carry?',

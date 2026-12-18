@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
 import { callUrl, smsUrl, whatsappUrl } from '@/lib/contact';
+import { veneerChip as veneerChipFor } from '@/lib/veneer';
 
 /* ── Static Product Card (Server Component) ──
  * Renders as real HTML in the server response — zero JS, zero hydration.
@@ -51,7 +52,9 @@ function getImageUrl(url) {
   return url.split('?')[0];
 }
 
-export default function ProductCardStatic({ product, priority = false }) {
+export default function ProductCardStatic({ product, priority = false, veneerChip }) {
+  // undefined = work it out from the product, null = show none, string = show that text
+  const chip = veneerChip === undefined ? veneerChipFor(product) : veneerChip;
   const isOutOfStock = product.in_stock === false;
   const autoBadges = getProductBadges(product);
   const isFastPickup = product.in_stock !== false && FAST_PICKUP_BRANDS.some(b => (product.brand || '').toLowerCase().includes(b));
@@ -170,6 +173,11 @@ export default function ProductCardStatic({ product, priority = false }) {
           </div>
 
           <div className="flex flex-wrap gap-1 mt-auto">
+            {chip && (
+              <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-1.5 py-0.5 rounded whitespace-nowrap">
+                {chip}
+              </span>
+            )}
             {product.category && (
               <span className="text-[10px] font-medium text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded">
                 {product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}

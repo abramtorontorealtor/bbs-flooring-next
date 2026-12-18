@@ -17,23 +17,28 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Analytics } from '@/components/analytics';
 import { pickScoreKey } from '@/lib/sort-score';
+import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
 
 const HARDWOOD_CATEGORIES = ['solid_hardwood', 'engineered_hardwood'];
 
-// Hardwood veneer buckets: everything <=2mm collapses (not practically refinishable — a
-// 2mm layer only survives a light same-colour screen, not a full sand to bare wood), 3mm and
-// 4mm are isolated as the refinishable/premium tiers. Vinyl wear layers are NOT bucketed.
-const VENEER_BUCKETS = ['2mm or less', '3mm', '4mm'];
-function veneerBucket(wearLayer) {
-  const mm = parseFloat(wearLayer);
-  if (Number.isNaN(mm)) return null;
-  if (mm <= 2) return '2mm or less';
-  if (mm < 4) return '3mm';
-  return '4mm';
+// Engineered hardwood veneer filter: two options ('3mm or thicker' / 'Under 3mm') from the one
+// rule in lib/veneer.js. Vinyl wear layers are NOT bucketed. The ?wearLayer= URL param keeps
+// its name; old bookmarked values map onto the new options.
+const LEGACY_VENEER_VALUES = {
+  '3mm': VENEER_3PLUS_LABEL,
+  '4mm': VENEER_3PLUS_LABEL,
+  '2mm or less': VENEER_UNDER_LABEL,
+};
+function mapLegacyVeneerValues(values) {
+  return [...new Set(values.map((v) => LEGACY_VENEER_VALUES[v] || v))];
 }
+const VENEER_GA_OPTION = {
+  [VENEER_3PLUS_LABEL]: '3mm_plus',
+  [VENEER_UNDER_LABEL]: 'under_3mm',
+};
 
 const WIDTH_BUCKETS = [
   { value: 'narrow', label: 'Narrow (< 5")', test: (w) => w < 5 },
@@ -254,6 +259,24 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   const bucketVeneer = (isHardwood || hasHardwood) && !(isVinyl || hasVinyl);
   const hasLaminate = useMemo(() => isMixedCategory && products.some(p => p.category === 'laminate'), [products, isMixedCategory]);
 
+  // Wear-layer selection as the filter sees it: legacy veneer URL values mapped (veneer pages only).
+  const wearLayerValues = useMemo(
+    () => (bucketVeneer ? mapLegacyVeneerValues(filters.wearLayers) : filters.wearLayers),
+    [bucketVeneer, filters.wearLayers]
+  );
+  // (Legacy values are rewritten to the new ones when the URL is synced below.)
+
+  // Wear-layer change from the sidebar or the mobile quick toggle. Fires GA4 filter_veneer
+  // when a veneer option is ticked ON.
+  const handleWearLayerChange = useCallback((next, source) => {
+    if (bucketVeneer && typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      next.filter(v => !wearLayerValues.includes(v) && VENEER_GA_OPTION[v]).forEach(v => {
+        try { window.gtag('event', 'filter_veneer', { option: VENEER_GA_OPTION[v], source }); } catch { /* analytics must never throw */ }
+      });
+    }
+    setFilters(f => ({ ...f, wearLayers: next }));
+  }, [bucketVeneer, wearLayerValues]);
+
   // Unified category awareness — works for both single-category and mixed-brand pages
   const showSpecies = isHardwood || hasHardwood;
   const showGrades = isHardwood || hasHardwood;
@@ -287,15 +310,16 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         ? (bucketVeneer
             ? (() => {
                 const counts = {};
-                products.forEach(p => { const b = veneerBucket(p.wear_layer); if (b) counts[b] = (counts[b] || 0) + 1; });
-                return VENEER_BUCKETS.filter(b => counts[b]).map(b => ({ value: b, label: b, count: counts[b] }));
+                products.forEach(p => { veneerFilterBuckets(p).forEach(b => { counts[b] = (counts[b] || 0) + 1; }); });
+                return VENEER_FILTER_OPTIONS.filter(b => counts[b]).map(b => ({ value: b, label: b, count: counts[b] }));
               })()
             : countBy(products, 'wear_layer'))
         : [],
       acRatings: showAcRating ? countBy(products, 'ac_rating') : [],
       categories: isMixedCategory ? countBy(products, 'category') : [],
     };
-  }, [products, filters.brands, showSpecies, showGrades, showWearLayer, showAcRating, isMixedCategory]);
+  }, [products, filters.brands, showSpecies, showGrades, showWearLayer, showAcRating, isMixedCategory, bucketVeneer]);
+  const veneer3PlusCount = bucketVeneer ? (filterOptions.wearLayers.find(o => o.value === VENEER_3PLUS_LABEL)?.count || 0) : 0;
 
   // ── Apply filters ──
   const filteredProducts = useMemo(() => {
@@ -327,7 +351,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.thicknesses.length) result = result.filter(p => filters.thicknesses.includes(p.thickness));
     if (filters.finishes.length) result = result.filter(p => filters.finishes.includes(p.finish));
     if (filters.grades.length) result = result.filter(p => filters.grades.includes(p.grade));
-    if (filters.wearLayers.length) result = result.filter(p => filters.wearLayers.includes(bucketVeneer ? veneerBucket(p.wear_layer) : p.wear_layer));
+    if (wearLayerValues.length) result = result.filter(p => (bucketVeneer ? veneerFilterBuckets(p).some(b => wearLayerValues.includes(b)) : wearLayerValues.includes(p.wear_layer)));
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
     if (filters.categories.length) result = result.filter(p => filters.categories.includes(p.category));
 
@@ -365,7 +389,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     }
 
     return result;
-  }, [products, filters, category]);
+  }, [products, filters, category, bucketVeneer, wearLayerValues]);
 
   // One card per brand+collection (Oct 15 2026) — grouped AFTER filters + sort so a
   // colour filter leaves each card showing only the matching colours. Pagination is
@@ -393,13 +417,13 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     filters.thicknesses.forEach(t => pills.push({ key: `thickness-${t}`, label: t, clear: () => setFilters(f => ({ ...f, thicknesses: f.thicknesses.filter(x => x !== t) })) }));
     filters.finishes.forEach(fi => pills.push({ key: `finish-${fi}`, label: fi, clear: () => setFilters(f => ({ ...f, finishes: f.finishes.filter(x => x !== fi) })) }));
     filters.grades.forEach(g => pills.push({ key: `grade-${g}`, label: g, clear: () => setFilters(f => ({ ...f, grades: f.grades.filter(x => x !== g) })) }));
-    filters.wearLayers.forEach(w => pills.push({ key: `wl-${w}`, label: bucketVeneer ? `Veneer: ${w}` : `${w} Wear Layer`, clear: () => setFilters(f => ({ ...f, wearLayers: f.wearLayers.filter(x => x !== w) })) }));
+    wearLayerValues.forEach(w => pills.push({ key: `wl-${w}`, label: bucketVeneer ? `Veneer: ${w}` : `${w} Wear Layer`, clear: () => setFilters(f => ({ ...f, wearLayers: (bucketVeneer ? mapLegacyVeneerValues(f.wearLayers) : f.wearLayers).filter(x => x !== w) })) }));
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
     const CAT_LABELS = { vinyl: 'Vinyl', engineered_hardwood: 'Engineered Hardwood', solid_hardwood: 'Solid Hardwood', laminate: 'Laminate' };
     filters.categories.forEach(c => pills.push({ key: `cat-${c}`, label: CAT_LABELS[c] || c, clear: () => setFilters(f => ({ ...f, categories: f.categories.filter(x => x !== c) })) }));
     if ((filters.priceRange[0] || 0) > 0 || (filters.priceRange[1] != null && filters.priceRange[1] < priceCeiling)) pills.push({ key: 'price', label: `C$${(filters.priceRange[0] || 0).toFixed(2)}–$${(filters.priceRange[1] ?? priceCeiling).toFixed(2)}/sqft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, null] })) });
     return pills;
-  }, [filters, priceCeiling]);
+  }, [filters, priceCeiling, bucketVeneer, wearLayerValues]);
 
   const activeFilterCount = activeFilters.length;
 
@@ -437,7 +461,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.thicknesses.length) params.set('thickness', filters.thicknesses.join(','));
     if (filters.finishes.length) params.set('finish', filters.finishes.join(','));
     if (filters.grades.length) params.set('grade', filters.grades.join(','));
-    if (filters.wearLayers.length) params.set('wearLayer', filters.wearLayers.join(','));
+    if (wearLayerValues.length) params.set('wearLayer', wearLayerValues.join(','));
     if (filters.acRatings.length) params.set('acRating', filters.acRatings.join(','));
     if (filters.categories.length) params.set('cat', filters.categories.join(','));
     if (filters.sortBy !== 'recommended') params.set('sort', filters.sortBy);
@@ -449,7 +473,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }
-  }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filters, wearLayerValues]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── GA4: view_item_list + select_item (same list name → position-CTR) ──
   const gaListName = category
@@ -622,11 +646,11 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
       {/* Wear Layer / Veneer Thickness */}
       {filterOptions.wearLayers.length > 0 && (
-        <FilterSection title={bucketVeneer ? 'Veneer Thickness' : 'Wear Layer'} defaultOpen={filters.wearLayers.length > 0}>
+        <FilterSection title={bucketVeneer ? 'Veneer Thickness' : 'Wear Layer'} defaultOpen={bucketVeneer || filters.wearLayers.length > 0}>
           <CheckboxFilterList
             options={filterOptions.wearLayers}
-            selected={filters.wearLayers}
-            onChange={(val) => setFilters(f => ({ ...f, wearLayers: val }))}
+            selected={wearLayerValues}
+            onChange={(val) => handleWearLayerChange(val, 'sidebar')}
           />
         </FilterSection>
       )}
@@ -680,6 +704,29 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
           onViewModeChange={setViewMode}
           onSearchSubmit={handleSearchSubmit}
         />
+
+        {/* Mobile quick toggle: sidebar is behind a button below lg */}
+        {veneer3PlusCount > 0 && (
+          <div className="lg:hidden flex mb-3">
+            <button
+              type="button"
+              aria-pressed={wearLayerValues.includes(VENEER_3PLUS_LABEL)}
+              onClick={() => handleWearLayerChange(
+                wearLayerValues.includes(VENEER_3PLUS_LABEL)
+                  ? wearLayerValues.filter(v => v !== VENEER_3PLUS_LABEL)
+                  : [...wearLayerValues, VENEER_3PLUS_LABEL],
+                'quick_toggle'
+              )}
+              className={`inline-flex items-center gap-1 pl-2.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                wearLayerValues.includes(VENEER_3PLUS_LABEL)
+                  ? 'bg-amber-600 text-white border-amber-600 hover:bg-amber-700'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'
+              }`}
+            >
+              Veneer: {VENEER_3PLUS_LABEL}
+            </button>
+          </div>
+        )}
 
         {/* Active filter pills */}
         {activeFilters.length > 0 && (
