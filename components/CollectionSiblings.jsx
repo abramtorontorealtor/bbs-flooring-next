@@ -24,6 +24,11 @@
  * colour, so nothing moves while comparing) and a line under the heading states
  * the range. Same-price collections render exactly as before.
  *
+ * Dec 18 2026 (Abram: 3mm veneer hunters): when only some colours of an engineered
+ * collection have a 3mm or thicker veneer, those swatches carry a green '3mm+' tag and
+ * a line under the heading gives the count. All-3mm and no-3mm collections render as
+ * before (the product page chip already says it).
+ *
  * Renders nothing when siblings.length < 2 (self is included in siblings).
  * Parent/variant products (Vidar, Impressive) never receive siblings — they
  * have VariantSelector — the server query already excludes them.
@@ -36,6 +41,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Analytics } from '@/components/analytics';
 import { BRAND_PAGES } from '@/lib/breadcrumbs';
 import { shownPrice, priceSpread, formatPrice } from '@/lib/collection-groups';
+import { groupVeneer, veneerChip } from '@/lib/veneer';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
 // Desktop: 2 rows × 8 columns before collapsing behind "+N more"
@@ -75,6 +81,8 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
   // stable, so colours at one price keep the server's name order.
   const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(siblings);
   const pricesVary = Boolean(spreadVaries);
+  // Part of the collection is 3mm+ veneer: note text is '3mm+ veneer on N of M colours', else null.
+  const { veneerNote } = groupVeneer(siblings);
   const ordered = pricesVary
     ? [...siblings].sort((a, b) => (shownPrice(a) ?? 1e9) - (shownPrice(b) ?? 1e9))
     : siblings;
@@ -95,6 +103,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
     const onSale = !hidePrice && p.sale_price_per_sqft && p.price_per_sqft && Number(p.sale_price_per_sqft) < Number(p.price_per_sqft);
     const label = swatchLabel(p);
     const price = pricesVary ? shownPrice(p) : null;
+    const thick = veneerNote ? Boolean(veneerChip(p)) : false;
     const Wrapper = isCurrent ? 'div' : Link;
     const wrapperProps = isCurrent
       ? { 'aria-current': 'page' }
@@ -122,6 +131,9 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
           />
           {onSale && !oos && (
             <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">SALE</span>
+          )}
+          {thick && (
+            <span data-swatch-veneer className="absolute top-1 right-1 bg-emerald-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">3mm+</span>
           )}
           {oos && (
             <span className="absolute inset-x-0 bottom-0 bg-slate-800/80 text-white text-[9px] font-semibold py-px leading-tight">Sold out</span>
@@ -172,6 +184,12 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
           Price varies by colour:{' '}
           <span className="font-semibold text-slate-800">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
           <span className="hidden sm:inline"> Shown low to high.</span>
+        </p>
+      )}
+
+      {veneerNote && (
+        <p className="-mt-1 mb-2 text-xs font-semibold text-emerald-800" data-veneer-note>
+          {veneerNote}<span className="font-normal text-slate-600">, tagged 3mm+ below.</span>
         </p>
       )}
 

@@ -17,11 +17,15 @@ const MAX_SWATCHES = 4;
  * the card above shows only the hero colour's price. When they differ the strip
  * states the range, the swatches at the hero's price come first, and (≥sm, where
  * a swatch is wide enough) each swatch carries its own price.
+ *
+ * Dec 18 2026 (Abram): engineered collections where only some colours have a 3mm or
+ * thicker veneer say so here ('3mm+ veneer on N of M colours'); the card's own pill
+ * is kept for collections where every colour has it. Text from lib/veneer.js.
  */
 export default function CollectionColourStrip({ group }) {
   const {
     hero, colours = [], count = colours.length, maxDiscountPct = 0, discountsVary = false,
-    priceMin = null, priceMax = null, pricesVary = false,
+    priceMin = null, priceMax = null, pricesVary = false, veneerNote = null,
   } = group;
   if (!hero || count <= 1) return null;
 
@@ -54,6 +58,11 @@ export default function CollectionColourStrip({ group }) {
         <p className="mt-0.5 text-[11px] leading-tight text-slate-700" data-price-range>
           <span className="font-semibold">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span>
           <span className="text-slate-500"> /sqft<span className="hidden sm:inline">, by colour</span></span>
+        </p>
+      )}
+      {veneerNote && (
+        <p className="mt-0.5 text-[11px] leading-tight font-semibold text-emerald-800" data-veneer-note>
+          {veneerNote}
         </p>
       )}
       <div className={`mt-1.5 flex gap-1.5 ${pricesVary ? 'items-start' : 'items-center'}`}>

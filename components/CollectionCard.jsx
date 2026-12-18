@@ -3,6 +3,7 @@
 import React from 'react';
 import ProductCard from '@/components/ProductCard';
 import CollectionColourStrip from '@/components/CollectionColourStrip';
+import { veneerEventValue } from '@/lib/veneer';
 
 /**
  * One grid card per brand+collection (hydrated grids). Renders the hero colour
@@ -20,7 +21,17 @@ export default function CollectionCard({ group, index, listName = 'clearance_col
 
   return (
     <div className="h-full flex flex-col">
-      <ProductCard product={hero} index={index} listName={listName} isSaved={isSaved} user={user} />
+      {/* The card speaks for the whole collection: the 3mm+ pill only when every colour has it
+          (a part-3mm collection says so in the strip instead). */}
+      <ProductCard
+        product={hero}
+        index={index}
+        listName={listName}
+        isSaved={isSaved}
+        user={user}
+        veneerChip={group.veneerChip ?? null}
+        veneerEvent={veneerEventValue(group.veneerChip ?? null, group.veneerNote ?? null)}
+      />
       <CollectionColourStrip group={group} />
     </div>
   );
