@@ -73,14 +73,29 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
             `Customer wants to see this floor in person at the Markham showroom or have it brought to a free in-home measurement.`,
         }),
       });
-      if (!res.ok) throw new Error('Request failed');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error('Request failed');
       setStep('sent');
-      track('sample_request', {
-        product_id: product?.id,
-        product_slug: product?.slug,
-        product_name: productName,
-        meta: { product_name: productName },
-      });
+      // Lead events only for persisted leads (spam-filtered = success without `saved`).
+      if (data.saved) {
+        track('sample_request', {
+          product_id: product?.id,
+          product_slug: product?.slug,
+          product_name: productName,
+          meta: { product_name: productName },
+        });
+        if (typeof window !== 'undefined' && window.gtag) {
+          window.gtag('event', 'generate_lead', {
+            event_category: 'sample_showroom',
+            event_label: productName || 'sample_request_showroom',
+            value: 0,
+            currency: 'CAD',
+          });
+        }
+        if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+          window.fbq('track', 'Lead', { content_name: 'Sample / Showroom Request' });
+        }
+      }
     } catch {
       setError('Something went wrong. Please call us at (647) 428-1111 or try again.');
     } finally {

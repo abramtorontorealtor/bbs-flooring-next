@@ -525,45 +525,36 @@ export default function QuoteCalculatorClient() {
     setQuoteState('unlocked');
     if (currentUser) autoSaveQuote(quote);
 
-    let quoteSaved = false;
+    // The server route saves the Quote row (admin client) and answers with its id.
+    // Lead events fire ONLY on that id: one saved row = one submit_quote, no ghost conversions.
+    // (Until Dec 2026 this waited on a browser-side insert that never produced a row: anon has
+    // INSERT on quotes but no SELECT, and the helper reads the row back. All 9 months of rows
+    // came from the server route. So
+    // submit_quote, the Ads conversion, Meta Lead and quote_saved were silent from Aug 9 2026.)
     try {
-      await entities.Quote.create({
-        customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
-        product_name: selectedProduct?.name || 'Unknown', square_footage: parseFloat(formData.square_footage) || 0,
-        price_per_sqft: quote.pricePerSqft || 0, is_member: quote.isMember,
-        removal_type: formData.removal_type || 'none', needs_baseboards: formData.needs_baseboards,
-        needs_shoe_moulding: formData.needs_shoe_moulding, flooring_cost: quote.flooringCost || 0,
-        installation_cost: quote.installationCost || 0, removal_cost: quote.removalCost || 0,
-        baseboard_cost: quote.baseboardCost || 0, shoe_moulding_cost: quote.shoeMouldingCost || 0,
-        delivery_cost: quote.deliveryCost || 0, subtotal: quote.subtotal || 0, tax: quote.tax || 0, total: quote.total || 0,
-        lead_status: 'new', status: 'draft',
-      });
-      quoteSaved = true;
-    } catch (err) { console.error('Failed to save Quote entity:', err); }
-
-    // CONVERSION TRACKING: fire ONLY after a confirmed DB save (no ghost/bot conversions).
-    if (quoteSaved) {
-      Analytics.trackQuoteSubmit(selectedProduct?.name || 'unknown', quoteData.total, 'CAD');
-      if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-        window.fbq('track', 'Lead', { content_name: selectedProduct?.name || 'unknown', value: quote.displayTotal, currency: 'CAD' });
-      }
-      track('quote_saved', {
-        product_id: selectedProduct?.id,
-        product_slug: selectedProduct?.slug || selectedProduct?.id,
-        product_name: selectedProduct?.name,
-        meta: { total: quote.total, sqft: parseFloat(formData.square_footage) },
-      });
-    }
-
-    try {
-      await fetch('/api/quotes/send', {
+      const res = await fetch('/api/quotes/send', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quote: quoteData, is_member: quoteData.is_member }),
       });
-      toast.success('Quote sent! We\'ll follow up with you. Check your email for details.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'Quote send failed');
+      if (data.quoteId) {
+        Analytics.trackQuoteSubmit(selectedProduct?.name || 'unknown', quoteData.total, 'CAD');
+        if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+          window.fbq('track', 'Lead', { content_name: selectedProduct?.name || 'unknown', value: quote.displayTotal, currency: 'CAD' });
+        }
+        track('quote_saved', {
+          product_id: selectedProduct?.id,
+          product_slug: selectedProduct?.slug || selectedProduct?.id,
+          product_name: selectedProduct?.name,
+          meta: { total: quote.total, sqft: parseFloat(formData.square_footage) },
+        });
+      }
+      if (data.emailSent === false) toast.success('Quote saved. We\'ll follow up with you.');
+      else toast.success('Quote sent! We\'ll follow up with you. Check your email for details.');
     } catch (error) {
-      console.error('Error sending quote emails:', error);
-      toast.error('Quote saved, but email failed to send.');
+      console.error('Error sending quote:', error);
+      toast.error('Your quote is on screen, but we could not send it. Call or text (647) 428-1111 and we will.');
     }
   };
 

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle, Calendar, MessageCircle } from 'lucide-react';
 import { createPageUrl } from '@/lib/routes';
-import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
+import { setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 
@@ -82,9 +82,6 @@ export default function ContactClient() {
       if (data.saved && typeof window !== 'undefined' && typeof window.fbq === 'function') {
         window.fbq('track', 'Lead', { content_name: 'Contact Form' });
       }
-      // Internal analytics
-      Analytics.trackPhoneClick('contact_form');
-
       setSubmitted(true);
       setFormData(initialFormData);
     } catch (err) {

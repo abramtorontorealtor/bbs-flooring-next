@@ -418,6 +418,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                         const data = await res.json();
                         if (!data.success) throw new Error(data.error || 'Server error');
                         setGate('unlocked');
+                        if (data.quoteId && typeof window !== 'undefined' && window.gtag) window.gtag('event', 'submit_quote', { event_category: 'conversion', event_label: 'Stair Renovation', value: total, currency: 'CAD' });
                         if (typeof window !== 'undefined' && window.gtag) window.gtag('event', 'conversion', { send_to: 'AW-11095246827/BBS_Lead_Form_Submit' });
                         if (typeof window !== 'undefined' && typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'Stair Calculator', value: total, currency: 'CAD' });
                       } catch (err) {

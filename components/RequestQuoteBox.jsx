@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Shield, Truck, Award, Phone, MessageSquare, CheckCircle2, Loader2, Star, MapPin, Ruler, ChevronDown, ChevronUp, Warehouse, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
+import { setEnhancedUserData, splitName } from '@/components/analytics';
 import { callUrl, smsUrl, whatsappUrl, PHONE_DISPLAY } from '@/lib/contact';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
 
@@ -103,7 +103,6 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           content_type: 'product',
         });
       }
-      Analytics.trackEvent?.('quote_request', { product: product.name });
     } catch (err) {
       toast.error(err.message || 'Something went wrong. Please try again.');
     } finally {
