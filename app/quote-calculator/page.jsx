@@ -24,7 +24,7 @@ export default function QuoteCalculatorPage() {
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Get Your Custom Installation Quote</h1>
         <p className="text-base text-slate-600 max-w-xl mx-auto">
-          Accurate pricing in 60 seconds. Materials, installation, and extras — all included.
+          Build an itemized quote in about a minute: materials, installation and extras. At the last step, add your name, phone and email to see the total. We email you a copy.
           Choose from over 1,000 flooring products including engineered hardwood, solid hardwood,
           vinyl, and laminate from top brands like Vidar, Wickham, NAF, and more.
         </p>
@@ -78,8 +78,8 @@ export default function QuoteCalculatorPage() {
           <div className="flex gap-4 items-start">
             <span className="text-2xl">🚛</span>
             <div>
-              <h3 className="font-semibold text-white mb-1">Old Floor Removal Included</h3>
-              <p className="text-sm text-slate-400">We handle tear-out, haul-away, and cleanup before we install.</p>
+              <h3 className="font-semibold text-white mb-1">Old Floor Removal Available</h3>
+              <p className="text-sm text-slate-400">We handle tear-out, haul-away, and cleanup before we install. Add it in step 3 and it is priced per sq ft in your quote.</p>
             </div>
           </div>
         </div>
