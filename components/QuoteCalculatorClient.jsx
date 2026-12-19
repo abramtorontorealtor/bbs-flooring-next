@@ -142,12 +142,22 @@ function isVinylOrLaminate(product) {
   return cat.includes('vinyl') || cat.includes('laminate');
 }
 
+// The price the product page shows and checkout charges: the sale price when there is
+// one below the regular price. (Until Dec 19 2026 both helpers read
+// `price_per_sqft || sale_price_per_sqft`, so a floor on sale was listed and quoted at
+// its regular price: 126 in-stock rows, e.g. C$4.29 here against C$3.59 on its page.)
+function getEffectivePrice(product) {
+  const regular = Number(product?.price_per_sqft) || 0;
+  const sale = Number(product?.sale_price_per_sqft) || 0;
+  return sale > 0 && (regular === 0 || sale < regular) ? sale : regular;
+}
+
 function getDisplayPrice(product) {
-  return product.price_per_sqft || product.sale_price_per_sqft || 0;
+  return getEffectivePrice(product);
 }
 
 function getQuotePrice(product) {
-  return product.price_per_sqft || product.sale_price_per_sqft || 0;
+  return getEffectivePrice(product);
 }
 
 function getImageUrl(url) {
