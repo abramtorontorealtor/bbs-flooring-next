@@ -82,7 +82,7 @@ export default function PriceMatchClient() {
             { n: '3', t: 'We beat it', d: 'We confirm the product and beat the price — then back it with installation, financing, and a showroom you can actually walk into.' },
           ].map((s) => (
             <div key={s.n} className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
-              <div className="w-12 h-12 rounded-full bg-amber-500 text-white text-xl font-bold flex items-center justify-center mx-auto mb-4">{s.n}</div>
+              <div className="w-12 h-12 rounded-full bg-amber-500 text-slate-900 text-xl font-bold flex items-center justify-center mx-auto mb-4">{s.n}</div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">{s.t}</h3>
               <p className="text-sm text-slate-600 leading-relaxed">{s.d}</p>
             </div>

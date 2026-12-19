@@ -322,11 +322,11 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                 <div className="flex items-center gap-2">
                   {isCompleted && !isActive ? (
                     <span className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center flex-shrink-0">
-                      <Check className="w-3 h-3 text-white" />
+                      <Check className="w-3 h-3 text-slate-900" />
                     </span>
                   ) : (
                     <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
-                      isActive ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'
+                      isActive ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500'
                     }`}>{idx + 1}</span>
                   )}
                   <span className={`text-sm font-semibold ${

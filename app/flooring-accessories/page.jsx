@@ -418,7 +418,7 @@ export default async function FlooringAccessoriesPage() {
             priced per unit, and easy to add to your flooring order online.
           </p>
           <div className="mt-4 sm:mt-5 flex flex-wrap gap-2 sm:gap-3">
-            <Link href="#shop-by-floor" className="rounded-lg bg-amber-600 px-4 py-2 text-white text-sm font-semibold hover:bg-amber-700">Shop by your floor</Link>
+            <Link href="#shop-by-floor" className="rounded-lg bg-amber-600 px-4 py-2 text-slate-900 text-sm font-semibold hover:bg-amber-700">Shop by your floor</Link>
             <Link href="#underlay" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 text-sm font-semibold hover:border-amber-400">Underlay</Link>
             <Link href="#adhesives-primers" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 text-sm font-semibold hover:border-amber-400">Adhesives & primers</Link>
             <Link href="/products" className="hidden sm:inline-flex rounded-lg border border-slate-300 px-4 py-2 text-slate-700 text-sm font-semibold hover:border-amber-400">Browse flooring</Link>

@@ -172,7 +172,7 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
                     relative w-full aspect-square min-h-[44px] flex items-center justify-center
                     text-sm rounded-lg transition-all duration-150
                     ${sel
-                      ? 'bg-amber-500 text-white font-bold shadow-md shadow-amber-200 ring-2 ring-amber-300'
+                      ? 'bg-amber-500 text-slate-900 font-bold shadow-md shadow-amber-200 ring-2 ring-amber-300'
                       : tod
                         ? 'bg-amber-50 text-amber-800 font-semibold ring-1 ring-amber-200'
                         : cell.outside

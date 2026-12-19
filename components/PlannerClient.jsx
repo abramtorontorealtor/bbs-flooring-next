@@ -178,7 +178,7 @@ function ProductPicker({ products, loading, error, onPick }) {
             type="button"
             onClick={() => setCat(c.value)}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              cat === c.value ? 'border-amber-500 bg-amber-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
+              cat === c.value ? 'border-amber-500 bg-amber-600 text-slate-900' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
             }`}
           >
             {c.label}
@@ -384,7 +384,7 @@ function RoomCard({ room, calc, index, canRemove, products, productsLoading, pro
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-slate-800">
                           {line.label}
-                          {line.tag === 'REQUIRED' && <span className="ml-1.5 rounded bg-amber-600 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">REQUIRED</span>}
+                          {line.tag === 'REQUIRED' && <span className="ml-1.5 rounded bg-amber-600 px-1.5 py-0.5 align-middle text-[10px] font-bold text-slate-900">REQUIRED</span>}
                         </span>
                         <span className="block text-xs text-slate-500">{qty} × {money(line.price)}{line.pack_size ? ` (${line.pack_size})` : ''}</span>
                       </span>
@@ -421,7 +421,7 @@ function TotalsPanel({ totals, onAddAll, adding, installHref, onInstall, onPrint
 
       <div className="mt-4 space-y-2 print:hidden">
         <button type="button" onClick={onAddAll} disabled={adding || !hasAny}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 text-base font-bold text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50">
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 text-base font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50">
           <ShoppingCart className="h-5 w-5" /> {adding ? 'Adding…' : 'Add everything to cart'}
         </button>
         <Link href={installHref} onClick={onInstall}
@@ -753,7 +753,7 @@ export default function PlannerClient() {
             <p className="text-lg font-bold leading-tight text-amber-700">{money(totals.total)}</p>
           </div>
           <button type="button" onClick={addAllToCart} disabled={adding || totals.readyRooms === 0}
-            className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50">
+            className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-sm font-bold text-slate-900 shadow-sm hover:bg-amber-700 disabled:opacity-50">
             <ShoppingCart className="h-4 w-4" /> {adding ? 'Adding…' : 'Add to cart'}
           </button>
         </div>

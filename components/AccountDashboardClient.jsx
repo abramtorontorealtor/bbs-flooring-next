@@ -201,7 +201,7 @@ export default function AccountDashboardClient() {
             <Button
               onClick={handleResendVerification}
               disabled={resending}
-              className="bg-amber-500 hover:bg-amber-600 text-white flex-shrink-0"
+              className="bg-amber-500 hover:bg-amber-600 text-slate-900 flex-shrink-0"
             >
               {resending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
               Resend Email
@@ -296,7 +296,7 @@ export default function AccountDashboardClient() {
                 <p className="font-medium">No saved products yet</p>
                 <p className="text-sm mt-1">Click the heart icon on any product to save it here</p>
                 <Link href="/products">
-                  <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-white">
+                  <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-slate-900">
                     Browse Products
                   </Button>
                 </Link>
@@ -355,7 +355,7 @@ export default function AccountDashboardClient() {
               <p className="font-medium">No orders yet</p>
               <p className="text-sm mt-1">Your order history will appear here after your first purchase</p>
               <Link href="/products">
-                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-white">
+                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-slate-900">
                   Browse Products
                 </Button>
               </Link>
@@ -433,7 +433,7 @@ export default function AccountDashboardClient() {
                                 <React.Fragment key={step.num}>
                                   <div className="flex flex-col items-center gap-1 min-w-0">
                                     <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                                      current ? 'bg-amber-500 text-white ring-4 ring-amber-100' :
+                                      current ? 'bg-amber-500 text-slate-900 ring-4 ring-amber-100' :
                                       active ? 'bg-emerald-500 text-white' :
                                       'bg-slate-200 text-slate-400'
                                     }`}>
@@ -556,7 +556,7 @@ export default function AccountDashboardClient() {
               <CalendarCheck className="w-5 h-5 text-amber-500" /> My Bookings ({bookings.length})
             </h2>
             <Link href="/free-measurement">
-              <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs">
+              <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs">
                 + Book Measurement
               </Button>
             </Link>
@@ -568,7 +568,7 @@ export default function AccountDashboardClient() {
               <p className="font-medium">No bookings yet</p>
               <p className="text-sm mt-1">Book a free in-home measurement to get started</p>
               <Link href="/free-measurement">
-                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-white">
+                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-slate-900">
                   Book Free Measurement
                 </Button>
               </Link>
@@ -640,7 +640,7 @@ export default function AccountDashboardClient() {
               <Calculator className="w-5 h-5 text-amber-500" /> My Quotes ({savedQuotes.length})
             </h2>
             <Link href="/quote-calculator">
-              <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs">
+              <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs">
                 + New Quote
               </Button>
             </Link>
@@ -652,7 +652,7 @@ export default function AccountDashboardClient() {
               <p className="font-medium">No saved quotes yet</p>
               <p className="text-sm mt-1">Use the Quote Calculator to generate and save a quote</p>
               <Link href="/quote-calculator">
-                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-white">
+                <Button className="mt-4 bg-amber-500 hover:bg-amber-600 text-slate-900">
                   Get a Quote
                 </Button>
               </Link>
@@ -734,7 +734,7 @@ export default function AccountDashboardClient() {
                           href={`/quote-booking?product=${encodeURIComponent(q.product_name)}&sqft=${q.sqft}&estimate=${q.total_estimate}`}
                           className="flex-1"
                         >
-                          <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1">
+                          <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs gap-1">
                             <ExternalLink className="w-3 h-3" /> Book Estimate
                           </Button>
                         </Link>

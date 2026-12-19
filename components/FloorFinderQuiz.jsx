@@ -225,7 +225,7 @@ export default function FloorFinderQuiz() {
                     {/* Badges */}
                     <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
                       {idx === 0 && (
-                        <span className="px-2.5 py-1 bg-amber-500 text-white text-xs font-bold rounded-full shadow">
+                        <span className="px-2.5 py-1 bg-amber-500 text-slate-900 text-xs font-bold rounded-full shadow">
                           Best Match
                         </span>
                       )}
@@ -303,7 +303,7 @@ export default function FloorFinderQuiz() {
                     <a
                       href="tel:6474281111"
                       onClick={() => trackEscalate('call')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
                     >
                       <Phone className="w-5 h-5 flex-shrink-0" />
                       <span className="truncate">Call now — (647) 428-1111</span>
@@ -345,7 +345,7 @@ export default function FloorFinderQuiz() {
                     <Link
                       href="/free-measurement"
                       onClick={() => trackEscalate('measure')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
                     >
                       <Ruler className="w-5 h-5 flex-shrink-0" />
                       Book a free in-home measure
@@ -409,7 +409,7 @@ export default function FloorFinderQuiz() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl transition-colors"
               >
                 Browse All Products
               </Link>

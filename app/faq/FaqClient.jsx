@@ -139,7 +139,7 @@ export default function FaqClient() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
             href="tel:6474281111"
-            className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors"
           >
             <Phone className="w-5 h-5" />
             (647) 428-1111

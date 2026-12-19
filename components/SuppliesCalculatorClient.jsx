@@ -169,7 +169,7 @@ export default function SuppliesCalculatorClient({ catalog }) {
                 <div className="text-xs text-amber-800 font-semibold uppercase tracking-wide">Estimated total</div>
                 <div className="text-xl font-bold text-slate-900">${result.total.toFixed(2)}</div>
               </div>
-              <Button type="button" onClick={addAll} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold">
+              <Button type="button" onClick={addAll} className="bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold">
                 <Plus className="w-4 h-4 mr-1" /> Add all to cart
               </Button>
             </div>

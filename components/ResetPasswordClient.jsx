@@ -96,7 +96,7 @@ export default function ResetPasswordClient() {
             <h2 className="text-xl font-bold text-slate-800 mb-2">Invalid Reset Link</h2>
             <p className="text-slate-500 text-sm mb-6">{tokenError}</p>
             <Link href="/forgot-password"
-              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors">
+              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-2.5 rounded-lg transition-colors">
               Request New Reset Link
             </Link>
           </div>
@@ -114,7 +114,7 @@ export default function ResetPasswordClient() {
             <h2 className="text-2xl font-bold text-slate-800 mb-2">Password Updated!</h2>
             <p className="text-slate-600 mb-6">Your password has been reset successfully.</p>
             <Link href="/login"
-              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors">
+              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-2.5 rounded-lg transition-colors">
               Log In
             </Link>
           </div>
@@ -170,7 +170,7 @@ export default function ResetPasswordClient() {
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-semibold py-3 rounded-lg transition-colors">
+              className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900 font-semibold py-3 rounded-lg transition-colors">
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : 'Reset Password'}

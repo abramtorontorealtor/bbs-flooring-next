@@ -202,7 +202,7 @@ export default function ExitIntentPopup() {
               </p>
               <button
                 onClick={close}
-                className="mt-5 px-6 py-2.5 bg-amber-500 text-white font-semibold rounded-lg hover:bg-amber-600 transition-colors"
+                className="mt-5 px-6 py-2.5 bg-amber-500 text-slate-900 font-semibold rounded-lg hover:bg-amber-600 transition-colors"
               >
                 Continue Browsing
               </button>
@@ -224,7 +224,7 @@ export default function ExitIntentPopup() {
 
               <button
                 onClick={goToQuote}
-                className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 mb-2.5"
+                className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 mb-2.5"
               >
                 <Calculator className="w-5 h-5" />
                 Get My Free Estimate

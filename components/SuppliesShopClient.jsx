@@ -212,7 +212,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
           </span>
           <div className="mt-auto pt-3">
             {fam.isMulti ? (
-              <Button asChild className="h-9 w-full bg-amber-600 hover:bg-amber-700 text-white">
+              <Button asChild className="h-9 w-full bg-amber-600 hover:bg-amber-700 text-slate-900">
                 <Link href={href}>Choose {fam.picker.toLowerCase()}</Link>
               </Button>
             ) : (
@@ -230,7 +230,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
                 <Button
                   type="button"
                   onClick={() => handleAdd(item)}
-                  className="h-9 flex-1 bg-amber-600 hover:bg-amber-700 text-white"
+                  className="h-9 flex-1 bg-amber-600 hover:bg-amber-700 text-slate-900"
                 >
                   <Plus className="w-4 h-4 mr-1" /> Add
                 </Button>
@@ -310,14 +310,14 @@ export default function SuppliesShopClient({ sections, cap = null }) {
                     {priceLabel(zoomItem)} {!zoomItem.isMulti && <span className="text-xs font-normal text-slate-500">/ {zoomItem.primary.unit}</span>}
                   </span>
                   {zoomItem.isMulti ? (
-                    <Button asChild className="bg-amber-600 hover:bg-amber-700 text-white">
+                    <Button asChild className="bg-amber-600 hover:bg-amber-700 text-slate-900">
                       <Link href={familyUrl(zoomItem)}>Choose {zoomItem.picker.toLowerCase()}</Link>
                     </Button>
                   ) : (
                     <Button
                       type="button"
                       onClick={() => { handleAdd(zoomItem.primary, quantities[zoomItem.primary.key] || 1); setZoomItem(null); }}
-                      className="bg-amber-600 hover:bg-amber-700 text-white"
+                      className="bg-amber-600 hover:bg-amber-700 text-slate-900"
                     >
                       <Plus className="w-4 h-4 mr-1" /> Add to Cart
                     </Button>

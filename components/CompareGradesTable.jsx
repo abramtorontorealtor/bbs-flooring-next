@@ -97,7 +97,7 @@ export default function CompareGradesTable({ grades, variants, selectedGrade, on
                 </span>
                 {isSelected && (
                   <span className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center">
-                    <Check className="w-3 h-3 text-white" />
+                    <Check className="w-3 h-3 text-slate-900" />
                   </span>
                 )}
               </div>

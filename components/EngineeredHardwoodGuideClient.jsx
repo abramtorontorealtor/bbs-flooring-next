@@ -536,7 +536,7 @@ export default function EngineeredHardwoodGuideClient() {
             BBS Flooring stocks 500+ in-stock engineered hardwood options across 10 brands, starting at $3.00/sqft. Visit our Markham showroom, get a free quote, or book a free in-home measurement.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/engineered-hardwood-flooring" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">
+            <Link href="/engineered-hardwood-flooring" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
               Browse 400+ Options
             </Link>
             <Link href="/free-measurement" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">

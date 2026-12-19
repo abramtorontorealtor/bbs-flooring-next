@@ -200,7 +200,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         <Button
           type="submit"
           disabled={submitting}
-          className="w-full h-12 text-base font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-md hover:shadow-lg transition-all"
+          className="w-full h-12 text-base font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-md hover:shadow-lg transition-all"
         >
           {submitting ? (
             <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Sending...</>

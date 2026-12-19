@@ -126,7 +126,7 @@ export default function RemovalServiceTemplate({ config }) {
               <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href="#estimator"
-                  className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
+                  className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
                 >
                   📐 Get Instant Estimate
                 </a>
@@ -192,7 +192,7 @@ export default function RemovalServiceTemplate({ config }) {
               <Link
                 key={href}
                 href={href}
-                className="block bg-slate-800 hover:bg-amber-500 text-white font-semibold rounded-xl px-4 py-4 text-sm transition-colors"
+                className="block bg-slate-800 hover:bg-amber-500 text-white hover:text-slate-900 font-semibold rounded-xl px-4 py-4 text-sm transition-colors"
               >
                 {label} →
               </Link>

@@ -45,7 +45,7 @@ export default function ProductComparison({ products, onRemove }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          className="fixed bottom-6 right-6 z-40 bg-amber-600 hover:bg-amber-700 shadow-2xl"
+          className="fixed bottom-6 right-6 z-40 bg-amber-600 hover:bg-amber-700 shadow-2xl text-slate-900"
           size="lg"
         >
           Compare ({products.length})
@@ -108,7 +108,7 @@ export default function ProductComparison({ products, onRemove }) {
                   <td key={product.id} className="p-4 text-center">
                     <Link href={createPageUrl(`ProductDetail?slug=${product.slug || product.id}`)}>
                       <Button
-                        className="w-full bg-amber-600 hover:bg-amber-700"
+                        className="w-full bg-amber-600 hover:bg-amber-700 text-slate-900"
                         onClick={() => setOpen(false)}
                       >
                         View Details

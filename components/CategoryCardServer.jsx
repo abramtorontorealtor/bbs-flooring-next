@@ -38,7 +38,7 @@ export default function CategoryCardServer({ category, image, imageAlt, title, d
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8">
-            <div className="bg-amber-500 text-white rounded-lg inline-block mb-1.5 md:mb-3 font-semibold px-3 py-1.5 text-sm md:px-5 md:py-2.5 md:text-base">
+            <div className="bg-amber-500 text-slate-900 rounded-lg inline-block mb-1.5 md:mb-3 font-semibold px-3 py-1.5 text-sm md:px-5 md:py-2.5 md:text-base">
               {title}
             </div>
             <p className="text-white/80 mb-1.5 md:mb-3 max-w-xs hidden md:block text-base">{description}</p>

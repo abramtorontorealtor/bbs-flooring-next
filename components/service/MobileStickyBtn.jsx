@@ -34,14 +34,14 @@ export default function MobileStickyBtn({ text, route = 'FreeMeasurement', href 
       {href ? (
         <a
           href={linkHref}
-          className="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl text-center text-base transition-colors"
+          className="block w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 rounded-xl text-center text-base transition-colors"
         >
           {text}
         </a>
       ) : (
         <Link
           href={linkHref}
-          className="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl text-center text-base transition-colors"
+          className="block w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 rounded-xl text-center text-base transition-colors"
         >
           {text}
         </Link>

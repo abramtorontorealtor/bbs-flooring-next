@@ -795,7 +795,7 @@ export default function CheckoutClient() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 mt-4">
                   <Link href="/free-measurement">
-                    <Button className="bg-amber-500 hover:bg-amber-600 text-white">
+                    <Button className="bg-amber-500 hover:bg-amber-600 text-slate-900">
                       Book Free In-Home Measurement
                     </Button>
                   </Link>
@@ -817,7 +817,7 @@ export default function CheckoutClient() {
               </Button>
             </Link>
             <Link href="/">
-              <Button size="lg" className="bg-amber-500 hover:bg-amber-600">
+              <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-slate-900">
                 Return to Home
               </Button>
             </Link>
@@ -1268,7 +1268,7 @@ export default function CheckoutClient() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -1308,7 +1308,7 @@ export default function CheckoutClient() {
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <a
                       href="tel:6474281111"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 px-3.5 py-2 text-sm font-semibold text-slate-900 transition-colors"
                     >
                       <Phone className="w-4 h-4" /> (647) 428-1111
                     </a>

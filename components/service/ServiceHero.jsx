@@ -86,14 +86,14 @@ export default function ServiceHero({
           {primaryCTA.route ? (
             <Link
               href={createPageUrl(primaryCTA.route)}
-              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
+              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
             >
               {primaryCTA.text}
             </Link>
           ) : (
             <a
               href={primaryCTA.href}
-              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
+              className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
             >
               {primaryCTA.text}
             </a>

@@ -114,7 +114,7 @@ export default function VerifyEmailClient() {
                 ) : (
                   <>
                     <Link href={createPageUrl('Products')}>
-                      <Button className="bg-amber-500 hover:bg-amber-600 text-white w-full py-6 text-base">
+                      <Button className="bg-amber-500 hover:bg-amber-600 text-slate-900 w-full py-6 text-base">
                         Start Shopping →
                       </Button>
                     </Link>
@@ -131,7 +131,7 @@ export default function VerifyEmailClient() {
                   save quotes, and track your orders.
                 </p>
                 <Link href="/login">
-                  <Button className="bg-amber-500 hover:bg-amber-600 text-white w-full py-6 text-base">
+                  <Button className="bg-amber-500 hover:bg-amber-600 text-slate-900 w-full py-6 text-base">
                     Sign In to Start Shopping
                   </Button>
                 </Link>

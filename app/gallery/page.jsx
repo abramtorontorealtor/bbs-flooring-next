@@ -63,7 +63,7 @@ export default function GalleryPage() {
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <Link href={createPageUrl('FreeMeasurement')}>
-            <button className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+            <button className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
               Book Free Measurement
             </button>
           </Link>

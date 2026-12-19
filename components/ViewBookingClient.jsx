@@ -202,7 +202,7 @@ export default function ViewBookingClient() {
                   <Input type="tel" placeholder="(647) 000-0000" value={lookupPhone}
                     onChange={(e) => setLookupPhone(e.target.value)} className="mt-1" required />
                 </div>
-                <Button type="submit" disabled={lookupLoading} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-5">
+                <Button type="submit" disabled={lookupLoading} className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-5">
                   {lookupLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Looking up...</> : <><Search className="w-4 h-4 mr-2" /> Find My Booking</>}
                 </Button>
               </form>
@@ -323,7 +323,7 @@ export default function ViewBookingClient() {
         {/* Actions — only if booking is modifiable */}
         {canModify && !showReschedule && !showCancel && (
           <div className="flex gap-3 mb-6">
-            <Button onClick={() => setShowReschedule(true)} className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold py-5">
+            <Button onClick={() => setShowReschedule(true)} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-5">
               <CalendarIcon className="w-4 h-4 mr-2" /> Reschedule
             </Button>
             <Button onClick={() => setShowCancel(true)} variant="outline" className="flex-1 border-red-200 text-red-600 hover:bg-red-50 font-semibold py-5">
@@ -353,7 +353,7 @@ export default function ViewBookingClient() {
               {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
               <div className="flex gap-3">
                 <Button onClick={handleReschedule} disabled={!rescheduleDate || !rescheduleTime || actionLoading}
-                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold">
+                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold">
                   {actionLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Rescheduling...</> : 'Confirm New Date'}
                 </Button>
                 <Button variant="outline" onClick={() => { setShowReschedule(false); setRescheduleDate(''); setRescheduleTime(''); }}>
@@ -401,7 +401,7 @@ export default function ViewBookingClient() {
           <CardContent className="pt-6">
             <h3 className="font-semibold text-slate-800 mb-3">Have Questions?</h3>
             <div className="flex flex-col sm:flex-row gap-3">
-              <a href="tel:6474281111" className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md font-medium">
+              <a href="tel:6474281111" className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-md font-medium">
                 <Phone className="w-4 h-4" /> Call (647) 428-1111
               </a>
               <a href="mailto:info@bbsflooring.ca" className="flex items-center justify-center gap-2 px-4 py-2 border border-amber-600 text-amber-600 hover:bg-amber-50 rounded-md font-medium">

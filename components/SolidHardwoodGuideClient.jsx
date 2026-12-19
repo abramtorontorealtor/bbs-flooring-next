@@ -279,7 +279,7 @@ export default function SolidHardwoodGuideClient() {
 
             <div className="border border-slate-200 rounded-xl p-6 border-amber-300 bg-amber-50/30">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full">CHARACTER (ABCD)</span>
+                <span className="bg-amber-600 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">CHARACTER (ABCD)</span>
                 <span className="text-amber-700 text-sm font-medium">Most popular in 2026</span>
               </div>
               <p className="text-slate-600">
@@ -563,28 +563,28 @@ export default function SolidHardwoodGuideClient() {
 
           <div className="space-y-6 mb-8">
             <div className="flex gap-4 items-start">
-              <div className="bg-amber-600 text-white text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">1</div>
+              <div className="bg-amber-600 text-slate-900 text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">1</div>
               <div>
                 <h3 className="font-semibold text-slate-800 mb-1">Subfloor Preparation</h3>
                 <p className="text-slate-600 text-sm">Old flooring is removed, the subfloor is inspected for damage, flatness is checked (within 3/16&quot; over 10 ft), and any repairs are completed. Plywood or OSB subfloor required — solid hardwood cannot go over concrete.</p>
               </div>
             </div>
             <div className="flex gap-4 items-start">
-              <div className="bg-amber-600 text-white text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">2</div>
+              <div className="bg-amber-600 text-slate-900 text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">2</div>
               <div>
                 <h3 className="font-semibold text-slate-800 mb-1">Acclimation Check</h3>
                 <p className="text-slate-600 text-sm">Moisture meter readings on both the wood and the subfloor. The difference must be within 2–4% depending on species. If the wood hasn&apos;t acclimated (3–7 days in your home), we wait. Rushing this step causes cupping and gaps.</p>
               </div>
             </div>
             <div className="flex gap-4 items-start">
-              <div className="bg-amber-600 text-white text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">3</div>
+              <div className="bg-amber-600 text-slate-900 text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">3</div>
               <div>
                 <h3 className="font-semibold text-slate-800 mb-1">Nail-Down Installation</h3>
                 <p className="text-slate-600 text-sm">Each plank is blind-nailed through the tongue using a pneumatic nailer. This locks the floor to the subfloor with zero movement. Expansion gaps are left at walls (hidden by baseboards). Planks are racked from multiple boxes to randomize grain and colour.</p>
               </div>
             </div>
             <div className="flex gap-4 items-start">
-              <div className="bg-amber-600 text-white text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">4</div>
+              <div className="bg-amber-600 text-slate-900 text-sm font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0">4</div>
               <div>
                 <h3 className="font-semibold text-slate-800 mb-1">Transitions &amp; Baseboards</h3>
                 <p className="text-slate-600 text-sm">T-moulds at doorways, reducers where floor height changes, and baseboards are installed. We carry coordinating trim for all products. Most projects wrap up same-day after nailing is complete.</p>

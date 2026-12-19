@@ -209,7 +209,7 @@ export default function RemovalEstimator({
             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button
               type="submit" disabled={loading}
-              className="w-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold py-4 rounded-xl text-base transition-colors disabled:opacity-60 shadow-lg shadow-amber-200"
+              className="w-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-900 font-bold py-4 rounded-xl text-base transition-colors disabled:opacity-60 shadow-lg shadow-amber-200"
             >
               {loading ? 'Submitting...' : `🔒 Lock In My ${creditLabel} →`}
             </button>

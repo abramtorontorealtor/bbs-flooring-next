@@ -30,7 +30,7 @@ export default function Error({ error, reset }) {
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => reset()}
-            className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-colors"
+            className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold rounded-xl transition-colors"
           >
             Try again
           </button>

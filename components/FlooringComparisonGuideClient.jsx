@@ -590,7 +590,7 @@ export default function FlooringComparisonGuideClient() {
             BBS Flooring stocks 900+ options across hardwood, vinyl, and laminate — starting at $1.49/sqft. Visit our Markham showroom, get a free quote, or book a free in-home measurement.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/products" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">
+            <Link href="/products" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
               Browse All Products
             </Link>
             <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">

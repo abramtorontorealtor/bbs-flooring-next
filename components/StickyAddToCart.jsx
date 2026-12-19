@@ -46,7 +46,7 @@ export default function StickyAddToCart({
             {onScrollToQuote && (
               <button
                 onClick={onScrollToQuote}
-                className="flex-1 flex items-center justify-center gap-1.5 h-11 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm rounded-xl transition-colors shadow-md"
+                className="flex-1 flex items-center justify-center gap-1.5 h-11 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-900 font-bold text-sm rounded-xl transition-colors shadow-md"
               >
                 Request a Quote ↓
               </button>
@@ -156,7 +156,7 @@ export default function StickyAddToCart({
               />
             </div>
             <Button
-              className="bg-amber-500 hover:bg-amber-600 text-white h-11 px-5 text-sm font-bold flex-shrink-0 min-w-[72px]"
+              className="bg-amber-500 hover:bg-amber-600 text-slate-900 h-11 px-5 text-sm font-bold flex-shrink-0 min-w-[72px]"
               onClick={onAddToCart}
               disabled={isAddingToCart || !price || !sqftNeeded}
             >

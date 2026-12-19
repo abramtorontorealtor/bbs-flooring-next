@@ -60,7 +60,7 @@ export default function CityProductClient({ pageData, productType, initialProduc
         </p>
         <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
           <Link href={`/quote-calculator?city=${encodeURIComponent(city)}`}>
-            <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white gap-2 w-full sm:w-auto">
+            <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-slate-900 gap-2 w-full sm:w-auto">
               <Calculator className="w-5 h-5" />
               Get a Free Quote
             </Button>
@@ -207,7 +207,7 @@ export default function CityProductClient({ pageData, productType, initialProduc
         {/* CTA within pricing */}
         <div className="mt-6 pt-6 border-t border-slate-200 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
           <Link href={`/quote-calculator?city=${encodeURIComponent(city)}`}>
-            <Button className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+            <Button className="bg-amber-500 hover:bg-amber-600 text-slate-900 gap-2">
               <Calculator className="w-4 h-4" />
               Get Your Free Quote
             </Button>

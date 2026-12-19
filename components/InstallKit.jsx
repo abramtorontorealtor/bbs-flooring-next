@@ -178,7 +178,7 @@ export default function InstallKit({ product, floorSqft = null, onBrowseAll, cla
                 onClick={() => setChecked((c) => ({ ...c, [line.key]: !on }))}
                 className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${on ? 'bg-amber-500 border-amber-500' : 'border-slate-300 bg-white'}`}
               >
-                {on && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                {on && <Check className="w-3.5 h-3.5 text-slate-900" strokeWidth={3} />}
               </button>
               {line.image ? (
                 <img src={line.image} alt={line.label} loading="lazy" className="w-10 h-10 rounded-lg object-cover bg-slate-50 flex-shrink-0" />

@@ -152,7 +152,7 @@ export default function AfterHoursConcierge() {
       <Link
         href="/floor-finder"
         onClick={() => track('finder')}
-        className="mt-4 flex items-center justify-center gap-2 w-full rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold px-4 py-2.5 text-sm transition-all duration-200"
+        className="mt-4 flex items-center justify-center gap-2 w-full rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-900 font-bold px-4 py-2.5 text-sm transition-all duration-200"
       >
         <Compass className="w-4 h-4" />
         <span>Find my floor &rarr;</span>

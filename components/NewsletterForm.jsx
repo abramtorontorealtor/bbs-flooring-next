@@ -71,7 +71,7 @@ export default function NewsletterForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+          className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
           aria-label="Subscribe"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>

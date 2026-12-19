@@ -99,7 +99,7 @@ export default function BasementFlooringGuideClient() {
             {/* #1 Vinyl */}
             <div className="border-2 border-amber-400 rounded-xl p-6 bg-amber-50/30">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-amber-600 text-white text-sm font-bold px-3 py-1 rounded-full">#1 BEST OVERALL</span>
+                <span className="bg-amber-600 text-slate-900 text-sm font-bold px-3 py-1 rounded-full">#1 BEST OVERALL</span>
                 <span className="text-stone-400 text-sm">280+ options · $2.19–$4.35/sqft</span>
               </div>
               <h3 className="text-2xl font-bold text-stone-900 mb-3">Vinyl (LVP/SPC)</h3>
@@ -657,7 +657,7 @@ export default function BasementFlooringGuideClient() {
               },
             ].map(({ step, title, desc, time }) => (
               <div key={step} className="flex gap-4 items-start">
-                <div className="w-12 h-12 bg-amber-600 text-white rounded-full flex items-center justify-center font-bold text-lg shrink-0">{step}</div>
+                <div className="w-12 h-12 bg-amber-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-lg shrink-0">{step}</div>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-baseline gap-3 mb-1">
                     <h3 className="text-lg font-bold text-stone-800">{title}</h3>
@@ -675,7 +675,7 @@ export default function BasementFlooringGuideClient() {
               Most basement projects take 5 business days total. Larger basements (800+ sqft) or projects requiring extensive subfloor prep may take 7 days. We schedule around your availability — weekend installation available on request.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/free-measurement" className="inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
+              <Link href="/free-measurement" className="inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
                 <Calendar className="w-4 h-4" />
                 Book Free Measurement
               </Link>
@@ -774,7 +774,7 @@ export default function BasementFlooringGuideClient() {
             BBS Flooring stocks 280+ waterproof vinyl options from $2.19/sqft ($1.79 on clearance) — perfect for Ontario basements. Free moisture testing and in-home measurement included.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/waterproof-flooring" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">
+            <Link href="/waterproof-flooring" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
               Browse Waterproof Vinyl
             </Link>
             <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">

@@ -36,7 +36,7 @@ export default function GalleryClient() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
               activeTab === tab.id
-                ? 'bg-amber-500 text-white shadow-lg shadow-amber-200'
+                ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-200'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -87,7 +87,7 @@ export default function GalleryClient() {
         <h2 className="text-2xl font-bold text-slate-800 mb-4">Ready to Start Your Project?</h2>
         <div className="flex gap-4 justify-center flex-wrap">
           <Link href={createPageUrl('FreeMeasurement')}>
-            <button className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+            <button className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
               Book Free Measurement
             </button>
           </Link>

@@ -108,7 +108,7 @@ export default function StickyMobileCTA() {
           <Link
             href="/floor-finder"
             onClick={handleFinderClick}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-white active:bg-amber-600 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-slate-900 active:bg-amber-600 transition-colors"
           >
             <Compass className="w-4 h-4" />
             <span className="text-sm font-bold whitespace-nowrap truncate">Find my floor</span>
@@ -117,7 +117,7 @@ export default function StickyMobileCTA() {
           <Link
             href={quoteHref}
             onClick={handleQuoteClick}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-white active:bg-amber-600 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-slate-900 active:bg-amber-600 transition-colors"
           >
             <FileText className="w-4 h-4" />
             <span className="text-sm font-bold whitespace-nowrap truncate">Instant Quote</span>

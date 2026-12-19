@@ -417,7 +417,7 @@ function ProductSwatchGrid({ products, selectedId, onSelect }) {
                 </div>
                 {selectedId === product.id && (
                   <div className="absolute top-1 right-1 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center">
-                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                    <svg className="w-3 h-3 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                   </div>
                 )}
               </button>
@@ -680,7 +680,7 @@ export default function RoomVisualizerClient() {
                     </Button>
                     <Button
                       size="sm"
-                      className="flex-1 md:flex-none bg-amber-500 hover:bg-amber-600 text-white"
+                      className="flex-1 md:flex-none bg-amber-500 hover:bg-amber-600 text-slate-900"
                       onClick={() => window.location.href = `/quote-calculator?product=${encodeURIComponent(selectedProduct?.name || '')}`}
                     >
                       <MessageSquare className="w-4 h-4 mr-1" /> Get Free Quote
@@ -704,7 +704,7 @@ export default function RoomVisualizerClient() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">1</div>
+                  <div className="w-7 h-7 rounded-full bg-amber-500 text-slate-900 flex items-center justify-center text-sm font-bold">1</div>
                   <h2 className="text-lg font-bold text-slate-800">Your Room</h2>
                 </div>
 
@@ -759,7 +759,7 @@ export default function RoomVisualizerClient() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">2</div>
+                  <div className="w-7 h-7 rounded-full bg-amber-500 text-slate-900 flex items-center justify-center text-sm font-bold">2</div>
                   <h2 className="text-lg font-bold text-slate-800">Choose Flooring</h2>
                 </div>
 
@@ -784,7 +784,7 @@ export default function RoomVisualizerClient() {
 
                 <Button
                   size="lg"
-                  className="w-full mt-5 bg-amber-500 hover:bg-amber-600 text-white py-5 text-base font-semibold disabled:opacity-50"
+                  className="w-full mt-5 bg-amber-500 hover:bg-amber-600 text-slate-900 py-5 text-base font-semibold disabled:opacity-50"
                   onClick={handleGenerate}
                   disabled={!canGenerate}
                 >

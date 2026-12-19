@@ -546,7 +546,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         <div className="text-6xl mb-4">😕</div>
         <h1 className="text-2xl font-bold text-slate-800 mb-4">Product not found</h1>
         <p className="text-slate-600 mb-6">This product may have been removed or the link may be incorrect.</p>
-        <Link href="/products"><Button className="bg-amber-500 hover:bg-amber-600">Browse All Products</Button></Link>
+        <Link href="/products"><Button className="bg-amber-500 hover:bg-amber-600 text-slate-900">Browse All Products</Button></Link>
       </div>
     );
   }
@@ -815,7 +815,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                             )}
                           </td>
                           <td className="px-4 py-2.5 text-center">
-                            <Button size="sm" variant={selectedVariantId === variant.id ? 'default' : 'outline'} onClick={() => setSelectedVariantId(variant.id)} className={selectedVariantId === variant.id ? 'bg-amber-500 hover:bg-amber-600 text-xs' : 'text-xs'}>
+                            <Button size="sm" variant={selectedVariantId === variant.id ? 'default' : 'outline'} onClick={() => setSelectedVariantId(variant.id)} className={selectedVariantId === variant.id ? 'bg-amber-500 hover:bg-amber-600 text-xs text-slate-900' : 'text-xs'}>
                               {selectedVariantId === variant.id ? 'Selected' : 'Select'}
                             </Button>
                           </td>
@@ -892,11 +892,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             {!canBuyPromo && (
             <div className="flex rounded-lg overflow-hidden border border-amber-300">
               <button onClick={() => setBuyMode('material')}
-                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'material' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
+                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'material' ? 'bg-amber-500 text-slate-900' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
                 <Package className="w-3.5 h-3.5" />Material Only
               </button>
               <button onClick={() => setBuyMode('installation')}
-                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'installation' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
+                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'installation' ? 'bg-amber-500 text-slate-900' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
                 <Wrench className="w-3.5 h-3.5" />+ Installation
               </button>
             </div>
@@ -938,9 +938,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                           onClick={() => setSqftNeeded(String(sqft))}
                           disabled={(product.has_variants && !selectedJsonVariant) || overLotChip}
                           title={overLotChip ? 'More than this lot' : undefined}
-                          className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400 hover:text-amber-800'}`}
+                          className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'bg-amber-500 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400 hover:text-amber-800'}`}
                         >
-                          {sqft} sqft <span className={active ? 'text-amber-100' : 'text-slate-400'}>· C${total.toFixed(0)}</span>
+                          {sqft} sqft <span className={active ? 'text-slate-800' : 'text-slate-400'}>· C${total.toFixed(0)}</span>
                         </button>
                       );
                     })}
@@ -1020,7 +1020,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 <Button
                   className={`w-full h-12 text-base font-bold rounded-xl transition-all ${
                     (calculation && !(product.has_variants && !selectedJsonVariant) && !isOutOfStock)
-                      ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-md hover:shadow-lg'
+                      ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-md hover:shadow-lg'
                       : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                   }`}
                   onClick={handleAddToCart}
@@ -1044,7 +1044,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   <p className="text-xs text-slate-500">Materials + labour + delivery — instant estimate</p>
                 </div>
                 <Link href={buildInstallQuoteUrl()} className="block">
-                  <Button className="w-full h-12 text-base font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-md">
+                  <Button className="w-full h-12 text-base font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-md">
                     Get Installation Quote
                   </Button>
                 </Link>

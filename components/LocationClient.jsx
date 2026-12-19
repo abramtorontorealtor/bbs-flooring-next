@@ -59,7 +59,7 @@ export default function LocationClient({ citySlug }) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`}>
-              <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+              <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-slate-900 gap-2">
                 <Calculator className="w-5 h-5" />
                 Get a Quote in {data.city}
               </Button>

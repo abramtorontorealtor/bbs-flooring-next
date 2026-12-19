@@ -176,7 +176,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-white px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full w-full sm:w-auto font-bold shadow-lg shadow-amber-600/30 hover:shadow-amber-600/40 hover:-translate-y-0.5 transition-all"
+                className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-slate-900 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full w-full sm:w-auto font-bold shadow-lg shadow-amber-600/30 hover:shadow-amber-600/40 hover:-translate-y-0.5 transition-all"
               >
                 Shop All Floors <ArrowIcon />
               </Link>
@@ -410,7 +410,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="mt-10">
-                <Link href="/free-measurement" className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-white rounded-full h-12 px-8 text-base font-bold shadow-lg shadow-amber-600/20 transition-all hover:-translate-y-0.5">
+                <Link href="/free-measurement" className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-full h-12 px-8 text-base font-bold shadow-lg shadow-amber-600/20 transition-all hover:-translate-y-0.5">
                   Get a Free Quote <ArrowIcon />
                 </Link>
               </div>

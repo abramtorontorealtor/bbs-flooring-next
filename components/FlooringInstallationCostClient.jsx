@@ -281,7 +281,7 @@ export default function FlooringInstallationCostClient() {
                   <tr key={i} className={`border-t border-slate-100 ${row.popular ? 'bg-amber-50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
                     <td className="px-5 py-3.5 font-semibold text-slate-800 text-sm">
                       {row.type}
-                      {row.popular && <span className="ml-2 text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">POPULAR</span>}
+                      {row.popular && <span className="ml-2 text-[10px] bg-amber-500 text-slate-900 px-2 py-0.5 rounded-full font-bold">POPULAR</span>}
                     </td>
                     <td className="px-5 py-3.5 text-sm text-slate-600">{row.material}</td>
                     <td className="px-5 py-3.5 text-sm text-slate-600">{row.labour}</td>
@@ -299,7 +299,7 @@ export default function FlooringInstallationCostClient() {
               <div key={i} className={`rounded-xl border p-4 ${row.popular ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'}`}>
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-slate-800 text-sm">{row.type}</h3>
-                  {row.popular && <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">POPULAR</span>}
+                  {row.popular && <span className="text-[10px] bg-amber-500 text-slate-900 px-2 py-0.5 rounded-full font-bold">POPULAR</span>}
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div>
@@ -507,7 +507,7 @@ export default function FlooringInstallationCostClient() {
                   <Link
                     href="/quote-calculator"
                     onClick={() => Analytics.trackEvent('cost_guide_calc_get_quote', 'conversion', calcEstimate.typeName)}
-                    className="block bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-center text-sm transition-colors"
+                    className="block bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 rounded-xl text-center text-sm transition-colors"
                   >
                     Get Exact Quote →
                   </Link>

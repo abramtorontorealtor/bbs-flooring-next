@@ -106,7 +106,7 @@ export default function SupplyBuyBox({ item }) {
           <Button
             type="button"
             onClick={() => addToCart(qty)}
-            className="h-11 flex-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold"
+            className="h-11 flex-1 bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold"
           >
             Add to Cart — ${(item.price * qty).toFixed(2)}
           </Button>
@@ -148,7 +148,7 @@ export default function SupplyBuyBox({ item }) {
                 type="button"
                 size="sm"
                 onClick={() => addToCart(suggested)}
-                className="bg-amber-600 hover:bg-amber-700 text-white shrink-0"
+                className="bg-amber-600 hover:bg-amber-700 text-slate-900 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" /> Add {suggested}
               </Button>

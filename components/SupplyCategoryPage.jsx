@@ -110,7 +110,7 @@ export default function SupplyCategoryPage({
 
         <section className="mt-14 flex flex-wrap gap-3">
           <Link href="/flooring-accessories" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 text-sm font-semibold hover:border-amber-400">All accessories &amp; supplies</Link>
-          <Link href="/flooring-accessories/calculator" className="rounded-lg bg-amber-600 px-4 py-2 text-white text-sm font-semibold hover:bg-amber-700">Try the supplies calculator</Link>
+          <Link href="/flooring-accessories/calculator" className="rounded-lg bg-amber-600 px-4 py-2 text-slate-900 text-sm font-semibold hover:bg-amber-700">Try the supplies calculator</Link>
         </section>
       </div>
     </>

@@ -24,7 +24,7 @@ export default function GalleryInteractive() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
               activeTab === tab.id
-                ? 'bg-amber-500 text-white shadow-lg shadow-amber-200'
+                ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-200'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >

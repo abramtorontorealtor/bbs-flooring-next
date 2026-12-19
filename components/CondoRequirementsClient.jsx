@@ -158,7 +158,7 @@ export default function CondoRequirementsClient() {
               { step: '7', title: 'Post-Install Walkthrough & Paperwork Close-Out', desc: 'Any refundable damage deposit is released after a walkthrough confirming no damage to common elements. Keep your alteration agreement and spec sheets on file — buildings often ask for them again at resale.' },
             ].map((s) => (
               <div key={s.step} className="flex gap-4 bg-stone-50 border border-stone-200 rounded-xl p-5">
-                <div className="w-9 h-9 bg-amber-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">{s.step}</div>
+                <div className="w-9 h-9 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center font-bold flex-shrink-0">{s.step}</div>
                 <div>
                   <p className="font-semibold text-stone-800 mb-1">{s.title}</p>
                   <p className="text-stone-600 text-sm">{s.desc}</p>
@@ -177,7 +177,7 @@ export default function CondoRequirementsClient() {
 
           <div className="grid md:grid-cols-3 gap-6 mb-6">
             <div className="border-2 border-amber-400 rounded-xl p-6 bg-amber-50/30">
-              <span className="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
+              <span className="bg-amber-600 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
               <h3 className="text-xl font-bold text-stone-900 mt-3 mb-2">Vinyl (SPC/LVP)</h3>
               <p className="text-stone-600 text-sm leading-relaxed mb-2">From $1.69/sqft material. Waterproof, thin profile, and easy to pair with underlay that hits most IIC targets without adding much height — a common concern in condos with tight door clearances.</p>
               <Link href="/vinyl" className="text-amber-700 underline text-sm font-semibold">Browse vinyl →</Link>
@@ -334,7 +334,7 @@ export default function CondoRequirementsClient() {
             Book a free in-home measurement — we&apos;ll recommend the right product for your building&apos;s acoustic requirement and get your paperwork moving the same week.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <a href="tel:6474281111" className="bg-amber-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-amber-700 transition-colors">
+            <a href="tel:6474281111" className="bg-amber-600 text-slate-900 font-bold px-6 py-3 rounded-xl hover:bg-amber-700 transition-colors">
               📞 (647) 428-1111
             </a>
             <Link href="/free-measurement" className="bg-stone-800 text-white font-bold px-6 py-3 rounded-xl hover:bg-stone-900 transition-colors">

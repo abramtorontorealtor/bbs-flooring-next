@@ -130,7 +130,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
               />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-white font-bold" onClick={handleCheck}>
+            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold" onClick={handleCheck}>
               Continue
             </Button>
           </div>
@@ -196,7 +196,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
               Questions? Call or WhatsApp us at{' '}
               <a href="tel:6474281111" className="text-amber-700 underline font-medium">(647) 428-1111</a>.
             </p>
-            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-white font-bold" onClick={() => handleClose(false)}>
+            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold" onClick={() => handleClose(false)}>
               Close
             </Button>
           </div>
@@ -211,7 +211,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
               <strong>{productName || 'this floor'}</strong> and will reach out shortly to set up your
               showroom visit or measurement.
             </p>
-            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-white font-bold" onClick={() => handleClose(false)}>
+            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold" onClick={() => handleClose(false)}>
               Done
             </Button>
           </div>

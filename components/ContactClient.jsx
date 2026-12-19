@@ -127,7 +127,7 @@ export default function ContactClient() {
                   </p>
                   <button
                     onClick={() => setSubmitted(false)}
-                    className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+                    className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors"
                   >
                     Send Another Message
                   </button>
@@ -241,7 +241,7 @@ export default function ContactClient() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                    className="w-full bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-slate-900 font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
                   >
                     {loading ? (
                       <>
@@ -352,7 +352,7 @@ export default function ContactClient() {
             {/* Book Measurement */}
             <Link
               href={createPageUrl('booking')}
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-7 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-7 py-3 rounded-xl transition-colors"
             >
               <Calendar className="w-5 h-5" />
               Book Measurement

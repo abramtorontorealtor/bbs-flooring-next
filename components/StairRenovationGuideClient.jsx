@@ -31,7 +31,7 @@ export default function StairRenovationGuideClient() {
             <span>✔ Markham showroom</span>
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="#calculator" className="inline-block bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-3 rounded-xl transition-colors">
+            <a href="#calculator" className="inline-block bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-8 py-3 rounded-xl transition-colors">
               Use the Stair Calculator ↓
             </a>
             <a href="/free-measurement" className="inline-block border-2 border-white/40 hover:bg-white/10 text-white font-bold px-8 py-3 rounded-xl transition-colors">
@@ -461,7 +461,7 @@ export default function StairRenovationGuideClient() {
               { step: '6', title: 'Optional: Railing Upgrade', desc: 'While the staircase is open, many clients add new iron pickets, posts, or handrail refinishing. Cost-effective to combine — one visit, one disruption.' },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex gap-4 items-start">
-                <div className="w-10 h-10 bg-amber-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">{step}</div>
+                <div className="w-10 h-10 bg-amber-600 text-slate-900 rounded-full flex items-center justify-center font-bold shrink-0">{step}</div>
                 <div>
                   <p className="font-semibold text-stone-800">{title}</p>
                   <p className="text-stone-600 text-sm">{desc}</p>
@@ -539,7 +539,7 @@ export default function StairRenovationGuideClient() {
             Get a free, no-obligation in-home estimate. We&apos;ll assess your stairs, check what&apos;s under the carpet, and give you a line-item quote on the spot.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/free-measurement" className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-8 py-3 rounded-lg transition-colors">
+            <Link href="/free-measurement" className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-8 py-3 rounded-lg transition-colors">
               Book Free Estimate
             </Link>
             <a href="tel:6474281111" className="border-2 border-white/30 hover:bg-white/10 text-white font-semibold px-8 py-3 rounded-lg transition-colors">

@@ -129,7 +129,7 @@ export default async function LocationPage({ params }) {
             {data.content}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`} className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+            <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`} className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
               Get a Quote in {data.city}
             </Link>
@@ -284,7 +284,7 @@ export default async function LocationPage({ params }) {
             <div className="space-y-6 max-w-3xl mx-auto">
               {data.whyBBS.points.map((point, i) => (
                 <div key={i} className="flex gap-4">
-                  <div className="w-10 h-10 bg-amber-500 text-white rounded-full flex items-center justify-center font-bold shrink-0 text-lg">{i + 1}</div>
+                  <div className="w-10 h-10 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center font-bold shrink-0 text-lg">{i + 1}</div>
                   <div>
                     <h3 className="font-bold text-slate-800 text-lg mb-1">{point.heading}</h3>
                     <p className="text-slate-600 leading-relaxed">{point.detail}</p>

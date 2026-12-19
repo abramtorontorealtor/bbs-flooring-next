@@ -180,7 +180,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
         <div className="text-6xl mb-4">📝</div>
         <h1 className="text-3xl font-bold text-slate-800 mb-4">Blog Post Not Found</h1>
         <p className="text-slate-600 mb-8">The article you&apos;re looking for doesn&apos;t exist or hasn&apos;t been published yet.</p>
-        <Link href="/blog" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+        <Link href="/blog" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Blog
         </Link>
       </div>
@@ -344,7 +344,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
           Get expert advice and a free in-home measurement. 1,000+ products in stock, professional installation, and the best prices in the GTA.
         </p>
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/free-measurement" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-colors text-sm sm:text-base">
+          <Link href="/free-measurement" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-colors text-sm sm:text-base">
             <Ruler className="w-4 h-4" /> Free Measurement
           </Link>
           <a href="tel:6474281111" className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-colors border border-white/20 text-sm sm:text-base">

@@ -166,7 +166,7 @@ export default function InstallationClient({ answerBlock = null }) {
                 {i < PROCESS_STEPS.length - 1 && (
                   <div className="absolute top-6 left-[60%] w-[80%] h-0.5 bg-amber-200" />
                 )}
-                <div className="relative z-10 w-12 h-12 bg-amber-500 text-white rounded-full flex items-center justify-center text-xl mx-auto mb-3">
+                <div className="relative z-10 w-12 h-12 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center text-xl mx-auto mb-3">
                   {s.icon}
                 </div>
                 <h3 className="font-bold text-sm text-slate-800 mb-1">{s.title}</h3>
@@ -180,7 +180,7 @@ export default function InstallationClient({ answerBlock = null }) {
             {PROCESS_STEPS.map((s, i) => (
               <div key={s.step} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 bg-amber-500 text-white rounded-full flex items-center justify-center text-lg flex-shrink-0">
+                  <div className="w-10 h-10 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center text-lg flex-shrink-0">
                     {s.icon}
                   </div>
                   {i < PROCESS_STEPS.length - 1 && (
@@ -236,7 +236,7 @@ export default function InstallationClient({ answerBlock = null }) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-amber-500 text-white shadow-sm'
+                    ? 'bg-amber-500 text-slate-900 shadow-sm'
                     : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                 }`}
               >

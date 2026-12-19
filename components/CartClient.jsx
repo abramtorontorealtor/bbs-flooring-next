@@ -251,7 +251,7 @@ export default function CartClient() {
           <h1 className="text-3xl font-bold text-slate-800 mb-4">Your Cart is Empty</h1>
           <p className="text-slate-600 mb-8">Start shopping to add products to your cart.</p>
           <Link href="/products">
-            <Button size="lg" className="bg-amber-500 hover:bg-amber-600">
+            <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-slate-900">
               Browse Products
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
@@ -756,7 +756,7 @@ export default function CartClient() {
               <Link href={hasOutOfStock ? '#' : '/checkout'} className="block" aria-disabled={hasOutOfStock} onClick={(e) => { if (hasOutOfStock) { e.preventDefault(); toast.error(hasPromoIssue ? 'Remove the flagged item to continue.' : 'Remove the sold-out item to continue.'); } }}>
                 <Button
                   size="lg"
-                  className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg disabled:opacity-60"
+                  className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg disabled:opacity-60 text-slate-900"
                   disabled={hasOutOfStock}
                   onClick={() => {
                     if (hasOutOfStock) return;

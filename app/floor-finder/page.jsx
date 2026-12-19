@@ -119,7 +119,7 @@ export default function FloorFinderPage() {
           <div className="mt-10 text-center">
             <a
               href="tel:6474281111"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 text-lg"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 text-lg"
             >
               <Phone className="w-5 h-5" />
               Call (647) 428-1111 for Expert Help

@@ -108,7 +108,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
       <div className="flex flex-col items-end gap-1 flex-shrink-0">
         <div className="flex items-center gap-1.5">
           <Input type="number" min="0" value={quantities[item.key] ?? ''} onChange={(e) => setQty(item.key, e.target.value)} placeholder={suggested > 0 ? String(suggested) : 'Qty'} className="w-14 text-center h-8 text-sm" />
-          <Button onClick={() => handleAdd(item)} disabled={effectiveQty <= 0} size="sm" className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0" aria-label={`Add ${item.label}`}>
+          <Button onClick={() => handleAdd(item)} disabled={effectiveQty <= 0} size="sm" className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0 text-slate-900" aria-label={`Add ${item.label}`}>
             <Plus className="w-4 h-4" />
           </Button>
         </div>
@@ -209,7 +209,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
                 <Button
                   onClick={() => { const q = Math.max(1, quantities[zoomItem.key] || suggestQty(zoomItem, floorSqft) || 1); handleAdd(zoomItem, q); setZoomItem(null); }}
                   size="sm"
-                  className="bg-amber-500 hover:bg-amber-600"
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-900"
                 >
                   <Plus className="w-4 h-4 mr-1" /> Add to Cart
                 </Button>

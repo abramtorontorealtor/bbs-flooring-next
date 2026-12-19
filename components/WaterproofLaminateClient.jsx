@@ -44,7 +44,7 @@ export default function WaterproofLaminateClient() {
             <span>✔ 12 colours in stock</span>
           </div>
           <div className="flex flex-wrap justify-center gap-4 mt-8">
-            <a href="tel:6474281111" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors inline-flex items-center gap-2">
+            <a href="tel:6474281111" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors inline-flex items-center gap-2">
               <Phone className="w-4 h-4" /> (647) 428-1111
             </a>
             <Link href="/free-measurement" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors inline-flex items-center gap-2">
@@ -131,7 +131,7 @@ export default function WaterproofLaminateClient() {
               ['15–17mm', 'When we add a 3–5mm premium underlay during floating installation, the finished floor is effectively 15–17mm — solid, warm, and quiet.'],
             ].map(([mm, desc]) => (
               <div key={mm} className="flex items-start gap-4 border border-stone-200 rounded-lg p-4">
-                <span className="bg-amber-600 text-white font-bold rounded-lg px-3 py-2 text-sm shrink-0 w-24 text-center">{mm}</span>
+                <span className="bg-amber-600 text-slate-900 font-bold rounded-lg px-3 py-2 text-sm shrink-0 w-24 text-center">{mm}</span>
                 <p className="text-stone-600 text-sm leading-relaxed">{desc}</p>
               </div>
             ))}
@@ -246,7 +246,7 @@ export default function WaterproofLaminateClient() {
             Prices are per square foot and confirmed at your free in-home measurement. We serve Markham, Richmond Hill, Vaughan, Toronto, Scarborough, and the wider GTA.
           </p>
           <div className="flex flex-wrap gap-4 mt-6">
-            <Link href="/quote-calculator" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">Get a Free Quote</Link>
+            <Link href="/quote-calculator" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">Get a Free Quote</Link>
             <Link href="/free-measurement" className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 rounded-lg px-6 py-3 font-semibold transition-colors">Book Free Measurement</Link>
           </div>
         </section>
@@ -314,7 +314,7 @@ export default function WaterproofLaminateClient() {
             Come feel the warmth and thickness of 72-hour waterproof laminate for yourself — or book a free in-home measurement and we will bring samples to you. From $2.39/sqft, in stock now.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/laminate" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">Browse Waterproof Laminate</Link>
+            <Link href="/laminate" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">Browse Waterproof Laminate</Link>
             <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">Get a Free Quote</Link>
             <Link href="/free-measurement" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">Book Free Measurement</Link>
           </div>

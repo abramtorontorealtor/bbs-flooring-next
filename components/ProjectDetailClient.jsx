@@ -170,7 +170,7 @@ export default function ProjectDetailClient({ slug }) {
                       </span>
                       <span className="text-xs text-slate-500">/sq.ft</span>
                     </div>
-                    <Button className="w-full bg-amber-500 hover:bg-amber-600 text-white">
+                    <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900">
                       View Product
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
@@ -187,7 +187,7 @@ export default function ProjectDetailClient({ slug }) {
               Get a free quote for your {project.location} home with the same quality and craftsmanship.
             </p>
             <Link href={createPageUrl(`QuoteCalculator?city=${encodeURIComponent(project.location)}`)}>
-              <Button className="w-full bg-amber-500 hover:bg-amber-600">
+              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900">
                 Get Your Free Quote
               </Button>
             </Link>

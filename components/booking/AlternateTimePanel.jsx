@@ -73,7 +73,7 @@ export default function AlternateTimePanel({ prefill = {}, context = {}, onClose
       </div>
       {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}
       <div className="flex flex-wrap gap-2 mt-3">
-        <button type="button" onClick={submit} disabled={sending} className="min-h-[44px] px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold disabled:opacity-60">
+        <button type="button" onClick={submit} disabled={sending} className="min-h-[44px] px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-semibold disabled:opacity-60">
           {sending ? ALTERNATE_COPY.sending : ALTERNATE_COPY.submit}
         </button>
         <a href="tel:6474281111" className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-slate-300 text-sm font-semibold">Call (647) 428-1111</a>

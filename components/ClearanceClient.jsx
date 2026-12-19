@@ -135,7 +135,7 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
               onClick={() => handleCategoryChange(cat)}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                 filters.category === cat
-                  ? 'bg-amber-500 text-white font-semibold'
+                  ? 'bg-amber-500 text-slate-900 font-semibold'
                   : 'hover:bg-slate-100 text-slate-700'
               }`}
             >

@@ -397,7 +397,7 @@ export default async function SupplyDetailPage({ params, searchParams }) {
             Use our supplies calculator to get a full kit recommendation for your floor type and subfloor, or ask us directly.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/flooring-accessories/calculator" className="rounded-lg bg-amber-600 px-4 py-2 text-white text-sm font-semibold hover:bg-amber-700">Try the supplies calculator</Link>
+            <Link href="/flooring-accessories/calculator" className="rounded-lg bg-amber-600 px-4 py-2 text-slate-900 text-sm font-semibold hover:bg-amber-700">Try the supplies calculator</Link>
             <Link href="/contact" className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 text-sm font-semibold hover:border-amber-400">Ask about your project</Link>
           </div>
         </section>

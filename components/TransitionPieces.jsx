@@ -105,7 +105,7 @@ export default function TransitionPieces({ product, sessionId: initialSessionId,
                 onClick={() => handleAddTransition(type)}
                 disabled={quantities[type] <= 0}
                 size="sm"
-                className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0"
+                className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0 text-slate-900"
               >
                 <Plus className="w-4 h-4" />
               </Button>

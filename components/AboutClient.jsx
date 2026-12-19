@@ -90,7 +90,7 @@ export default function AboutClient() {
         <p className="text-slate-600 mb-4">Mon-Sat: 10am-5pm · Sun: Closed</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href={createPageUrl('Contact')}>
-            <button className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+            <button className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
               Contact Us
             </button>
           </Link>

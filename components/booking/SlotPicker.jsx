@@ -68,7 +68,7 @@ export default function SlotPicker({ date, time, onDateChange, onTimeChange, tok
       aria-pressed={time === s.time}
       className={`min-h-[44px] py-2 px-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
         time === s.time
-          ? 'bg-amber-500 text-white shadow-md shadow-amber-200'
+          ? 'bg-amber-500 text-slate-900 shadow-md shadow-amber-200'
           : 'bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-800 border border-slate-200'
       }`}
     >

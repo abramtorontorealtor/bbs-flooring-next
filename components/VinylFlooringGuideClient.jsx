@@ -438,7 +438,7 @@ export default function VinylFlooringGuideClient() {
                   <span className="font-bold text-slate-800 text-lg">Upper-Mid Tier</span>
                   <span className="ml-3 text-slate-500 text-sm font-medium">$2.79 – $3.19 / sqft</span>
                 </div>
-                <span className="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full">BEST VALUE</span>
+                <span className="bg-amber-600 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">BEST VALUE</span>
               </div>
               <div className="px-6 py-5">
                 <p className="text-slate-600 text-sm mb-4">7mm SPC. 20–22mil wear layer. Wider plank formats. Improved EIR embossing, longer repeat cycles, IXPE underpad included. This tier looks and feels noticeably more premium than mid-range. For show homes, master bedrooms, or open-plan main floors, this is where the value-per-dollar peaks.</p>
@@ -524,7 +524,7 @@ export default function VinylFlooringGuideClient() {
             {/* Pick 3 */}
             <div className="border-2 border-amber-200 rounded-xl p-6 hover:border-amber-400 transition-colors">
               <div className="flex items-center justify-between mb-3">
-                <span className="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full">STATEMENT PICK</span>
+                <span className="bg-amber-600 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">STATEMENT PICK</span>
                 <span className="text-amber-700 font-bold text-lg">$3.09/sqft</span>
               </div>
               <h3 className="font-bold text-slate-900 text-lg mb-1">
@@ -776,7 +776,7 @@ export default function VinylFlooringGuideClient() {
             Visit our Markham showroom to touch and compare all 240+ vinyl options. Or book a free measurement and we&apos;ll bring samples to your home.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center flex-wrap">
-            <Link href="/free-measurement" className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-8 py-3 rounded-lg transition-colors">
+            <Link href="/free-measurement" className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-8 py-3 rounded-lg transition-colors">
               Book Free Measurement
             </Link>
             <Link href="/vinyl-flooring" className="border-2 border-white/30 hover:bg-white/10 text-white font-semibold px-8 py-3 rounded-lg transition-colors">

@@ -79,7 +79,7 @@ export default function StairsClient({ answerBlock = null }) {
                 Replace worn carpet with solid hardwood treads. Custom staining, railing installation, and complete staircase transformations.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href={createPageUrl('FreeMeasurement')} className="inline-block bg-amber-500 hover:bg-amber-600 text-white font-semibold text-lg px-8 py-3 rounded-xl transition-colors">
+                <Link href={createPageUrl('FreeMeasurement')} className="inline-block bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-lg px-8 py-3 rounded-xl transition-colors">
                   Book Measurement
                 </Link>
                 <Link href={createPageUrl('Contact')} className="inline-block border-2 border-white text-white hover:bg-white hover:text-slate-900 font-semibold text-lg px-8 py-3 rounded-xl transition-colors">
@@ -145,7 +145,7 @@ export default function StairsClient({ answerBlock = null }) {
             </div>
           </div>
           <div className="text-center">
-            <a href="#calculator" className="inline-block bg-amber-600 hover:bg-amber-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors">
+            <a href="#calculator" className="inline-block bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold px-8 py-3 rounded-xl transition-colors">
               Build Your Exact Quote →
             </a>
             <p className="text-sm text-slate-500 mt-3">Railings, pickets, posts, nosing &amp; landings all priced in your personalized quote.</p>

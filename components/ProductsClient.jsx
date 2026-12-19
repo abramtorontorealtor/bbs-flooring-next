@@ -482,7 +482,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
                   }))}
                   className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
                     active
-                      ? 'bg-amber-500 text-white border-amber-500'
+                      ? 'bg-amber-500 text-slate-900 border-amber-500'
                       : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300 hover:bg-amber-50'
                   }`}
                 >

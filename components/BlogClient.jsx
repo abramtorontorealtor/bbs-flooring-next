@@ -53,7 +53,7 @@ function PostCard({ post, featured = false }) {
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 md:p-10">
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1 bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1 bg-amber-500 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full">
                 Latest
               </span>
               <span className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full">

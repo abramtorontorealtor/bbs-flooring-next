@@ -204,7 +204,7 @@ export default function ContractorFlooringClient() {
           <div className="flex flex-col sm:flex-row gap-3 mt-8">
             <a
               href="#contractor-form"
-              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
+              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
             >
               Apply for Trade Pricing
             </a>
@@ -264,7 +264,7 @@ export default function ContractorFlooringClient() {
                   <div className="absolute top-6 left-[calc(50%+24px)] w-[calc(100%-48px)] h-0.5 bg-amber-200" />
                 )}
                 <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-full bg-amber-500 text-white font-bold text-lg flex items-center justify-center mb-4 shadow-lg shadow-amber-500/25">
+                  <div className="w-12 h-12 rounded-full bg-amber-500 text-slate-900 font-bold text-lg flex items-center justify-center mb-4 shadow-lg shadow-amber-500/25">
                     {s.num}
                   </div>
                   <h3 className="font-bold text-slate-800 text-lg mb-2">{s.title}</h3>
@@ -279,7 +279,7 @@ export default function ContractorFlooringClient() {
             {STEPS.map((s, i) => (
               <div key={i} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-full bg-amber-500 text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/25">
+                  <div className="w-10 h-10 rounded-full bg-amber-500 text-slate-900 font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/25">
                     {s.num}
                   </div>
                   {i < STEPS.length - 1 && <div className="w-0.5 flex-1 bg-amber-200 my-2" />}
@@ -513,7 +513,7 @@ export default function ContractorFlooringClient() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
               href="#contractor-form"
-              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
+              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
             >
               Apply for Trade Pricing
             </a>

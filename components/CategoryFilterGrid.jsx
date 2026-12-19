@@ -719,7 +719,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
               )}
               className={`inline-flex items-center gap-1 pl-2.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                 wearLayerValues.includes(VENEER_3PLUS_LABEL)
-                  ? 'bg-amber-600 text-white border-amber-600 hover:bg-amber-700'
+                  ? 'bg-amber-600 text-slate-900 border-amber-600 hover:bg-amber-700'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'
               }`}
             >

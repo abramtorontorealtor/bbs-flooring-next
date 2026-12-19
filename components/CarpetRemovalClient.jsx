@@ -175,7 +175,7 @@ export default function CarpetRemovalClient() {
               <Link
                 key={href}
                 href={href}
-                className="block bg-slate-800 hover:bg-amber-500 text-white font-semibold rounded-xl px-4 py-4 text-sm transition-colors"
+                className="block bg-slate-800 hover:bg-amber-500 text-white hover:text-slate-900 font-semibold rounded-xl px-4 py-4 text-sm transition-colors"
               >
                 {label} →
               </Link>
@@ -189,7 +189,7 @@ export default function CarpetRemovalClient() {
         <div data-sticky-bar className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 px-4 py-3 shadow-xl">
           <a
             href="#estimator"
-            className="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl text-center text-base transition-colors"
+            className="block w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 rounded-xl text-center text-base transition-colors"
           >
             🔒 Lock In My $100 Credit →
           </a>

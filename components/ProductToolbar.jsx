@@ -105,7 +105,7 @@ export default function ProductToolbar({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Filters</span>
               {activeFilterCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center min-w-[18px] h-[18px]">
+                <span className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 bg-amber-500 text-slate-900 text-[10px] font-bold rounded-full flex items-center justify-center min-w-[18px] h-[18px]">
                   {activeFilterCount}
                 </span>
               )}

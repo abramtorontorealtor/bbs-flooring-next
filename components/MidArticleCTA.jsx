@@ -82,7 +82,7 @@ export default function MidArticleCTA({ productType }) {
       <div className="mt-4 flex flex-col sm:flex-row flex-wrap gap-2.5">
         <Link
           href={quoteHref}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
         >
           <FileText className="h-4 w-4" />
           {cat.quoteLabel}

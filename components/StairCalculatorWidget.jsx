@@ -126,7 +126,7 @@ function NumInput({ value, onChange, min = 0, max = 99 }) {
 
 function RadioPill({ checked, onChange, children }) {
   return (
-    <button type="button" onClick={onChange} className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all ${checked ? 'bg-amber-500 border-amber-500 text-white shadow-sm' : 'bg-white border-stone-300 text-stone-600 hover:border-amber-400'}`}>
+    <button type="button" onClick={onChange} className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all ${checked ? 'bg-amber-500 border-amber-500 text-slate-900 shadow-sm' : 'bg-white border-stone-300 text-stone-600 hover:border-amber-400'}`}>
       {children}
     </button>
   );
@@ -424,7 +424,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                       } catch (err) {
                         setSubmitError('Something went wrong — please try again or call (647) 428-1111.');
                       } finally { setSubmitting(false); }
-                    }} disabled={submitting} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-bold py-3 rounded-xl transition-colors text-sm">
+                    }} disabled={submitting} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-900 font-bold py-3 rounded-xl transition-colors text-sm">
                       {submitting ? 'Sending…' : '🔓 Unlock My Stair Quote →'}
                     </button>
                     {/* Social proof */}

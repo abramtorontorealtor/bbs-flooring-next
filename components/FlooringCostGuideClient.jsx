@@ -383,7 +383,7 @@ export default function FlooringCostGuideClient() {
             Every home is different. Book a free in-home measurement and get a detailed, no-obligation quote with material, labour, and all extras itemized. Or browse {IN_STOCK_LABEL} in-stock floors online and use our quote calculator.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/products" className="bg-amber-600 hover:bg-amber-700 text-white rounded-lg px-6 py-3 font-semibold transition-colors">
+            <Link href="/products" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
               Browse Products
             </Link>
             <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">

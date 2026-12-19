@@ -20,7 +20,7 @@ export default function ServiceProcess({ title, subtitle, steps, bg = 'bg-slate-
           {steps.map((s, i) => (
             <div key={s.step} className="flex gap-4">
               <div className="flex flex-col items-center">
-                <div className="w-11 h-11 bg-amber-500 text-white rounded-full flex items-center justify-center text-lg flex-shrink-0">
+                <div className="w-11 h-11 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center text-lg flex-shrink-0">
                   {s.icon}
                 </div>
                 {i < steps.length - 1 && (

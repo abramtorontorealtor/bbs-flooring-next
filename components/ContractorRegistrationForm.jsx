@@ -221,7 +221,7 @@ export default function ContractorRegistrationForm() {
           <Button
             type="submit"
             disabled={isSubmitting || !form.contact_name || !form.email || !form.phone}
-            className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-6 text-lg rounded-xl disabled:opacity-50"
+            className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-6 text-lg rounded-xl disabled:opacity-50"
             size="lg"
           >
             {isSubmitting ? (

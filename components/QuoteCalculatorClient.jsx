@@ -83,7 +83,7 @@ function RemovalIntentPanel() {
           {REMOVAL_INTENT_TYPES.map(({ key, removalType }) => (
             <button key={key} type="button" onClick={() => setRemovalKey(key)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                removalKey === key ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                removalKey === key ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}>{removalType.replace(' Removal', '')}</button>
           ))}
         </div>
@@ -198,7 +198,7 @@ function StepIndicator({ currentStep, steps }) {
             <div className="flex flex-col items-center gap-1.5">
               <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
                 isCompleted ? 'bg-green-500 text-white' :
-                isActive ? 'bg-amber-500 text-white shadow-lg shadow-amber-200' :
+                isActive ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-200' :
                 'bg-slate-200 text-slate-500'
               }`}>
                 {isCompleted ? <Check className="w-4 h-4" /> : step.id}
@@ -661,7 +661,7 @@ export default function QuoteCalculatorClient() {
                     }}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                       selectedCategory === cat.key
-                        ? 'bg-amber-500 text-white shadow-sm'
+                        ? 'bg-amber-500 text-slate-900 shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >{cat.label}</button>
@@ -719,7 +719,7 @@ export default function QuoteCalculatorClient() {
             <SelectedProductCard product={selectedProduct} />
 
             {/* Next button */}
-            <Button onClick={goNext} disabled={!selectedProduct} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50" size="lg">
+            <Button onClick={goNext} disabled={!selectedProduct} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900" size="lg">
               Continue to Room Details <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </CardContent>
@@ -757,7 +757,7 @@ export default function QuoteCalculatorClient() {
                       aria-pressed={active}
                       className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-all ${
                         active
-                          ? 'bg-amber-500 text-white shadow-sm'
+                          ? 'bg-amber-500 text-slate-900 shadow-sm'
                           : 'bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 border border-transparent hover:border-amber-200'
                       }`}>
                       {sf.toLocaleString()} sqft
@@ -815,7 +815,7 @@ export default function QuoteCalculatorClient() {
             {/* Nav buttons */}
             <div className="flex gap-3 pt-2">
               <Button variant="outline" onClick={goBack} className="flex-1"><ArrowLeft className="w-4 h-4 mr-2" /> Back</Button>
-              <Button onClick={goNext} disabled={!formData.square_footage} className="flex-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-50">
+              <Button onClick={goNext} disabled={!formData.square_footage} className="flex-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900">
                 Continue to Add-Ons <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
@@ -907,7 +907,7 @@ export default function QuoteCalculatorClient() {
             {/* Nav buttons */}
             <div className="flex gap-3 pt-2">
               <Button variant="outline" onClick={goBack} className="flex-1"><ArrowLeft className="w-4 h-4 mr-2" /> Back</Button>
-              <Button onClick={goNext} className="flex-1 bg-amber-500 hover:bg-amber-600">
+              <Button onClick={goNext} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900">
                 {leadCaptured ? '🔄 Recalculate' : 'Get My Free Quote'} <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
@@ -951,7 +951,7 @@ export default function QuoteCalculatorClient() {
                   <Input type="email" placeholder="Email Address *" value={formData.customer_email} onChange={(e) => setFormData(f => ({ ...f, customer_email: e.target.value }))} />
                   <Button onClick={saveQuote}
                     disabled={!formData.customer_name || !formData.customer_phone || !formData.customer_email}
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
                     <Lock className="w-4 h-4 mr-2" /> Unlock My Quote
                   </Button>
                   <p className="text-xs text-slate-400 text-center">No spam. We&apos;ll only contact you about your quote.</p>
@@ -1049,7 +1049,7 @@ export default function QuoteCalculatorClient() {
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <Button variant="outline" className="flex-1 border-slate-300" onClick={() => setStep(1)}>✏️ Start Over</Button>
-                  <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                  <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold"
                     onClick={() => {
                       const quoteData = { product_id: selectedProduct?.id, product_name: selectedProduct?.name,
                         square_footage: parseFloat(formData.square_footage), customer_name: formData.customer_name,

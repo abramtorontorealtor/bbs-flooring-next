@@ -57,7 +57,7 @@ export default function QuoteContextBanner() {
           </Button>
         </Link>
         <Link href={createPageUrl('FreeMeasurement')}>
-          <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs">
+          <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs">
             Book Free Quote <ArrowRight className="w-3 h-3 ml-1" />
           </Button>
         </Link>

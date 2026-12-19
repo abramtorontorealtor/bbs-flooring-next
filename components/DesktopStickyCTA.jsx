@@ -106,7 +106,7 @@ export default function DesktopStickyCTA() {
         href={quoteHref}
         onClick={handleQuoteClick}
         aria-label="Get an instant flooring quote"
-        className="group flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold px-5 py-3 shadow-lg transition-all duration-200"
+        className="group flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-900 font-bold px-5 py-3 shadow-lg transition-all duration-200"
       >
         <FileText className="w-5 h-5" />
         <span className="text-sm">Instant Quote</span>

@@ -275,7 +275,7 @@ export default function HardwoodRefinishingClient() {
                   { name: 'Golden Oak', color: 'bg-amber-200 text-amber-900' },
                   { name: 'Provincial', color: 'bg-amber-300 text-amber-900' },
                   { name: 'Early American', color: 'bg-amber-400 text-amber-950' },
-                  { name: 'Special Walnut', color: 'bg-amber-600 text-white' },
+                  { name: 'Special Walnut', color: 'bg-amber-600 text-slate-900' },
                   { name: 'Dark Walnut', color: 'bg-amber-800 text-white' },
                   { name: 'Jacobean', color: 'bg-amber-900 text-white' },
                   { name: 'Ebony', color: 'bg-slate-800 text-white' },

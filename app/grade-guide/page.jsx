@@ -517,8 +517,8 @@ export default function GradeGuidePage() {
         {/* ── CTA ──────────────────────────────────────────────────────────── */}
         <section className="bg-amber-600 py-20 px-4">
           <div className="max-w-5xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">Still not sure which grade is right for you?</h2>
-            <p className="text-amber-100 leading-relaxed mb-8 max-w-xl mx-auto text-lg">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">Still not sure which grade is right for you?</h2>
+            <p className="text-slate-900 leading-relaxed mb-8 max-w-xl mx-auto text-lg">
               Our team lives and breathes hardwood. Book a free consultation and we&apos;ll help you find the perfect grade,
               species, and finish for your space — no pressure, no obligation.
             </p>

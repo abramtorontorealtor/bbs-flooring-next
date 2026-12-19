@@ -231,7 +231,7 @@ export default function FreeMeasurementClient() {
             <p className="text-slate-600 mb-6">Check your email for the details and a link to manage your request.</p>
             <button
               onClick={() => { setIdemKey(newIdempotencyKey()); setSlotOverride(null); setShowAlternate(false); setSubmitted(false); setStep(1); setPostalCode(''); setProjectType(''); setProductsInterested(''); setFlooringInterests([]); setServiceInterest(''); setFormData({ customer_name: '', customer_email: '', customer_phone: '', customer_address: '', preferred_date: '', preferred_time: '' }); }}
-              className="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+              className="bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors"
             >
               Book Another Measurement
             </button>
@@ -245,12 +245,12 @@ export default function FreeMeasurementClient() {
     <div ref={formRef}>
       {(step === 1 || step === 2) && (
         <div className="flex items-center gap-3 mb-6">
-          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 1 ? 'bg-amber-500 text-white' : 'bg-green-500 text-white'}`}>
+          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 1 ? 'bg-amber-500 text-slate-900' : 'bg-green-500 text-white'}`}>
             {step === 1 ? '1' : <CheckCircle className="w-4 h-4" />}
           </div>
           <span className={`text-sm font-medium ${step === 1 ? 'text-slate-800' : 'text-green-600'}`}>Location & Service</span>
           <div className="flex-1 h-px bg-slate-200" />
-          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 2 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}`}>2</div>
+          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 2 ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500'}`}>2</div>
           <span className={`text-sm font-medium ${step === 2 ? 'text-slate-800' : 'text-slate-400'}`}>Contact & Schedule</span>
         </div>
       )}
@@ -278,7 +278,7 @@ export default function FreeMeasurementClient() {
                 ))}
               </div>
             </div>
-            <Button onClick={handleCheckAvailability} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-base py-6" size="lg">
+            <Button onClick={handleCheckAvailability} className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6" size="lg">
               Check Availability <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <p className="text-xs text-slate-400 text-center">No spam. We only contact you to confirm your appointment.</p>
@@ -294,7 +294,7 @@ export default function FreeMeasurementClient() {
           <p className="text-slate-600 mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
           <p className="text-slate-600 mb-6">If you&apos;re nearby or willing to visit our showroom, give us a call!</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
               <Phone className="w-4 h-4" /> Call (647) 428-1111
             </a>
             <button onClick={() => { setStep(1); setPostalCode(''); }} className="border border-slate-200 text-slate-700 font-semibold px-6 py-3 rounded-xl hover:bg-slate-50 transition-colors">
@@ -353,7 +353,7 @@ export default function FreeMeasurementClient() {
                       className={`flex items-center gap-2 border-2 rounded-xl py-2 px-3 text-sm font-medium text-left transition-all ${active ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 hover:border-amber-300 text-slate-700'}`}
                     >
                       <span className={`flex items-center justify-center w-4 h-4 rounded border ${active ? 'bg-amber-500 border-amber-500' : 'border-slate-300'}`}>
-                        {active && <CheckCircle className="w-3.5 h-3.5 text-white" />}
+                        {active && <CheckCircle className="w-3.5 h-3.5 text-slate-900" />}
                       </span>
                       {label}
                     </button>
@@ -397,7 +397,7 @@ export default function FreeMeasurementClient() {
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
             <Button type="submit" disabled={isSubmitting || !formData.customer_name || !formData.customer_phone || !formData.customer_email || !formData.customer_address || !formData.preferred_date || !formData.preferred_time}
-              className="w-full h-auto whitespace-normal bg-amber-500 hover:bg-amber-600 text-white font-semibold text-base py-6 disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
+              className="w-full h-auto whitespace-normal bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6 disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
               {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {BOOKING_COPY.submitting}</> : BOOKING_COPY.submit}
             </Button>
             <div className="flex items-center justify-center gap-2 text-sm text-slate-600">
@@ -413,7 +413,7 @@ export default function FreeMeasurementClient() {
       {showStickyBar && (
         <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
-            <Button onClick={scrollToForm} className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3">
+            <Button onClick={scrollToForm} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-3">
               Book Free Measurement
             </Button>
             <a href="tel:6474281111" className="flex items-center justify-center w-12 h-12 rounded-xl bg-slate-800 text-white hover:bg-slate-700 flex-shrink-0">

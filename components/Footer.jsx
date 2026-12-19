@@ -86,7 +86,7 @@ export default function Footer() {
                     <button
                       type="submit"
                       disabled={footerSubmitting}
-                      className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+                      className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
                       aria-label="Subscribe"
                     >
                       <ArrowRight className="w-4 h-4" />
