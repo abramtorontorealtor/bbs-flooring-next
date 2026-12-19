@@ -10,9 +10,13 @@ import { CLOSE_HOUR } from '@/lib/business-hours';
 const MobileMenu = lazy(() => import('./MobileMenu'));
 const AdvancedSearchBar = lazy(() => import('./AdvancedSearchBar'));
 
-// Desktop nav = 7 top-level items + the Free Measure button (was 12 → wrapped to
-// two lines at 1440px). `mobileOnly` items still appear in the slide-out menu.
-// Home = logo. About lives in the mobile menu + footer.
+// Desktop nav = 8 top-level items + the Free Measure button. `mobileOnly` items only
+// appear in the slide-out menu. Home = logo. About lives in the menu + footer.
+// Width budget (the row is capped at max-w-7xl = 1248 px of content): logo 73 + nav +
+// Free Measure 153 + search 192 + Login 55 + cart 36 + gaps. With all 8 items, a 288 px
+// search and px-3 links it needed 1,326 px, so Login and the cart sat past the right
+// edge from 1024 to 1366 px wide. Now: search stays 192, links are px-2.5, and items
+// marked `wide` show from xl (1280) only; below that the menu button carries them.
 const NAV_ITEMS = [
   { name: 'Home', path: '/', mobileOnly: true },
   {
@@ -44,12 +48,12 @@ const NAV_ITEMS = [
     ],
   },
   { name: 'Clearance', path: '/clearance', accent: true },
-  { name: 'Gallery', path: '/gallery' },
-  { name: 'Financing', path: '/financing' },
-  { name: 'Pro', path: '/contractor-flooring' },
-  { name: 'Blog', path: '/blog' },
+  { name: 'Gallery', path: '/gallery', wide: true },
+  { name: 'Financing', path: '/financing', wide: true },
+  { name: 'Pro', path: '/contractor-flooring', wide: true },
+  { name: 'Blog', path: '/blog', wide: true },
   { name: 'About', path: '/about', mobileOnly: true },
-  { name: 'Contact', path: '/contact' },
+  { name: 'Contact', path: '/contact', wide: true },
 ];
 const DESKTOP_NAV_ITEMS = NAV_ITEMS.filter((i) => !i.mobileOnly);
 
@@ -148,7 +152,7 @@ export default function Header({ cartCount = 0 }) {
               item.submenu ? (
                 <div key={item.name} className="relative group">
                   <button
-                    className={`text-sm font-medium transition-colors ${hoverColor} px-3 py-2 flex items-center gap-1 whitespace-nowrap ${textColor}`}
+                    className={`text-sm font-medium transition-colors ${hoverColor} px-2.5 py-2 flex items-center gap-1 whitespace-nowrap ${textColor}`}
                     aria-haspopup="true"
                   >
                     {item.name}
@@ -172,7 +176,7 @@ export default function Header({ cartCount = 0 }) {
                 <Link
                   key={item.name}
                   href={item.path}
-                  className={`text-sm font-medium transition-colors ${hoverColor} px-3 py-2 whitespace-nowrap ${
+                  className={`text-sm font-medium transition-colors ${hoverColor} px-2.5 py-2 whitespace-nowrap ${item.wide ? 'hidden xl:block ' : ''}${
                     item.accent ? (isScrolled ? 'text-orange-600 font-semibold' : 'text-orange-300 font-semibold') : textColor
                   }`}
                 >
@@ -196,7 +200,7 @@ export default function Header({ cartCount = 0 }) {
             </Link>
 
             {/* Desktop search — lazy-loaded, rendered once opened */}
-            <div className="hidden md:block w-56 lg:w-48 xl:w-72">
+            <div className="hidden md:block w-56 lg:w-48">
               {searchLoaded ? (
                 <Suspense fallback={<SearchPlaceholder />}>
                   <AdvancedSearchBar />
@@ -264,9 +268,9 @@ export default function Header({ cartCount = 0 }) {
               )}
             </Link>
 
-            {/* Mobile menu button — lazy-loads Sheet on first tap */}
+            {/* Menu button (below xl: the desktop nav shows 3 items there) — lazy-loads Sheet on first tap */}
             <button
-              className={`lg:hidden p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
+              className={`xl:hidden p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
               onClick={openMobileMenu}
               aria-label="Open menu"
             >
