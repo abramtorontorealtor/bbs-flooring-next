@@ -114,7 +114,7 @@ export default function ProductCardStatic({ product, priority = false, veneerChi
           </div>
 
           <Link href={href}>
-            <h3 className="font-semibold text-slate-800 group-hover:text-amber-600 transition-colors line-clamp-2 text-sm leading-tight mb-1.5 min-h-[2.5rem]">
+            <h3 className="font-semibold text-slate-800 group-hover:text-amber-600 transition-colors line-clamp-2 text-sm leading-5 mb-1.5 min-h-[2.5rem]">
               {product.name}
             </h3>
           </Link>
