@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useCallback } from 'react';
-import { Calculator, Ruler, ChevronDown, ChevronUp } from 'lucide-react';
+import Link from 'next/link';
+import { Calculator, ChevronDown, ChevronUp } from 'lucide-react';
 
 const WASTE_OPTIONS = [
   { value: 5, label: '5%', desc: 'Simple rectangular room' },
@@ -13,7 +14,7 @@ const WASTE_OPTIONS = [
 // in"): the sqft field is now the hero of the buy box — big, bold, amber, with a
 // question as its label. The L×W helper is tucked behind a text link instead of
 // a competing tab row, so there is exactly one obvious thing to do.
-export default function SqftCalculator({ variants = [], currentVariant = null, onSqftChange, currentSqft = '', inputId = 'pdp-sqft' }) {
+export default function SqftCalculator({ variants = [], currentVariant = null, onSqftChange, currentSqft = '', inputId = 'pdp-sqft', plannerHref = null }) {
   const [mode, setMode] = useState('direct'); // 'direct' | 'dimensions'
   const [length, setLength] = useState('');
   const [width, setWidth] = useState('');
@@ -151,12 +152,24 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
               </div>
             </div>
           )}
+          {plannerHref && (
+            <Link href={plannerHref} className="block text-xs font-semibold text-amber-800 hover:underline">
+              More than one room? Plan the whole project →
+            </Link>
+          )}
         </div>
       ) : (
         <div>
-          <label htmlFor={inputId} className="block text-sm font-bold text-slate-900 mb-1.5">
-            How many sq ft do you need?
-          </label>
+          <div className="flex items-baseline justify-between gap-3 mb-1.5">
+            <label htmlFor={inputId} className="text-[15px] font-bold text-slate-900">How many sq ft?</label>
+            <button
+              type="button"
+              onClick={() => setMode('dimensions')}
+              className="text-xs font-semibold text-amber-800 hover:underline whitespace-nowrap"
+            >
+              Measure by room
+            </button>
+          </div>
           <div className="relative">
             <input
               id={inputId}
@@ -171,14 +184,6 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
             />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-amber-700 uppercase tracking-wide">sq ft</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setMode('dimensions')}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-amber-700 hover:underline"
-          >
-            <Ruler className="w-3.5 h-3.5" />
-            Not sure? Enter room length × width
-          </button>
         </div>
       )}
 

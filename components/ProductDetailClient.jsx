@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, ArrowLeft, Package, Check, Phone, Star, Clock, CheckCircle2, ChevronDown, ChevronUp, Ruler, Wrench, Sparkles } from 'lucide-react';
+import { ShoppingCart, Check, Star, ChevronRight } from 'lucide-react';
 import VariantSelector from '@/components/VariantSelector';
 import SaveButton from '@/components/SaveButton';
 import { toast } from 'sonner';
@@ -23,7 +23,6 @@ import { GOOGLE_REVIEW_STATS } from '@/data/googleReviews';
 import { Analytics } from '@/components/analytics';
 import RecentlyViewed, { recordProductView } from '@/components/RecentlyViewed';
 import TransitionPieces from '@/components/TransitionPieces';
-import PriceNegotiationNote from '@/components/PriceNegotiationNote';
 import AccessoryBox from '@/components/AccessoryBox';
 import InstallKit from '@/components/InstallKit';
 import SqftCalculator from '@/components/SqftCalculator';
@@ -36,11 +35,10 @@ import ColourAcrossCollections from '@/components/ColourAcrossCollections';
 import DocumentsDownloads from '@/components/DocumentsDownloads';
 import { useAuth } from '@/lib/auth-context';
 import { track } from '@/lib/track';
-import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { hasRealImage } from '@/lib/imagePlaceholder';
 import { getBrandAlias, brandDisplayLabel, brandSpecValue } from '@/lib/brandAliases';
 import { lotLabel } from '@/lib/lot';
-import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
+import { PHONE_DISPLAY, callUrl, smsUrl } from '@/lib/contact';
 import { veneerSpecValue, is3mmPlus, VENEER_CHIP } from '@/lib/veneer';
 
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
@@ -57,7 +55,6 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const [sampleModalOpen, setSampleModalOpen] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [selectedJsonVariant, setSelectedJsonVariant] = useState(null);
-  const [buyMode, setBuyMode] = useState('material');
   // Oct 15 2026 — post-add upsell: the Install Kit stays collapsed until the
   // floor is in the cart (one decision at a time), then opens sized to the sqft
   // that was just added. kitOpenSignal bumps once per successful add.
@@ -69,8 +66,6 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const [stickyCartVisible, setStickyCartVisible] = useState(true);
   // variantSort removed Apr 15 — was only used by dead variant table block
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [showAllSpecs, setShowAllSpecs] = useState(false);
-  const [descExpanded, setDescExpanded] = useState(false);
   const [selectionSummary, setSelectionSummary] = useState('');
   // S1 (Sep 11 2026): the full accessory + transition boxes are collapsed by
   // default — the compact InstallKit under the buy box is the primary attach
@@ -81,6 +76,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const buyBoxRef = useRef(null);
   const quoteBoxRef = useRef(null);
   const accessoryBoxRef = useRef(null);
+  // Dec 19 2026 redraw: Specifications / About fold on a phone, open on a wide screen.
+  const specsFoldRef = useRef(null);
+  const aboutFoldRef = useRef(null);
 
   const scrollToAccessories = () => {
     setShowAllAccessories(true);
@@ -290,6 +288,13 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   /* ── Side effects ── */
   useEffect(() => { if (product?.id) recordProductView(product); }, [product?.id]);
 
+  // The folds are plain <details> (text stays in the HTML). Wide screens have the room: open them there.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia('(min-width: 1024px)').matches) return;
+    if (specsFoldRef.current) specsFoldRef.current.open = true;
+    if (aboutFoldRef.current) aboutFoldRef.current.open = true;
+  }, [product?.id]);
+
   useEffect(() => {
     if (!buyBoxRef.current) return;
     const observer = new IntersectionObserver(
@@ -459,6 +464,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const isAdmin = currentUser?.email === 'info@bbsflooring.ca';
   const hasDiscount = !hidePrice && currentPricing.sale_price_per_sqft && currentPricing.sale_price_per_sqft < currentPricing.price_per_sqft;
   const displayPrice = hasDiscount ? currentPricing.sale_price_per_sqft : currentPricing.price_per_sqft;
+  // Dec 19 2026 redraw: the sale is said once (one tag beside the price), and the box price sits under it.
+  const savePct = hasDiscount && currentPricing.price_per_sqft > 0 ? Math.round((1 - currentPricing.sale_price_per_sqft / currentPricing.price_per_sqft) * 100) : 0;
+  const boxPrice = (!hidePrice && displayPrice && currentPricing.sqft_per_box) ? parseFloat(displayPrice) * currentPricing.sqft_per_box : null;
   // Made-to-order width/veneer (Impressive Canadian lines): never add-to-cart — route to the quote box.
   const isMadeToOrder = !!(product?.has_variants && selectedJsonVariant?.made_to_order);
   // Quote box INSTEAD of the buy box: call-for-price option without a live promo, or made to order.
@@ -499,28 +507,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     return items;
   }, [currentPricing, product?.category]);
 
-  const visibleSpecs = showAllSpecs ? specItems : specItems.slice(0, 4);
-
-  /* ── Financing teaser (static, under price) ── */
-  const financingTeaser = useMemo(() => {
-    if (isOutOfStock || !displayPrice) return null;
-    const sampleTotal = Math.round((parseFloat(displayPrice) || 0) * 500 * 1.13);
-    const monthly = getMonthlyPayment(sampleTotal);
-    return monthly ? `From ~$${monthly}/mo for 500 sqft` : null;
-  }, [displayPrice, isOutOfStock]);
-
-  /* ── Financing — dynamic based on actual calculation ── */
-  const dynamicFinancing = useMemo(() => {
-    if (!calculation || calculation.lineTotal < 1000) return null;
-    const withTax = Math.round(calculation.lineTotal * 1.13);
-    const monthly = getMonthlyPayment(withTax);
-    return monthly ? { monthly, total: withTax } : null;
-  }, [calculation]);
-
   /* ── Product description ── */
   const description = product?.product_description || product?.description || '';
   const productDetails = product?.product_details || '';
-  const shouldTruncateDesc = description.length > 300;
 
   /* ── Loading state ── */
   if (isLoading) {
@@ -557,62 +546,30 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-16">
       {/* Product JSON-LD schema is in app/products/[slug]/page.jsx (server component) */}
 
-      {/* ── Breadcrumbs + Back ── */}
-      <div className="pt-4 pb-2">
+      {/* ── Breadcrumbs: one line on a phone (scrolls sideways), as before on a wide screen ── */}
+      <div className="pt-3 pb-1 [&_nav]:mb-2 lg:[&_nav]:mb-5 max-lg:[&_ol]:flex-nowrap max-lg:[&_ol]:overflow-x-auto max-lg:[&_ol]:whitespace-nowrap max-lg:[&_li]:flex-none max-lg:[&_ol]:[scrollbar-width:none]">
         {breadcrumbItems.length > 0 && <Breadcrumbs items={breadcrumbItems} />}
       </div>
 
       {/* ═══════════════════════════════════════════════════
-          SECTION 1: HERO — Image Gallery + Buy Box
-          Two-column on desktop, stacked on mobile.
-          Gallery is sticky so buy box scrolls alongside.
+          SECTION 1: HERO (Dec 19 2026 redraw)
+          Phone order: name + rating, photo, price, facts, colours, buy box, install card.
+          Wide screen: photo left (sticky, spans both rows), header + the rest on the right.
       ═══════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(380px,480px)] gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(380px,480px)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
 
-        {/* ── Left: Image Gallery ── */}
-        <div className="animate-fade-in-up">
-          <ProductImageGallery
-            images={imageGallery}
-            activeIdx={activeImageIdx}
-            onActiveIdxChange={setActiveImageIdx}
-            badges={[
-              lotLeft && <Badge key="lot" className="bg-amber-500 text-slate-900 border-0 text-sm font-bold px-3 py-1">{lotLeft} left</Badge>,
-              product.is_new_arrival && <Badge key="new" className="bg-emerald-500 text-white border-0">New Arrival</Badge>,
-              promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
-              product.is_canadian && <Badge key="canada" className="bg-red-600 text-white border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
-              !hidePrice && (product.is_on_sale || product.is_clearance) && (() => {
-                const pct = product.price_per_sqft > 0 && product.sale_price_per_sqft
-                  ? Math.round((1 - product.sale_price_per_sqft / product.price_per_sqft) * 100) : 0;
-                return <Badge key="deal" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{pct > 0 ? `-${pct}%` : 'SALE'}</Badge>;
-              })(),
-            ].filter(Boolean)}
-          />
-        </div>
-
-        {/* ── Right: Product Info + Buy Box ── */}
-        <div className="animate-fade-in-up min-w-0" style={{ animationDelay: '0.1s' }}>
-
-          {/* ── Collection siblings — other colours in this brand+collection (SSR, real links).
-              Oct 15 2026: FIRST thing in the buy box = directly under the photo on mobile,
-              top of the buy box on desktop. Swatch links navigate with scroll={false} so
-              comparing colours never bounces the page back to the top (Abram). ── */}
-          {initialSiblings?.length >= 2 && (
-            <CollectionSiblings siblings={initialSiblings} current={product} hidePrice={hidePrice} />
-          )}
-
-          {/* ── Same colour, other collections/widths (Nov 30 2026): Tosca-style brands
-              sell one colour in 2–4 widths as separate indexed PDPs. Real links. ── */}
-          {initialColourMatches?.length > 0 && (
-            <ColourAcrossCollections matches={initialColourMatches} current={product} hidePrice={hidePrice} />
-          )}
-
-          {/* Brand */}
-          {product.brand && (
-            <p className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-1">{brandDisplayLabel(product.brand)}</p>
-          )}
+        {/* ── Header (Dec 19 2026 redraw): name, rating and stock come BEFORE the photo on a phone;
+            on a wide screen this block is the top of the right column. ── */}
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <div className="flex items-center justify-between gap-3 mb-1">
+            {product.brand ? (
+              <p className="text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-wider">{brandDisplayLabel(product.brand)}</p>
+            ) : <span />}
+            <SaveButton product={product} user={currentUser} />
+          </div>
 
           {/* Title */}
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mb-3">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 leading-tight mb-2">
             {product.name}
             {/* Admin-only internal price reference */}
             {hidePrice && isAdmin && product.price_per_sqft > 0 && (
@@ -629,11 +586,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             </div>
           )}
 
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
           {/* Reviews: product-level if present, otherwise the store-level Google
               rating (A5/A13 — every PDP now carries the GOOGLE_RATING★ Google trust badge
               instead of showing nothing on the ~all products with no product reviews). */}
           {product.review_count > 0 ? (
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className={`w-4 h-4 ${i < Math.round(product.review_rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
@@ -647,7 +605,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               href={GOOGLE_REVIEW_STATS.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mb-3 group"
+              className="inline-flex items-center gap-2 group"
             >
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
@@ -658,10 +616,39 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               <span className="text-sm text-slate-400 group-hover:text-amber-600 transition-colors">({GOOGLE_REVIEW_STATS.totalReviews} Google reviews)</span>
             </a>
           )}
+            {isOutOfStock ? (
+              <span className="flex items-center gap-1.5 text-sm text-slate-600" data-pdp-stock>
+                <span className="w-2 h-2 rounded-full bg-slate-400" />Out of Stock
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-semibold" data-pdp-stock>
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />{isFastPickup ? 'Fast Pickup · In Stock' : 'In Stock'}
+              </span>
+            )}
+          </div>
+        </div>
 
-          {/* ── Price Block ── */}
+        {/* ── Left: Image Gallery ── */}
+        <div className="animate-fade-in-up min-w-0 mb-3 lg:mb-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+          <ProductImageGallery
+            images={imageGallery}
+            activeIdx={activeImageIdx}
+            onActiveIdxChange={setActiveImageIdx}
+            badges={[
+              lotLeft && <Badge key="lot" className="bg-amber-500 text-slate-900 border-0 text-sm font-bold px-3 py-1">{lotLeft} left</Badge>,
+              product.is_new_arrival && <Badge key="new" className="bg-emerald-500 text-white border-0">New Arrival</Badge>,
+              promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
+              product.is_canadian && <Badge key="canada" className="bg-red-600 text-white border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
+            ].filter(Boolean)}
+          />
+        </div>
+
+        {/* ── Price, facts, colours, buy box, install ── */}
+        <div className="animate-fade-in-up min-w-0 lg:col-start-2 lg:row-start-2" style={{ animationDelay: '0.1s' }}>
+
+          {/* ── Price Block (Dec 19 2026 redraw): price, was-price, ONE save tag, the box price ── */}
           {!product.has_variants && !hidePrice && (
-            <div className="mb-4">
+            <div className="mb-3" data-pdp-price>
               {isOutOfStock ? (
                 <Badge className="bg-slate-700 text-white border-0 text-base px-3 py-1.5">Out of Stock</Badge>
               ) : product.price_per_sqft ? (
@@ -671,58 +658,51 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-sm font-semibold">⏳ {lotLabel(lotLeft, lotSqftPerBox)}</span>
                     </div>
                   )}
-                  {/* Urgency pill for sale/clearance — shows discount, not the word "clearance" (Aug 20 rule) */}
-                  {!hidePrice && (product.is_on_sale || product.is_clearance) && (
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full border border-red-300">
-                        🏷️ On Sale — Save {currentPricing.price_per_sqft > 0 ? Math.round((1 - currentPricing.sale_price_per_sqft / currentPricing.price_per_sqft) * 100) : 0}%
-                      </span>
-                    </div>
-                  )}
                   <div className="flex items-baseline gap-2">
-                    {hasDiscount ? (
-                      <>
-                        <span className="text-3xl font-bold text-red-600">C${parseFloat(displayPrice).toFixed(2)}</span>
-                        <span className="text-lg text-slate-400 line-through">C${parseFloat(currentPricing.price_per_sqft).toFixed(2)}</span>
-                      </>
-                    ) : (
-                      <span className="text-3xl font-bold text-slate-900">C${parseFloat(displayPrice).toFixed(2)}</span>
-                    )}
-                    <span className="text-sm text-slate-500">/sq.ft</span>
+                    <span className={`text-3xl font-extrabold tracking-tight ${hasDiscount ? 'text-red-600' : 'text-slate-900'}`}>C${parseFloat(displayPrice).toFixed(2)}</span>
+                    <span className="text-sm text-slate-600">/sq ft</span>
+                    {hasDiscount && <span className="text-base text-slate-500 line-through">C${parseFloat(currentPricing.price_per_sqft).toFixed(2)}</span>}
+                    {savePct > 0 && <span className="ml-auto rounded-full bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5" data-pdp-save>Save {savePct}%</span>}
                   </div>
-                  {/* Financing teaser — one subtle line */}
-                  {financingTeaser && (
-                    <Link href="/financing" className="text-xs text-slate-500 hover:text-amber-600 transition-colors mt-1 block">
-                      💳 {financingTeaser} · <span className="underline">Financing options</span>
-                    </Link>
+                  {boxPrice != null && (
+                    <p className="text-sm text-slate-700 mt-0.5" data-pdp-box>
+                      <span className="font-semibold text-slate-900">C${boxPrice.toFixed(2)} a box</span> · {Number(currentPricing.sqft_per_box).toFixed(2)} sq ft per box
+                    </p>
                   )}
-                  {/* Negotiation door — phone-first, thumb-visible under price */}
-                  {!isOutOfStock && <PriceNegotiationNote />}
                 </div>
               ) : (
-                <span className="text-lg text-slate-500">Contact for Price</span>
+                <span className="text-lg text-slate-600">Contact for Price</span>
               )}
             </div>
           )}
 
-          {/* ── Stock + Save row ── */}
-          <div className="flex items-center gap-3 mb-5">
-            {isOutOfStock ? (
-              <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="w-2 h-2 rounded-full bg-slate-400" />Out of Stock
-              </span>
-            ) : isFastPickup ? (
-              <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />Fast Pickup · In Stock
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />In Stock
-              </span>
-            )}
-            <div className="w-px h-4 bg-slate-200" />
-            <SaveButton product={product} user={currentUser} />
-          </div>
+          {/* ── Plain facts above the buy area (Dec 19 2026 redraw): what it costs to get it, and the price match.
+              Same figures and wording as the cart and checkout ('Warehouse pickup' never names a city). ── */}
+          {!isOutOfStock && (
+            <dl className="mb-4 rounded-xl border border-slate-200 bg-white text-sm divide-y divide-slate-100" data-pdp-facts>
+              <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Warehouse pickup</dt><dd className="font-bold text-emerald-700">Free</dd></div>
+              <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Delivery in the GTA</dt><dd className="font-semibold text-slate-900">from $140</dd></div>
+              {!hidePrice && (
+                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Found it cheaper?</dt><dd><Link href="/price-match" className="font-semibold text-slate-900 underline underline-offset-2 decoration-amber-400 hover:text-amber-800">We beat any written quote</Link></dd></div>
+              )}
+              {product.is_canadian && (
+                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">🇨🇦 Made in Canada</dt><dd className="font-semibold text-slate-900">Built for our climate</dd></div>
+              )}
+            </dl>
+          )}
+
+          {/* ── Collection siblings — other colours in this brand+collection (SSR, real links).
+              Dec 19 2026 redraw: under the price and the facts, above the buy box. Swatch links navigate with scroll={false} so
+              comparing colours never bounces the page back to the top (Abram). ── */}
+          {initialSiblings?.length >= 2 && (
+            <CollectionSiblings siblings={initialSiblings} current={product} hidePrice={hidePrice} />
+          )}
+
+          {/* ── Same colour, other collections/widths (Nov 30 2026): Tosca-style brands
+              sell one colour in 2–4 widths as separate indexed PDPs. Real links. ── */}
+          {initialColourMatches?.length > 0 && (
+            <ColourAcrossCollections matches={initialColourMatches} current={product} hidePrice={hidePrice} />
+          )}
 
           {/* ── Variant Selector (chip-based for has_variants) ── */}
           {product.has_variants && (
@@ -853,231 +833,64 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             </div>
           )}
 
-          {/* ── Key Specs (compact grid — max 4 visible, expand for more) ── */}
-          {specItems.length > 0 && (
-            <div className="mb-5">
-              <div className="grid grid-cols-2 gap-2">
-                {visibleSpecs.map(spec => (
-                  <div key={spec.label} className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg">
-                    <span className="text-xs text-slate-500 whitespace-nowrap">{spec.label}</span>
-                    {spec.href ? (
-                      <Link href={spec.href} className="text-xs font-semibold text-amber-700 hover:text-amber-900 underline underline-offset-2 decoration-amber-400 truncate ml-auto" title={`See all ${spec.value} flooring`}>{spec.value}</Link>
-                    ) : (
-                      <span className="text-xs font-semibold text-slate-800 truncate ml-auto">{spec.value}</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {specItems.length > 4 && (
-                <button onClick={() => setShowAllSpecs(!showAllSpecs)}
-                  className="flex items-center gap-1 text-xs text-amber-700 hover:text-amber-800 font-medium mt-2 transition-colors">
-                  {showAllSpecs ? <><ChevronUp className="w-3.5 h-3.5" /> Show less</> : <><ChevronDown className="w-3.5 h-3.5" /> +{specItems.length - 4} more specs</>}
-                </button>
-              )}
-            </div>
-          )}
-
           {/* ═══════════════════════════════════════
               BUY BOX or REQUEST QUOTE BOX
+              Dec 19 2026 redraw (Abram: 'way too much going on around the add to cart button'):
+              sq ft in, boxes + total out, Add to Cart. Tabs, common sizes, financing line, sale banner
+              and trust row are gone from here; the install path is its own card below.
           ═══════════════════════════════════════ */}
           {quoteOnly ? (
             <div ref={(el) => { buyBoxRef.current = el; quoteBoxRef.current = el; }}>
               <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} />
             </div>
           ) : (
-          <div ref={buyBoxRef} className="border-2 border-amber-200 rounded-2xl bg-gradient-to-b from-amber-50/80 to-white p-5 space-y-4">
+          <div ref={buyBoxRef} className="border-2 border-amber-300 rounded-2xl bg-white p-4 space-y-3" data-pdp-buy>
+            {/* Promo options: the planner does not carry call-for-price colours, so no planner link there. */}
+            <SqftCalculator
+              variants={product.has_variants ? ((() => { try { const s = JSON.parse(product.specifications); return s.variants || []; } catch { return []; } })()) : []}
+              currentVariant={selectedJsonVariant}
+              onSqftChange={setSqftNeeded}
+              currentSqft={sqftNeeded}
+              plannerHref={canBuyPromo ? null : `/planner?product=${encodeURIComponent(product.slug || slug || '')}${parseFloat(sqftNeeded) > 0 ? `&sqft=${encodeURIComponent(sqftNeeded)}` : ''}`}
+            />
 
-            {/* Material / Installation toggle. Not on promo options: the quote calculator and the
-                planner do not carry call-for-price colours. */}
-            {!canBuyPromo && (
-            <div className="flex rounded-lg overflow-hidden border border-amber-300">
-              <button onClick={() => setBuyMode('material')}
-                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'material' ? 'bg-amber-500 text-slate-900' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
-                <Package className="w-3.5 h-3.5" />Material Only
-              </button>
-              <button onClick={() => setBuyMode('installation')}
-                className={`flex-1 py-2 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${buyMode === 'installation' ? 'bg-amber-500 text-slate-900' : 'bg-white text-slate-600 hover:bg-amber-50'}`}>
-                <Wrench className="w-3.5 h-3.5" />+ Installation
-              </button>
-            </div>
-            )}
-
-            {(canBuyPromo || buyMode === 'material') ? (
-              <div className="space-y-3">
-                {/* ── 1. HERO: the sqft field is the one thing to do on this page (Oct 15 2026) ── */}
-                <SqftCalculator
-                  variants={product.has_variants ? ((() => { try { const s = JSON.parse(product.specifications); return s.variants || []; } catch { return []; } })()) : []}
-                  currentVariant={selectedJsonVariant}
-                  onSqftChange={setSqftNeeded}
-                  currentSqft={sqftNeeded}
-                />
-                {!canBuyPromo && <Link
-                  href={`/planner?product=${encodeURIComponent(product.slug || slug || '')}${parseFloat(sqftNeeded) > 0 ? `&sqft=${encodeURIComponent(sqftNeeded)}` : ''}`}
-                  className="block text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline"
-                >Flooring more than one room? Plan the whole project →</Link>}
-
-                {/* ── 2. Common sizes — secondary shortcut, fills the hero field ── */}
-                {(!hidePrice || canBuyPromo) && !isOutOfStock && currentPricing.price_per_sqft > 0 && (
-                  <div>
-                    <p className="text-[11px] text-slate-500 mb-1">Or tap a common size:</p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                    {[100, 200, 500].map((sqft) => {
-                      const sqftPerBox = currentPricing.sqft_per_box || 20;
-                      const boxes = Math.ceil(sqft / sqftPerBox);
-                      const actualSqft = boxes * sqftPerBox;
-                      const pricePerSqft = currentPricing.sale_price_per_sqft && currentPricing.sale_price_per_sqft < currentPricing.price_per_sqft
-                        ? currentPricing.sale_price_per_sqft
-                        : currentPricing.price_per_sqft;
-                      const total = actualSqft * pricePerSqft;
-                      const active = String(sqft) === String(sqftNeeded);
-                      const overLotChip = !!lotLeft && sqft > lotMaxSqft;
-                      return (
-                        <button
-                          key={sqft}
-                          type="button"
-                          onClick={() => setSqftNeeded(String(sqft))}
-                          disabled={(product.has_variants && !selectedJsonVariant) || overLotChip}
-                          title={overLotChip ? 'More than this lot' : undefined}
-                          className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'bg-amber-500 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400 hover:text-amber-800'}`}
-                        >
-                          {sqft} sqft <span className={active ? 'text-slate-800' : 'text-slate-400'}>· C${total.toFixed(0)}</span>
-                        </button>
-                      );
-                    })}
-                    </div>
-                  </div>
+            {/* The ONE element between the sq ft box and the button: boxes + total. */}
+            {calculation && (
+              <div data-pdp-result>
+                {calculation.overLot && (
+                  <p className="text-sm text-amber-900 font-medium mb-1.5">
+                    This lot covers up to {lotMaxSqft} sq ft ({lotLeft} {lotLeft === 1 ? 'box' : 'boxes'}), so that is what goes in the cart. Need more? Call{' '}
+                    <a href={callUrl()} className="underline font-semibold">{PHONE_DISPLAY}</a>
+                  </p>
                 )}
-
-                {/* Live calculation result */}
-                {calculation && (
-                  <div className={`rounded-xl border p-3 space-y-1.5 animate-fade-in-up ${calculation.hasUserSqft ? 'bg-white border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200'}`}>
-                    {calculation.overLot ? (
-                      <div className="text-sm text-amber-900 font-medium">
-                        ⚠️ This lot covers up to {lotMaxSqft} sqft ({lotLeft} {lotLeft === 1 ? 'box' : 'boxes'}). Added the maximum. Need more? Call{' '}
-                        <a href={callUrl()} className="underline font-semibold">{PHONE_DISPLAY}</a>
-                      </div>
-                    ) : calculation.hasUserSqft ? (
-                      <div className="text-sm text-slate-700 font-medium">
-                        ✓ {calculation.boxesRequired} {calculation.boxesRequired === 1 ? 'box' : 'boxes'} ({calculation.actualSqft.toFixed(1)} sqft) covers your {Number(calculation.sqftNeeded).toLocaleString()} sqft
-                      </div>
-                    ) : (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-slate-600">1 box · {calculation.sqftPerBox} sqft</span>
-                        <span className="text-slate-500">C${calculation.pricePerSqft.toFixed(2)}/sqft</span>
-                      </div>
-                    )}
-                    {calculation.hasUserSqft && calculation.extraSqft > 0 && (
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-400">Rounded up to full boxes</span>
-                        <span className="text-slate-400">+{calculation.extraSqft.toFixed(1)} sqft</span>
-                      </div>
-                    )}
-                    {/* Dec 19 2026: the line above used to read 'Includes extra for cuts & waste', but the
-                        extra is only the remainder of the last box (450 sqft could mean +1.0). Say so when
-                        the spare is under 5% of the area entered. */}
-                    {calculation.hasUserSqft && !calculation.overLot && calculation.extraSqft < calculation.sqftNeeded * 0.05 && (
-                      <p className="text-xs text-slate-500">Is that your bare room size? Add 5 to 10% for cuts and waste.</p>
-                    )}
-                    <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-100">
-                      <span className="text-sm font-semibold text-slate-800">{calculation.hasUserSqft ? 'Your price' : 'Per box'}</span>
-                      <span className="text-right">
-                        {hasDiscount && (
-                          <span className="block text-[11px] font-semibold text-red-600">
-                            You save C${((parseFloat(currentPricing.price_per_sqft) - calculation.pricePerSqft) * calculation.actualSqft).toFixed(2)}
-                          </span>
-                        )}
-                        <span className="text-xl font-bold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
-                      </span>
-                    </div>
-                    {!calculation.hasUserSqft && (
-                      <p className="text-[11px] text-slate-500 pt-0.5">Enter your sq ft above for your exact total — or add a box now and adjust in the cart.</p>
-                    )}
-                    {/* Dynamic financing — only when total qualifies */}
-                    {dynamicFinancing && (
-                      <Link href="/financing" className="flex items-center justify-between pt-1.5 border-t border-dashed border-slate-200 group">
-                        <span className="text-xs text-slate-500 group-hover:text-amber-600 transition-colors">💳 Or ~<strong className="text-slate-700 group-hover:text-amber-700">C${dynamicFinancing.monthly}/mo</strong> with financing</span>
-                        <span className="text-[10px] text-amber-600 underline">Details</span>
-                      </Link>
-                    )}
-                  </div>
-                )}
-
-                {/* Sale urgency note — avoids the word "clearance" unless truly discontinued (Aug 20 rule) */}
-                {!hidePrice && (product.is_on_sale || product.is_clearance) && !isOutOfStock && (
-                  <div className="flex items-center gap-2 py-2 px-3 bg-red-50 border border-red-200 rounded-lg">
-                    <span className="text-base">🏷️</span>
-                    <p className="text-xs font-semibold text-red-800">
-                      {lotLeft
-                        ? `End of lot — when these ${lotLeft} boxes are gone, this colour is gone.`
-                        : 'Sale price — limited stock at this price'}
-                    </p>
-                  </div>
-                )}
-                {canBuyPromo && (
-                  <p className="text-xs font-semibold text-red-700">🏷️ {promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
-                )}
-                {/* Primary CTA: Add to Cart */}
-                <Button
-                  className={`w-full h-12 text-base font-bold rounded-xl transition-all ${
-                    (calculation && !(product.has_variants && !selectedJsonVariant) && !isOutOfStock)
-                      ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-md hover:shadow-lg'
-                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                  }`}
-                  onClick={handleAddToCart}
-                  disabled={isAddingToCart || isOutOfStock || !calculation || (product.has_variants && !selectedJsonVariant)}
-                >
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  {isAddingToCart ? 'Adding...' : isOutOfStock ? (isVariantOutOfStock ? 'Special Order — Contact Us' : 'Out of Stock') : (product.has_variants && !selectedJsonVariant) ? 'Select an option' : calculation ? (calculation.hasUserSqft ? `Add to Cart · C$${calculation.lineTotal.toFixed(2)}` : `Add 1 Box · C$${calculation.lineTotal.toFixed(2)}`) : 'Add to Cart'}
-                </Button>
-                {/* The old "+ Add underlay, quarter round & trim →" scroll link was
-                   retired Sep 11 2026 — the InstallKit now sits directly below
-                   this box, so the attach is in view instead of 1000px away. */}
-              </div>
-            ) : (
-              /* Installation mode → route to quote calculator */
-              <div className="space-y-3">
-                <div className="text-center py-4">
-                  <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-3">
-                    <Ruler className="w-6 h-6 text-amber-600" />
-                  </div>
-                  <p className="text-sm font-semibold text-slate-800 mb-1">Get a full project quote</p>
-                  <p className="text-xs text-slate-500">Materials + labour + delivery — instant estimate</p>
+                <div className="flex justify-between items-baseline gap-3">
+                  <span className="text-sm text-slate-700">
+                    {calculation.boxesRequired} {calculation.boxesRequired === 1 ? 'box' : 'boxes'} · {calculation.hasUserSqft ? calculation.actualSqft.toFixed(1) : Number(calculation.actualSqft.toFixed(2))} sq ft
+                  </span>
+                  <span className="text-[22px] leading-none font-extrabold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
                 </div>
-                <Link href={buildInstallQuoteUrl()} className="block">
-                  <Button className="w-full h-12 text-base font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl shadow-md">
-                    Get Installation Quote
-                  </Button>
-                </Link>
-                <Link href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'} className="block">
-                  <Button variant="outline" className="w-full h-10 text-sm font-semibold rounded-xl border-amber-300 text-amber-700 hover:bg-amber-50">
-                    Book Free Measurement
-                  </Button>
-                </Link>
-                {/* Financing callout — especially relevant for full project quotes */}
-                <Link href="/financing" className="flex items-center gap-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200 hover:border-amber-300 transition-colors group">
-                  <span className="text-lg">💳</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-700 group-hover:text-amber-700">Finance your full project</p>
-                    <p className="text-[10px] text-slate-500">From $68/mo · Instant approval · No prepayment penalty</p>
-                  </div>
-                </Link>
+                {/* The spare is only the remainder of the last box. Until the cart screen carries the
+                    '+10% for cuts' add (next screen of the redraw), say so when it is under 5%. */}
+                {calculation.hasUserSqft && !calculation.overLot && calculation.extraSqft < calculation.sqftNeeded * 0.05 && (
+                  <p className="text-xs text-slate-600 mt-1">Is that your bare room size? Add 5 to 10% for cuts and waste.</p>
+                )}
               </div>
             )}
-
-            {/* Canadian-Made trust callout — is_canadian is a strong local-trust + AEO selling point;
-               surfaced on the PDP buy box, not just the grid card (Abram, Aug 20). */}
-            {product.is_canadian && (
-              <div className="flex items-center gap-2.5 p-3 mb-3 bg-red-50 rounded-xl border border-red-200">
-                <span className="text-xl leading-none">🇨🇦</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800">Canadian-Made Flooring</p>
-                  <p className="text-[11px] text-slate-600 leading-snug">Built for Canadian climates — domestic manufacturing you can stand behind.</p>
-                </div>
-              </div>
+            {canBuyPromo && (
+              <p className="text-xs font-semibold text-red-700">{promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
             )}
-
-            {/* Trust / risk-reversal strip — Stripe-secured, 14-day returns, price match, real phone */}
-            <TrustStrip variant="compact" />
+            <Button
+              className={`w-full h-[54px] text-[17px] font-bold rounded-xl transition-all ${
+                (calculation && !(product.has_variants && !selectedJsonVariant) && !isOutOfStock)
+                  ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-md hover:shadow-lg'
+                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+              }`}
+              onClick={handleAddToCart}
+              disabled={isAddingToCart || isOutOfStock || !calculation || (product.has_variants && !selectedJsonVariant)}
+            >
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              {isAddingToCart ? 'Adding...' : isOutOfStock ? (isVariantOutOfStock ? 'Special Order — Contact Us' : 'Out of Stock') : (product.has_variants && !selectedJsonVariant) ? 'Select an option' : (calculation && !calculation.hasUserSqft) ? 'Add 1 Box to Cart' : 'Add to Cart'}
+            </Button>
           </div>
           )}
 
@@ -1104,33 +917,31 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             />
           )}
 
-          {/* ── Phase F: Book Free Measurement — product carried into the booking form (?product=) ── */}
-          <Link
-            href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'}
-            className="mt-4 flex items-center justify-center gap-2 p-3 bg-white rounded-xl border border-amber-300 text-amber-700 text-sm font-semibold hover:bg-amber-50 transition-colors"
-          >
-            <Ruler className="w-4 h-4" />
-            Book a Free In-Home Measurement
-          </Link>
-
-          {/* ── See a Sample (in-person trap — no mailing) ── */}
-          <button
-            type="button"
-            onClick={() => setSampleModalOpen(true)}
-            className="mt-3 w-full flex items-center justify-center gap-2 p-3 bg-white rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:border-amber-300 hover:text-amber-700 transition-colors"
-          >
-            <Package className="w-4 h-4" />
-            See a Sample In Person
-          </button>
-
-          {/* ── Quick Contact (below buy box, not competing with it) ── */}
-          <div className="mt-4 flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-            <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0">
-              <Phone className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-800">Questions? Talk to an expert</p>
-              <a href="tel:6474281111" className="text-sm text-amber-600 font-medium hover:underline">(647) 428-1111</a>
+          {/* ── Want it installed? (Dec 19 2026 redraw): the install path was the second TAB of the buy box, so
+              it showed only after a tap. Now always in view, quiet outline style: the page keeps one amber
+              button. 'Installed price' is the quote calculator, which does not carry call-for-price colours.
+              Each tap writes a cta_click row (meta.cta pdp_install_quote / pdp_install_measure). ── */}
+          <div className="mt-3 rounded-2xl border border-slate-300 bg-white p-4" data-pdp-install>
+            <p className="text-[15px] font-bold text-slate-900">Want it installed?</p>
+            <p className="text-xs text-slate-600 mt-0.5">Materials + labour in one price. Free measurement at your home.</p>
+            <div className="flex gap-2 mt-3">
+              {!hidePrice && (
+                <Link
+                  href={`/quote-calculator?product_id=${encodeURIComponent(product.id)}`}
+                  onClick={(e) => {
+                    track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_quote' } });
+                    // The full link carries the sq ft typed above and the saved project choices (read at tap time, not at render).
+                    e.preventDefault();
+                    router.push(buildInstallQuoteUrl());
+                  }}
+                  className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
+                >Installed price</Link>
+              )}
+              <Link
+                href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'}
+                onClick={() => track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_measure' } })}
+                className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
+              >Free measurement</Link>
             </div>
           </div>
         </div>
@@ -1141,79 +952,108 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           Full-width, stacked sections with visual rhythm.
       ═══════════════════════════════════════════════════ */}
 
-      {/* ── Description + Details ── */}
-      {(description || productDetails) && (
-        <section className="mt-16 max-w-3xl">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">About This Product</h2>
-          {description && (
-            <div className="relative">
-              <div
-                className={`prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_p]:leading-relaxed [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_a]:text-amber-600 [&_a:hover]:text-amber-700 ${!descExpanded && shouldTruncateDesc ? 'max-h-[6.5rem] overflow-hidden' : ''}`}
-                dangerouslySetInnerHTML={{ __html: description }}
-              />
-              {shouldTruncateDesc && !descExpanded && (
-                <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent" />
+      {/* ── Specifications · About · Warranty and care (Dec 19 2026 redraw) ──
+          One card of folds right under the buy area on a phone. Plain <details>: the text is in the HTML
+          whether a fold is open or not, and the two main folds open by themselves on a wide screen.
+          Specs are said ONCE (the chip grid by the price and the bullet repeat are gone). ── */}
+      <section className="mt-3 lg:mt-12 max-w-3xl rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden" data-pdp-folds>
+        {specItems.length > 0 && (
+        <details ref={specsFoldRef} className="group">
+          <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <h2 className="text-[15px] font-bold text-slate-900">Specifications</h2>
+            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="px-4 pb-4">
+            <div className="border border-slate-200 rounded-xl overflow-hidden">
+              {specItems.map((spec, i) => (
+                <div key={spec.label} className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                  <span className="text-slate-600">{spec.label}</span>
+                  {spec.href ? (
+                    <Link href={spec.href} className="font-medium text-amber-700 hover:text-amber-900 underline underline-offset-2 decoration-amber-400 text-right">{spec.value} — see all →</Link>
+                  ) : (
+                    <span className="font-medium text-slate-900 text-right">{spec.value}</span>
+                  )}
+                </div>
+              ))}
+              {product.brand && (
+                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${specItems.length % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                  <span className="text-slate-600">Brand</span>
+                  <span className="font-medium text-slate-900 text-right">{brandSpecValue(product.brand)}</span>
+                </div>
               )}
-              {shouldTruncateDesc && (
-                <button onClick={() => setDescExpanded(!descExpanded)}
-                  className="text-amber-600 hover:text-amber-700 text-sm font-medium mt-2 transition-colors relative z-10">
-                  {descExpanded ? 'Show less' : 'Read more'}
-                </button>
+              {product.category && (
+                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${(specItems.length + 1) % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                  <span className="text-slate-600">Category</span>
+                  <span className="font-medium text-slate-900 text-right">{product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
+                </div>
               )}
             </div>
-          )}
-          {productDetails && (
-            <div
-              className="mt-4 prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_li]:leading-relaxed [&_b]:text-slate-800 [&_strong]:text-slate-800 [&_a]:text-amber-600"
-              dangerouslySetInnerHTML={{ __html: productDetails }}
-            />
-          )}
-        </section>
-      )}
+          </div>
+        </details>
+        )}
 
-      {/* ── Full Specifications Table ── */}
-      {specItems.length > 0 && (
-        <section className="mt-12 max-w-3xl">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">Specifications</h2>
-          <div className="border border-slate-200 rounded-xl overflow-hidden">
-            {specItems.map((spec, i) => (
-              <div key={spec.label} className={`flex justify-between items-center px-4 py-3 text-sm ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                <span className="text-slate-600">{spec.label}</span>
-                {spec.href ? (
-                  <Link href={spec.href} className="font-medium text-amber-700 hover:text-amber-900 underline underline-offset-2 decoration-amber-400">{spec.value} — see all →</Link>
-                ) : (
-                  <span className="font-medium text-slate-900">{spec.value}</span>
-                )}
-              </div>
-            ))}
-            {product.brand && (
-              <div className={`flex justify-between items-center px-4 py-3 text-sm ${specItems.length % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                <span className="text-slate-600">Brand</span>
-                <span className="font-medium text-slate-900">{brandSpecValue(product.brand)}</span>
-              </div>
+        {(description || productDetails) && (
+        <details ref={aboutFoldRef} className="group">
+          <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <h2 className="text-[15px] font-bold text-slate-900">About this floor</h2>
+            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="px-4 pb-4">
+            {description && (
+              <div
+                className="prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_p]:leading-relaxed [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_a]:text-amber-600 [&_a:hover]:text-amber-700"
+                dangerouslySetInnerHTML={{ __html: description }}
+              />
             )}
-            {product.category && (
-              <div className={`flex justify-between items-center px-4 py-3 text-sm ${(specItems.length + 1) % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                <span className="text-slate-600">Category</span>
-                <span className="font-medium text-slate-900">{product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
-              </div>
+            {productDetails && (
+              <div
+                className="mt-4 prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_li]:leading-relaxed [&_b]:text-slate-800 [&_strong]:text-slate-800 [&_a]:text-amber-600"
+                dangerouslySetInnerHTML={{ __html: productDetails }}
+              />
             )}
           </div>
-        </section>
-      )}
+        </details>
+        )}
 
-      {/* ── Documents & Downloads (Docs P3, Sep 14 2026) — manufacturer warranty /
-          install / care / TDS / SDS PDFs for this brand + collection, served from
-          /docs/. Server-fetched in page.jsx; pure markup so it SSRs with real links. */}
-      {documents?.length > 0 && (
-        <DocumentsDownloads
-          documents={documents}
-          brand={product.brand}
-          subject={product.collection || null}
-          productSlug={slug}
-          productName={product.name}
-        />
-      )}
+        {/* Manufacturer warranty / install / care / TDS / SDS PDFs for this brand + collection (server-fetched, real links). */}
+        {documents?.length > 0 && (
+        <details className="group">
+          <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <h2 className="text-[15px] font-bold text-slate-900">Warranty and care</h2>
+            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="px-4 pb-4 [&>section]:!mt-0">
+            <DocumentsDownloads
+              documents={documents}
+              brand={product.brand}
+              subject={product.collection || null}
+              productSlug={slug}
+              productName={product.name}
+            />
+          </div>
+        </details>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSampleModalOpen(true)}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left text-[15px] font-bold text-slate-900 hover:bg-slate-50 transition-colors"
+        >
+          See a sample in person
+          <ChevronRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
+        </button>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <span className="text-[15px] font-bold text-slate-900">Questions? {PHONE_DISPLAY}</span>
+          <span className="flex gap-2 flex-none">
+            <a href={callUrl()} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Call</a>
+            <a href={smsUrl(product?.name)} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Text</a>
+          </span>
+        </div>
+      </section>
+
+      {/* Stripe-secured, 14-day returns, price match, real phone: out of the buy box, kept on the page. */}
+      <div className="mt-3 max-w-3xl"><TrustStrip variant="compact" /></div>
 
       {/* ── All accessories & trim (collapsed by default since S1, Sep 11 2026) ──
           The InstallKit under the buy box is the primary attach path. This is the

@@ -10,7 +10,7 @@ import { X, ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
  *
  * Features:
  * - Hover-to-zoom lens on desktop (2× magnification)
- * - Vertical thumbnail rail (desktop) / horizontal strip (mobile)
+ * - Vertical thumbnail rail (desktop) / swipe on the photo (mobile, no thumbnail row)
  * - Fullscreen lightbox with arrow navigation
  * - Keyboard navigation (← → Esc)
  * - Touch swipe support in lightbox
@@ -128,9 +128,22 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
     setTouchStart(null);
   };
 
+  // Phone (Dec 19 2026): the thumbnail row under the photo is gone; a sideways swipe on the photo changes it
+  // (the counter shows there is more, a tap still opens the full-screen viewer with its own thumbnails).
+  // Sideways only: a mostly-vertical drag is the page scrolling.
+  const mainTouch = useRef(null);
+  const handleMainTouchStart = (e) => { mainTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const handleMainTouchEnd = (e) => {
+    const s = mainTouch.current; mainTouch.current = null;
+    if (!s) return;
+    const dx = e.changedTouches[0].clientX - s.x;
+    const dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx > 0) goPrev(); else goNext(); }
+  };
+
   return (
     <>
-      <div className="sticky top-32">
+      <div className="lg:sticky lg:top-32">
         <div className="flex gap-3">
           {/* Vertical thumbnail rail — desktop only */}
           {gallery.length > 1 && (
@@ -162,11 +175,13 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
           <div className="flex-1 relative min-w-0">
             <div
               ref={mainRef}
-              className={`aspect-[4/3] md:aspect-square rounded-2xl overflow-hidden bg-slate-50 shadow-lg relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
+              className={`aspect-[3/2] md:aspect-square rounded-2xl overflow-hidden bg-slate-50 shadow-lg relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
               onMouseEnter={() => { if (!isTouchDevice) setIsZoomHover(true); }}
               onMouseLeave={() => { if (!isTouchDevice) setIsZoomHover(false); }}
               onMouseMove={isTouchDevice ? undefined : handleMouseMove}
               onClick={() => setLightboxOpen(true)}
+              onTouchStart={gallery.length > 1 ? handleMainTouchStart : undefined}
+              onTouchEnd={gallery.length > 1 ? handleMainTouchEnd : undefined}
             >
               {/* Loading shimmer — shown while image loads */}
               {!mainLoaded && (
@@ -256,31 +271,6 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
                   <ChevronRight className="w-5 h-5 text-slate-700" />
                 </button>
               </>
-            )}
-
-            {/* Horizontal thumbnail strip — mobile only */}
-            {gallery.length > 1 && (
-              <div className="flex md:hidden gap-2 mt-3 overflow-x-auto pb-1 scrollbar-thin">
-                {gallery.map((img, idx) => (
-                  <button
-                    key={`mthumb-${idx}`}
-                    onClick={() => setActiveIdx(idx)}
-                    className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
-                      idx === activeIdx
-                        ? 'border-amber-500 ring-2 ring-amber-200'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <Image
-                      src={img.url}
-                      alt={img.alt}
-                      className="object-cover"
-                      fill
-                      sizes="64px"
-                    />
-                  </button>
-                ))}
-              </div>
             )}
           </div>
         </div>
