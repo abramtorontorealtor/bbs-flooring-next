@@ -489,7 +489,9 @@ export default function HomePage() {
                   src={galleryImages[0]?.url || ''}
                   alt={galleryAlts[0]}
                   fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
+                  // Tall slot from md up (two rows, about 413 x 847): a landscape photo covers it by HEIGHT,
+                  // so it needs about 1,500 px of width, not a third of the screen (640 px looked blurry).
+                  sizes="(max-width: 768px) 50vw, 1200px"
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
                   quality={75}
