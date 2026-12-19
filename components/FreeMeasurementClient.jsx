@@ -12,6 +12,7 @@ import ProductTypeahead from '@/components/booking/ProductTypeahead';
 import { CheckCircle, Phone, Star, ArrowRight, Loader2, MapPin } from 'lucide-react';
 import { validatePhone, validateEmail } from '@/lib/validations';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import { usePageBar } from '@/lib/page-bar';
 import { interpretBookingSubmit, readJsonSafe } from '@/lib/booking/submit-result';
 import { trackBookingConversion } from '@/lib/booking/conversion';
 import { toE164, splitName } from '@/components/analytics';
@@ -62,6 +63,7 @@ export default function FreeMeasurementClient() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  usePageBar(showStickyBar); // the site-wide bottom bar steps aside while this page's bar is up
   const [error, setError] = useState('');
 
   const [postalCode, setPostalCode] = useState('');

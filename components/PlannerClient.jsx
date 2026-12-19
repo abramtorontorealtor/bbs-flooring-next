@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ChevronDown, Plus, Printer, RotateCcw, Ruler, Search, ShoppingCart, Trash2, Wrench } from 'lucide-react';
 import { track } from '@/lib/track';
+import { usePageBar } from '@/lib/page-bar';
 import { buildInstallKit, suggestQty, kitLineToCartItem } from '@/lib/installKit';
 
 const STORAGE_KEY = 'bbs_project';
@@ -442,6 +443,7 @@ function TotalsPanel({ totals, onAddAll, adding, installHref, onInstall, onPrint
 
 // ── Page client ─────────────────────────────────────────────────────────────
 export default function PlannerClient() {
+  usePageBar(); // the planner's total bar owns the bottom of the screen below lg
   const router = useRouter();
   const searchParams = useSearchParams();
   const [rooms, setRooms] = useState(() => [newRoom('Living room')]);

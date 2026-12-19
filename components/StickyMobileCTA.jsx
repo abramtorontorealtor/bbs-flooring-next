@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
 import { track } from '@/lib/track';
+import { usePageBarActive } from '@/lib/page-bar';
 
 const HIDDEN_PATHS = [
   '/carpet-removal',
@@ -26,12 +27,14 @@ function quoteHrefForPath(pathname) {
 export default function StickyMobileCTA() {
   const pathname = usePathname();
   const { open } = useBusinessHours();
+  // A page with its own bottom bar (lib/page-bar.js) wins: one bar, never two stacked.
+  const pageBarUp = usePageBarActive();
 
   // Hide on explicit paths + individual product detail pages (they have StickyAddToCart)
   const isProductDetail = /^\/products\/[^/]+/.test(pathname);
   const isHiddenPage = isProductDetail || HIDDEN_PATHS.some((p) => pathname.startsWith(p));
 
-  if (isHiddenPage) return null;
+  if (isHiddenPage || pageBarUp) return null;
 
   const quoteHref = quoteHrefForPath(pathname);
   const hours = open ? 'open' : 'closed';
@@ -75,7 +78,8 @@ export default function StickyMobileCTA() {
 
   // While `open` is unresolved (pre-mount, hydration-safe), fall back to the
   // default open-hours UI (Instant Quote).
-  const showFinder = open === false;
+  // Not on the finder itself: 'Find my floor' there is a link to the page you are on.
+  const showFinder = open === false && pathname !== '/floor-finder';
 
   return (
     <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">

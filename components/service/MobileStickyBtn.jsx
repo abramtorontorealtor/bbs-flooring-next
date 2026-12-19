@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createPageUrl } from '@/lib/routes';
+import { usePageBar } from '@/lib/page-bar';
 
 /**
  * Mobile sticky CTA bar — appears after scrolling past 600px.
- * Only visible on mobile (md:hidden).
+ * Visible below lg, the same range as the site-wide bar it replaces while shown
+ * (usePageBar tells StickyMobileCTA to step aside, so the two never stack).
  *
  * @param {string} text  - Button text (e.g. '🪜 Get a Free Stair Quote')
  * @param {string} route - Route key for createPageUrl (default: 'FreeMeasurement')
@@ -21,12 +23,14 @@ export default function MobileStickyBtn({ text, route = 'FreeMeasurement', href 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  usePageBar(show);
+
   if (!show) return null;
 
   const linkHref = href || createPageUrl(route);
 
   return (
-    <div data-sticky-bar className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-xl safe-area-inset-bottom">
+    <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-xl safe-area-inset-bottom">
       {href ? (
         <a
           href={linkHref}
