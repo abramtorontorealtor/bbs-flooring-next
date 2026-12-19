@@ -451,7 +451,7 @@ export default function SolidHardwoodGuideClient() {
         {/* Mid-scroll standout CTA */}
         <section className="bg-gradient-to-r from-amber-700 to-amber-800 text-white rounded-2xl p-8 text-center">
           <h2 className="text-2xl md:text-3xl font-bold mb-3">Not sure which species or brand fits your home?</h2>
-          <p className="text-amber-100 mb-6 max-w-xl mx-auto">Get a free in-home measurement and a no-pressure quote. We&apos;ll bring samples and match you to the right solid hardwood for your subfloor, traffic, and budget.</p>
+          <p className="text-amber-50 mb-6 max-w-xl mx-auto">Get a free in-home measurement and a no-pressure quote. We&apos;ll bring samples and match you to the right solid hardwood for your subfloor, traffic, and budget.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <a href="tel:6474281111" className="bg-white text-amber-800 rounded-lg px-6 py-3 font-semibold hover:bg-amber-50 transition-colors">📞 Call (647) 428-1111</a>
             <Link href="/free-measurement" className="bg-amber-900/40 hover:bg-amber-900/60 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">Book Free Measurement</Link>

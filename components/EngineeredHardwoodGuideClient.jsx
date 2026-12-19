@@ -347,9 +347,9 @@ export default function EngineeredHardwoodGuideClient() {
         </section>
 
         {/* Mid-scroll standout CTA */}
-        <section className="bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-2xl p-8 text-center">
+        <section className="bg-gradient-to-r from-amber-700 to-amber-800 text-white rounded-2xl p-8 text-center">
           <h2 className="text-2xl md:text-3xl font-bold mb-3">Not sure which brand or species fits your home?</h2>
-          <p className="text-amber-100 mb-6 max-w-xl mx-auto">Get a free in-home measurement and a no-pressure quote. We&apos;ll match you to the right engineered hardwood for your subfloor, budget, and style.</p>
+          <p className="text-amber-50 mb-6 max-w-xl mx-auto">Get a free in-home measurement and a no-pressure quote. We&apos;ll match you to the right engineered hardwood for your subfloor, budget, and style.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <a href="tel:6474281111" className="bg-white text-amber-800 rounded-lg px-6 py-3 font-semibold hover:bg-amber-50 transition-colors">📞 Call (647) 428-1111</a>
             <Link href="/free-measurement" className="bg-amber-900/40 hover:bg-amber-900/60 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">Book Free Measurement</Link>

@@ -302,11 +302,11 @@ export default function CityProductClient({ pageData, productType, initialProduc
       )}
 
       {/* ════ CTA BANNER ════ */}
-      <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-8 md:p-12 text-center text-white mb-12 md:mb-16">
+      <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-8 md:p-12 text-center text-slate-900 mb-12 md:mb-16">
         <h2 className="text-2xl md:text-3xl font-bold mb-4">
           Ready to Transform Your {city} Home?
         </h2>
-        <p className="text-lg mb-6 opacity-90">
+        <p className="text-lg mb-6">
           {isInstallationPage
             ? `Get a free in-home estimate for professional flooring installation in ${city}`
             : `Get a free quote on ${productType.shortLabel.toLowerCase()} for your ${city} home`
@@ -314,12 +314,12 @@ export default function CityProductClient({ pageData, productType, initialProduc
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link href={`/quote-calculator?city=${encodeURIComponent(city)}`}>
-            <Button size="lg" className="bg-white text-amber-600 hover:bg-slate-50 w-full sm:w-auto">
+            <Button size="lg" className="bg-white text-slate-900 hover:bg-slate-50 w-full sm:w-auto">
               Get Your Free Quote
             </Button>
           </Link>
           <a href="tel:6474281111">
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
+            <Button size="lg" variant="outline" className="border-2 border-slate-900 bg-transparent text-slate-900 hover:bg-slate-900 hover:text-white w-full sm:w-auto">
               <Phone className="w-5 h-5 mr-2" />
               (647) 428-1111
             </Button>

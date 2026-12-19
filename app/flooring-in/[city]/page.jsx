@@ -397,14 +397,14 @@ export default async function LocationPage({ params }) {
         </div>
 
         {/* ── SSR CTA Section ── */}
-        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-12 text-center text-white">
+        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-12 text-center text-slate-900">
           <h2 className="text-3xl font-bold mb-4">Ready to Transform Your {data.city} Home?</h2>
-          <p className="text-lg mb-8 opacity-90">Get a free quote and see how BBS Flooring can elevate your space</p>
+          <p className="text-lg mb-8">Get a free quote and see how BBS Flooring can elevate your space</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`} className="inline-flex items-center justify-center bg-white text-amber-600 hover:bg-slate-50 font-semibold px-6 py-3 rounded-xl transition-colors">
+            <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`} className="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-50 font-semibold px-6 py-3 rounded-xl transition-colors">
               Get Your Free Quote
             </Link>
-            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 border border-white text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-xl transition-colors">
+            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white font-semibold px-6 py-3 rounded-xl transition-colors">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
               (647) 428-1111
             </a>

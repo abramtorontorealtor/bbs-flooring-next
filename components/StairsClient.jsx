@@ -279,7 +279,7 @@ export default function StairsClient({ answerBlock = null }) {
         />
 
         {/* CTA */}
-        <div className="bg-gradient-to-br from-amber-600 to-amber-700 rounded-2xl p-12 text-center text-white mt-12">
+        <div className="bg-gradient-to-br from-amber-700 to-amber-800 rounded-2xl p-12 text-center text-white mt-12">
           <h2 className="text-3xl font-bold mb-4">Ready to Transform Your Staircase?</h2>
           <p className="text-xl mb-8 text-amber-50">
             Book a free in-home measurement and get expert advice on your staircase project

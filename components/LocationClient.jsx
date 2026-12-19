@@ -198,17 +198,17 @@ export default function LocationClient({ citySlug }) {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-12 text-center text-white">
+        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-12 text-center text-slate-900">
           <h2 className="text-3xl font-bold mb-4">Ready to Transform Your {data.city} Home?</h2>
-          <p className="text-lg mb-8 opacity-90">Get a free quote and see how BBS Flooring can elevate your space</p>
+          <p className="text-lg mb-8">Get a free quote and see how BBS Flooring can elevate your space</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href={`/quote-calculator?city=${encodeURIComponent(data.city)}`}>
-              <Button size="lg" className="bg-white text-amber-600 hover:bg-slate-50">
+              <Button size="lg" className="bg-white text-slate-900 hover:bg-slate-50">
                 Get Your Free Quote
               </Button>
             </Link>
             <a href="tel:6474281111">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-2 border-slate-900 bg-transparent text-slate-900 hover:bg-slate-900 hover:text-white">
                 <Phone className="w-5 h-5 mr-2" />
                 (647) 428-1111
               </Button>

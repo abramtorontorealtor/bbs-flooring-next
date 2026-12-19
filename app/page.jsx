@@ -364,12 +364,12 @@ export default function HomePage() {
       <section className="py-10 md:py-14 px-4 sm:px-6 bg-gradient-to-r from-amber-500 to-amber-600">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">Not Sure Which Floor Is Right?</h2>
-            <p className="text-amber-100 text-base md:text-lg">Find your floor in 60 seconds — 5 quick questions, 3 real in-stock matches.</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Not Sure Which Floor Is Right?</h2>
+            <p className="text-slate-900 text-base md:text-lg">Find your floor in 60 seconds — 5 quick questions, 3 real in-stock matches.</p>
           </div>
           <Link
             href="/floor-finder"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white hover:bg-slate-50 text-amber-700 font-bold rounded-full text-lg shadow-lg hover:-translate-y-0.5 transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white hover:bg-slate-50 text-slate-900 font-bold rounded-full text-lg shadow-lg hover:-translate-y-0.5 transition-all whitespace-nowrap"
           >
             Find my floor <ArrowIcon />
           </Link>
@@ -651,19 +651,19 @@ export default function HomePage() {
       </section>
 
       {/* ═══ FINAL CTA — Warm amber gradient ═══ */}
-      <section className="py-14 md:py-28 px-4 sm:px-6 bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700">
+      <section className="py-14 md:py-28 px-4 sm:px-6 bg-gradient-to-br from-amber-500 to-amber-600">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-6xl font-bold text-white mb-4 md:mb-6">
+          <h2 className="text-3xl md:text-6xl font-bold text-slate-900 mb-4 md:mb-6">
             Ready to Transform Your Floors?
           </h2>
-          <p className="text-base md:text-xl text-amber-100 mb-7 md:mb-10 max-w-2xl mx-auto">
+          <p className="text-base md:text-xl text-slate-900 mb-7 md:mb-10 max-w-2xl mx-auto">
             Get started today with a free measurement and quote. No obligation, no pressure — just honest advice from local flooring experts.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
-            <a href="tel:6474281111" className="inline-flex items-center justify-center bg-white text-amber-700 hover:bg-slate-50 px-8 py-4 md:px-10 md:py-5 text-base md:text-lg rounded-full font-bold shadow-lg transition-all hover:-translate-y-0.5">
+            <a href="tel:6474281111" className="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-50 px-8 py-4 md:px-10 md:py-5 text-base md:text-lg rounded-full font-bold shadow-lg transition-all hover:-translate-y-0.5">
               <PhoneIcon className="mr-2 w-5 h-5" /> (647) 428-1111
             </a>
-            <Link href="/free-measurement" className="inline-flex items-center justify-center border-2 border-white bg-transparent text-white hover:bg-white hover:text-amber-700 px-8 py-4 md:px-10 md:py-5 text-base md:text-lg rounded-full font-bold transition-all hover:-translate-y-0.5">
+            <Link href="/free-measurement" className="inline-flex items-center justify-center border-2 border-slate-900 bg-transparent text-slate-900 hover:bg-slate-900 hover:text-white px-8 py-4 md:px-10 md:py-5 text-base md:text-lg rounded-full font-bold transition-all hover:-translate-y-0.5">
               Book Free Measurement <ArrowIcon />
             </Link>
           </div>

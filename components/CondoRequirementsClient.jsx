@@ -287,7 +287,7 @@ export default function CondoRequirementsClient() {
         </section>
 
         {/* CTA mid-page */}
-        <section className="bg-gradient-to-r from-amber-600 to-amber-700 rounded-2xl p-8 md:p-10 text-white text-center">
+        <section className="bg-gradient-to-r from-amber-700 to-amber-800 rounded-2xl p-8 md:p-10 text-white text-center">
           <h2 className="text-2xl md:text-3xl font-bold mb-3">Need the Paperwork for Your Building?</h2>
           <p className="text-amber-50 max-w-2xl mx-auto mb-6">
             Tell us your condo&apos;s acoustic requirement and we&apos;ll send a COI, WSIB clearance, and matching underlay spec sheet — free in-home measurement across the GTA.
