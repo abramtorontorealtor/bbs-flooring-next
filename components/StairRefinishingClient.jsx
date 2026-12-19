@@ -5,7 +5,7 @@ import StaticFAQ from '@/components/StaticFAQ';
 import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import { stairsImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -77,7 +77,7 @@ export default function StairRefinishingClient() {
         heroAlt="Professional staircase refinishing with dark stain and white risers"
         breadcrumbPath="/stair-refinishing"
         badges={[
-          '⭐ 4.7/5 on Google',
+          `⭐ ${GOOGLE_RATING}/5 on Google`,
           '🛡️ WSIB Insured',
           '🪜 Dedicated Stair Crew',
           '🎨 Custom Stain Matching',

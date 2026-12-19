@@ -5,7 +5,7 @@ import StaticFAQ from '@/components/StaticFAQ';
 import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import { flooringImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -93,7 +93,7 @@ export default function HardwoodRefinishingClient() {
         heroAlt="Professional hardwood floor refinishing — glossy finished hardwood in Markham home"
         breadcrumbPath="/hardwood-refinishing"
         badges={[
-          '⭐ 4.7/5 on Google',
+          `⭐ ${GOOGLE_RATING}/5 on Google`,
           '🛡️ WSIB Insured',
           '💨 Dust-Contained Sanding',
           '📏 Free In-Home Assessment',

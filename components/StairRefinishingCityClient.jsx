@@ -6,7 +6,7 @@ import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import AnswerBlock from '@/components/AnswerBlock';
 import { stairsImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -58,7 +58,7 @@ export default function StairRefinishingCityClient({ data }) {
         heroImage={HERO_IMAGE}
         heroAlt={`Professional staircase refinishing in ${city}`}
         breadcrumbPath={breadcrumbPath}
-        badges={['⭐ 4.7/5 on Google', '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}
+        badges={[`⭐ ${GOOGLE_RATING}/5 on Google`, '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}
         titleLine1="Staircase Refinishing"
         titleLine2={`in ${city}`}
         subtitle={heroSubtitle}

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
 import { callUrl, smsUrl, whatsappUrl, PHONE_DISPLAY } from '@/lib/contact';
-import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
+import { GOOGLE_MAPS_URL, GOOGLE_RATING } from '@/lib/service-constants';
 
 // promo = { price, until, label } when the selected option is on a live supplier promo
 // (lib/promo-price.js). The lead then records the exact price the shopper was shown.
@@ -260,7 +260,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
             <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
           ))}
         </div>
-        <span className="text-xs font-semibold text-slate-700">4.7</span>
+        <span className="text-xs font-semibold text-slate-700">{GOOGLE_RATING}</span>
         <span className="text-xs text-slate-500">· on Google</span>
       </div>
 

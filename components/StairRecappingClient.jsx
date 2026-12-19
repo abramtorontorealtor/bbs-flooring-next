@@ -6,7 +6,7 @@ import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import AnswerBlock from '@/components/AnswerBlock';
 import { stairsImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -56,7 +56,7 @@ export default function StairRecappingClient() {
         heroImage={HERO_IMAGE}
         heroAlt="Stair recapping with new hardwood treads over an existing staircase"
         breadcrumbPath="/stair-recapping"
-        badges={['⭐ 4.7/5 Google Reviews', '🛡️ WSIB Insured', '⏱️ 2-3 Day Turnaround', '🎨 Custom Stain Matching']}
+        badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '⏱️ 2-3 Day Turnaround', '🎨 Custom Stain Matching']}
         titleLine1="Stair Recapping & Cladding"
         titleLine2="Across the GTA"
         subtitle="New solid-hardwood treads and risers installed over your existing staircase — no demolition, no rebuild. A brand-new staircase for a fraction of replacement cost."

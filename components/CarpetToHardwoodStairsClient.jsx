@@ -6,7 +6,7 @@ import StaticFAQ from '@/components/StaticFAQ';
 import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import { stairsImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -68,7 +68,7 @@ export default function CarpetToHardwoodStairsClient() {
         heroAlt="Carpet to hardwood stair conversion showing beautiful dark-stained treads"
         breadcrumbPath="/carpet-to-hardwood-stairs"
         badges={[
-          '⭐ 4.7/5 Google Reviews',
+          `⭐ ${GOOGLE_RATING}/5 Google Reviews`,
           '🛡️ WSIB Insured',
           '⏱️ 2-3 Day Turnaround',
           '🎨 Custom Stain Matching',

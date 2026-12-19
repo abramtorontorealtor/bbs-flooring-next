@@ -6,7 +6,7 @@ import SpokeLinks from '@/components/SpokeLinks';
 import FinancingBanner from '@/components/FinancingBanner';
 import AnswerBlock from '@/components/AnswerBlock';
 import { stairsImages } from '@/data/galleryImages';
-import { CDN_GALLERY } from '@/lib/service-constants';
+import { CDN_GALLERY, GOOGLE_RATING } from '@/lib/service-constants';
 import {
   ServiceHero,
   ServiceProcess,
@@ -69,7 +69,7 @@ export default function StairRenovationMarkhamClient() {
         heroImage={HERO_IMAGE}
         heroAlt="Full staircase renovation with hardwood treads and iron pickets in Markham"
         breadcrumbPath="/stair-renovation-markham"
-        badges={['⭐ 4.7/5 Google Reviews', '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}
+        badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}
         titleLine1="Stair Renovation"
         titleLine2={`in ${CITY}`}
         subtitle="Full staircase transformations — treads, risers, railings, iron pickets, posts and structural work. One coordinated look, custom colour-matched to your floors, across all of Markham."
