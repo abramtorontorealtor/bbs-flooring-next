@@ -10,6 +10,8 @@ import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hou
  * by-appointment day is one line there, never a hand-edit here:
  *   - by-appointment day (APPOINTMENT_DATES): shows until 5pm that day. Never says
  *     "closed": the store is open, a visit just needs a call or text first.
+ *   - the evening before a by-appointment day (from 5pm, or all day on the Sunday
+ *     before): "by appointment tomorrow", so the trip is planned with a call or text.
  *   - real closure (CLOSED_RANGES): shows from 5pm the evening before to the end of
  *     the last closed day.
  *   - any other day: renders nothing.
@@ -48,6 +50,8 @@ export default function ClosurePopup() {
   };
 
   const closure = notice.kind === 'closure';
+  const eve = notice.kind === 'appointment-eve';
+  const eveDay = eve ? (notice.tomorrow ? 'tomorrow' : weekdayLabel(notice.ymd)) : null;
 
   return (
     <div
@@ -114,6 +118,42 @@ export default function ClosurePopup() {
               className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               Book a free measurement
+            </a>
+          </>
+        ) : eve ? (
+          <>
+            <h2 id="closure-title" className="text-lg font-bold text-slate-900">
+              Showroom by appointment {eveDay}
+            </h2>
+            <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
+
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Planning to visit our Markham showroom {eveDay}? Call or text{' '}
+              <a href={PHONE_HREF} className="font-semibold text-slate-900 underline">{PHONE_LABEL}</a>{' '}
+              first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
+              between 10am and 5pm.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {notice.closureAfter
+                ? `We are closed for the holidays ${range(notice.closureAfter[0], notice.closureAfter[1])}. `
+                : notice.nextWalkIn
+                  ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm. `
+                  : ''}
+              Online quotes and orders are open right now.
+            </p>
+
+            <a
+              href="sms:6474281111"
+              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+            >
+              Text {PHONE_LABEL}
+            </a>
+            <a
+              href="/quote-calculator"
+              onClick={dismiss}
+              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+            >
+              Get an instant quote
             </a>
           </>
         ) : (
