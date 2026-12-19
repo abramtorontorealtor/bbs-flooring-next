@@ -280,7 +280,7 @@ export default function ExitIntentPopup() {
               <div className="flex items-center justify-center gap-4 mt-5 text-xs text-slate-400">
                 <span>🔒 No spam</span>
                 <span>💳 Financing from $68/mo</span>
-                <span>⭐ {GOOGLE_RATING}★ on Google</span>
+                <span>⭐ {GOOGLE_RATING} on Google</span>
               </div>
             </>
           )}

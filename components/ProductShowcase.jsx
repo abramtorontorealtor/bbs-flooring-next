@@ -61,7 +61,7 @@ export default function ProductShowcase() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12">
               <div>
                 <h2 className="text-4xl font-bold text-slate-800 mb-2">Shop Our Flooring</h2>
-                <p className="text-slate-600">Handpicked selections from our 700+ product showroom</p>
+                <p className="text-slate-600">Handpicked selections from our 1,000+ product showroom</p>
               </div>
               <Link href={createPageUrl('Products')} className="hidden sm:flex items-center gap-2 border border-slate-200 bg-white shadow-sm hover:bg-slate-50 hover:text-amber-600 rounded-md text-sm font-medium h-9 px-4 py-2 transition-colors">
                 View All Products <ArrowRightIcon className="ml-2 w-4 h-4" />

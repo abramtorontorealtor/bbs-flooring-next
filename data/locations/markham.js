@@ -144,7 +144,7 @@ const data = {
     "title": "Why Markham Homeowners Choose BBS Over Big Box Stores",
     "points": [
       {
-        "heading": "See & Feel 700+ Options In Person",
+        "heading": "See & Feel 1,000+ Options In Person",
         "detail": "Big box stores carry 30-50 flooring SKUs per location. BBS Flooring stocks over 1,000 products from 15+ premium brands — all available to see, touch, and compare in our Highway 7 showroom. No guessing from a tiny sample chip."
       },
       {

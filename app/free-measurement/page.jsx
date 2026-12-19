@@ -43,7 +43,7 @@ export default function FreeMeasurementPage() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs font-medium text-slate-700 md:hidden">
               <span className="flex items-center gap-1">✓ Free</span>
               <span className="flex items-center gap-1">✓ No Obligation</span>
-              <span className="flex items-center gap-1">⭐ {GOOGLE_RATING}★ on Google</span>
+              <span className="flex items-center gap-1">⭐ {GOOGLE_RATING} on Google</span>
             </div>
           </div>
         </div>
@@ -122,7 +122,6 @@ export default function FreeMeasurementPage() {
           title="Real GTA Projects — What You're Booking"
           subtitle="Every measurement leads to work like this: installed by our own Markham crew across Markham, Toronto & Durham since 2012."
           images={MEASUREMENT_PROOF}
-          totalCount={47}
           bg="bg-slate-50"
         />
 

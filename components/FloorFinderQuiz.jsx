@@ -355,7 +355,7 @@ export default function FloorFinderQuiz() {
             <p className="text-slate-600 mb-6">
               {results?.error
                 ? "Something went wrong. Please try again."
-                : "We couldn't find an exact match, but we have 700+ floors to explore!"}
+                : "We couldn't find an exact match, but we have 1,000+ floors to explore!"}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
