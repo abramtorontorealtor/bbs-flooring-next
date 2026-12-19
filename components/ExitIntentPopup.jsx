@@ -6,7 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { GOOGLE_RATING } from '@/lib/service-constants';
 
 const STORAGE_KEY = 'bbs_exit_popup_shown';
-const SUPPRESSED_PATHS = ['/cart', '/checkout', '/view-booking', '/quote-booking', '/admin'];
+// Dec 19 2026: also off inside the tools (finder, calculator, measurement form, planner):
+// it interrupted people who were mid-way through giving us the lead.
+const SUPPRESSED_PATHS = ['/cart', '/checkout', '/view-booking', '/quote-booking', '/admin', '/floor-finder', '/quote-calculator', '/free-measurement', '/planner'];
 
 export default function ExitIntentPopup() {
   const [visible, setVisible] = useState(false);

@@ -1302,7 +1302,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           ) : (product.brand.toLowerCase().includes('northernest')) ? (
             <><h2 className="text-xl font-bold text-slate-900 mb-3">Northernest — Canadian-Made Quality</h2><p className="text-sm text-slate-600 leading-relaxed">Proudly Canadian-made, Northernest flooring combines European design with domestic manufacturing excellence. Built for Canadian climates and available for fast pickup from our Markham location.</p></>
           ) : (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Premium {product.brand} Flooring</h2><p className="text-sm text-slate-600 leading-relaxed">Discover why {product.brand} is a trusted name in flooring, handpicked for quality and performance in the Greater Toronto Area.</p></>
+            <><h2 className="text-xl font-bold text-slate-900 mb-3">Premium {/(flooring|floors)$/i.test((product.brand || '').trim()) ? product.brand : `${product.brand || ''} Flooring`}</h2><p className="text-sm text-slate-600 leading-relaxed">Discover why {product.brand} is a trusted name in flooring, handpicked for quality and performance in the Greater Toronto Area.</p></>
           )}
         </section>
       )}

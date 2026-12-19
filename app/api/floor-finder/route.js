@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 
+// Floors whose only picture is the 'image coming soon' card are not recommended by the
+// finder (Dec 19 2026: 57 in-stock rows, served as 'Best Match' with no photo).
+const PLACEHOLDER_IMAGE = 'bbs-image-coming-soon-placeholder';
+
 /**
  * Floor Finder Quiz — Product Recommendation API
  * 
@@ -150,7 +154,8 @@ export async function POST(request) {
       .eq('in_stock', true)
       .eq('is_variant', false)
       .eq('is_archived_variant', false)
-      .not('image_url', 'is', null);
+      .not('image_url', 'is', null)
+      .not('image_url', 'like', `%${PLACEHOLDER_IMAGE}%`);
 
     if (filters.waterproof) {
       query = query.eq('is_waterproof', true);
@@ -188,6 +193,7 @@ export async function POST(request) {
         .eq('is_archived_variant', false)
         .eq('hide_price', false)
         .not('image_url', 'is', null)
+        .not('image_url', 'like', `%${PLACEHOLDER_IMAGE}%`)
         .order('sort_score', { ascending: true })
         .limit(50);
 
