@@ -968,9 +968,15 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                     )}
                     {calculation.hasUserSqft && calculation.extraSqft > 0 && (
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-400">Includes extra for cuts &amp; waste</span>
+                        <span className="text-slate-400">Rounded up to full boxes</span>
                         <span className="text-slate-400">+{calculation.extraSqft.toFixed(1)} sqft</span>
                       </div>
+                    )}
+                    {/* Dec 19 2026: the line above used to read 'Includes extra for cuts & waste', but the
+                        extra is only the remainder of the last box (450 sqft could mean +1.0). Say so when
+                        the spare is under 5% of the area entered. */}
+                    {calculation.hasUserSqft && !calculation.overLot && calculation.extraSqft < calculation.sqftNeeded * 0.05 && (
+                      <p className="text-xs text-slate-500">Is that your bare room size? Add 5 to 10% for cuts and waste.</p>
                     )}
                     <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-100">
                       <span className="text-sm font-semibold text-slate-800">{calculation.hasUserSqft ? 'Your price' : 'Per box'}</span>
