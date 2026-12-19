@@ -1,10 +1,15 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { ArrowRight, ArrowLeft, Loader, Home, Droplets, Palette, DollarSign, Dog, CheckCircle, Phone, Star, ShoppingCart, MessageCircle, FileText } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Loader, Home, Droplets, Palette, DollarSign, Dog, CheckCircle, Phone, Star, ShoppingCart, MessageCircle, FileText, Ruler } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
+import { track } from '@/lib/track';
+
+// The site promises '3 real matches' (homepage, finder CTA, meta description). The API
+// returns up to 6: show the best 3, keep the rest behind one tap.
+const FIRST_MATCHES = 3;
 
 // ── Quiz Steps ──────────────────────────────────────────────────
 const STEPS = [
@@ -84,6 +89,7 @@ export default function FloorFinderQuiz() {
   const [answers, setAnswers] = useState({});
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const { open, nextOpen } = useBusinessHours();
 
   const currentStep = STEPS[step];
@@ -137,6 +143,7 @@ export default function FloorFinderQuiz() {
       // Go back to last question
       setStep(STEPS.length - 1);
       setResults(null);
+      setShowAll(false);
     }
   };
 
@@ -144,6 +151,7 @@ export default function FloorFinderQuiz() {
     setStep(0);
     setAnswers({});
     setResults(null);
+    setShowAll(false);
   };
 
   // Time-aware escalation click tracking (replaces the old dead-end email capture).
@@ -154,6 +162,13 @@ export default function FloorFinderQuiz() {
         hours: open ? 'open' : 'closed',
       });
     }
+    track('cta_click', { meta: { cta: `finder_${target}` } });
+  };
+
+  const showMore = () => {
+    setShowAll(true);
+    if (typeof window.gtag === 'function') window.gtag('event', 'finder_show_more');
+    track('cta_click', { meta: { cta: 'finder_show_more' } });
   };
 
   // While useBusinessHours hasn't mounted yet (open === null), render the
@@ -185,8 +200,8 @@ export default function FloorFinderQuiz() {
         ) : results?.products?.length > 0 ? (
           <>
             {/* Product Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-10">
-              {results.products.map((product, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
+              {(showAll ? results.products : results.products.slice(0, FIRST_MATCHES)).map((product, idx) => (
                 <Link
                   key={product.id}
                   href={`/products/${product.slug}`}
@@ -259,6 +274,19 @@ export default function FloorFinderQuiz() {
                 </Link>
               ))}
             </div>
+            {!showAll && results.products.length > FIRST_MATCHES ? (
+              <div className="flex justify-center mb-10">
+                <button
+                  type="button"
+                  onClick={showMore}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border-2 border-slate-200 hover:border-amber-400 text-slate-700 text-sm font-semibold rounded-xl transition-colors"
+                >
+                  Show {results.products.length - FIRST_MATCHES} more {results.products.length - FIRST_MATCHES === 1 ? 'match' : 'matches'}
+                </button>
+              </div>
+            ) : (
+              <div className="h-4" aria-hidden="true" />
+            )}
 
             {/* Next step CTA — time-aware escalation (replaces the old dead-end email capture) */}
             <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 sm:p-8 text-center mb-6">
@@ -282,14 +310,24 @@ export default function FloorFinderQuiz() {
                     </a>
                     <p className="text-xs text-slate-400 mt-2">Talk to a real person about these floors</p>
                   </div>
-                  <Link
-                    href="/quote-calculator"
-                    onClick={() => trackEscalate('quote')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
-                  >
-                    <FileText className="w-5 h-5 flex-shrink-0" />
-                    Get an instant quote
-                  </Link>
+                  <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-3 min-w-0">
+                    <Link
+                      href="/free-measurement"
+                      onClick={() => trackEscalate('measure')}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
+                    >
+                      <Ruler className="w-5 h-5 flex-shrink-0" />
+                      Book a free in-home measure
+                    </Link>
+                    <Link
+                      href="/quote-calculator"
+                      onClick={() => trackEscalate('quote')}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
+                    >
+                      <FileText className="w-5 h-5 flex-shrink-0" />
+                      Get an instant quote
+                    </Link>
+                  </div>
                   <a
                     href="https://wa.me/message/CQQRGZKI3U2VH1"
                     target="_blank"
@@ -305,9 +343,20 @@ export default function FloorFinderQuiz() {
                 <div className="flex flex-col items-center gap-4 min-w-0">
                   <div className="w-full sm:w-auto min-w-0">
                     <Link
+                      href="/free-measurement"
+                      onClick={() => trackEscalate('measure')}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
+                    >
+                      <Ruler className="w-5 h-5 flex-shrink-0" />
+                      Book a free in-home measure
+                    </Link>
+                    <p className="text-xs text-slate-400 mt-2">Free, no obligation. Pick a time online</p>
+                  </div>
+                  <div className="w-full sm:w-auto min-w-0">
+                    <Link
                       href="/quote-calculator"
                       onClick={() => trackEscalate('quote')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-amber-500/20 min-w-0"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
                     >
                       <FileText className="w-5 h-5 flex-shrink-0" />
                       Get an instant quote
