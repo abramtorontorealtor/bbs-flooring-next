@@ -266,13 +266,30 @@ export default function CartClient() {
     track('cart_view', { meta: { lines: cartItems.length, floors: productItems.length, subtotal: Math.round(totals.subtotal * 100) / 100, after_add: !!justAdded } });
   }, [isLoading, sessionId, cartItems.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Phone bar hides while the Checkout button in the summary is on screen.
+  // Phone bar shows only while the Checkout button in the summary is still below the screen:
+  // it hides once that button is on screen and stays hidden past it (it would sit on the footer).
+  // Read from the button's position on every scroll / resize / layout change: an observer alone
+  // misses the jump back to the top after a route change from a scrolled product page.
   useEffect(() => {
     const el = ctaRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setCtaInView(e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el) return;
+    let raf = 0;
+    const read = () => { raf = 0; setCtaInView(el.getBoundingClientRect().top < window.innerHeight); };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(queue) : null;
+    if (io) io.observe(el);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(queue) : null;
+    if (ro) ro.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [isLoading, sessionId, cartItems.length]);
 
   // Boxes left in a counted lot for this line, else null (same read the sq ft stepper uses).
@@ -783,6 +800,7 @@ export default function CartClient() {
               <div ref={ctaRef} data-cart-checkout>
                 {checkoutButton()}
                 <p className="mt-2 text-center text-xs text-slate-500">Card or Interac e-Transfer · 14-day returns</p>
+                <Link href="/products" className="mt-3 block text-center text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900" data-cart-keep-shopping>Keep shopping</Link>
               </div>
 
               <div className="space-y-2 mt-4">

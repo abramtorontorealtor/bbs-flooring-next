@@ -16,18 +16,22 @@ import { TRANSITION_CATALOG, TRIM_CATALOG, BASEBOARD_CATALOG, UNDERPAD_CATALOG }
 
 const money = (n) => `C$${Number(n).toFixed(2)}`;
 
-// What '10% extra for cuts' does to a floor line: sq ft x 1.10, rounded up to whole boxes.
-// null when it would not add a box (the last box already carries the spare), when the line
-// has no price, or when a counted lot does not have the boxes.
+// What '10% extra for cuts' does to a floor line: whole boxes that bring the order to the
+// typed sq ft + 10%. Whole boxes never land on 10% exactly, so 9% over counts as covered:
+// 215 sq ft at 19.61 a box is 11 boxes, the tap makes it 12 (235.3 sq ft), not 13.
+// null when the boxes already carry the spare, when the line has no price, or when a counted
+// lot does not have the boxes. newSqft is the sq ft the stepper will show after the tap.
 export function cutExtra(item, lotLeft) {
   const spb = Number(item.sqft_per_box) || 20;
   const need = Number(item.sqft_needed) || 0;
   const boxes = Number(item.boxes_required) || 0;
   const unit = Number(item.price_per_sqft) || 0;
   if (!need || !boxes || !unit) return null;
-  const newSqft = Math.ceil(need * 1.1);
-  const extraBoxes = Math.ceil(newSqft / spb) - boxes;
-  if (extraBoxes < 1) return null;
+  const short = need * 1.09 - boxes * spb;
+  if (short <= 0) return null;
+  const extraBoxes = Math.ceil(short / spb);
+  const newSqft = Math.floor((boxes + extraBoxes) * spb + 1e-6);
+  if (Math.ceil(newSqft / spb) !== boxes + extraBoxes) return null;
   if (lotLeft && boxes + extraBoxes > lotLeft) return null;
   return { newSqft, extraBoxes, price: extraBoxes * spb * unit };
 }
