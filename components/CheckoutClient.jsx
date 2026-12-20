@@ -1298,11 +1298,11 @@ export default function CheckoutClient() {
                 </div>
 
                 {/* ── Order-by-phone fallback — many first-time buyers of a big-ticket item want a human ── */}
-                <div className="mt-2 flex flex-col sm:flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="mt-2 flex flex-col sm:flex-row lg:flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4" data-checkout-phone-box>
                   <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0">
                     <Phone className="w-5 h-5 text-white" />
                   </div>
-                  <div className="flex-1 min-w-0 text-center sm:text-left">
+                  <div className="flex-1 min-w-0 text-center sm:text-left lg:text-center">
                     <p className="text-sm font-semibold text-slate-800">Prefer to order by phone?</p>
                     <p className="text-xs text-slate-500">Big purchase? Talk to a real person and we&apos;ll take your order over the phone — Mon–Sat 10am–5pm.</p>
                     <HolidayHoursNote where="checkout" className="mt-1 text-xs font-medium text-amber-800" />
