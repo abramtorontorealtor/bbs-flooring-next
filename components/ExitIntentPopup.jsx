@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, Calculator, Mail, ArrowRight, Sparkles } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { GOOGLE_RATING } from '@/lib/service-constants';
 
 const STORAGE_KEY = 'bbs_exit_popup_shown';
+const NAV_SETTLE_MS = 1500; // after a page change: scroll events ignored (phone trigger)
+const TAP_SETTLE_MS = 2000; // after any tap: same
 // Dec 19 2026: also off inside the tools (finder, calculator, measurement form, planner):
 // it interrupted people who were mid-way through giving us the lead.
 const SUPPRESSED_PATHS = ['/cart', '/checkout', '/view-booking', '/quote-booking', '/admin', '/floor-finder', '/quote-calculator', '/free-measurement', '/planner'];
@@ -31,6 +33,19 @@ export default function ExitIntentPopup() {
     }
   }, [isSuppressed]);
 
+  // Phone state lives per page. Dec 20 2026: it used to live for the whole visit, and since
+  // every page opens at the top after a tap (063bc8a) the jump to the top that a tap causes
+  // read as the 'flick to the top' leaving gesture: anyone who had read half a page for 35 s
+  // got the popup on their next tap. Now the clock and the scroll depth restart on each page,
+  // and a scroll that a tap or a page change caused is never read as leaving.
+  const phone = useRef(null);
+  const pageKey = () => window.location.pathname + window.location.search;
+  const startPhonePage = () => {
+    const now = Date.now();
+    phone.current = { start: now, maxScroll: 0, lastY: window.scrollY || 0, dir: 0, quietUntil: now + NAV_SETTLE_MS, key: pageKey() };
+  };
+  useEffect(() => { startPhonePage(); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (isSuppressed) return;
     if (typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_KEY)) return;
@@ -47,22 +62,13 @@ export default function ExitIntentPopup() {
     const MOBILE_SCROLL_RATIO = 0.45;    // ...and to have read ~half the page
     const MOBILE_ENGAGED_TIME_MS = 70000; // OR a long dwell with some scroll
 
+    // Desktop keeps the whole-visit clock and depth, as before.
     let maxScroll = 0;
-    let lastScrollY = window.scrollY || 0;
-    let lastDirection = 0; // 1 = down, -1 = up
-
     const scrollDepthPx = () => maxScroll;
-    const scrollRatio = () => {
-      const doc = document.documentElement;
-      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
-      return Math.min(1, maxScroll / scrollable);
-    };
 
     const onScroll = () => {
       const y = window.scrollY || 0;
       if (y > maxScroll) maxScroll = y;
-      lastDirection = y < lastScrollY ? -1 : y > lastScrollY ? 1 : lastDirection;
-      lastScrollY = y;
     };
 
     // Desktop exit-intent: cursor bolts to the top chrome (tabs/address bar),
@@ -82,33 +88,54 @@ export default function ExitIntentPopup() {
     // Mobile exit signal: a fast flick back to the very top (the classic
     // "I'm done, leaving" gesture) OR a back-navigation attempt — gated behind
     // real engagement so we never interrupt an actively-reading visitor.
-    const mobileEngaged = () => {
-      const t = Date.now() - pageLoadTime;
+    // Time and depth are read on THIS page only (see the note above the effect).
+    const mobileEngaged = (p, now) => {
+      const t = now - p.start;
       if (t < MOBILE_MIN_TIME_MS) return false;
-      if (scrollRatio() >= MOBILE_SCROLL_RATIO) return true;
-      return t >= MOBILE_ENGAGED_TIME_MS && scrollDepthPx() > 200;
+      const doc = document.documentElement;
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+      if (Math.min(1, p.maxScroll / scrollable) >= MOBILE_SCROLL_RATIO) return true;
+      return t >= MOBILE_ENGAGED_TIME_MS && p.maxScroll > 200;
     };
 
     const onMobileScroll = () => {
+      if (!phone.current) startPhonePage();
+      const y = window.scrollY || 0;
+      const now = Date.now();
+      // A new page (path or query changed): start over, and ignore the scroll it arrived with.
+      if (phone.current.key !== pageKey()) { startPhonePage(); return; }
+      const p = phone.current;
+      // Just after a tap or a page change the scroll is the site's doing, not the visitor's.
+      if (now < p.quietUntil) { p.lastY = y; p.dir = 0; return; }
+      if (y > p.maxScroll) p.maxScroll = y;
+      p.dir = y < p.lastY ? -1 : y > p.lastY ? 1 : p.dir;
+      p.lastY = y;
       if (window.innerWidth >= 1024) return;
       // Idle guard: only consider it an exit gesture if they've stopped at the
       // top after scrolling up — not mid-scroll.
-      const y = window.scrollY || 0;
-      if (lastDirection === -1 && y <= 4 && maxScroll > 600 && mobileEngaged()) {
+      if (p.dir === -1 && y <= 4 && p.maxScroll > 600 && mobileEngaged(p, now)) {
         showPopup();
       }
+    };
+
+    // Any tap (a link, a button, a 'back to top' control): what scrolls next is not a leave.
+    const onTap = () => {
+      if (!phone.current) startPhonePage();
+      phone.current.quietUntil = Math.max(phone.current.quietUntil, Date.now() + TAP_SETTLE_MS);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scroll', onMobileScroll, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('click', onTap, true);
 
     return () => {
+      document.removeEventListener('click', onTap, true);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('scroll', onMobileScroll);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [isSuppressed, showPopup]);
+  }, [isSuppressed, showPopup]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => setVisible(false);
 
