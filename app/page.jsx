@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import HeroCtaLink from '@/components/HeroCtaLink';
 import CategoryCardServer from '@/components/CategoryCardServer';
 import { FINANCEIT_LINKS } from '@/lib/financing';
 import { recentProjectsShowcase } from '@/data/galleryImages';
@@ -174,18 +175,22 @@ export default function HomePage() {
             {/* ONE primary (amber) + ONE secondary. Phone lives in the top bar, the desktop card and the mobile sticky bar —
                 a third copy here was noise (D1/D8). Finder demoted to a text link so it stays in viewport 1 without competing. */}
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
-              <Link
+              <HeroCtaLink
                 href="/products"
+                cta="hero_shop"
                 className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-slate-900 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full w-full sm:w-auto font-bold shadow-lg shadow-amber-600/30 hover:shadow-amber-600/40 hover:-translate-y-0.5 transition-all"
               >
                 Shop All Floors <ArrowIcon />
-              </Link>
-              <Link
+              </HeroCtaLink>
+              {/* Dec 20 2026: solid white, dark text. It was a 10% white ghost button, easy to miss on the photo.
+                  Amber stays on Shop All Floors: 715 of 1,399 homepage visitors go on to products, 69 to the measurement page (90 days). */}
+              <HeroCtaLink
                 href="/free-measurement"
-                className="inline-flex items-center justify-center border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full font-semibold w-full sm:w-auto hover:-translate-y-0.5 transition-all"
+                cta="hero_measure"
+                className="inline-flex items-center justify-center border-2 border-white bg-white text-slate-900 hover:bg-slate-100 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full font-bold w-full sm:w-auto shadow-lg shadow-black/20 hover:-translate-y-0.5 transition-all"
               >
                 Get Free In-Home Quote
-              </Link>
+              </HeroCtaLink>
             </div>
             <Link
               href="/floor-finder"
