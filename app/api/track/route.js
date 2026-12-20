@@ -25,6 +25,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   // cart (PDP redraw screen b, Dec 2026): meta.addon names the one-tap add
   'cart_view',
   'cart_addon_add',
+  // cart 'send me this price in writing' box (PDP redraw screen c): one per quote sent
+  'cart_quote_send',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

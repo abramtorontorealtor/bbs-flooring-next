@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, Tag, X, CheckCircle, CreditCard } from 'lucide-react';
+import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, Tag, X, CheckCircle } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { toast } from 'sonner';
 import CartFloorAddons from '@/components/CartFloorAddons';
+import CartQuoteBox from '@/components/CartQuoteBox';
 import { track } from '@/lib/track';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
@@ -257,6 +258,9 @@ export default function CartClient() {
 
     return { subtotal, discount, tax, total, totalBoxes, totalSqft };
   }, [cartItems, productItems, appliedCoupon]);
+
+  // Financeit estimate for the line under Checkout: null under $1,000.
+  const financeMonthly = totals.total >= 1000 ? getMonthlyPayment(Math.round(totals.total)) : null;
 
   // The line the shopper just added on a product page (latest row for that product).
   const justId = useMemo(() => {
@@ -763,41 +767,6 @@ export default function CartClient() {
               {/* A2: surface the 25% restocking policy upfront, not only at checkout */}
               <p className="text-xs text-slate-400 mt-1">Returns accepted within 14 days in-store · 25% restocking fee on returned uninstalled product. See our <a href="/return-policy" className="underline hover:text-slate-600">return policy</a>.</p>
 
-              {/* Financing callout — show when cart total qualifies ($1000+) */}
-              {totals.total >= 1000 && (() => {
-                const monthly = getMonthlyPayment(Math.round(totals.total));
-                if (!monthly) return null;
-                return (
-                  <div className="bg-gradient-to-r from-slate-800 to-slate-700 rounded-xl p-4 text-white">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <CreditCard className="w-4 h-4 text-amber-400" />
-                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Financing Available</span>
-                    </div>
-                    <p className="text-lg font-bold mb-0.5">
-                      As low as <span className="text-amber-400">C${monthly}/mo</span>
-                    </p>
-                    <p className="text-[11px] text-slate-400 mb-3">On approved credit · No prepayment penalty</p>
-                    <div className="flex gap-2">
-                      <a
-                        href={FINANCEIT_LINKS.freeProgram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs text-center py-2 rounded-lg transition-colors"
-                      >
-                        Apply Now
-                      </a>
-                      <Link
-                        href="/financing"
-                        className="flex-1 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs text-center py-2 rounded-lg transition-colors border border-white/20"
-                      >
-                        Learn More
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })()}
-
-
               {hasOutOfStock && (
                 <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 flex gap-2">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -807,8 +776,32 @@ export default function CartClient() {
               <div ref={ctaRef} data-cart-checkout>
                 {checkoutButton()}
                 <p className="mt-2 text-center text-xs text-slate-500">Card or Interac e-Transfer · 14-day returns</p>
-                <Link href="/products" className="mt-3 block text-center text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900" data-cart-keep-shopping>Keep shopping</Link>
+                {/* $1,000 or more: the monthly figure sits under the button (it was a dark card above it). */}
+                {financeMonthly && (
+                  <p className="mt-1 text-center text-xs text-slate-500" data-cart-financeit>
+                    Or{' '}
+                    <a
+                      href={FINANCEIT_LINKS.freeProgram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"
+                      onClick={() => track('cta_click', { meta: { cta: 'cart_financeit' } })}
+                    >
+                      pay monthly with Financeit
+                    </a>
+                    , about C${financeMonthly}/mo on approved credit
+                  </p>
+                )}
               </div>
+
+              {/* $1,000 or more: 'send me this price in writing'. Kept outside the node the phone bar
+                  watches, so the Checkout bar comes back while only this box is on screen.
+                  Not drawn with a promo code on (the written price is the price before codes),
+                  on a trade account, or while a line cannot be ordered. */}
+              {totals.total >= 1000 && !appliedCoupon && !isTrade && !hasOutOfStock && (
+                <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} />
+              )}
+              <Link href="/products" className="mt-3 block text-center text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900" data-cart-keep-shopping>Keep shopping</Link>
 
               <div className="space-y-2 mt-4">
                 {!noFlooring && (

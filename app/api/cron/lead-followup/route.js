@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
+import { isCartQuote } from '@/lib/cart-quote';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -231,7 +232,7 @@ export async function GET(request) {
       const until = new Date(now - QUOTE_STAGES[0].minAgeMs).toISOString();
       const { data: quotes, error } = await supabase
         .from('quotes')
-        .select('id, created_at, customer_name, customer_email, customer_phone, product_name, square_footage, total, stair_total, installation_cost, lead_status, resume_token')
+        .select('id, created_at, customer_name, customer_email, customer_phone, product_name, square_footage, total, stair_total, installation_cost, lead_status, resume_token, notes')
         .eq('lead_status', 'new')
         .gte('created_at', since)
         .lte('created_at', until)
@@ -243,6 +244,9 @@ export async function GET(request) {
       let sends = 0;
       for (const q of (quotes || [])) {
         if (sends >= BATCH) break;
+        // Cart quotes (the cart's 'price in writing' box) get NO automatic follow-up: the day 1 / 3 / 7
+        // emails are written for install quotes and nobody has approved them for a cart quote.
+        if (isCartQuote(q)) { results.skipped.push({ id: q.id, reason: 'cart_quote' }); continue; }
         const email = normalizeEmail(q.customer_email);
         const createdMs = new Date(q.created_at).getTime();
         const age = now - createdMs;
