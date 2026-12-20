@@ -1,7 +1,7 @@
 'use client';
 
 import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil, variantOptionLabel } from '@/lib/promo-price';
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
 import Link from 'next/link';
@@ -706,8 +706,14 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
           {/* ── Variant Selector (chip-based for has_variants) ── */}
           {product.has_variants && (
-            <div className="mb-5">
-              <VariantSelector product={product} onVariantChange={setSelectedJsonVariant} hidePrice={hidePrice} onSelectionSummary={setSelectionSummary} />
+            <div className="mb-5" data-pdp-variants>
+              {/* VariantSelector reads the URL (useSearchParams). On this ISR page that hook
+                  drops everything inside the nearest Suspense from the server HTML, and the
+                  nearest one used to be the page-level boundary, so all 118 variant parents
+                  shipped only the shell. Its own boundary keeps the loss to the chips. */}
+              <Suspense fallback={<div className="min-h-[13rem]" aria-hidden="true" />}>
+                <VariantSelector product={product} onVariantChange={setSelectedJsonVariant} hidePrice={hidePrice} onSelectionSummary={setSelectionSummary} />
+              </Suspense>
             </div>
           )}
 
