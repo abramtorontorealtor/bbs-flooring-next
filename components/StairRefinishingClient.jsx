@@ -164,7 +164,7 @@ export default function StairRefinishingClient() {
               { emoji: '🏠', title: 'One-Stop Shop', desc: 'Floors + stairs + trim in one project = better pricing and a perfectly coordinated look.' },
               { emoji: '🛡️', title: 'WSIB Insured', desc: 'Full WSIB workplace insurance + commercial liability. You\'re never liable during our work.' },
               { emoji: '⏱️', title: 'Fast Turnaround', desc: 'Most staircases completed in 2-3 days. We respect your home and your schedule.' },
-              { emoji: '💰', title: '0% Financing', desc: 'Spread the cost with 0% financing. Combine stairs + floors for the best monthly payment.' },
+              { emoji: '💰', title: 'Financing', desc: 'Spread the cost with monthly payments through Financeit, on approved credit. Stairs and floors can go on one plan.' },
             ].map(item => (
               <div key={item.title} className="bg-white border border-slate-200 rounded-xl p-5">
                 <div className="text-2xl mb-2">{item.emoji}</div>

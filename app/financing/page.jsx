@@ -4,7 +4,7 @@ import { JsonLd } from '@/lib/schemas';
 export const metadata = {
   title: 'Flooring Financing — Apply in Minutes | Markham',
   description:
-    'Finance your flooring project with BBS Flooring. Low monthly payments, 0% deferred options, and instant approvals through Financeit. Serving Markham, Toronto, and the GTA.',
+    'Finance your flooring project with BBS Flooring. Low monthly payments, a decision in minutes and no penalty for paying it off early, through Financeit. Serving Markham, Toronto, and the GTA.',
   alternates: { canonical: '/financing' },
 };
 

@@ -322,7 +322,7 @@ export default function HardwoodRefinishingClient() {
               { emoji: '🛡️', title: 'WSIB Insured', desc: 'Full WSIB workplace insurance + commercial liability. You\'re never liable during our work in your home.' },
               { emoji: '🏠', title: 'Floors + Stairs Together', desc: 'Refinish floors and stairs in one project for the best pricing and a perfectly coordinated look.' },
               { emoji: '📐', title: 'Since 2012', desc: 'Over 2,000 refinishing and installation projects completed across the GTA since 2012.' },
-              { emoji: '💰', title: '0% Financing Available', desc: 'Spread the cost with 0% financing options. Combine refinishing + new flooring for the best monthly payment.' },
+              { emoji: '💰', title: 'Financing Available', desc: 'Spread the cost with monthly payments through Financeit, on approved credit. Refinishing and new flooring can go on one plan.' },
             ].map(item => (
               <div key={item.title} className="bg-white border border-slate-200 rounded-xl p-5">
                 <div className="text-2xl mb-2">{item.emoji}</div>

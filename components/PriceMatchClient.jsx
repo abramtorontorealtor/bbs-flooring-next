@@ -101,7 +101,7 @@ export default function PriceMatchClient() {
             {[
               { i: '🏬', t: 'A real Markham showroom', d: 'See and feel the exact product before you buy — 6061 Highway 7, Unit B, Markham.' },
               { i: '🔨', t: 'Professional installation', d: 'Our own installers across the GTA — not a drop-shipped box left on your porch.' },
-              { i: '💳', t: 'Financing available', d: 'Spread the cost with Financeit. Instant approval, no prepayment penalty.' },
+              { i: '💳', t: 'Financing available', d: 'Spread the cost with Financeit. Instant decision, no prepayment penalty.' },
               { i: '📏', t: 'Free in-home measurement', d: 'We measure it right so you order the right amount — no costly guesswork.' },
             ].map((b) => (
               <div key={b.t} className="flex items-start gap-4 bg-white rounded-xl border border-slate-200 p-5">

@@ -1,37 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { CreditCard, Clock, TrendingDown, ChevronDown, ChevronUp } from 'lucide-react';
+import { TrendingDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 
-const PROGRAMS = [
-  {
-    id: 'free', badge: '✅ Always Available', badgeColor: 'bg-emerald-100 text-emerald-700',
-    title: 'Low Monthly Payments', subtitle: '13.99% · Up to 20-year amortization',
-    description: 'Spread your flooring project over the long term and keep monthly payments as low as possible. No promos, no deadlines — just a straightforward plan you can pay off any time with no penalty.',
-    highlight: 'From $135/mo on a $10,000 project',
-    icon: <TrendingDown className="w-6 h-6 text-emerald-600" />,
-    link: FINANCEIT_LINKS.freeProgram, color: 'border-emerald-200 bg-emerald-50', ctaColor: 'bg-emerald-600 hover:bg-emerald-700',
-  },
-  {
-    id: 'deferral', badge: '🔥 Limited Time', badgeColor: 'bg-orange-100 text-orange-700',
-    title: 'No Payments for 3 Months', subtitle: '0% interest · First payment ~90 days after install',
-    description: 'Get your new floors installed today and make zero payments for 3 full months. Perfect if you want beautiful floors now but prefer to start paying a little later.',
-    highlight: 'Floors in this week. First payment ~90 days later.',
-    icon: <Clock className="w-6 h-6 text-orange-500" />,
-    link: FINANCEIT_LINKS.deferral3mo, color: 'border-orange-200 bg-orange-50', ctaColor: 'bg-orange-500 hover:bg-orange-600',
-  },
-  {
-    id: '36mo', badge: '💳 Limited Time', badgeColor: 'bg-blue-100 text-blue-700',
-    title: '36-Month Equal Payments', subtitle: '10.99% · 3 years · Fixed equal payments',
-    description: 'Equal payments over 36 months at 10.99% — well below typical credit card rates. A clean, predictable plan for customers who want a defined end date.',
-    highlight: '$10,000 project = ~$327/mo for 36 months',
-    icon: <CreditCard className="w-6 h-6 text-blue-600" />,
-    link: FINANCEIT_LINKS.rate36mo, color: 'border-blue-200 bg-blue-50', ctaColor: 'bg-blue-600 hover:bg-blue-700',
-  },
-];
+// One program only. The two promo cards (3 months, 36 months) were pulled Dec 20 2026:
+// their wording did not match the loans the Financeit links open. A promo card comes
+// back only from a current rate sheet, with the wording read off the live link.
+const PROGRAM = {
+  badge: '✅ Always Available',
+  title: 'Low Monthly Payments',
+  subtitle: 'From 13.99% · Up to 20-year amortization',
+  description: 'Spread your flooring project over the long term and keep the monthly payment low. It is an open loan: pay it off any time with no penalty. Financeit sets your rate when you apply, on approved credit.',
+  highlight: `About $${getMonthlyPayment(10000)}/mo on a $10,000 project`,
+  link: FINANCEIT_LINKS.freeProgram,
+};
 
 const FAQS = [
   { q: 'How fast is the approval process?', a: 'Financeit provides instant decisions online. Most customers are approved in minutes. You can apply from home before visiting the showroom.' },
@@ -58,7 +43,7 @@ export default function FinancingClient() {
           <span className="inline-block bg-amber-500 text-slate-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">Financing Available</span>
           <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">New Floors Now.<br />Pay Monthly.</h1>
           <p className="text-lg text-slate-300 mb-8 max-w-xl mx-auto">
-            Don&apos;t let budget hold you back. Instant approval, no merchant fees, no prepayment penalties — through our partner Financeit.
+            Don&apos;t let budget hold you back. A decision in minutes and no penalty for paying it off early, through our partner Financeit.
           </p>
           <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
             className="inline-block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-8 py-4 rounded-xl text-lg transition-colors">
@@ -97,33 +82,29 @@ export default function FinancingClient() {
         </div>
       </section>
 
-      {/* Program Cards */}
-      <section className="py-16 px-4 bg-slate-50">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-bold text-slate-800 text-center mb-3">Choose Your Program</h2>
+      {/* Program */}
+      <section className="py-16 px-4 bg-slate-50" data-financing-program>
+        <div className="max-w-2xl mx-auto">
+          <h2 className="text-3xl font-bold text-slate-800 text-center mb-3">How the Plan Works</h2>
           <p className="text-slate-500 text-center mb-10 max-w-xl mx-auto">
-            We offer flexible options to match your budget. Not sure which is right for you? Call us and we&apos;ll walk you through it.
+            One open loan through Financeit, paid monthly. Not sure it fits your project? Call us and we&apos;ll walk you through it.
           </p>
-          <div className="grid md:grid-cols-3 gap-6">
-            {PROGRAMS.map(prog => (
-              <div key={prog.id} className={`rounded-2xl border-2 p-6 flex flex-col ${prog.color}`}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="p-2 bg-white rounded-xl shadow-sm">{prog.icon}</div>
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${prog.badgeColor}`}>{prog.badge}</span>
-                </div>
-                <h3 className="text-lg font-bold text-slate-800 mt-2">{prog.title}</h3>
-                <p className="text-xs font-semibold text-slate-500 mb-3">{prog.subtitle}</p>
-                <p className="text-sm text-slate-600 flex-1">{prog.description}</p>
-                <div className="mt-4 bg-white/70 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700">📊 {prog.highlight}</div>
-                <a href={prog.link} target="_blank" rel="noopener noreferrer"
-                  className={`mt-4 block text-center text-white font-bold px-4 py-3 rounded-xl transition-colors text-sm ${prog.ctaColor}`}>
-                  Apply Now →
-                </a>
-              </div>
-            ))}
+          <div className="rounded-2xl border-2 p-6 flex flex-col border-emerald-200 bg-emerald-50" data-financing-card>
+            <div className="flex items-start justify-between mb-3">
+              <div className="p-2 bg-white rounded-xl shadow-sm"><TrendingDown className="w-6 h-6 text-emerald-600" /></div>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">{PROGRAM.badge}</span>
+            </div>
+            <h3 className="text-lg font-bold text-slate-800 mt-2">{PROGRAM.title}</h3>
+            <p className="text-xs font-semibold text-slate-500 mb-3">{PROGRAM.subtitle}</p>
+            <p className="text-sm text-slate-600 flex-1">{PROGRAM.description}</p>
+            <div className="mt-4 bg-white/70 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700">📊 {PROGRAM.highlight}</div>
+            <a href={PROGRAM.link} target="_blank" rel="noopener noreferrer"
+              className="mt-4 block text-center text-white font-bold px-4 py-3 rounded-xl transition-colors text-sm bg-emerald-600 hover:bg-emerald-700">
+              Apply Now →
+            </a>
           </div>
-          <p className="text-center text-xs text-slate-400 mt-6">
-            All programs subject to credit approval. Available in Canada excluding Quebec. Powered by{' '}
+          <p className="text-center text-xs text-slate-400 mt-6" data-financing-fineprint>
+            Subject to credit approval. Rates start at 13.99% and depend on your credit. Financeit charges a one-time admin fee of 1.5% of the loan, up to $149. Available in Canada excluding Quebec. Powered by{' '}
             <a href="https://www.financeit.io" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-600">Financeit</a>.
           </p>
         </div>
@@ -134,7 +115,7 @@ export default function FinancingClient() {
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
             { icon: '⚡', title: 'Instant Decision', sub: 'Apply online in minutes' },
-            { icon: '🔓', title: 'No Prepayment Penalty', sub: 'Pay off any time, no fees' },
+            { icon: '🔓', title: 'No Prepayment Penalty', sub: 'Pay off any time, no penalty' },
             { icon: '💰', title: 'Up to $100,000', sub: 'Cover your full project' },
             { icon: '🛡️', title: 'Trusted Partner', sub: 'Powered by Financeit' },
           ].map(t => (
