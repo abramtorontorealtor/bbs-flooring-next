@@ -38,6 +38,7 @@ export default function CartClient() {
   const [cutMap, setCutMap] = useState({});         // item.id -> sq ft before the '10% extra for cuts' tap
   const [ctaInView, setCtaInView] = useState(false);
   const ctaRef = useRef(null);
+  const quoteRef = useRef(null); // wraps the price-in-writing box ($1,000+)
   const viewSent = useRef(false);
   const setCut = (id, prev) => setCutMap((m) => {
     if (prev == null && !(id in m)) return m;
@@ -289,13 +290,24 @@ export default function CartClient() {
 
   // Phone bar shows only while the Checkout button in the summary is still below the screen:
   // it hides once that button is on screen and stays hidden past it (it would sit on the footer).
+  // One exception, $1,000+ carts: it returns while the price-in-writing box is on screen with the
+  // button hidden under the header (see read() below).
   // Read from the button's position on every scroll / resize / layout change: an observer alone
   // misses the jump back to the top after a route change from a scrolled product page.
   useEffect(() => {
     const el = ctaRef.current;
     if (!el) return;
     let raf = 0;
-    const read = () => { raf = 0; setCtaInView(el.getBoundingClientRect().top < window.innerHeight); };
+    const read = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      // $1,000+ carts: once the Checkout block has gone up under the site header and the
+      // price-in-writing box is what is on screen, the bar comes back; past the box it stays away.
+      const box = quoteRef.current ? quoteRef.current.getBoundingClientRect() : null;
+      const headerBottom = box ? (document.querySelector('header')?.getBoundingClientRect().bottom || 0) : 0;
+      const boxOnly = !!box && box.height > 0 && r.bottom <= headerBottom && box.bottom > headerBottom + 48;
+      setCtaInView(r.top < window.innerHeight && !boxOnly);
+    };
     const queue = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();
     window.addEventListener('scroll', queue, { passive: true });
@@ -805,11 +817,14 @@ export default function CartClient() {
               </div>
 
               {/* $1,000 or more: 'send me this price in writing'. Kept outside the node the phone bar
-                  watches, so the Checkout bar comes back while only this box is on screen.
+                  watches; the bar's scroll reader (quoteRef, above) brings the Checkout bar back while
+                  this box is on screen and the button has gone up under the header.
                   Not drawn with a promo code on (the written price is the price before codes),
                   on a trade account, or while a line cannot be ordered. */}
               {totals.total >= 1000 && !appliedCoupon && !isTrade && !hasOutOfStock && (
-                <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} heldTo={quoteHeldTo} />
+                <div ref={quoteRef}>
+                  <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} heldTo={quoteHeldTo} />
+                </div>
               )}
               <Link href="/products" className="mt-3 block text-center text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900" data-cart-keep-shopping>Keep shopping</Link>
 

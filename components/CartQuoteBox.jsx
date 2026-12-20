@@ -87,7 +87,8 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
               ? <>We send you this price in writing and hold it to <span className="font-semibold text-slate-800">{holdDateLabel(heldTo)}</span>, while stock lasts. No payment, no account.</>
               : 'We send you this price in writing. No payment, no account.'}
           </p>
-          <form onSubmit={submit} className="mt-3 flex gap-2" noValidate>
+          {/* Stacked: side by side the field was 112 px wide on a phone, too narrow to read an address in. */}
+          <form onSubmit={submit} className="mt-3 flex flex-col gap-2" noValidate>
             <label htmlFor="cart-quote-email" className="sr-only">Email address</label>
             <input
               id="cart-quote-email"
@@ -97,7 +98,10 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
               placeholder="Email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); if (status === 'error') { setStatus('idle'); setMessage(''); } }}
-              className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
+              // w-full, not only min-w-0: a text field's built-in width (about 20 characters) still counts toward
+              // the narrowest the summary column can be, and on a 390 px phone that pushed the whole cart 100 px
+              // past the screen edge. A percentage width takes the field out of that sum.
+              className="h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
               aria-invalid={status === 'error'}
               aria-describedby={message ? 'cart-quote-msg' : undefined}
               data-cart-quote-input
@@ -116,7 +120,7 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
             <button
               type="submit"
               disabled={status === 'sending' || !sessionId}
-              className="h-11 whitespace-nowrap rounded-lg bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="h-11 w-full whitespace-nowrap rounded-lg bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
               data-cart-quote-send
             >
               {status === 'sending' ? 'Sending…' : 'Send my quote'}
