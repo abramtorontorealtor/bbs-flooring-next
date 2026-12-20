@@ -24,7 +24,6 @@ import { Analytics } from '@/components/analytics';
 import RecentlyViewed, { recordProductView } from '@/components/RecentlyViewed';
 import TransitionPieces from '@/components/TransitionPieces';
 import AccessoryBox from '@/components/AccessoryBox';
-import InstallKit from '@/components/InstallKit';
 import SqftCalculator from '@/components/SqftCalculator';
 import ProductImageGallery from '@/components/ProductImageGallery';
 import RequestQuoteBox from '@/components/RequestQuoteBox';
@@ -412,7 +411,6 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         });
       }
       window.dispatchEvent(new Event('cartUpdated'));
-      toast.success('Added to cart!');
       setAddedSqft(calculation.hasUserSqft ? calculation.sqftNeeded : null);
       setKitOpenSignal((n) => n + 1);
       setSqftNeeded('');
@@ -427,6 +425,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         product_name: trackProduct.name,
         meta: { qty: 1, boxes: calculation.boxesRequired, sqft: calculation.actualSqft, price: calculation.lineTotal, price_per_sqft: calculation.pricePerSqft },
       });
+      // PDP redraw screen b: the cart is the next screen, and it shows this line on top as just added.
+      try { sessionStorage.setItem('bbs_cart_added', JSON.stringify({ product_id: trackProduct.id, sku: (product.has_variants && selectedJsonVariant) ? selectedJsonVariant.sku : (trackProduct.sku || null), t: Date.now() })); } catch { /* private mode */ }
+      router.push('/cart');
     } catch {
       toast.error('Failed to add to cart');
     } finally {
@@ -877,11 +878,6 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   </span>
                   <span className="text-[22px] leading-none font-extrabold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
                 </div>
-                {/* The spare is only the remainder of the last box. Until the cart screen carries the
-                    '+10% for cuts' add (next screen of the redraw), say so when it is under 5%. */}
-                {calculation.hasUserSqft && !calculation.overLot && calculation.extraSqft < calculation.sqftNeeded * 0.05 && (
-                  <p className="text-xs text-slate-600 mt-1">Is that your bare room size? Add 5 to 10% for cuts and waste.</p>
-                )}
               </div>
             )}
             {canBuyPromo && (
@@ -910,20 +906,6 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             </div>
           )}
 
-          {/* ── S1 INSTALL KIT — ≤4 pre-checked accessories sized from the sqft
-              above, one-tap add. Hidden when the floor itself is out of stock
-              (no floor → no install). Shown for hide_price / MTO floors too:
-              trim + baseboard are still a sale. memory/ACCESSORY-ATTACH-PLAN.md */}
-          {!isOutOfStock && (
-            <InstallKit
-              product={product}
-              floorSqft={calculation?.hasUserSqft ? calculation.sqftNeeded : addedSqft}
-              onBrowseAll={scrollToAccessories}
-              className="mt-4"
-              suppliesCatalog={suppliesCatalog}
-              openSignal={kitOpenSignal}
-            />
-          )}
 
           {/* ── Want it installed? (Dec 19 2026 redraw): the install path was the second TAB of the buy box, so
               it showed only after a tap. Now always in view, quiet outline style: the page keeps one amber

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
@@ -13,8 +13,8 @@ import { Separator } from "@/components/ui/separator";
 import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, Tag, X, CheckCircle, CreditCard } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { toast } from 'sonner';
-import TransitionPieces from '@/components/TransitionPieces';
-import CompleteInstallStrip from '@/components/CompleteInstallStrip';
+import CartFloorAddons from '@/components/CartFloorAddons';
+import { track } from '@/lib/track';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { isSuppliesOnlyCart, hasNoFlooringLines } from '@/lib/fulfilment';
@@ -31,9 +31,28 @@ export default function CartClient() {
   const [couponError, setCouponError] = useState('');
   const { user } = useAuth();
   const isTrade = user?.role === 'trade';
+  const [justAdded, setJustAdded] = useState(null); // { product_id, sku } written by the product page on Add to Cart
+  const [editId, setEditId] = useState(null);       // floor line whose sq ft stepper is open
+  const [cutMap, setCutMap] = useState({});         // item.id -> sq ft before the '10% extra for cuts' tap
+  const [ctaInView, setCtaInView] = useState(false);
+  const ctaRef = useRef(null);
+  const viewSent = useRef(false);
+  const setCut = (id, prev) => setCutMap((m) => {
+    if (prev == null && !(id in m)) return m;
+    const n = { ...m };
+    if (prev == null) delete n[id]; else n[id] = prev;
+    try { localStorage.setItem('bbs_cut_extra', JSON.stringify(n)); } catch { /* private mode */ }
+    return n;
+  });
 
   useEffect(() => {
     setSessionId(localStorage.getItem('bbs_session_id'));
+    try {
+      const a = JSON.parse(sessionStorage.getItem('bbs_cart_added'));
+      sessionStorage.removeItem('bbs_cart_added');
+      if (a && a.product_id && Date.now() - a.t < 10 * 60 * 1000) setJustAdded(a);
+    } catch { /* nothing was just added */ }
+    try { setCutMap(JSON.parse(localStorage.getItem('bbs_cut_extra')) || {}); } catch { /* private mode */ }
   }, []);
 
   const { data: cartItems = [], isLoading } = useQuery({
@@ -130,7 +149,8 @@ export default function CartClient() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ itemId, newSqft, product }) => {
+    mutationFn: ({ itemId, newSqft, product, fromCut }) => {
+      if (!fromCut) setCut(itemId, null);
       const sqftPerBox = product.sqft_per_box || 20;
       let boxesRequired = Math.ceil(newSqft / sqftPerBox);
       // End-of-lot: clamp to boxes left (read from the live product row; degrades silently if not loaded)
@@ -231,6 +251,36 @@ export default function CartClient() {
     return { subtotal, discount, tax, total, totalBoxes, totalSqft };
   }, [cartItems, productItems, appliedCoupon]);
 
+  // The line the shopper just added on a product page (latest row for that product).
+  const justId = useMemo(() => {
+    if (!justAdded) return null;
+    const c = productItems.filter((i) => i.product_id === justAdded.product_id && (!justAdded.sku || i.sku === justAdded.sku));
+    if (!c.length) return null;
+    return c.reduce((a, b) => (String(b.created_at || b.created_date || '') > String(a.created_at || a.created_date || '') ? b : a)).id;
+  }, [justAdded, productItems]);
+
+  // cart_view: once per visit to the cart, when it has loaded with something in it.
+  useEffect(() => {
+    if (viewSent.current || isLoading || !sessionId || cartItems.length === 0) return;
+    viewSent.current = true;
+    track('cart_view', { meta: { lines: cartItems.length, floors: productItems.length, subtotal: Math.round(totals.subtotal * 100) / 100, after_add: !!justAdded } });
+  }, [isLoading, sessionId, cartItems.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Phone bar hides while the Checkout button in the summary is on screen.
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setCtaInView(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [isLoading, sessionId, cartItems.length]);
+
+  // Boxes left in a counted lot for this line, else null (same read the sq ft stepper uses).
+  const lotLeftFor = (item) => {
+    const row = item.product_id ? cartProductMap[item.product_id] : null;
+    return row && row.in_stock !== false && Number.isInteger(row.lot_boxes_left) && row.lot_boxes_left > 0 ? row.lot_boxes_left : null;
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -261,24 +311,47 @@ export default function CartClient() {
     );
   }
 
+  const checkoutButton = () => (
+              <Link href={hasOutOfStock ? '#' : '/checkout'} className="block" aria-disabled={hasOutOfStock} onClick={(e) => { if (hasOutOfStock) { e.preventDefault(); toast.error(hasPromoIssue ? 'Remove the flagged item to continue.' : 'Remove the sold-out item to continue.'); } }}>
+                <Button
+                  size="lg"
+                  className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg disabled:opacity-60 text-slate-900"
+                  disabled={hasOutOfStock}
+                  onClick={() => {
+                    if (hasOutOfStock) return;
+                    // GA4 begin_checkout event
+                    if (typeof window !== 'undefined' && window.gtag) {
+                      window.gtag('event', 'begin_checkout', {
+                        currency: 'CAD',
+                        value: totals.total,
+                        items: cartItems.map(item => ({
+                          item_id: item.product_id,
+                          item_name: item.product_name,
+                          price: item.price_per_sqft,
+                          quantity: item.actual_sqft
+                        }))
+                      });
+                    }
+
+                    // Meta Pixel — InitiateCheckout
+                    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+                      window.fbq('track', 'InitiateCheckout', { value: totals.total, currency: 'CAD', num_items: cartItems.length });
+                    }
+                  }}
+                >
+                  Checkout · C${totals.total.toFixed(2)}
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+  );
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <Breadcrumbs items={getStaticBreadcrumbs('/cart')} />
-
-      <h1 className="text-4xl font-bold text-slate-800 mb-4">Your Cart</h1>
-
-      {/* Urgency Banner */}
-      <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 text-sm text-amber-800">
-        <Zap className="w-4 h-4 flex-shrink-0 text-amber-600" />
-        <span>Items in your cart are <strong>not reserved</strong> — complete your order to secure stock at today&apos;s price.</span>
+    <div className="max-w-6xl mx-auto px-4 pt-4 pb-28 lg:py-8" data-cart>
+      <div className="hidden sm:block">
+        <Breadcrumbs items={getStaticBreadcrumbs('/cart')} />
       </div>
 
-      {/* Trust Bar */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-8 text-xs text-slate-500">
-        <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Secure Checkout</span>
-        <span className="flex items-center gap-1.5"><Truck className="w-3.5 h-3.5" /> GTA Delivery</span>
-        <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> <a href="tel:6474281111" className="font-medium text-amber-700 underline underline-offset-2 hover:text-amber-900">(647) 428-1111</a></span>
-      </div>
+      <h1 className="text-xl sm:text-3xl font-bold text-slate-800 mb-3 sm:mb-5">Your Cart</h1>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Cart Items */}
@@ -288,7 +361,7 @@ export default function CartClient() {
             <h2 className="text-xl font-semibold text-slate-800">Flooring Products</h2>
             {productItems.map((item) => (
               <div key={item.id}>
-                <Card>
+                <Card className={item.id === justId ? 'border-emerald-300 bg-emerald-50' : ''} data-cart-line>
                   <CardContent className="p-3 sm:p-4 md:p-6">
                     <div className="flex gap-3 md:gap-6">
                       <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
@@ -302,6 +375,7 @@ export default function CartClient() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start gap-2">
                           <div className="flex-1 min-w-0">
+                            {item.id === justId && <div className="text-xs font-bold uppercase tracking-wide text-emerald-700" data-just-added>✓ Added to your cart</div>}
                             <Link href={`/products/${slugMap[item.product_id] || item.product_id}`} className="font-semibold text-slate-800 hover:text-amber-600 transition-colors block line-clamp-2">
                               {item.product_name}
                             </Link>
@@ -322,16 +396,18 @@ export default function CartClient() {
                               </div>
                             )}
                           </div>
-                          <button
-                            onClick={() => deleteMutation.mutate(item.id)}
-                            className="flex-shrink-0 p-2 -mr-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                            aria-label="Remove item"
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </button>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 text-sm">
+                        <div className="mt-1 flex items-baseline justify-between gap-3">
+                          <span className="text-sm text-slate-600" data-line-facts>{item.boxes_required} {item.boxes_required === 1 ? 'box' : 'boxes'} · {item.actual_sqft?.toFixed(1)} sq ft · C${item.price_per_sqft?.toFixed(2)}/sq ft</span>
+                          <span className="whitespace-nowrap text-base font-extrabold text-slate-900" data-line-total>C${item.line_total?.toFixed(2)}</span>
+                        </div>
+                        <div className="mt-1 flex items-center gap-6 text-sm font-semibold text-amber-800">
+                          <button type="button" className="py-2 hover:underline" aria-expanded={editId === item.id} onClick={() => setEditId(editId === item.id ? null : item.id)}>Change sq ft</button>
+                          <button type="button" className="py-2 hover:underline" onClick={() => deleteMutation.mutate(item.id)}>Remove</button>
+                        </div>
+                        {editId === item.id && (
+                          <div className="mt-2 text-sm" data-line-edit>
                           <div>
                             <span className="text-slate-500 block mb-1">Sq.ft needed</span>
                             <div className="flex items-center gap-1">
@@ -374,55 +450,28 @@ export default function CartClient() {
                               </Button>
                             </div>
                           </div>
-                          <div>
-                            <span className="text-slate-500 block">Boxes required</span>
-                            <span className="font-semibold text-amber-600 flex items-center gap-1">
-                              <Package className="w-4 h-4" />
-                              {item.boxes_required}
-                            </span>
                           </div>
-                          <div>
-                            <span className="text-slate-500 block">Actual sq.ft</span>
-                            <span className="font-medium">{item.actual_sqft?.toFixed(1)}</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-500 block">Line total</span>
-                            <span className="font-bold text-lg">C${item.line_total?.toFixed(2)}</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 text-sm text-slate-500">
-                          C${item.price_per_sqft?.toFixed(2)}/sq.ft × {item.actual_sqft?.toFixed(1)} sq.ft
-                        </div>
+                        )}
                       </div>
                     </div>
                   </CardContent>
                 </Card>
+                {!outOfStockIds.has(item.id) && (
+                  <CartFloorAddons
+                    item={item}
+                    cartItems={cartItems}
+                    sessionId={sessionId}
+                    lotLeft={lotLeftFor(item)}
+                    cutPrev={cutMap[item.id] ?? null}
+                    busy={updateMutation.isPending}
+                    onCutAdd={(c) => { setCut(item.id, item.sqft_needed); updateMutation.mutate({ itemId: item.id, newSqft: c.newSqft, product: item, fromCut: true }); }}
+                    onCutUndo={() => { const prev = cutMap[item.id]; setCut(item.id, null); updateMutation.mutate({ itemId: item.id, newSqft: prev, product: item, fromCut: true }); }}
+                    onAdded={() => queryClient.invalidateQueries({ queryKey: ['cart'] })}
+                  />
+                )}
               </div>
             ))}
           </div>
-
-          {/* Installation upsell removed — was an exit ramp mid-checkout funnel.
-             Moved to order confirmation page instead (post-purchase upsell). */}
-
-          {/* Inline transition pieces — vinyl/laminate products only.
-             BUGFIX (Aug 13): was gated `transitionItems.length === 0`, so once a
-             customer added ONE transition (e.g. a reducer) the add box vanished and
-             they couldn't add a second type (T-moulding) from the cart — "the website
-             gave me a hard time" (Katherine Castelo, BBS-10044). Now always shown so
-             every transition type stays addable regardless of what's already in cart. */}
-          {vinylLaminateProducts.length > 0 && (
-            <div className="space-y-4">
-              {vinylLaminateProducts.map((item) => (
-                <TransitionPieces
-                  key={`trans-${item.id}`}
-                  product={item}
-                  sessionId={sessionId}
-                  onTransitionAdded={() => queryClient.invalidateQueries({ queryKey: ['cart'] })}
-                />
-              ))}
-            </div>
-          )}
 
           {/* Accessory Items — underlay / quarter round / baseboards */}
           {accessoryItems.length > 0 && (
@@ -601,25 +650,6 @@ export default function CartClient() {
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* S4: boxes/coverage are flooring metrics — hide "0 boxes / 0.0 sq.ft" for supplies-only carts */}
-              {!noFlooring && (
-              <div className="bg-amber-50 rounded-xl p-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-slate-600">Total Boxes</span>
-                  <span className="font-semibold flex items-center gap-1">
-                    <Package className="w-4 h-4 text-amber-600" />
-                    {totals.totalBoxes}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-slate-600">Total Coverage</span>
-                  <span className="font-semibold">{totals.totalSqft.toFixed(1)} sq.ft</span>
-                </div>
-              </div>
-              )}
-
-              {!noFlooring && <Separator />}
-
               {isTrade && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-800 flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 flex-shrink-0" />
@@ -686,17 +716,23 @@ export default function CartClient() {
                     <span>Free showroom pickup in Markham &mdash; we confirm your pickup date within 1 business day. Delivery $140 garage / $200 inside.</span>
                   </div>
                 ) : (
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Delivery</span>
-                  <span className="font-medium text-slate-500 text-sm text-right">Free pickup · $140 garage · $200 inside<br/><span className="text-xs">chosen at checkout</span></span>
-                </div>
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Warehouse pickup</span>
+                      <span className="font-medium text-emerald-700">Free</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-slate-600">or delivery in the GTA</span>
+                      <span className="text-slate-600">from $140, picked next</span>
+                    </div>
+                  </>
                 )}
               </div>
 
               <Separator />
 
               <div className="flex justify-between text-lg">
-                <span className="font-semibold">Total <span className="text-xs font-normal text-slate-400">(before delivery)</span></span>
+                <span className="font-semibold">Total</span>
                 <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
               </div>
 
@@ -737,15 +773,6 @@ export default function CartClient() {
                 );
               })()}
 
-              {/* Complete-your-install attach-sell — highest-intent moment, above CTA.
-                 Surfaces top 2-3 accessories for the floors in cart, one-tap add.
-                 Renders null when no vinyl/laminate floor or everything's already added. */}
-              <CompleteInstallStrip
-                cartItems={cartItems}
-                productItems={productItems}
-                sessionId={sessionId}
-                onAdded={() => queryClient.invalidateQueries({ queryKey: ['cart'] })}
-              />
 
               {hasOutOfStock && (
                 <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 flex gap-2">
@@ -753,37 +780,10 @@ export default function CartClient() {
                   <span>{outOfStockItems.length === 1 ? '1 item' : `${outOfStockItems.length} items`} {hasPromoIssue ? 'can no longer be ordered as shown' : (outOfStockItems.length === 1 ? 'is now sold out' : 'are now sold out')}. Remove {outOfStockItems.length === 1 ? 'it' : 'them'}{hasPromoIssue ? '' : ' (or swap for an in-stock colour)'} to continue to checkout.</span>
                 </div>
               )}
-              <Link href={hasOutOfStock ? '#' : '/checkout'} className="block" aria-disabled={hasOutOfStock} onClick={(e) => { if (hasOutOfStock) { e.preventDefault(); toast.error(hasPromoIssue ? 'Remove the flagged item to continue.' : 'Remove the sold-out item to continue.'); } }}>
-                <Button
-                  size="lg"
-                  className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg disabled:opacity-60 text-slate-900"
-                  disabled={hasOutOfStock}
-                  onClick={() => {
-                    if (hasOutOfStock) return;
-                    // GA4 begin_checkout event
-                    if (typeof window !== 'undefined' && window.gtag) {
-                      window.gtag('event', 'begin_checkout', {
-                        currency: 'CAD',
-                        value: totals.total,
-                        items: cartItems.map(item => ({
-                          item_id: item.product_id,
-                          item_name: item.product_name,
-                          price: item.price_per_sqft,
-                          quantity: item.actual_sqft
-                        }))
-                      });
-                    }
-
-                    // Meta Pixel — InitiateCheckout
-                    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-                      window.fbq('track', 'InitiateCheckout', { value: totals.total, currency: 'CAD', num_items: cartItems.length });
-                    }
-                  }}
-                >
-                  Proceed to Checkout
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
+              <div ref={ctaRef} data-cart-checkout>
+                {checkoutButton()}
+                <p className="mt-2 text-center text-xs text-slate-500">Card or Interac e-Transfer · 14-day returns</p>
+              </div>
 
               <div className="space-y-2 mt-4">
                 {!noFlooring && (
@@ -801,6 +801,13 @@ export default function CartClient() {
           </Card>
         </div>
       </div>
+
+      {/* Phone: Checkout stays in reach while the button in the summary is off screen. */}
+      {!ctaInView && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur" data-cart-sticky>
+          {checkoutButton()}
+        </div>
+      )}
     </div>
   );
 }

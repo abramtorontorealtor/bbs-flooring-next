@@ -22,6 +22,9 @@ const ALLOWED_EVENT_TYPES = new Set([
   'planner_install_cta',
   // /checkout step events (Dec 2026): meta.step names the step
   'checkout_step',
+  // cart (PDP redraw screen b, Dec 2026): meta.addon names the one-tap add
+  'cart_view',
+  'cart_addon_add',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
