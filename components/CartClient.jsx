@@ -50,7 +50,14 @@ export default function CartClient() {
     try {
       const a = JSON.parse(sessionStorage.getItem('bbs_cart_added'));
       sessionStorage.removeItem('bbs_cart_added');
-      if (a && a.product_id && Date.now() - a.t < 10 * 60 * 1000) setJustAdded(a);
+      if (a && a.product_id && Date.now() - a.t < 10 * 60 * 1000) {
+        setJustAdded(a);
+        // Arriving from Add to Cart on a scrolled product page, the router's smooth scroll stopped with the
+        // top of this page under the sticky header (phone: title hidden, the green label clipped). Open at the top.
+        const toTop = () => { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };
+        toTop();
+        requestAnimationFrame(toTop);
+      }
     } catch { /* nothing was just added */ }
     try { setCutMap(JSON.parse(localStorage.getItem('bbs_cut_extra')) || {}); } catch { /* private mode */ }
   }, []);
