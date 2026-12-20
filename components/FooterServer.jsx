@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import NewsletterForm from './NewsletterForm';
 
 const SERVICE_AREAS = [
@@ -159,6 +160,7 @@ export default function FooterServer() {
                   <span className="text-slate-400 text-sm">
                     Mon – Sat: 10:00 AM – 5:00 PM<br />
                     Sun: Closed
+                    <HolidayHoursNote as="span" where="footer" className="block mt-1.5 text-amber-400" />
                   </span>
                 </li>
               </ul>

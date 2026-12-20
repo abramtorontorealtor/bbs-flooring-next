@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle, Calendar, MessageCircle } from 'lucide-react';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
@@ -320,6 +321,7 @@ export default function ContactClient() {
                     <span className="font-medium text-slate-400">Closed</span>
                   </li>
                 </ul>
+                <HolidayHoursNote where="contact" online className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" />
               </div>
             </div>
 

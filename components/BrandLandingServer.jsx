@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import { Suspense } from 'react';
 import { createPageUrl } from '@/lib/routes';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -192,6 +193,7 @@ export default function BrandLandingServer({
                 <span className="text-amber-600">🕐</span>
                 <span>Mon–Sat 10am–5pm</span>
               </div>
+              <HolidayHoursNote where="landing" className="text-sm font-medium text-amber-900" />
             </div>
           </div>
         )}

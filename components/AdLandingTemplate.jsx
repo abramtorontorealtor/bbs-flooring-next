@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import Link from 'next/link';
 import { createPageUrl } from '@/lib/routes';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -194,6 +195,7 @@ export default function AdLandingTemplate({
                 <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
                 <span>Mon–Sat 10am–5pm</span>
               </div>
+              <HolidayHoursNote where="landing" className="text-sm font-medium text-amber-900" />
             </div>
           </div>
         )}

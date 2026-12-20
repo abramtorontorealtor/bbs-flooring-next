@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import Link from 'next/link';
 import { Phone, MapPin, Clock, Mail, ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { entities } from '@/lib/base44-compat';
@@ -263,6 +264,7 @@ export default function Footer() {
                 <span className="text-slate-400 text-sm">
                   Mon - Sat: 10:00 AM - 5:00 PM<br />
                   Sun: Closed
+                  <HolidayHoursNote as="span" where="footer" className="block mt-1.5 text-amber-400" />
                 </span>
               </li>
             </ul>

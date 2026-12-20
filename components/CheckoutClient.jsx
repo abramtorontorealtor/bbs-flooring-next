@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
 import Link from 'next/link';
@@ -1304,6 +1305,7 @@ export default function CheckoutClient() {
                   <div className="flex-1 min-w-0 text-center sm:text-left">
                     <p className="text-sm font-semibold text-slate-800">Prefer to order by phone?</p>
                     <p className="text-xs text-slate-500">Big purchase? Talk to a real person and we&apos;ll take your order over the phone — Mon–Sat 10am–5pm.</p>
+                    <HolidayHoursNote where="checkout" className="mt-1 text-xs font-medium text-amber-800" />
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <a

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import HolidayHoursNote from '@/components/HolidayHoursNote';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -108,7 +109,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {step === 'sent' ? 'Got it — we&apos;ll be in touch' : 'See & feel this floor in person'}
+            {step === 'sent' ? "Got it — we'll be in touch" : 'See & feel this floor in person'}
           </DialogTitle>
         </DialogHeader>
 
@@ -146,6 +147,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
               <p className="font-bold text-slate-900">🏬 Visit our Markham showroom</p>
               <p className="text-sm text-slate-600 mt-1">6061 Highway 7, Unit B, Markham · Mon–Sat 10am–5pm</p>
+              <HolidayHoursNote where="sample-modal" className="text-xs font-medium text-amber-900 mt-1" />
               <a
                 href="https://maps.google.com/?q=6061+Highway+7+Unit+B+Markham+Ontario+L3P+3B2"
                 target="_blank" rel="noopener noreferrer"
@@ -191,6 +193,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
               <p className="font-bold text-slate-900">🏬 Markham showroom</p>
               <p className="text-sm text-slate-600 mt-1">6061 Highway 7, Unit B, Markham · Mon–Sat 10am–5pm</p>
+              <HolidayHoursNote where="sample-modal" className="text-xs font-medium text-amber-900 mt-1" />
             </div>
             <p className="text-sm text-slate-600">
               Questions? Call or WhatsApp us at{' '}

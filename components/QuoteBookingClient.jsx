@@ -490,7 +490,7 @@ export default function QuoteBookingClient() {
               {[
                 { icon: FileText, title: 'Accurate Quotes', desc: 'We measure your space for a precise, all-in quote—no surprises.' },
                 { icon: CheckCircle, title: 'No Pressure, Guaranteed', desc: '100% free, no obligation. Every job ends with a final walkthrough — we make it right until you\'re satisfied.' },
-                { icon: Clock, title: 'Quick & Easy', desc: 'Flexible scheduling, including weekend availability across the GTA.' },
+                { icon: Clock, title: 'Quick & Easy', desc: 'Flexible scheduling, Monday to Saturday, across the GTA.' },
                 { icon: CalendarCheck, title: 'Real-Time Availability', desc: 'Choose from the times that are actually open. We confirm your appointment by email.' },
               ].map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="flex gap-4">

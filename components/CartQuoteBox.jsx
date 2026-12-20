@@ -9,7 +9,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { track } from '@/lib/track';
 import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
-import { holdDateLabel } from '@/lib/cart-quote-hold';
+import { holdDateLabel, addDaysYmd, CART_QUOTE_HOLD_DAYS } from '@/lib/cart-quote-hold';
+import { closureLabelInSpan } from '@/lib/business-hours';
+
+// A hold that runs into a listed showroom closure says so (lib/business-hours.js CLOSED_RANGES).
+const holdClosureNote = (to) => {
+  const closed = /^\d{4}-\d{2}-\d{2}$/.test(String(to || '')) ? closureLabelInSpan(addDaysYmd(to, -CART_QUOTE_HOLD_DAYS), to) : '';
+  return closed ? `Our showroom is closed ${closed}. Online checkout stays open the whole time.` : '';
+};
 
 export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }) {
   const [email, setEmail] = useState('');
@@ -71,6 +78,9 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
               Your price is held to <span className="font-semibold">{holdDateLabel(sentHeldTo)}</span>, while stock lasts.
             </p>
           )}
+          {holdClosureNote(sentHeldTo) && (
+            <p className="mt-1 text-sm font-medium text-amber-800" data-cart-quote-closure>{holdClosureNote(sentHeldTo)}</p>
+          )}
           <button
             type="button"
             className="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"
@@ -87,6 +97,9 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
               ? <>We send you this price in writing and hold it to <span className="font-semibold text-slate-800">{holdDateLabel(heldTo)}</span>, while stock lasts. No payment, no account.</>
               : 'We send you this price in writing. No payment, no account.'}
           </p>
+          {holdClosureNote(heldTo) && (
+            <p className="mt-1 text-sm font-medium text-amber-800" data-cart-quote-closure>{holdClosureNote(heldTo)}</p>
+          )}
           {/* Stacked: side by side the field was 112 px wide on a phone, too narrow to read an address in. */}
           <form onSubmit={submit} className="mt-3 flex flex-col gap-2" noValidate>
             <label htmlFor="cart-quote-email" className="sr-only">Email address</label>
