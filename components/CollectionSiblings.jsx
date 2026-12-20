@@ -52,8 +52,10 @@ const EAGER_COUNT = 6;
 const cleanUrl = (url) => (url ? url.split('?')[0] : PLACEHOLDER);
 
 function swatchLabel(p) {
-  // Prefer the DB colour field; fall back to the product name.
-  return p.colour || p.name;
+  // Prefer the DB colour field. No colour on the row (18 rows, Dec 20 2026, e.g.
+  // '685507 - Simba Galaxy 6.5mm Vinyl Flooring'): the part of the name before ' - ',
+  // which is the colour or its code, so the tile does not try to fit the whole product name.
+  return p.colour || String(p.name || '').split(' - ')[0];
 }
 
 export default function CollectionSiblings({ siblings = [], current, hidePrice = false }) {
@@ -147,11 +149,13 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
             <span className="absolute inset-x-0 bottom-0 bg-slate-800/80 text-white text-[9px] font-semibold py-px leading-tight">Sold out</span>
           )}
         </div>
-        {/* Phone: one line (72 px tiles fit the names). sm+: the grid tiles are narrower, so a
-            name may take two lines instead of ending in '…' (10 of 18 were cut on Playter). */}
+        {/* A name may take two lines instead of ending in '…' (10 of 18 were cut on Playter at
+            1440; 'Roncesvalles' and 'Alabaster Oak' were cut on a phone). The label is 4 px
+            (phone) / 8 px (sm+) wider than its tile, inside the gap, so 8-letter names such as
+            'Barnyard' stay on one line; only a single word wider than that breaks. */}
         <span
           data-swatch-label
-          className={`mt-1 block text-[11px] leading-tight truncate sm:whitespace-normal sm:[overflow-wrap:anywhere] sm:line-clamp-2 ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
+          className={`mt-1 -mx-0.5 sm:-mx-1 block text-[11px] leading-tight [overflow-wrap:anywhere] line-clamp-2 ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
         >
           {label}
         </span>
