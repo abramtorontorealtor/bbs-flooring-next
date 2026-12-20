@@ -69,7 +69,7 @@ export default function FlooringComparisonGuideClient() {
           </p>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              ['Hardwood (Engineered + Solid)', '700+ options from $3.00/sqft', 'Real wood — either a solid plank or an engineered core topped with a genuine wood veneer. Nothing replicates its warmth, character, or how it lifts a home\u2019s resale value. Engineered handles moisture better; solid is refinishable for generations.', '/engineered-hardwood-flooring'],
+              ['Hardwood (Engineered + Solid)', '700+ options from $3.00/sqft', 'Real wood — either a solid plank or an engineered core topped with a genuine wood veneer. Nothing replicates its warmth, character, or how it lifts a home\u2019s resale value. Engineered handles moisture better; solid is refinishable for generations.', '/engineered-hardwood'],
               ['Vinyl (LVP/SPC)', '340+ options from $1.79/sqft on clearance', '100% synthetic, 100% waterproof. Luxury Vinyl Plank is built from multiple PVC layers printed with hyper-realistic wood or stone visuals. The fastest-growing category — handles moisture, pets, and heavy traffic without flinching.', '/vinyl-flooring'],
               ['Laminate', '170+ options from $1.49/sqft', 'A high-density fibreboard core with a photographic wood layer sealed under a tough wear surface. Budget-friendly and scratch-resistant, but not waterproof — placement matters. Best for bedrooms, offices, and dry living spaces.', '/laminate-flooring'],
             ].map(([title, price, desc, link]) => (
@@ -177,7 +177,7 @@ export default function FlooringComparisonGuideClient() {
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="font-semibold text-stone-800 mb-1">💡 Best for</p>
-            <p className="text-stone-600 text-sm">Living rooms, dining rooms, bedrooms, hallways, open-concept main floors. The go-to choice for homeowners who want real wood and plan to stay in their home long-term. <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Browse all 600+ options →</Link></p>
+            <p className="text-stone-600 text-sm">Living rooms, dining rooms, bedrooms, hallways, open-concept main floors. The go-to choice for homeowners who want real wood and plan to stay in their home long-term. <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">Browse all 600+ options →</Link></p>
           </div>
         </section>
 
@@ -228,7 +228,7 @@ export default function FlooringComparisonGuideClient() {
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="font-semibold text-stone-800 mb-1">💡 Best for</p>
-            <p className="text-stone-600 text-sm">Traditional homes with wood subfloors, homeowners who want maximum refinishing potential over decades, and anyone who values the authenticity of a single-piece wood floor. <Link href="/solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">Browse all 100+ options →</Link></p>
+            <p className="text-stone-600 text-sm">Traditional homes with wood subfloors, homeowners who want maximum refinishing potential over decades, and anyone who values the authenticity of a single-piece wood floor. <Link href="/solid-hardwood" className="text-amber-700 underline hover:text-amber-800">Browse all 100+ options →</Link></p>
           </div>
         </section>
 
@@ -527,7 +527,7 @@ export default function FlooringComparisonGuideClient() {
               </h3>
               <p className="text-amber-600 font-semibold text-sm mb-3">$4.69/sqft · Genuine Wood Veneer</p>
               <p className="text-stone-600 text-sm leading-relaxed mb-4">Wide-plank 7.5&quot; European Oak with a real hardwood veneer. BBS&apos;s most popular engineered hardwood for open-concept main floors — the 2026 standard for Ontario homes.</p>
-              <Link href="/engineered-hardwood-flooring" className="text-sm text-amber-700 underline hover:text-amber-800">Browse all engineered hardwood →</Link>
+              <Link href="/engineered-hardwood" className="text-sm text-amber-700 underline hover:text-amber-800">Browse all engineered hardwood →</Link>
             </div>
 
             {/* Solid top pick */}
@@ -540,7 +540,7 @@ export default function FlooringComparisonGuideClient() {
               </h3>
               <p className="text-amber-600 font-semibold text-sm mb-3">$5.35/sqft · Refinishable for 50+ Years</p>
               <p className="text-stone-600 text-sm leading-relaxed mb-4">Our most accessible solid hardwood — Canadian Hard Maple, nail-down installation, refinishable 5–7 times. The floor that can outlast the house.</p>
-              <Link href="/solid-hardwood-flooring" className="text-sm text-amber-700 underline hover:text-amber-800">Browse all solid hardwood →</Link>
+              <Link href="/solid-hardwood" className="text-sm text-amber-700 underline hover:text-amber-800">Browse all solid hardwood →</Link>
             </div>
 
           </div>

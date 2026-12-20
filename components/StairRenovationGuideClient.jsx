@@ -375,7 +375,7 @@ export default function StairRenovationGuideClient() {
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="text-stone-800 font-semibold mb-2">🎯 Match Your Stairs to Your Floors</p>
-            <p className="text-stone-600 text-sm">Doing stairs and flooring together? Choose stair treads in the same species as your new floors for a seamless transition. Browse our <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link> or <Link href="/solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">solid hardwood options</Link> to find your match.</p>
+            <p className="text-stone-600 text-sm">Doing stairs and flooring together? Choose stair treads in the same species as your new floors for a seamless transition. Browse our <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link> or <Link href="/solid-hardwood" className="text-amber-700 underline hover:text-amber-800">solid hardwood options</Link> to find your match.</p>
           </div>
         </section>
 

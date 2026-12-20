@@ -190,7 +190,7 @@ export default function EngineeredHardwoodGuideClient() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                   <div>
                     <p className="font-semibold text-amber-800 mb-1">White Oak</p>
-                    <p className="text-stone-600">The 2026 bestseller. Golden to grey tones, open grain, takes stain beautifully. Janka 1360. Works in every aesthetic from farmhouse to ultra-modern. Best all-around choice for Canadian homes — see our full <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link>.</p>
+                    <p className="text-stone-600">The 2026 bestseller. Golden to grey tones, open grain, takes stain beautifully. Janka 1360. Works in every aesthetic from farmhouse to ultra-modern. Best all-around choice for Canadian homes — see our full <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link>.</p>
                   </div>
                   <div>
                     <p className="font-semibold text-amber-800 mb-1">Hard Maple</p>
@@ -536,7 +536,7 @@ export default function EngineeredHardwoodGuideClient() {
             BBS Flooring stocks 500+ in-stock engineered hardwood options across 10 brands, starting at $3.00/sqft. Visit our Markham showroom, get a free quote, or book a free in-home measurement.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/engineered-hardwood-flooring" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
+            <Link href="/engineered-hardwood" className="bg-amber-600 hover:bg-amber-700 text-slate-900 rounded-lg px-6 py-3 font-semibold transition-colors">
               Browse 400+ Options
             </Link>
             <Link href="/free-measurement" className="bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg px-6 py-3 font-semibold transition-colors">

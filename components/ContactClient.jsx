@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle, Calendar, MessageCircle } from 'lucide-react';
-import { createPageUrl } from '@/lib/routes';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
@@ -351,7 +350,7 @@ export default function ContactClient() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {/* Book Measurement */}
             <Link
-              href={createPageUrl('booking')}
+              href="/free-measurement"
               className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-7 py-3 rounded-xl transition-colors"
             >
               <Calendar className="w-5 h-5" />

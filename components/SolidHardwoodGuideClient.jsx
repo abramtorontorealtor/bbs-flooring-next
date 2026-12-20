@@ -213,7 +213,7 @@ export default function SolidHardwoodGuideClient() {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-700 mb-2">Ideal Rooms &amp; Styles</p>
-                  <p className="text-slate-600">Living rooms, open-concept main floors, dining rooms. Works with literally every design style — modern, transitional, traditional, farmhouse. The safest choice if you&apos;re unsure. Browse our <Link href="/solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">solid hardwood collection</Link>.</p>
+                  <p className="text-slate-600">Living rooms, open-concept main floors, dining rooms. Works with literally every design style — modern, transitional, traditional, farmhouse. The safest choice if you&apos;re unsure. Browse our <Link href="/solid-hardwood" className="text-amber-700 underline hover:text-amber-800">solid hardwood collection</Link>.</p>
                 </div>
               </div>
             </div>
@@ -718,7 +718,7 @@ export default function SolidHardwoodGuideClient() {
               <div>
                 <h3 className="font-semibold text-slate-900 mb-1">Below-Grade Installations (Basements)</h3>
                 <p className="text-slate-600 text-sm">
-                  Below-grade means the floor is at or below ground level. Concrete slabs below grade are constantly releasing moisture vapour upward — even if the basement feels dry. Solid hardwood is sensitive to moisture and will cup, buckle, or warp within months. <strong>Use engineered hardwood or luxury vinyl instead.</strong> BBS carries <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">engineered hardwood from $3.19/sqft</Link> that&apos;s specifically rated for below-grade installs.
+                  Below-grade means the floor is at or below ground level. Concrete slabs below grade are constantly releasing moisture vapour upward — even if the basement feels dry. Solid hardwood is sensitive to moisture and will cup, buckle, or warp within months. <strong>Use engineered hardwood or luxury vinyl instead.</strong> BBS carries <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">engineered hardwood from $3.19/sqft</Link> that&apos;s specifically rated for below-grade installs.
                 </p>
               </div>
             </div>
@@ -728,7 +728,7 @@ export default function SolidHardwoodGuideClient() {
               <div>
                 <h3 className="font-semibold text-slate-900 mb-1">Concrete Subfloors (Any Level)</h3>
                 <p className="text-slate-600 text-sm">
-                  Solid hardwood must be nailed or stapled into a plywood or OSB subfloor. You cannot nail into concrete. Even with a plywood sleeper system, moisture migration from concrete creates too much risk for solid wood. <strong>Engineered hardwood can be glued directly to concrete</strong> — a much safer and more reliable installation. Our <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link> includes glue-down options from $3.89/sqft.
+                  Solid hardwood must be nailed or stapled into a plywood or OSB subfloor. You cannot nail into concrete. Even with a plywood sleeper system, moisture migration from concrete creates too much risk for solid wood. <strong>Engineered hardwood can be glued directly to concrete</strong> — a much safer and more reliable installation. Our <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">engineered hardwood collection</Link> includes glue-down options from $3.89/sqft.
                 </p>
               </div>
             </div>
@@ -777,7 +777,7 @@ export default function SolidHardwoodGuideClient() {
                 <tr>
                   <td className="p-3 font-medium text-slate-800">Living Room</td>
                   <td className="p-3 text-center text-green-600 font-bold">✔ Ideal</td>
-                  <td className="p-3 text-slate-600">The showcase room. Solid hardwood maximizes resale and visual impact. Browse <Link href="/solid-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">all solid hardwood options →</Link></td>
+                  <td className="p-3 text-slate-600">The showcase room. Solid hardwood maximizes resale and visual impact. Browse <Link href="/solid-hardwood" className="text-amber-700 underline hover:text-amber-800">all solid hardwood options →</Link></td>
                 </tr>
                 <tr className="bg-slate-50">
                   <td className="p-3 font-medium text-slate-800">Bedrooms</td>
@@ -802,7 +802,7 @@ export default function SolidHardwoodGuideClient() {
                 <tr className="bg-slate-50">
                   <td className="p-3 font-medium text-slate-800">Basement</td>
                   <td className="p-3 text-center text-red-600 font-bold">✘ No</td>
-                  <td className="p-3 text-slate-600">Below-grade moisture will damage solid wood. Use <Link href="/vinyl-flooring-guide" className="text-blue-600 hover:underline">vinyl</Link> or <Link href="/engineered-hardwood-flooring" className="text-amber-700 underline hover:text-amber-800">engineered hardwood</Link>.</td>
+                  <td className="p-3 text-slate-600">Below-grade moisture will damage solid wood. Use <Link href="/vinyl-flooring-guide" className="text-blue-600 hover:underline">vinyl</Link> or <Link href="/engineered-hardwood" className="text-amber-700 underline hover:text-amber-800">engineered hardwood</Link>.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-slate-800">Bathroom</td>
@@ -854,7 +854,7 @@ export default function SolidHardwoodGuideClient() {
             Samples look different on a screen. Visit our Markham showroom to feel the grain, compare grades, and get a free, no-obligation quote for your project.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/solid-hardwood-flooring" className="bg-white text-amber-900 px-6 py-3 rounded-lg font-semibold hover:bg-amber-50 transition">
+            <Link href="/solid-hardwood" className="bg-white text-amber-900 px-6 py-3 rounded-lg font-semibold hover:bg-amber-50 transition">
               Browse 59 Options →
             </Link>
             <Link href="/free-measurement" className="border border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition">

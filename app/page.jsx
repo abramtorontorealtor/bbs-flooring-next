@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import HeroCtaLink from '@/components/HeroCtaLink';
 import CategoryCardServer from '@/components/CategoryCardServer';
-import { FINANCEIT_LINKS } from '@/lib/financing';
+import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import { recentProjectsShowcase } from '@/data/galleryImages';
 import { createPageUrl } from '@/lib/routes';
 import AnswerBlock from '@/components/AnswerBlock';
@@ -114,7 +114,8 @@ const STATS = [
   { value: '1,000+', label: 'Products In Stock' },
   { value: '2012', label: 'Family-Owned Since' },
   { value: '4.8★', label: 'Google Reviews' },
-  { value: '0%', label: 'Financing Available' },
+  // Dec 20 2026: was '0%' / 'Financing Available'. No 0% offer is live; the figure is the standard Financeit estimate on $5,000.
+  { value: `$${getMonthlyPayment(5000)}/mo`, label: 'Finance $5,000, OAC' },
 ];
 
 /* ─── Lazy-load the ONLY client components needed ─── */
@@ -170,7 +171,7 @@ export default function HomePage() {
               <span className="text-amber-500">1,000+ Floors. Wholesale Prices.</span>
             </h1>
             <p className="text-base md:text-xl text-slate-300 mb-4 md:mb-6 leading-relaxed max-w-lg">
-              Laminate from $1.49 · Vinyl (LVP/LVT) from $1.89 · Engineered hardwood on sale from $3.00/sqft. Free in-home measurements. Installed by our own crew.
+              Laminate from $1.49 · Vinyl (LVP/LVT) from $1.89 · Engineered hardwood on sale from $3.19/sqft. Free in-home measurements. Installed by our own crew.
             </p>
             {/* ONE primary (amber) + ONE secondary. Phone lives in the top bar, the desktop card and the mobile sticky bar —
                 a third copy here was noise (D1/D8). Finder demoted to a text link so it stays in viewport 1 without competing. */}
@@ -286,7 +287,7 @@ export default function HomePage() {
           <span className="text-lg">★</span>
           <p className="text-sm font-semibold">
             <span className="font-bold">BBS Reserve — our own label.</span>{' '}
-            6½&quot; engineered oak from $3.49/sqft &amp; 7mm vinyl from $1.79 — sourced direct, no distributor markup.{' '}
+            6½&quot; engineered oak from $3.59/sqft &amp; 7mm vinyl from $1.89 — sourced direct, no distributor markup.{' '}
             <Link href="/bbs-reserve" className="underline underline-offset-2 hover:no-underline font-bold">Shop BBS Reserve →</Link>
           </p>
         </div>
