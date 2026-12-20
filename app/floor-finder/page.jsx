@@ -126,7 +126,7 @@ export default function FloorFinderPage() {
               Call (647) 428-1111 for Expert Help
             </a>
             <p className="text-sm text-slate-400 mt-3">Mon–Sat 10am–5pm · Free estimates</p>
-            <HolidayHoursNote where="finder" className="text-sm font-medium text-amber-300 mt-1" />
+            <HolidayHoursNote where="finder" className="text-sm font-medium text-amber-800 mt-1" />
           </div>
         </div>
       </section>
