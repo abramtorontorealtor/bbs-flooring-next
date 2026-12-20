@@ -79,13 +79,20 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
   const brand = current.brand;
   // Mixed-price collection: price on every swatch, cheapest first. Array.sort is
   // stable, so colours at one price keep the server's name order.
-  const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(siblings);
+  // Dec 20 2026: the range and the 'prices vary' switch read the colours that can be
+  // bought. A sold-out colour used to set the low end of the range (NAF Royal said
+  // 'C$2.59 to C$3.39' with every 2.59 colour sold out). No colour in stock = all rows, as before.
+  const buyable = siblings.filter((p) => p.in_stock !== false);
+  const priced = buyable.length ? buyable : siblings;
+  const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(priced);
   const pricesVary = Boolean(spreadVaries);
   // Part of the collection is 3mm+ veneer: note text is '3mm+ veneer on N of M colours', else null.
   const { veneerNote } = groupVeneer(siblings);
-  const ordered = pricesVary
-    ? [...siblings].sort((a, b) => (shownPrice(a) ?? 1e9) - (shownPrice(b) ?? 1e9))
-    : siblings;
+  // In stock first, sold out last (then price when prices vary). The sort is stable and
+  // never reads the current colour, so nothing moves while a shopper compares.
+  const soldOut = (p) => (p.in_stock === false ? 1 : 0);
+  const ordered = [...siblings].sort((a, b) =>
+    soldOut(a) - soldOut(b) || (pricesVary ? (shownPrice(a) ?? 1e9) - (shownPrice(b) ?? 1e9) : 0));
   const total = ordered.length;
   const brandPage = BRAND_PAGES[brand];
   const hiddenCount = Math.max(0, total - DESKTOP_VISIBLE);
@@ -113,6 +120,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
       <Wrapper
         key={p.id}
         {...wrapperProps}
+        data-swatch={oos ? 'sold-out' : 'in-stock'}
         className={`group flex-none w-[72px] sm:w-auto snap-start text-center ${extraClass}`}
       >
         <div
@@ -139,8 +147,11 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
             <span className="absolute inset-x-0 bottom-0 bg-slate-800/80 text-white text-[9px] font-semibold py-px leading-tight">Sold out</span>
           )}
         </div>
+        {/* Phone: one line (72 px tiles fit the names). sm+: the grid tiles are narrower, so a
+            name may take two lines instead of ending in '…' (10 of 18 were cut on Playter). */}
         <span
-          className={`mt-1 block text-[11px] leading-tight truncate ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
+          data-swatch-label
+          className={`mt-1 block text-[11px] leading-tight truncate sm:whitespace-normal sm:[overflow-wrap:anywhere] sm:line-clamp-2 ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
         >
           {label}
         </span>
@@ -183,7 +194,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         <p className="-mt-1 mb-2 text-xs text-slate-600" data-price-range>
           Price varies by colour:{' '}
           <span className="font-semibold text-slate-800">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
-          <span className="hidden sm:inline"> Shown low to high.</span>
+          <span className="hidden sm:inline"> Shown low to high{inStockCount < total ? ', sold out last' : ''}.</span>
         </p>
       )}
 

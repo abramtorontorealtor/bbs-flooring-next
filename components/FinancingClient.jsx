@@ -39,7 +39,7 @@ export default function FinancingClient() {
       {/* Hero */}
       <section className="bg-gradient-to-br from-slate-900 to-slate-700 text-white py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
-          <Breadcrumbs items={getStaticBreadcrumbs('/financing')} />
+          <Breadcrumbs items={getStaticBreadcrumbs('/financing')} variant="dark" />
           <span className="inline-block bg-amber-500 text-slate-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">Financing Available</span>
           <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">New Floors Now.<br />Pay Monthly.</h1>
           <p className="text-lg text-slate-300 mb-8 max-w-xl mx-auto">

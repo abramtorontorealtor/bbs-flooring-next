@@ -39,6 +39,10 @@ const HIDDEN_PATHS = [
   '/clearance',
   '/flooring-accessories',
   '/cheap-flooring-gta',
+  // Dec 20 2026: at 1280 wide the card covered the left 103 px of the /financing FAQ rows
+  // (taps landed on the card). /contact already is the contact step.
+  '/financing',
+  '/contact',
 ];
 
 const CONSENT_KEY = 'bbs_cookie_consent';

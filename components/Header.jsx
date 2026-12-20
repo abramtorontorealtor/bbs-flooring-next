@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import useBusinessHours from '@/components/useBusinessHours';
 import { CLOSE_HOUR } from '@/lib/business-hours';
+import { GOOGLE_RATING } from '@/lib/service-constants';
 
 // Heavy components lazy-loaded — not in the critical JS path
 const MobileMenu = lazy(() => import('./MobileMenu'));
@@ -104,23 +105,30 @@ export default function Header({ cartCount = 0 }) {
         </a>
         {/* Desktop: standard top bar */}
         <div className="hidden sm:block py-2 px-4">
-          <div className="max-w-7xl mx-auto flex justify-between items-center text-sm">
-            {/* Trust line, not a slogan: today's status + the reasons to call us. */}
-            <span className="flex items-center gap-x-2.5 min-w-0 truncate">
+          <div className="max-w-7xl mx-auto flex justify-between items-center gap-4 text-sm">
+            {/* Trust line, not a slogan: today's status + the reasons to call us.
+                One line high and wrapping: an item that does not fit drops to a second
+                line that is cut off, so it disappears WHOLE (with its own dot) instead of
+                running under the call link (at 768 px 175 px of text were clipped mid-word). */}
+            <span data-topbar-trust className="flex flex-wrap content-start items-center gap-x-2.5 min-w-0 h-5 overflow-hidden whitespace-nowrap">
               {statusLabel && (
-                <>
-                  <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <span className={`w-2 h-2 rounded-full ${showroomOpen ? 'bg-emerald-300' : 'bg-amber-200/70'}`} aria-hidden="true" />
-                    {statusLabel}
-                  </span>
-                  <span className="text-amber-200/70" aria-hidden="true">·</span>
-                </>
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <span className={`w-2 h-2 rounded-full ${showroomOpen ? 'bg-emerald-300' : 'bg-amber-200/70'}`} aria-hidden="true" />
+                  {statusLabel}
+                </span>
               )}
-              <span>Free in-home measure</span>
-              <span className="text-amber-200/70" aria-hidden="true">·</span>
-              <span>Installed by our own crew</span>
-              <span className="text-amber-200/70 hidden md:inline" aria-hidden="true">·</span>
-              <span className="hidden md:inline">4.8★ on Google</span>
+              <span className="inline-flex items-center gap-x-2.5">
+                {statusLabel && <span className="text-amber-200/70" aria-hidden="true">·</span>}
+                Free in-home measure
+              </span>
+              <span className="inline-flex items-center gap-x-2.5">
+                <span className="text-amber-200/70" aria-hidden="true">·</span>
+                Installed by our own crew
+              </span>
+              <span className="inline-flex items-center gap-x-2.5">
+                <span className="text-amber-200/70" aria-hidden="true">·</span>
+                {GOOGLE_RATING}★ on Google
+              </span>
             </span>
             <a
               href="tel:+16474281111"
@@ -141,7 +149,7 @@ export default function Header({ cartCount = 0 }) {
           {/* Logo */}
           <Link href="/" className="flex-shrink-0">
             <div className="flex flex-col">
-              <span className="text-3xl font-black tracking-tight text-amber-500">BBS</span>
+              <span data-logo-mark className={`text-3xl font-black tracking-tight ${isScrolled ? 'text-amber-700' : 'text-amber-500'}`}>BBS</span>
               <span className={`text-xs font-semibold tracking-widest ${isScrolled ? 'text-slate-600' : 'text-white'}`}>FLOORING</span>
             </div>
           </Link>
