@@ -73,8 +73,11 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
     if (activeIdx >= gallery.length) setActiveIdx(0);
   }, [gallery.length, activeIdx]);
 
-  // Scroll active thumbnail into view
+  // Scroll active thumbnail into view. Not on the first render: the photo has not changed yet, and on a
+  // page opened at the colours block (card link '#collection-siblings-heading') it pulled the page back up.
+  const thumbScrollReady = useRef(false);
   useEffect(() => {
+    if (!thumbScrollReady.current) { thumbScrollReady.current = true; return; }
     thumbnailRefs.current[activeIdx]?.scrollIntoView({
       behavior: 'smooth',
       block: 'nearest',
