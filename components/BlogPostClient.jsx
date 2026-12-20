@@ -288,7 +288,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
         const linkMap = {
           flooring_tips: [
             { href: '/products', label: 'Browse 1,000+ Flooring Products', icon: '🏠' },
-            { href: '/quote-calculator', label: 'Get an Instant Quote', icon: '💰' },
+            { href: '/quote-calculator', label: 'Get a Free Quote', icon: '💰' },
             { href: '/compare', label: 'Compare Flooring Types', icon: '⚖️' },
           ],
           installation_guide: [

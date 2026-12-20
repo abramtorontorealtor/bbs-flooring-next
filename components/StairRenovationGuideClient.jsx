@@ -22,7 +22,7 @@ export default function StairRenovationGuideClient() {
             Stair Renovation Cost in Toronto &amp; GTA (2026)
           </h1>
           <p className="text-xl text-stone-300 max-w-2xl mx-auto leading-relaxed">
-            Treads from $125/step · New hardwood from $185/step · Banister &amp; railing from $25/lf. Use our free stair cost calculator for an instant estimate.
+            Treads from $125/step · New hardwood from $185/step · Banister &amp; railing from $25/lf. Use our free stair cost calculator for an itemized estimate.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mt-8 text-sm text-stone-400">
             <span>✔ From $125/step</span>

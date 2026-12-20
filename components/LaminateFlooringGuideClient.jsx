@@ -464,7 +464,7 @@ export default function LaminateFlooringGuideClient() {
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
-            <strong>Not sure which tier fits your project?</strong> Use our <Link href="/quote-calculator" className="text-blue-700 underline hover:text-blue-800">Quote Calculator</Link> for an instant estimate, or <Link href="/free-measurement" className="text-blue-700 underline hover:text-blue-800">book a free in-home measurement</Link> — our team will match you to the right product after seeing the space.
+            <strong>Not sure which tier fits your project?</strong> Use our <Link href="/quote-calculator" className="text-blue-700 underline hover:text-blue-800">Quote Calculator</Link> for an itemized estimate, or <Link href="/free-measurement" className="text-blue-700 underline hover:text-blue-800">book a free in-home measurement</Link> — our team will match you to the right product after seeing the space.
           </div>
         </section>
 
@@ -568,7 +568,7 @@ export default function LaminateFlooringGuideClient() {
           </div>
 
           <p className="text-slate-500 text-sm">
-            Get an instant estimate with our <Link href="/quote-calculator" className="text-blue-600 hover:underline">Quote Calculator</Link>, or <Link href="/free-measurement" className="text-blue-600 hover:underline">book a free in-home measurement</Link> for precise project pricing.
+            Get an itemized estimate with our <Link href="/quote-calculator" className="text-blue-600 hover:underline">Quote Calculator</Link>, or <Link href="/free-measurement" className="text-blue-600 hover:underline">book a free in-home measurement</Link> for precise project pricing.
           </p>
         </section>
 
@@ -796,7 +796,7 @@ export default function LaminateFlooringGuideClient() {
               Free In-Home Measurement
             </Link>
             <Link href="/quote-calculator" className="border border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition">
-              Get an Instant Quote
+              Get a Free Quote
             </Link>
             <a href="tel:6474281111" className="border border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition">
               Call (647) 428-1111

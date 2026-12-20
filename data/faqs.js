@@ -7,7 +7,7 @@
 export const INSTALLATION_FAQS = [
   {
     question: 'How much does flooring installation cost in Markham and Toronto?',
-    answer: 'At BBS Flooring, engineered hardwood installation starts at $2.25/sqft (nail-down, planks 6½″ and under), $3.25/sqft (glue+nail or herringbone nail-down), or $4.25/sqft (herringbone glue+nail), and laminate or vinyl installation at $2.00/sqft. These are all-inclusive labour rates with no hidden fees. Use our free Quote Calculator for an instant estimate based on your room size and flooring type.'
+    answer: 'At BBS Flooring, engineered hardwood installation starts at $2.25/sqft (nail-down, planks 6½″ and under), $3.25/sqft (glue+nail or herringbone nail-down), or $4.25/sqft (herringbone glue+nail), and laminate or vinyl installation at $2.00/sqft. These are all-inclusive labour rates with no hidden fees. Use our free Quote Calculator for an itemized estimate based on your room size and flooring type.'
   },
   {
     question: 'Do you move furniture before installing new flooring?',

@@ -105,11 +105,11 @@ export default function DesktopStickyCTA() {
       <Link
         href={quoteHref}
         onClick={handleQuoteClick}
-        aria-label="Get an instant flooring quote"
+        aria-label="Get a free flooring quote"
         className="group flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-900 font-bold px-5 py-3 shadow-lg transition-all duration-200"
       >
         <FileText className="w-5 h-5" />
-        <span className="text-sm">Instant Quote</span>
+        <span className="text-sm">Free Quote</span>
       </Link>
 
       {/* Find my floor — secondary action, never visually outranks Instant Quote/Call */}

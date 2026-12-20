@@ -43,7 +43,7 @@ const CATEGORY = {
 
 const GENERIC = {
   line: 'Have a project in mind? Get real advice from our Markham showroom.',
-  quoteLabel: 'Get an instant quote',
+  quoteLabel: 'Get a free quote',
 };
 
 function WhatsAppIcon({ className }) {

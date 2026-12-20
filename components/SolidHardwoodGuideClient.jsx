@@ -550,7 +550,7 @@ export default function SolidHardwoodGuideClient() {
           </div>
 
           <p className="text-slate-500 text-sm">
-            Use our <Link href="/quote-calculator" className="text-blue-600 hover:underline">Quote Calculator</Link> for an instant estimate based on your exact room size and flooring choice. Or <Link href="/free-measurement" className="text-blue-600 hover:underline">book a free in-home measurement</Link> for the most accurate quote.
+            Use our <Link href="/quote-calculator" className="text-blue-600 hover:underline">Quote Calculator</Link> for an itemized estimate based on your exact room size and flooring choice. Or <Link href="/free-measurement" className="text-blue-600 hover:underline">book a free in-home measurement</Link> for the most accurate quote.
           </p>
         </section>
 

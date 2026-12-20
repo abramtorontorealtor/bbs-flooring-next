@@ -613,7 +613,7 @@ export default function QuoteCalculatorClient() {
           <CardContent className="p-5 md:p-8">
             <div className="mb-5">
               <h2 className="text-xl font-bold text-slate-800 mb-1 flex items-center gap-2"><Footprints className="w-5 h-5 text-amber-600" /> Stair Renovation Quote</h2>
-              <p className="text-sm text-slate-500">Configure your staircase for an instant estimate — no flooring purchase required.</p>
+              <p className="text-sm text-slate-500">Configure your staircase, then add your contact details to see the estimate. No flooring purchase required.</p>
             </div>
             <StairCalculatorWidget />
           </CardContent>
@@ -878,7 +878,7 @@ export default function QuoteCalculatorClient() {
                   <label htmlFor="stairs" className="text-sm font-medium cursor-pointer flex items-center gap-1.5">
                     <Footprints className="w-4 h-4 text-slate-500" /> My project includes stairs
                   </label>
-                  <p className="text-xs text-slate-500">Configure your staircase below for an instant estimate</p>
+                  <p className="text-xs text-slate-500">Configure your staircase below</p>
                 </div>
               </div>
               {formData.includes_stairs && (

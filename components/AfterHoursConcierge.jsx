@@ -146,7 +146,7 @@ export default function AfterHoursConcierge() {
         Find your floor now in 60 seconds
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-        5 quick questions, 3 real in-stock matches, instant quote.
+        5 quick questions, 3 real in-stock matches, then a free quote.
       </p>
 
       <Link

@@ -96,7 +96,7 @@ export const GENERAL_FAQ_SECTIONS = [
       },
       {
         question: 'How do I get a quote?',
-        answer: 'Three ways: (1) Use our online Quote Calculator at bbsflooring.ca/quote-calculator for an instant material estimate. (2) Book a free in-home measurement at bbsflooring.ca/free-measurement for a detailed installation quote. (3) Call (647) 428-1111 or visit our Markham showroom for personalized pricing.',
+        answer: 'Three ways: (1) Use our online Quote Calculator at bbsflooring.ca/quote-calculator for an itemized material estimate. (2) Book a free in-home measurement at bbsflooring.ca/free-measurement for a detailed installation quote. (3) Call (647) 428-1111 or visit our Markham showroom for personalized pricing.',
       },
       {
         question: 'Can I buy flooring online and pick it up?',

@@ -101,7 +101,7 @@ export default function ClosurePopup() {
               )}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Online orders, instant quotes and free measurement bookings stay open
+              Online orders, online quotes and free measurement bookings stay open
               the whole time.
             </p>
 
@@ -110,7 +110,7 @@ export default function ClosurePopup() {
               onClick={dismiss}
               className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
             >
-              Get an instant quote
+              Get a free quote
             </a>
             <a
               href="/free-measurement"
@@ -153,7 +153,7 @@ export default function ClosurePopup() {
               onClick={dismiss}
               className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
-              Get an instant quote
+              Get a free quote
             </a>
           </>
         ) : (

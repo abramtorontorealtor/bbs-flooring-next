@@ -78,7 +78,7 @@ export async function POST(request) {
       <ul style="font-size:14px;color:#334155;line-height:1.8;padding-left:20px;">
         <li><strong>Save your quotes</strong> — pick up right where you left off</li>
         <li><strong>Save products</strong> — heart any product to compare later</li>
-        <li><strong>Quick quotes</strong> — get instant estimates with our calculator</li>
+        <li><strong>Quick quotes</strong> — build an itemized estimate with our calculator</li>
         <li><strong>Order history</strong> — track all your purchases in one place</li>
       </ul>
       <div style="text-align:center;margin:32px 0;">

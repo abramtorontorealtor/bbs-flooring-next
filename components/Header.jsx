@@ -41,7 +41,7 @@ const NAV_ITEMS = [
       { name: 'Stairs', path: '/stairs' },
       { name: 'Hardwood Refinishing', path: '/hardwood-refinishing' },
       { name: 'Carpet Removal', path: '/carpet-removal' },
-      { name: 'Instant Quote Calculator', path: '/quote-calculator' },
+      { name: 'Quote Calculator', path: '/quote-calculator' },
       { name: 'Project Planner', path: '/planner' },
       { name: 'Find My Floor', path: '/floor-finder' },
       { name: 'Contractor & Trade Pricing', path: '/contractor-flooring' },

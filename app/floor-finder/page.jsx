@@ -6,13 +6,13 @@ import { Phone, Clock, Shield, Truck } from 'lucide-react';
 
 export const metadata = {
   title: 'Floor Finder — Find the Right Flooring in 60 Seconds',
-  description: 'Answer 5 quick questions and get 3 real in-stock matches from BBS Flooring — vinyl, laminate, engineered & solid hardwood — then grab an instant quote. Markham, Toronto & GTA.',
+  description: 'Answer 5 quick questions and get 3 real in-stock matches from BBS Flooring — vinyl, laminate, engineered & solid hardwood — then build a free quote. Markham, Toronto & GTA.',
   alternates: {
     canonical: 'https://bbsflooring.ca/floor-finder',
   },
   openGraph: {
     title: 'Floor Finder — Find the Right Flooring in 60 Seconds',
-    description: 'Answer 5 quick questions and get 3 real in-stock flooring matches, then an instant quote.',
+    description: 'Answer 5 quick questions and get 3 real in-stock flooring matches, then a free quote.',
     url: 'https://bbsflooring.ca/floor-finder',
     type: 'website',
   },

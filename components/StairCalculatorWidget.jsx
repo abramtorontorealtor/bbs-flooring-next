@@ -182,7 +182,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
           <span className="text-3xl">🧮</span>
           <div>
             <h2 className="text-2xl font-bold text-stone-900">Stair Renovation Cost Calculator</h2>
-            <p className="text-stone-500 text-sm">Configure your staircase below, then unlock your instant quote — we'll email you the full itemized breakdown.</p>
+            <p className="text-stone-500 text-sm">Configure your staircase below, then add your contact details to see your quote. We'll email you the full itemized breakdown.</p>
           </div>
         </div>
       )}

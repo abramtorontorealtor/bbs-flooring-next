@@ -550,7 +550,7 @@ export default function FlooringComparisonGuideClient() {
               <Link href="/free-measurement" className="text-amber-700 underline hover:text-amber-800 font-semibold">Book a free in-home measurement</Link>
               {' '}or use our{' '}
               <Link href="/quote-calculator" className="text-amber-700 underline hover:text-amber-800 font-semibold">quote calculator</Link>
-              {' '}for an instant cost estimate on any flooring type.
+              {' '}for an itemized cost estimate on any flooring type.
             </p>
           </div>
         </section>

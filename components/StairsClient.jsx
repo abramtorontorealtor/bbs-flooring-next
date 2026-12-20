@@ -95,7 +95,7 @@ export default function StairsClient({ answerBlock = null }) {
         {/* Stair Cost Calculator — moved up for immediate engagement */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-4">Free Stair Cost Calculator</h2>
-          <p className="text-slate-600 mb-6">Get an instant estimate for your staircase renovation. Configure your exact project below — no account needed.</p>
+          <p className="text-slate-600 mb-6">Get an itemized estimate for your staircase renovation. Configure your exact project below, then add your contact details to see the total. No account needed.</p>
           <StairCalculatorWidget />
         </div>
 

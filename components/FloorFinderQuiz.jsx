@@ -325,7 +325,7 @@ export default function FloorFinderQuiz() {
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
                     >
                       <FileText className="w-5 h-5 flex-shrink-0" />
-                      Get an instant quote
+                      Get a free quote
                     </Link>
                   </div>
                   <a
@@ -359,9 +359,9 @@ export default function FloorFinderQuiz() {
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border-2 border-slate-600 hover:border-amber-400 text-white font-semibold rounded-xl transition-colors min-w-0"
                     >
                       <FileText className="w-5 h-5 flex-shrink-0" />
-                      Get an instant quote
+                      Get a free quote
                     </Link>
-                    <p className="text-xs text-slate-400 mt-2">Takes 2 minutes, no account needed</p>
+                    <p className="text-xs text-slate-400 mt-2">About 2 minutes. Your total shows after your contact details.</p>
                   </div>
                   <div className="w-full sm:w-auto min-w-0">
                     <a

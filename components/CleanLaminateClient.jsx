@@ -196,7 +196,7 @@ export default function CleanLaminateClient() {
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/laminate" className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-3 rounded-lg transition">Browse Laminate</Link>
             <Link href="/free-measurement" className="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-6 py-3 rounded-lg transition">Free In-Home Measurement</Link>
-            <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-6 py-3 rounded-lg transition">Instant Quote Calculator</Link>
+            <Link href="/quote-calculator" className="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-6 py-3 rounded-lg transition">Free Quote Calculator</Link>
             <a href="tel:6474281111" className="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-6 py-3 rounded-lg transition">📞 (647) 428-1111</a>
           </div>
         </section>

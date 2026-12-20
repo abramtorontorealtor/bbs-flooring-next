@@ -156,7 +156,7 @@ export default function FaqClient() {
             className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl transition-colors border border-white/20"
           >
             <Calculator className="w-5 h-5" />
-            Get Instant Quote
+            Get a Free Quote
           </Link>
         </div>
       </div>

@@ -197,7 +197,7 @@ export default async function VinylPage() {
               href={createPageUrl('QuoteCalculator')}
               className="inline-block mt-3 text-amber-700 font-semibold text-sm hover:underline"
             >
-              Get an Instant Quote →
+              Get a Free Quote →
             </Link>
           </div>
         </div>

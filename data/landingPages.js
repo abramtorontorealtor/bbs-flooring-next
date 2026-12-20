@@ -46,7 +46,7 @@ export const vidarFlooringData = {
 <li><strong>Wire-Brushed & Smoked Finishes:</strong> Textured surfaces that hide scratches and add character.</li>
 <li><strong>Click-Lock Installation:</strong> Faster install = lower labour cost for you.</li>
 </ul>
-<p>Not sure which Vidar floor fits your space? <a href="/QuoteCalculator">Use our Quote Calculator</a> for an instant estimate, or visit the showroom to see samples in person.</p>`
+<p>Not sure which Vidar floor fits your space? <a href="/QuoteCalculator">Use our Quote Calculator</a> for an itemized estimate, or visit the showroom to see samples in person.</p>`
     },
     {
       heading: 'Expert Vidar Installation in Markham & the GTA',
@@ -90,7 +90,7 @@ export const basementFlooringData = {
 <li><strong>Realistic Wood & Stone Looks:</strong> HD printed textures that look like real hardwood at a fraction of the cost.</li>
 <li><strong>Easy Maintenance:</strong> Sweep and mop — no sealing, no refinishing.</li>
 </ul>
-<p>Browse our <a href="/Vinyl">full vinyl collection</a> or <a href="/QuoteCalculator">get an instant quote</a>.</p>`
+<p>Browse our <a href="/Vinyl">full vinyl collection</a> or <a href="/QuoteCalculator">get a free quote</a>.</p>`
     },
     {
       heading: 'Professional Basement Flooring Installation',
@@ -139,7 +139,7 @@ export const flooringInstallationCostData = {
 <tr><td class="p-3 border"><strong>Staircase Recapping</strong></td><td class="p-3 border" colspan="3">$185–$225 per step (railings, pickets, posts &amp; nosing extra — needs measurement)</td></tr>
 </tbody>
 </table>
-<p><strong>Want an exact number?</strong> <a href="/QuoteCalculator">Use our free Quote Calculator</a> — enter your room dimensions and material choice, and get an instant estimate.</p>`
+<p><strong>Want an exact number?</strong> <a href="/QuoteCalculator">Use our free Quote Calculator</a> — enter your room dimensions and material choice, and get an itemized estimate.</p>`
     },
     {
       heading: 'What Affects Your Installation Cost?',
@@ -800,7 +800,7 @@ export const compareFlooringData = {
     { question: 'How much does it cost to floor a 1,000 sqft house?', answer: 'With BBS Flooring: Laminate ~$3,490 all-in. Vinyl ~$3,790. Engineered hardwood ~$5,240. Solid hardwood ~$7,940. All prices include professional installation, old floor removal, and furniture moving. Get your exact quote: (647) 428-1111.' },
     { question: 'Can I mix different flooring types in one house?', answer: 'Absolutely — and we recommend it. Most of our whole-house projects use engineered hardwood in the main living areas and vinyl in the kitchen, bathrooms, and basement. We handle the transitions between materials seamlessly. This gives you the best look where it matters and the best protection where you need it.' },
     { question: 'Do you price match other flooring stores?', answer: 'Our prices are already contractor-direct — we\'re the source, not a middleman. If you find the exact same product cheaper elsewhere in the GTA, bring the quote and we\'ll talk. But most customers find we\'re already the lowest once they compare apples to apples.' },
-    { question: 'How do I get a quote from BBS Flooring?', answer: 'Three ways: (1) Use our instant online Quote Calculator at bbsflooring.ca/quote-calculator, (2) Book a free in-home measurement at bbsflooring.ca/free-measurement, or (3) Call us at (647) 428-1111. We\'ll give you a detailed, no-obligation quote.' },
+    { question: 'How do I get a quote from BBS Flooring?', answer: 'Three ways: (1) Use our online Quote Calculator at bbsflooring.ca/quote-calculator, (2) Book a free in-home measurement at bbsflooring.ca/free-measurement, or (3) Call us at (647) 428-1111. We\'ll give you a detailed, no-obligation quote.' },
   ],
   ctaText: 'Get Your Free Quote',
 };
@@ -855,7 +855,7 @@ export const cheapFlooringGtaData = {
     { question: 'Is cheap flooring lower quality?', answer: 'Not at BBS. Our budget lines are first-quality, brand-new flooring — they\'re affordable because we buy contractor-direct with no big-box markup, not because they\'re seconds or defects. Same warranties, same build quality, lower price.' },
     { question: 'How much to install cheap flooring in the GTA?', answer: 'Installation is $2.00/sqft for floating laminate and vinyl (the budget categories), which includes subfloor prep, transitions, old floor removal, and free furniture moving. So budget laminate is about $3.49/sqft all-in and waterproof vinyl about $3.79/sqft all-in.' },
     { question: 'Do you deliver cheap flooring or is it pickup only?', answer: 'Both. Warehouse pickup in Markham is free. Delivery is $140 to your garage or $200 inside the house. You can also have us supply and install — most budget projects are completed in a day or two.' },
-    { question: 'Can I get a free quote on budget flooring?', answer: 'Yes. Use the instant Quote Calculator at bbsflooring.ca/quote-calculator, book a free in-home measurement, or call (647) 428-1111. No obligation, no pressure — just a real, itemized price.' },
+    { question: 'Can I get a free quote on budget flooring?', answer: 'Yes. Use the online Quote Calculator at bbsflooring.ca/quote-calculator, book a free in-home measurement, or call (647) 428-1111. No obligation, no pressure — just a real, itemized price.' },
   ],
   // Budget filter: in-stock, priced, non-variant, effective price under $2.50/sqft.
   productFilter: (p) => {

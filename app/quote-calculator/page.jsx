@@ -5,8 +5,8 @@ import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import GoogleReviewsBanner from '@/components/GoogleReviewsBanner';
 
 export const metadata = {
-  title: 'Free Flooring Quote Calculator | Instant Pricing',
-  description: 'Get an instant flooring quote. Select your product, enter square footage, and see material + installation + removal costs. Free, no obligation. BBS Flooring Markham.',
+  title: 'Free Flooring Quote Calculator | Hardwood, Vinyl, Laminate',
+  description: 'Free online flooring quote for hardwood, vinyl or laminate: materials, installation and removal, itemized. Add your contact details to see the total.',
   alternates: { canonical: '/quote-calculator' },
 };
 
@@ -96,10 +96,10 @@ export default function QuoteCalculatorPage() {
       <div className="mt-12 text-center max-w-2xl mx-auto">
         <h2 className="text-lg font-bold text-slate-800 mb-3">How Our Quote Calculator Works</h2>
         <p className="text-slate-600 text-sm leading-relaxed mb-4">
-          Our free flooring quote calculator gives you an instant, transparent estimate for your entire
+          Our free flooring quote calculator gives you a transparent, itemized estimate for your entire
           project — including material costs, professional installation, old floor removal, baseboards,
           and delivery. Select from over 1,000 in-stock products, enter your room&apos;s square footage, and
-          get an itemized breakdown in under 60 seconds.
+          add your contact details to see the total. It takes about a minute, and we email you a copy.
         </p>
         <p className="text-slate-600 text-sm leading-relaxed">
           All quotes include HST and are based on our current in-store pricing. For the most accurate

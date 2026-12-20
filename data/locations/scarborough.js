@@ -175,7 +175,7 @@ const data = {
           "Solid hardwood from $5.35-$7.59/sqft",
           "Floating installation $2.00/sqft; hardwood nail/glue installation $2.25-$3.25/sqft"
         ],
-        "link": { "href": "/quote-calculator", "label": "Get an instant estimate" }
+        "link": { "href": "/quote-calculator", "label": "Get a free estimate" }
       },
       {
         "heading": "What a Professional Flooring Installation Involves in Scarborough",
