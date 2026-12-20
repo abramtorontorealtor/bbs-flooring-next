@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { TrendingDown, ChevronDown, ChevronUp } from 'lucide-react';
-import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
+import { FINANCEIT_LINKS, getMonthlyPayment, getAmortizationYears } from '@/lib/financing';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 
@@ -33,6 +33,7 @@ export default function FinancingClient() {
 
   const numericAmount = parseFloat(amount.replace(/,/g, ''));
   const monthly = getMonthlyPayment(numericAmount);
+  const amortYears = getAmortizationYears(numericAmount);
 
   return (
     <>
@@ -57,7 +58,7 @@ export default function FinancingClient() {
       <section className="py-14 px-4 bg-white border-b border-slate-100">
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-slate-800 mb-2">Estimate Your Monthly Payment</h2>
-          <p className="text-slate-500 text-sm mb-6">Based on low monthly rate financing, maximum amortization. OAC.</p>
+          <p className="text-slate-500 text-sm mb-6" data-financing-calc-basis>At 13.99% over the longest amortization Financeit offers for the amount, admin fee included. On approved credit.</p>
           <div className="flex gap-3 items-center justify-center">
             <div className="relative flex-1 max-w-xs">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">$</span>
@@ -66,10 +67,10 @@ export default function FinancingClient() {
             </div>
           </div>
           {monthly && (
-            <div className="mt-6 bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 inline-block w-full max-w-xs mx-auto">
+            <div className="mt-6 bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 inline-block w-full max-w-xs mx-auto" data-financing-calc-result>
               <p className="text-sm text-slate-500 mb-1">Estimated monthly payment</p>
               <p className="text-5xl font-extrabold text-amber-600">${monthly}<span className="text-xl font-semibold text-slate-400">/mo</span></p>
-              <p className="text-xs text-slate-400 mt-2">Based on 13.99% at max amortization · OAC</p>
+              <p className="text-xs text-slate-500 mt-2" data-financing-calc-terms>13.99% · {amortYears}-year amortization · fee included · OAC</p>
               <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
                 className="mt-4 block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-5 py-2.5 rounded-lg text-sm transition-colors">
                 Apply for This Rate →
@@ -104,7 +105,7 @@ export default function FinancingClient() {
             </a>
           </div>
           <p className="text-center text-xs text-slate-400 mt-6" data-financing-fineprint>
-            Subject to credit approval. Rates start at 13.99% and depend on your credit. Financeit charges a one-time admin fee of 1.5% of the loan, up to $149. Available in Canada excluding Quebec. Powered by{' '}
+            Subject to credit approval. Rates start at 13.99% and depend on your credit. Financeit charges a one-time admin fee of 1.5% of the loan, up to $149, and adds it to the loan. Monthly figures on this site use 13.99% and the longest amortization Financeit offers: 15 years when the loan with its fee is under $10,000, 20 years from $10,000. A shorter amortization means a higher monthly payment and less interest. Available in Canada excluding Quebec. Powered by{' '}
             <a href="https://www.financeit.io" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-600">Financeit</a>.
           </p>
         </div>
