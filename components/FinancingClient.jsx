@@ -104,9 +104,9 @@ export default function FinancingClient() {
               Apply Now →
             </a>
           </div>
-          <p className="text-center text-xs text-slate-400 mt-6" data-financing-fineprint>
+          <p className="text-center text-xs text-slate-500 mt-6" data-financing-fineprint>
             Subject to credit approval. Rates start at 13.99% and depend on your credit. Financeit charges a one-time admin fee of 1.5% of the loan, up to $149, and adds it to the loan. Monthly figures on this site use 13.99% and the longest amortization Financeit offers: 15 years when the loan with its fee is under $10,000, 20 years from $10,000. A shorter amortization means a higher monthly payment and less interest. Available in Canada excluding Quebec. Powered by{' '}
-            <a href="https://www.financeit.io" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-600">Financeit</a>.
+            <a href="https://www.financeit.io" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-700">Financeit</a>.
           </p>
         </div>
       </section>
