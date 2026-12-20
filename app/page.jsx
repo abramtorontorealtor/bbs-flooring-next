@@ -187,7 +187,7 @@ export default function HomePage() {
               <HeroCtaLink
                 href="/free-measurement"
                 cta="hero_measure"
-                className="inline-flex items-center justify-center border-2 border-white bg-white text-slate-900 hover:bg-slate-100 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full font-bold w-full sm:w-auto shadow-lg shadow-black/20 hover:-translate-y-0.5 transition-all"
+                className="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-100 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full font-bold w-full sm:w-auto shadow-lg shadow-black/20 hover:-translate-y-0.5 transition-all"
               >
                 Get Free In-Home Quote
               </HeroCtaLink>
