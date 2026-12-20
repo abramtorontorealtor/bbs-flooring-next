@@ -123,7 +123,7 @@ const EXAMPLE_PROJECTS = [
       'Inside delivery',
     ],
     total: '~$12,000',
-    note: `Typical Markham detached. Financing available: about $${getMonthlyPayment(12000)} a month, on approved credit.`,
+    note: `Typical Markham detached. Financing available: about $${getMonthlyPayment(12000 * 1.13)} a month with HST, on approved credit.`,
   },
   {
     title: '250 sqft Basement — Waterproof Vinyl',
@@ -207,8 +207,8 @@ export default function FlooringInstallationCostClient() {
       removalCost,
       sqft: area,
       typeName: type.label,
-      monthlyLow: getMonthlyPayment(displayLow),
-      monthlyHigh: getMonthlyPayment(displayHigh),
+      monthlyLow: getMonthlyPayment(displayLow * (1 + HST_RATE)),
+      monthlyHigh: getMonthlyPayment(displayHigh * (1 + HST_RATE)),
       minimumApplied,
     };
   }, [calcSqft, calcType, calcRemoval, calcRemovalType]);
@@ -500,7 +500,7 @@ export default function FlooringInstallationCostClient() {
 
                 {calcEstimate.monthlyHigh && (
                   <p className="text-center text-xs text-slate-300 mb-4">
-                    💳 Or pay monthly with Financeit: about C${calcEstimate.monthlyLow ? `${calcEstimate.monthlyLow} to $${calcEstimate.monthlyHigh}` : calcEstimate.monthlyHigh} a month, on approved credit
+                    💳 Or pay monthly with Financeit: about C${calcEstimate.monthlyLow ? `${calcEstimate.monthlyLow} to $${calcEstimate.monthlyHigh}` : calcEstimate.monthlyHigh} a month with HST, on approved credit
                   </p>
                 )}
 
@@ -570,7 +570,7 @@ export default function FlooringInstallationCostClient() {
               { tip: 'Ask about contractor pricing', desc: 'If you\'re a contractor, builder, or buying for multiple rooms/units, we offer volume discounts on material and labour.', icon: '🏗️', link: '/contractor-flooring' },
               { tip: 'Get a free measurement first', desc: 'Accurate measurements prevent over-ordering material. We measure every room for free — no obligation.', icon: '📏', link: '/free-measurement' },
               { tip: 'Consider vinyl for high-ROI areas', desc: 'Waterproof vinyl plank at $4.29–$6.35/sqft installed costs less than hardwood ($5.94/sqft and up), and it suits basements, kitchens, and condos.', icon: '💧' },
-              { tip: 'Spread the cost with monthly payments', desc: `Finance your full project through Financeit, on approved credit. A $6,000 main floor is about $${getMonthlyPayment(6000)} a month, and you can pay it off any time with no penalty.`, icon: '💳', link: '/financing' },
+              { tip: 'Spread the cost with monthly payments', desc: `Finance your full project through Financeit, on approved credit. A $6,000 main floor is about $${getMonthlyPayment(6000 * 1.13)} a month with HST, and you can pay it off any time with no penalty.`, icon: '💳', link: '/financing' },
             ].map((item, i) => (
               <div key={i} className="flex gap-4 bg-white border border-slate-200 rounded-xl p-5">
                 <div className="text-2xl flex-shrink-0 mt-0.5">{item.icon}</div>
