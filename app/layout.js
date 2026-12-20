@@ -51,7 +51,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} data-scroll-behavior="smooth">
       <head>
         {/* CDN preconnect removed — images route through /_next/image proxy, not direct browser fetch */}
         <LocalBusinessJsonLd />
