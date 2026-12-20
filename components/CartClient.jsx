@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, Tag, X, CheckCircle } from 'lucide-react';
+import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, CheckCircle } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { toast } from 'sonner';
 import CartFloorAddons from '@/components/CartFloorAddons';
@@ -25,12 +25,6 @@ import { priceOrderLine } from '@/lib/order-line-price';
 export default function CartClient() {
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState(null);
-  const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(() => {
-    if (typeof window === 'undefined') return null;
-    try { return JSON.parse(localStorage.getItem('bbs_applied_coupon')); } catch { return null; }
-  });
-  const [couponError, setCouponError] = useState('');
   const { user } = useAuth();
   const isTrade = user?.role === 'trade';
   const [justAdded, setJustAdded] = useState(null); // { product_id, sku } written by the product page on Add to Cart
@@ -229,46 +223,22 @@ export default function CartClient() {
 
   const pricingLabel = isTrade ? 'Trade account' : 'Retail Price';
 
-  // Coupon apply handler
-  const handleApplyCoupon = () => {
-    setCouponError('');
-    const code = couponCode.trim().toUpperCase();
-    if (!code) return;
-    // Hardcoded promo codes — move to Supabase table when scaling
-    const PROMO_CODES = {
-      'WELCOME10': { type: 'percent', value: 10, label: '10% Off' },
-      'SAVE50': { type: 'fixed', value: 50, label: '$50 Off' },
-    };
-    const promo = PROMO_CODES[code];
-    if (promo) {
-      const coupon = { code, ...promo };
-      setAppliedCoupon(coupon);
-      setCouponCode('');
-      // Persist coupon so Checkout page can read it
-      try { localStorage.setItem('bbs_applied_coupon', JSON.stringify(coupon)); } catch {}
-      toast.success(`Coupon "${code}" applied! ${promo.label}`);
-    } else {
-      setCouponError('Invalid coupon code');
-    }
-  };
+  // The promo code box is gone (Dec 20 2026): it lowered the total on screen while the order route
+  // bills the full price. A code a shopper stored earlier is dropped here so nothing reads it again.
+  useEffect(() => {
+    try { localStorage.removeItem('bbs_applied_coupon'); } catch {}
+  }, []);
 
   const totals = useMemo(() => {
     const subtotal = cartItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
-    let discount = 0;
-    if (appliedCoupon) {
-      discount = appliedCoupon.type === 'percent'
-        ? subtotal * (appliedCoupon.value / 100)
-        : Math.min(appliedCoupon.value, subtotal);
-    }
-    const discountedSubtotal = subtotal - discount;
     const taxRate = 0.13; // Ontario HST
-    const tax = discountedSubtotal * taxRate;
-    const total = discountedSubtotal + tax;
+    const tax = subtotal * taxRate;
+    const total = subtotal + tax;
     const totalBoxes = productItems.reduce((sum, item) => sum + (item.boxes_required || 0), 0);
     const totalSqft = productItems.reduce((sum, item) => sum + (item.actual_sqft || 0), 0);
 
-    return { subtotal, discount, tax, total, totalBoxes, totalSqft };
-  }, [cartItems, productItems, appliedCoupon]);
+    return { subtotal, tax, total, totalBoxes, totalSqft };
+  }, [cartItems, productItems]);
 
   // Financeit estimate for the line under Checkout: null under $1,000.
   const financeMonthly = totals.total >= 1000 ? getMonthlyPayment(Math.round(totals.total)) : null;
@@ -710,38 +680,6 @@ export default function CartClient() {
                 <p className="text-xs text-slate-500">Contractor or builder? <Link href="/contractor-flooring" className="text-amber-700 underline">Apply for a trade account</Link>.</p>
               )}
 
-              {/* Coupon Code */}
-              <div className="space-y-2">
-                {appliedCoupon ? (
-                  <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-green-600" />
-                      <span className="text-sm font-medium text-green-700">{appliedCoupon.code}</span>
-                      <span className="text-xs text-green-600">({appliedCoupon.label})</span>
-                    </div>
-                    <button onClick={() => setAppliedCoupon(null)} className="text-green-500 hover:text-red-500 transition-colors">
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Promo code"
-                        value={couponCode}
-                        onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
-                        onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
-                        className="text-sm h-9"
-                      />
-                      <Button variant="outline" size="sm" onClick={handleApplyCoupon} className="h-9 px-4 whitespace-nowrap">
-                        Apply
-                      </Button>
-                    </div>
-                    {couponError && <p className="text-xs text-red-500 mt-1">{couponError}</p>}
-                  </div>
-                )}
-              </div>
-
               <Separator />
 
               <div className="space-y-2">
@@ -749,12 +687,6 @@ export default function CartClient() {
                   <span className="text-slate-600">Subtotal</span>
                   <span className="font-medium">C${totals.subtotal.toFixed(2)}</span>
                 </div>
-                {totals.discount > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Discount</span>
-                    <span className="font-medium">−C${totals.discount.toFixed(2)}</span>
-                  </div>
-                )}
                 <div className="flex justify-between">
                   <span className="text-slate-600">HST (13%)</span>
                   <span className="font-medium">C${totals.tax.toFixed(2)}</span>
@@ -819,9 +751,8 @@ export default function CartClient() {
               {/* $1,000 or more: 'send me this price in writing'. Kept outside the node the phone bar
                   watches; the bar's scroll reader (quoteRef, above) brings the Checkout bar back while
                   this box is on screen and the button has gone up under the header.
-                  Not drawn with a promo code on (the written price is the price before codes),
-                  on a trade account, or while a line cannot be ordered. */}
-              {totals.total >= 1000 && !appliedCoupon && !isTrade && !hasOutOfStock && (
+                  Not drawn on a trade account, or while a line cannot be ordered. */}
+              {totals.total >= 1000 && !isTrade && !hasOutOfStock && (
                 <div ref={quoteRef}>
                   <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} heldTo={quoteHeldTo} />
                 </div>
