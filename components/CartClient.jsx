@@ -15,6 +15,7 @@ import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { toast } from 'sonner';
 import CartFloorAddons from '@/components/CartFloorAddons';
 import CartQuoteBox from '@/components/CartQuoteBox';
+import { cartQuoteHold } from '@/lib/cart-quote-hold';
 import { track } from '@/lib/track';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
@@ -121,6 +122,15 @@ export default function CartClient() {
     });
     return m;
   }, [cartItems, cartProductMap]);
+  // The date the cart quote box promises the price to (lib/cart-quote-hold.js): 7 days, or a
+  // supplier promo's last day when a line is billed at a promo price that ends sooner. The
+  // quote route works out the same date on the server; the email carries the server's.
+  const quoteHeldTo = useMemo(() => cartQuoteHold(cartItems.map((item) => {
+    const p = item.product_id && (!item.item_type || item.item_type === 'product') ? cartProductMap[item.product_id] : null;
+    const lp = p ? priceOrderLine(p, item) : null;
+    return { name: item.product_name, promoUntil: lp?.source === 'promo' ? lp.promo?.until : null };
+  })).heldTo, [cartItems, cartProductMap]);
+
   // Lines that block checkout until removed: sold out, or a promo line that can no longer be billed as shown.
   const outOfStockItems = useMemo(() => cartItems.filter((item) => {
     if (item.item_type && item.item_type !== 'product') return false;
@@ -799,7 +809,7 @@ export default function CartClient() {
                   Not drawn with a promo code on (the written price is the price before codes),
                   on a trade account, or while a line cannot be ordered. */}
               {totals.total >= 1000 && !appliedCoupon && !isTrade && !hasOutOfStock && (
-                <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} />
+                <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} heldTo={quoteHeldTo} />
               )}
               <Link href="/products" className="mt-3 block text-center text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900" data-cart-keep-shopping>Keep shopping</Link>
 

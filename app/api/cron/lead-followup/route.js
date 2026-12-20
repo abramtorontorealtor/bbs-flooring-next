@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
-import { isCartQuote } from '@/lib/cart-quote';
+import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
+import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
+import { getMonthlyPayment } from '@/lib/financing';
+import { torontoToday } from '@/lib/promo-price';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -11,6 +14,10 @@ export const maxDuration = 60;
 // Approved by Abram Nov 13 2026 — EMAIL layer only. Never texts, never calls, never commitments.
 //
 //   • Instant quotes (`quotes`)         → day 1, day 3, day 7 after the quote (3 touches max)
+//   • Cart quotes (`quotes`, notes start 'CART QUOTE') → the same three touches with their own
+//     wording (cart_day1 / 3 / 7: materials only, button = the cart). Approved by Abram Dec 20 2026.
+//     The last one goes out on the hold's last day when it can. Only a shopper's NEWEST cart quote
+//     is followed up.
 //   • Abandoned checkout (contact_leads) → ~1h, ~48h (2 touches max)
 //
 // Stage tracking: every automated send is a `lead_follow_ups` row with sent_by='auto', so the CRM
@@ -40,6 +47,7 @@ const QUOTE_STAGES = [
   { template: 'quote_day3', minAgeMs: 3 * DAY, minGapMs: 40 * HOUR },
   { template: 'quote_day7', minAgeMs: 7 * DAY, minGapMs: 72 * HOUR },
 ];
+const CART_TEMPLATES = ['cart_day1', 'cart_day3', 'cart_day7'];
 const ABANDON_FIRST_DELAY_MS = 1 * HOUR;
 const ABANDON_SECOND_DELAY_MS = 48 * HOUR;
 
@@ -189,6 +197,7 @@ export async function GET(request) {
   const results = {
     ok: true, dry_run: dryRun, hour_et: hour,
     quote_day1: 0, quote_day3: 0, quote_day7: 0,
+    cart_day1: 0, cart_day3: 0, cart_day7: 0,
     abandoned_first: 0, abandoned_second: 0,
     suppressed: 0, skipped: [], would_send: [], errors: [],
   };
@@ -244,9 +253,7 @@ export async function GET(request) {
       let sends = 0;
       for (const q of (quotes || [])) {
         if (sends >= BATCH) break;
-        // Cart quotes (the cart's 'price in writing' box) get NO automatic follow-up: the day 1 / 3 / 7
-        // emails are written for install quotes and nobody has approved them for a cart quote.
-        if (isCartQuote(q)) { results.skipped.push({ id: q.id, reason: 'cart_quote' }); continue; }
+        const cart = isCartQuote(q);
         const email = normalizeEmail(q.customer_email);
         const createdMs = new Date(q.created_at).getTime();
         const age = now - createdMs;
@@ -255,11 +262,40 @@ export async function GET(request) {
           if (hist.manual) { results.skipped.push({ id: q.id, reason: 'manual_followup' }); continue; }
           const stage = QUOTE_STAGES[hist.autoCount];
           if (!stage) continue; // sequence complete
-          if (age < stage.minAgeMs) continue;
+          // Cart quotes: the last touch goes out on the hold's last day (not 7 x 24h after, which lands
+          // the morning after the hold ended for any quote asked for in the evening).
+          const heldTo = cart ? cartQuoteHeldTo(q) : null;
+          const lastCartTouch = cart && hist.autoCount === 2 && heldTo;
+          if (lastCartTouch ? torontoToday(new Date(now)) < heldTo : age < stage.minAgeMs) continue;
           if (hist.lastAutoAt && (now - hist.lastAutoAt) < stage.minGapMs) continue;
 
           const reason = await suppressReason({ email, phone: q.customer_phone, createdAt: q.created_at, leadId: q.id, suppressions });
           if (reason) { results.suppressed++; results.skipped.push({ id: q.id, reason }); continue; }
+
+          if (cart) {
+            // A shopper who asked again (changed the cart) is followed up on the newest quote only.
+            const { count: newer } = await supabase.from('quotes').select('id', { count: 'exact', head: true })
+              .ilike('customer_email', email).like('notes', `${CART_QUOTE_NOTE}%`).gt('created_at', q.created_at);
+            if ((newer || 0) > 0) { results.skipped.push({ id: q.id, reason: 'newer_cart_quote' }); continue; }
+
+            const template = CART_TEMPLATES[hist.autoCount];
+            const total = Number(q.total);
+            const vars = {
+              quote_total: money(total),
+              quote_date: fmtDate(q.created_at),
+              held_to: holdDateLabel(heldTo),
+              hold_state: holdState(heldTo, new Date(now)),
+              monthly: total >= 1000 ? getMonthlyPayment(Math.round(total)) : null,
+              unsubscribe_url: unsubscribeUrl(email),
+            };
+            await deliver({
+              leadId: q.id, leadSource: 'quote', template, email,
+              send: () => sendFollowUpEmail({ to: email, template, vars }),
+            });
+            results[template]++;
+            sends++;
+            continue;
+          }
 
           const isStairs = !q.product_name || /stair/i.test(q.product_name);
           const product = isStairs ? 'Stair Renovation' : q.product_name;

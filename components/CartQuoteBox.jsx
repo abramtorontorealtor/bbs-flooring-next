@@ -3,18 +3,21 @@
 // Cart, orders of $1,000 or more: 'Not ready to pay today? We send you this price in writing.'
 // One email field. POST /api/quotes/cart prices the saved cart on the server, writes a
 // `quotes` row, emails the price and alerts the store. Event: cart_quote_send.
+// The price is held (lib/cart-quote-hold.js): `heldTo` is the date the box promises.
 
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { track } from '@/lib/track';
 import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
+import { holdDateLabel } from '@/lib/cart-quote-hold';
 
-export default function CartQuoteBox({ sessionId, lineCount = 0 }) {
+export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }) {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState(''); // honeypot, never shown
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [message, setMessage] = useState('');
   const [sentTo, setSentTo] = useState('');
+  const [sentHeldTo, setSentHeldTo] = useState(''); // the server's date, shown once sent
 
   const submit = async (e) => {
     e.preventDefault();
@@ -40,6 +43,7 @@ export default function CartQuoteBox({ sessionId, lineCount = 0 }) {
         return;
       }
       setSentTo(value);
+      setSentHeldTo(typeof data.heldTo === 'string' ? data.heldTo : '');
       setStatus('sent');
       if (!data.repeat) {
         const total = Number(data.total) || 0;
@@ -62,6 +66,11 @@ export default function CartQuoteBox({ sessionId, lineCount = 0 }) {
           <p className="mt-1 text-sm text-emerald-800" role="status">
             Sent to <span className="font-semibold break-all">{sentTo}</span>. It should arrive in a minute; check the junk folder too.
           </p>
+          {holdDateLabel(sentHeldTo) && (
+            <p className="mt-1 text-sm text-slate-700" data-cart-quote-held>
+              Your price is held to <span className="font-semibold">{holdDateLabel(sentHeldTo)}</span>, while stock lasts.
+            </p>
+          )}
           <button
             type="button"
             className="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"
@@ -73,7 +82,11 @@ export default function CartQuoteBox({ sessionId, lineCount = 0 }) {
         </div>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-600">We send you this price in writing. No payment, no account.</p>
+          <p className="mt-1 text-sm text-slate-600" data-cart-quote-pitch>
+            {holdDateLabel(heldTo)
+              ? <>We send you this price in writing and hold it to <span className="font-semibold text-slate-800">{holdDateLabel(heldTo)}</span>, while stock lasts. No payment, no account.</>
+              : 'We send you this price in writing. No payment, no account.'}
+          </p>
           <form onSubmit={submit} className="mt-3 flex gap-2" noValidate>
             <label htmlFor="cart-quote-email" className="sr-only">Email address</label>
             <input

@@ -13,6 +13,7 @@ import { sendCartQuoteToCustomer, sendCartQuoteAdminNotification } from '@/lib/e
 import { sendTelegramAlert } from '@/lib/telegram';
 import { PHONE_DISPLAY } from '@/lib/contact';
 import { priceCartForQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
+import { holdNote, holdDateLabel } from '@/lib/cart-quote-hold';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RATE = { maxRequests: 5, windowMs: 15 * 60 * 1000 };
@@ -84,7 +85,16 @@ export async function POST(request) {
       .like('notes', `${CART_QUOTE_NOTE}%`)
       .gte('created_at', new Date(Date.now() - SAME_QUOTE_WINDOW_MS).toISOString())
       .limit(1);
-    if (recent?.length) return NextResponse.json({ success: true, emailSent: true, repeat: true, total: priced.total, quoteId: recent[0].id });
+    if (recent?.length) return NextResponse.json({ success: true, emailSent: true, repeat: true, total: priced.total, quoteId: recent[0].id, heldTo: priced.hold.heldTo });
+
+    // The hold, as the store reads it in the CRM notes. The follow-up cron reads the first date back
+    // (cartQuoteHeldTo), so the line 'Price held to YYYY-MM-DD' must stay in this shape.
+    const hold = priced.hold;
+    const holdLines = [
+      holdNote(hold.heldTo),
+      ...hold.promoLines.map((l) => `Supplier promo price on ${l.name} ends ${l.until}.`),
+      hold.promoLines.length && !hold.allPromo ? `Lines not on a promo are held to ${hold.baseTo}.` : null,
+    ].filter(Boolean);
 
     const floors = priced.lines.filter((l) => l.kind === 'floor');
     const first = floors[0] || priced.lines[0];
@@ -105,7 +115,7 @@ export async function POST(request) {
         is_member: false,
         status: 'sent',
         resume_token: randomUUID(),
-        notes: `${CART_QUOTE_NOTE} (materials from the site cart, pickup, no install)\n${priced.lines.map(lineText).join('\n')}`,
+        notes: `${CART_QUOTE_NOTE} (materials from the site cart, pickup, no install)\n${holdLines.join(' ')}\n${priced.lines.map(lineText).join('\n')}`,
         visitor_id: visitorId,
       })
       .select('id, created_at')
@@ -129,6 +139,8 @@ export async function POST(request) {
         tg(email),
         ...priced.lines.map((l) => tg(lineText(l))),
         `Subtotal ${tg(money(priced.subtotal))}, HST ${tg(money(priced.tax))}`,
+        `Held to ${tg(holdDateLabel(hold.heldTo))} while stock lasts. Checkout bills the price on the day: if a price went up before then, honour this one by hand.`,
+        ...hold.promoLines.map((l) => tg(`Promo price on ${l.name} ends ${holdDateLabel(l.until)}.`)),
       ].join('\n'));
     } catch (e) {
       console.error('[CartQuote] Telegram alert failed:', e?.message);
@@ -137,7 +149,7 @@ export async function POST(request) {
     if (!emailSent) {
       return NextResponse.json({ success: false, code: 'EMAIL_FAILED', error: `We could not send the email. Please call us at ${PHONE_DISPLAY}.` }, { status: 502 });
     }
-    return NextResponse.json({ success: true, emailSent: true, total: priced.total, lines: priced.lines.length, quoteId: quote.id });
+    return NextResponse.json({ success: true, emailSent: true, total: priced.total, lines: priced.lines.length, quoteId: quote.id, heldTo: hold.heldTo });
   } catch (error) {
     console.error('[CartQuote] failed:', error);
     return NextResponse.json({ success: false, error: `Something went wrong. Please call us at ${PHONE_DISPLAY}.` }, { status: 500 });
