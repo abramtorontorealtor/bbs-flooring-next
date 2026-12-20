@@ -1,6 +1,6 @@
 'use client';
 
-import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil, variantOptionLabel } from '@/lib/promo-price';
+import { activePromo, variantPromoPrice, promoFromPrice, formatPromoUntil, variantOptionLabel, defaultVariant } from '@/lib/promo-price';
 import React, { useState, useMemo, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
@@ -54,7 +54,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [sampleModalOpen, setSampleModalOpen] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState(null);
-  const [selectedJsonVariant, setSelectedJsonVariant] = useState(null);
+  // Starts on the option VariantSelector settles on with no URL params, so the server HTML
+  // (where the selector itself cannot render) already shows that option's price and buy box.
+  const [selectedJsonVariant, setSelectedJsonVariant] = useState(() => (initialProduct?.has_variants ? defaultVariant(initialProduct) : null));
   // Oct 15 2026 — post-add upsell: the Install Kit stays collapsed until the
   // floor is in the cart (one decision at a time), then opens sized to the sqft
   // that was just added. kitOpenSignal bumps once per successful add.
