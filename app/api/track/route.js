@@ -29,6 +29,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   'cart_quote_send',
   // any link to Financeit (Dec 2026): meta.placement names the link, meta.amount the total beside it
   'financing_click',
+  // PDP monthly line shown under the buy-box total (Dec 2026): meta.amount = total with HST, meta.monthly
+  'financing_line',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -38,6 +38,7 @@ import { hasRealImage } from '@/lib/imagePlaceholder';
 import { getBrandAlias, brandDisplayLabel, brandSpecValue } from '@/lib/brandAliases';
 import { lotLabel } from '@/lib/lot';
 import { PHONE_DISPLAY, callUrl, smsUrl } from '@/lib/contact';
+import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { veneerSpecValue, is3mmPlus, VENEER_CHIP } from '@/lib/veneer';
 
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
@@ -332,6 +333,30 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     const lineTotal = actualSqft * pricePerSqft;
     return { sqftNeeded: sqft, sqftPerBox, boxesRequired, actualSqft, pricePerSqft, lineTotal, extraSqft: actualSqft - sqft, hasUserSqft, overLot, ...(overLot ? { lotMax: lotLeft } : {}) };
   }, [currentPricing, sqftNeeded, lotLeft]);
+
+  // Monthly line under the buy-box total (financing step 2, Dec 2026). Figured on the total with HST,
+  // the amount checkout would finance before delivery, and shown only from PAY_MONTHLY_MIN: that is
+  // where checkout offers 'Pay monthly', so the line never names a way to pay the shopper will not find.
+  const monthlyLine = useMemo(() => {
+    if (!calculation) return null;
+    const amount = Math.round(calculation.lineTotal * 1.13); // Ontario HST, as in cart and checkout
+    if (amount < PAY_MONTHLY_MIN) return null;
+    const monthly = getMonthlyPayment(amount);
+    return monthly ? { monthly, amount } : null;
+  }, [calculation]);
+
+  // One site_events row per product page where the line was on screen for 1.5 s (typing 2500 passes
+  // through 250 first; the wait keeps the settled amount). The count of shoppers who sized a job this big.
+  const monthlyLineSent = useRef(false);
+  useEffect(() => {
+    if (!monthlyLine || monthlyLineSent.current) return;
+    const t = setTimeout(() => {
+      if (monthlyLineSent.current) return;
+      monthlyLineSent.current = true;
+      try { track('financing_line', { product_slug: slug, meta: { placement: 'pdp', amount: monthlyLine.amount, monthly: monthlyLine.monthly } }); } catch { /* tracking must never break the page */ }
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [monthlyLine, slug]);
 
   const breadcrumbItems = useMemo(() => getProductBreadcrumbs(product), [product]);
 
@@ -878,6 +903,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   </span>
                   <span className="text-[22px] leading-none font-extrabold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
                 </div>
+                {monthlyLine && !isOutOfStock && (
+                  <p data-fin-line="pdp_total" className="text-right text-xs text-slate-600 mt-1.5">
+                    or about <span className="font-bold text-slate-900">C${monthlyLine.monthly} a month</span> with Pay monthly at checkout
+                  </p>
+                )}
               </div>
             )}
             {canBuyPromo && (
