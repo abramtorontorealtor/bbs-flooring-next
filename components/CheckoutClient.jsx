@@ -24,6 +24,9 @@ import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLI
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
 
+// sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
+const FINANCING_DONE_KEY = 'bbs_financing_done';
+
 export default function CheckoutClient() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
@@ -63,6 +66,9 @@ export default function CheckoutClient() {
   // Set when a 'Pay monthly' order is saved: { total }. Drives the confirmation screen, which
   // must not depend on the cart (it is emptied right after the order is saved).
   const [financingDone, setFinancingDone] = useState(null);
+  // Set once the mount effect has read the session id, so the restore below never reads a cart
+  // that has not been asked for yet as an empty one.
+  const [sessionChecked, setSessionChecked] = useState(false);
   // Guards the supplies-only pickup default so it applies once on cart load and
   // never fights a user's later manual choice.
   const appliedDefaultDeliveryRef = useRef(false);
@@ -87,6 +93,7 @@ export default function CheckoutClient() {
 
   useEffect(() => {
     setSessionId(localStorage.getItem('bbs_session_id'));
+    setSessionChecked(true);
     // The promo code box is gone (Dec 20 2026): the order route bills the full price, so a code
     // stored by an earlier visit is dropped here and never lowers the total on screen.
     try { localStorage.removeItem('bbs_applied_coupon'); } catch {}
@@ -271,13 +278,38 @@ export default function CheckoutClient() {
     }
   }, [orderComplete]);
 
-  const { data: cartItems = [], isLoading } = useQuery({
+  const { data: cartItems = [], isLoading, isFetching } = useQuery({
     queryKey: ['cart', sessionId],
     queryFn: () => sessionId ? entities.CartItem.filter({ session_id: sessionId }) : [],
     enabled: !!sessionId,
     staleTime: 0,
     refetchOnMount: 'always',
   });
+
+  // Pay monthly: Back from Financeit reloads /checkout on most browsers, and by then the cart is
+  // empty and the confirmation lived only in React state, so the shopper saw 'Your cart is empty'
+  // (preview test order, Dec 21 2026). The saved order is kept in sessionStorage (this tab only)
+  // and the confirmation is put back from it when the cart is empty. A cart with items shows the
+  // checkout as usual; the note is dropped when the next order is created or after 24 hours.
+  useEffect(() => {
+    if (orderComplete || !sessionChecked) return;
+    if (sessionId && (isLoading || isFetching)) return;
+    if (searchParams.get('payment_success') === 'true' || searchParams.get('resume_order')) return;
+    if (cartItems.length > 0) return;
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(FINANCING_DONE_KEY) || 'null'); } catch {}
+    if (!saved) return;
+    const total = Number(saved.total);
+    if (!saved.orderNumber || !(total > 0) || !(Date.now() - Number(saved.at) < 24 * 60 * 60 * 1000)) {
+      try { sessionStorage.removeItem(FINANCING_DONE_KEY); } catch {}
+      return;
+    }
+    setOrderNumber(String(saved.orderNumber));
+    setFinancingDone({ total });
+    if (saved.delivery) setConfirmedDeliveryPref(saved.delivery);
+    setSuppliesOnlyOrder(!!saved.suppliesOnly);
+    setOrderComplete(true);
+  }, [sessionChecked, sessionId, isLoading, isFetching, cartItems.length, orderComplete, searchParams]);
 
   // S4: supplies-only cart (every line is accessory/transition, no flooring).
   const suppliesOnly = useMemo(() => isSuppliesOnlyCart(cartItems), [cartItems]);
@@ -503,6 +535,8 @@ export default function CheckoutClient() {
       }
 
       const { order, orderNumber: createdOrderNumber } = orderResult;
+      // A new order replaces any Pay monthly confirmation kept for this tab.
+      try { sessionStorage.removeItem(FINANCING_DONE_KEY); } catch {}
       trackStep('order_created', { payment: isCustomZone ? 'quote_request' : formData.payment_method, delivery: isCustomZone ? 'custom_freight' : formData.delivery_preference });
 
       // If custom zone, show freight quote success page
@@ -570,6 +604,15 @@ export default function CheckoutClient() {
         if (formData.payment_method === 'financing') {
           const financed = Number(order?.total) || totals.total;
           setFinancingDone({ total: financed });
+          try {
+            sessionStorage.setItem(FINANCING_DONE_KEY, JSON.stringify({
+              orderNumber: createdOrderNumber,
+              total: financed,
+              delivery: formData.delivery_preference || null,
+              suppliesOnly: isSuppliesOnlyCart(cartItems),
+              at: Date.now(),
+            }));
+          } catch {}
           try { if (window.gtag) window.gtag('event', 'financing_order', { currency: 'CAD', value: financed }); } catch {}
         } else Analytics.trackEtransferOrderOnce(createdOrderNumber, {
           value: Number(order?.total) || totals.total,
@@ -587,8 +630,9 @@ export default function CheckoutClient() {
         }
         window.dispatchEvent(new Event('cartUpdated'));
         // Pay monthly: straight to the Financeit application in this tab, the way the card path goes
-        // to Stripe (a same-tab move is not blocked; a new tab after the save would be). The confirmation
-        // screen is already set, so Back shows it with the same link; the email carries it too.
+        // to Stripe (a same-tab move is not blocked; a new tab after the save would be). Back shows the
+        // confirmation with the same link: from React state when the browser kept the page, from the
+        // sessionStorage note above when it reloads /checkout. The email carries the link too.
         if (formData.payment_method === 'financing') {
           try { track('financing_click', { meta: { placement: 'checkout_redirect', amount: Math.round(Number(order?.total) || totals.total) } }); } catch {}
           window.location.href = FINANCEIT_LINKS.freeProgram;
