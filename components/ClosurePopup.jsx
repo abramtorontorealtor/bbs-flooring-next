@@ -35,6 +35,10 @@ const SMS_HREF = 'sms:6474281111';
 const PHONE_LABEL = '647-428-1111';
 const range = (from, to) => `${shortDateLabel(from)} to ${shortDateLabel(to)}`;
 const day = (ymd) => `${weekdayLabel(ymd)}, ${shortDateLabel(ymd)}`;
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
+// The "Next walk-in day" line only helps when that day is close. Two weeks out (Dec 21 to 23 2026 -> Jan 5)
+// it reads as "shut for two weeks" beside a notice whose job is to say what is open.
+const WALK_IN_LINE_MAX_DAYS = 3;
 
 const PRIMARY_BTN =
   'mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500';
@@ -106,7 +110,7 @@ export default function ClosurePopup() {
     ? null
     : after
       ? `We are closed for the holidays ${range(after[0], after[1])}.`
-      : notice.nextWalkIn
+      : notice.nextWalkIn && daysBetween(notice.ymd, notice.nextWalkIn) <= WALK_IN_LINE_MAX_DAYS
         ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm.`
         : null;
 
