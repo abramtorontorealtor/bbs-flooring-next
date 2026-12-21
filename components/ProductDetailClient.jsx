@@ -686,7 +686,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Warehouse pickup</dt><dd className="font-bold text-emerald-700">Free</dd></div>
               <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Delivery in the GTA</dt><dd className="font-semibold text-slate-900">from $140</dd></div>
               {!hidePrice && (
-                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Found it cheaper?</dt><dd><Link href="/price-match" className="font-semibold text-slate-900 underline underline-offset-2 decoration-amber-400 hover:text-amber-800">We beat any written quote</Link></dd></div>
+                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Found it cheaper?</dt><dd><Link href="/price-match" className="font-semibold text-slate-900 underline underline-offset-2 decoration-amber-400 hover:text-amber-800">Send us the written quote</Link></dd></div>
               )}
               {product.is_canadian && (
                 <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">🇨🇦 Made in Canada</dt><dd className="font-semibold text-slate-900">Built for our climate</dd></div>

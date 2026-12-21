@@ -20,7 +20,7 @@ export default function PriceNegotiationNote({ tier = 'standard', className = ''
     <div className={`mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 ${className}`}>
       <p className="text-sm font-semibold text-slate-800 leading-snug">
         <span aria-hidden="true">🏷️ </span>
-        Found it cheaper? We&apos;ll beat any written quote.
+        Found it cheaper? Send us the written quote.
       </p>
       <p className="text-xs text-slate-600 leading-snug mt-0.5">
         Contractor or big job? Call for your volume rate.
@@ -36,7 +36,7 @@ export default function PriceNegotiationNote({ tier = 'standard', className = ''
         href="/price-match"
         className="text-xs text-slate-500 hover:text-amber-600 underline transition-colors"
       >
-        Best Price Guarantee
+        How we handle competing quotes
       </Link>
     </div>
   );

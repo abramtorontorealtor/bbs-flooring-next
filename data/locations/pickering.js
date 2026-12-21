@@ -187,7 +187,7 @@ const data = {
           "4.8-star Google rating",
           "Family-owned since 2012, ~2,000+ projects completed"
         ],
-        "link": { "href": "/price-match", "label": "See our price match policy" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       },
       {
         "heading": "Staircase renovation in Pickering: matching stairs to your new floor",

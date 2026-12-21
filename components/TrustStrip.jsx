@@ -8,14 +8,14 @@ import { ShieldCheck, RotateCcw, BadgeDollarSign, Phone } from 'lucide-react';
  *
  * Surfaces the four signals a cold online shopper needs right before they
  * commit money: secure payment (Stripe), a real return window (14-day),
- * price-match risk reversal, and a real human phone number.
+ * a competing-quote line (no price promise), and a real human phone number.
  *
  * Two layouts:
  *   variant="compact"  → single row of small trust chips (fits inside a PDP buy box)
  *   variant="full"     → 2×2 card grid with labels + sublabels (checkout / high-intent)
  *
  * Reversible, in-house, no external calls. Facts are canonical (BUSINESS-FACTS.md):
- * phone (647) 428-1111, 14-day in-store returns, Best Price Guarantee (/price-match).
+ * phone (647) 428-1111, 14-day in-store returns, competing quotes welcome, no price guarantee (/price-match).
  */
 export default function TrustStrip({ variant = 'compact', className = '' }) {
   const items = [
@@ -34,8 +34,8 @@ export default function TrustStrip({ variant = 'compact', className = '' }) {
     {
       icon: BadgeDollarSign,
       color: 'text-amber-600',
-      label: 'Best Price Guarantee',
-      sub: 'Found it cheaper locally? We beat it.',
+      label: 'Bring Us Your Quote',
+      sub: 'We work hard to beat a written quote, and say so when we can\'t.',
       href: '/price-match',
     },
     {

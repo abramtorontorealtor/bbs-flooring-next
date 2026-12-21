@@ -29,7 +29,7 @@ export default function QuoteCalculatorPage() {
           vinyl, and laminate from top brands like Vidar, Wickham, NAF, and more.
         </p>
         <div className="mt-3 inline-block bg-green-50 border border-green-200 text-green-800 text-sm font-medium px-4 py-1.5 rounded-full">
-          ✅ We beat any written quote by 5%
+          ✅ Have a written quote from another store? Send it over.
         </div>
       </div>
 

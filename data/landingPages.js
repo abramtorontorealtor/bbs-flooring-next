@@ -591,7 +591,7 @@ export const contractorFlooringData = {
 <li><strong>Register:</strong> Provide your business credentials and we'll set up your member account.</li>
 <li><strong>Start saving:</strong> Unlock trade pricing on your first order. No minimum commitment, no annual fees.</li>
 </ol>
-<p>Already working with another supplier? We'll price-match and beat it. Bring your current quotes — we're confident in our value.</p>`
+<p>Already working with another supplier? Bring your current quotes. We work hard to beat them, and we tell you straight when we can't.</p>`
     },
     {
       heading: 'Why Contractors Choose BBS Over Big Box Stores',
@@ -799,7 +799,7 @@ export const compareFlooringData = {
     { question: 'What\'s the best flooring for a basement in Ontario?', answer: 'SPC vinyl plank (from $1.79/sqft). It\'s 100% waterproof, installs directly over concrete, handles temperature fluctuations, and won\'t grow mold. Never install solid hardwood or regular laminate in a basement. We carry 100+ waterproof vinyl styles — come see them at our Markham showroom or call (647) 428-1111.' },
     { question: 'How much does it cost to floor a 1,000 sqft house?', answer: 'With BBS Flooring: Laminate ~$3,490 all-in. Vinyl ~$3,790. Engineered hardwood ~$5,240. Solid hardwood ~$7,940. All prices include professional installation, old floor removal, and furniture moving. Get your exact quote: (647) 428-1111.' },
     { question: 'Can I mix different flooring types in one house?', answer: 'Absolutely — and we recommend it. Most of our whole-house projects use engineered hardwood in the main living areas and vinyl in the kitchen, bathrooms, and basement. We handle the transitions between materials seamlessly. This gives you the best look where it matters and the best protection where you need it.' },
-    { question: 'Do you price match other flooring stores?', answer: 'Our prices are already contractor-direct — we\'re the source, not a middleman. If you find the exact same product cheaper elsewhere in the GTA, bring the quote and we\'ll talk. But most customers find we\'re already the lowest once they compare apples to apples.' },
+    { question: 'Do you price match other flooring stores?', answer: 'Our prices are already contractor-direct — we\'re the source, not a middleman. If you find the exact same product cheaper elsewhere in the GTA, bring the quote and we\'ll talk. Most customers find our price holds up once they compare apples to apples.' },
     { question: 'How do I get a quote from BBS Flooring?', answer: 'Three ways: (1) Use our online Quote Calculator at bbsflooring.ca/quote-calculator, (2) Book a free in-home measurement at bbsflooring.ca/free-measurement, or (3) Call us at (647) 428-1111. We\'ll give you a detailed, no-obligation quote.' },
   ],
   ctaText: 'Get Your Free Quote',
@@ -829,7 +829,7 @@ export const cheapFlooringGtaData = {
 <p>Add professional installation at <strong>$2.00/sqft</strong> (floating laminate/vinyl) and you're all-in from <strong>$3.49/sqft</strong> — old floor removal and furniture moving included. A 500 sqft room, fully installed, starts around <strong>$1,745</strong>. <a href="/quote-calculator">Run your exact number →</a></p>`
     },
     {
-      heading: 'Why We Can Sell Flooring Cheaper Than the Big Box Stores',
+      heading: 'Why Our Prices Usually Come In Below the Big Box Stores',
       body: `<p>We're a family-owned flooring store in Markham that's been buying contractor-direct since 2012. There's no national-chain markup, no middleman, and no showroom-glamour tax baked into the price. What you save is real:</p>
 <ul>
 <li><strong>Direct sourcing.</strong> We buy from the same mills the big brands do — you get the product, not the logo premium.</li>

@@ -916,7 +916,7 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
           const totalLine = hasPrice && hasSqft
             ? `$${(priceNum * sqftNum).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
             : '[$______]';
-          return `Hi ${name},\n\nHere\u2019s the pricing on ${product}${vars.product_config ? ` (${vars.product_config})` : ''}:\n\n\u2022 Material: ${materialLine}${sqft ? `\n\u2022 ${sqftLabel} sq ft: approx. ${totalLine} (plan ~10% extra for cuts)` : ''}\n\u2022 Delivery from $140, or free warehouse pickup\n\u2022 Installation available \u2014 quoted from your measurements\n\nComparing? Send me any written quote and we\u2019ll beat it.\n\nReply with your square footage and postal code for an exact all-in number, or book a free in-home measurement below and I\u2019ll bring samples.`;
+          return `Hi ${name},\n\nHere\u2019s the pricing on ${product}${vars.product_config ? ` (${vars.product_config})` : ''}:\n\n\u2022 Material: ${materialLine}${sqft ? `\n\u2022 ${sqftLabel} sq ft: approx. ${totalLine} (plan ~10% extra for cuts)` : ''}\n\u2022 Delivery from $140, or free warehouse pickup\n\u2022 Installation available \u2014 quoted from your measurements\n\nComparing? Send me the written quote. I work hard to beat it, and I\u2019ll tell you straight if I can\u2019t.\n\nReply with your square footage and postal code for an exact all-in number, or book a free in-home measurement below and I\u2019ll bring samples.`;
         })(),
       },
       quote_followup: {
@@ -2535,11 +2535,11 @@ function LeadPlaybook({ lead, onSendEmail, onLogInteraction }) {
   // PDP price requests get their own scripts: the customer asked for PRICING on a
   // specific product — they never built a quote, so "following up on your quote" is wrong.
   const callScript = isPdpPriceRequest
-    ? `Hey ${firstName}, it's Abram from BBS Flooring. You asked us for pricing on ${product}${effectiveSqft ? ` for about ${Number(effectiveSqft).toLocaleString('en-CA')} sq ft` : ''} — I've got that ready for you.\n\n${priceLine ? `Quote them: ${priceLine}` : 'Give them the price'}, then:\n“${sqftNum > 0 ? "That's the all-in total for your space." : "That's our all-in price per sq ft. Want me to work out the total for your space?"}”\n\nIf they're comparing prices:\n“Send me any written quote and we'll beat it.”\n\nIf they're ready:\n“I can book a free in-home measurement this week and bring samples — what day works?”`
+    ? `Hey ${firstName}, it's Abram from BBS Flooring. You asked us for pricing on ${product}${effectiveSqft ? ` for about ${Number(effectiveSqft).toLocaleString('en-CA')} sq ft` : ''} — I've got that ready for you.\n\n${priceLine ? `Quote them: ${priceLine}` : 'Give them the price'}, then:\n“${sqftNum > 0 ? "That's the all-in total for your space." : "That's our all-in price per sq ft. Want me to work out the total for your space?"}”\n\nIf they're comparing prices:\n“Send me the written quote. I'll work hard to beat it, and tell you straight if I can't.”\n\nIf they're ready:\n“I can book a free in-home measurement this week and bring samples — what day works?”`
     : `Hey ${firstName}, it's Abram from BBS Flooring. ${lead.status === 'new'
       ? `You were looking at ${product}${sqft ? ` for about ${sqft} square feet` : ''} on our site — just wanted to check in and see if you had any questions.`
       : `Just following up on your ${product} project — wanted to see how things are going.`
-    }\n\nIf they're comparing prices:\n“Send me any written quote and we'll beat it.”\n\nIf they need more time:\n“No rush at all. Want me to hold that pricing for you?”\n\nIf they're ready:\n“Great! I can book a free measurement this week — what day works best?”`;
+    }\n\nIf they're comparing prices:\n“Send me the written quote. I'll work hard to beat it, and tell you straight if I can't.”\n\nIf they need more time:\n“No rush at all. Want me to hold that pricing for you?”\n\nIf they're ready:\n“Great! I can book a free measurement this week — what day works best?”`;
 
   const textScript = isPdpPriceRequest
     ? (priceLine

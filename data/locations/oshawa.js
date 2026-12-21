@@ -196,9 +196,9 @@ const data = {
         "heading": "Why Oshawa homeowners drive past the big box stores",
         "paragraphs": [
           "Big box stores in Durham Region sell flooring, but they subcontract installation and mark up materials through several layers of distribution. BBS Flooring buys directly from 15 manufacturers, which keeps prices closer to wholesale, and installs with our own crews instead of a rotating subcontractor pool — the same team measuring your floor is the one installing it. We've been doing this since 2012, completed more than 2,000 projects, and back every installation with a 2-year workmanship warranty on top of whatever the manufacturer covers on the product itself.",
-          "That combination — buying direct, employing our own installers, and standing behind the labour separately from the product — typically runs 20–40% below big box pricing on comparable material, though every quote depends on the product and the job. We're rated 4.8 stars on Google, and if you've already got a written quote from another flooring company, bring it in; we offer a price match on identical products."
+          "That combination — buying direct, employing our own installers, and standing behind the labour separately from the product — typically runs 20–40% below big box pricing on comparable material, though every quote depends on the product and the job. We're rated 4.8 stars on Google, and if you've already got a written quote from another flooring company, bring it in; on identical products we work hard to beat it, and we tell you straight when we can't."
         ],
-        "link": { "href": "/price-match", "label": "Ask about our price match" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       }
     ]
   }

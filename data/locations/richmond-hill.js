@@ -186,9 +186,9 @@ const data = {
         "heading": "Why Richmond Hill homeowners buy from a Markham showroom instead of big box",
         "paragraphs": [
           "We buy direct from the manufacturer across 15 brands, which typically puts our prices 20-40% below big box for comparable product, and we carry engineered hardwood, solid hardwood, vinyl, and laminate in stock rather than special-order only. Every installation is done by our own crews, not a rotating subcontractor pool.",
-          "BBS Flooring has been family-owned since 2012, has completed roughly 2,000 projects across the GTA, and holds a 4.8-star Google rating. We back installations with a 2-year workmanship warranty and will match a written quote from another flooring retailer."
+          "BBS Flooring has been family-owned since 2012, has completed roughly 2,000 projects across the GTA, and holds a 4.8-star Google rating. We back installations with a 2-year workmanship warranty. Have a written quote from another flooring retailer? Send it over: we work hard to beat it, and we tell you straight when we can't."
         ],
-        "link": { "href": "/price-match", "label": "See our price match policy" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       }
     ]
   }

@@ -437,7 +437,7 @@ export default function SolidHardwoodGuideClient() {
                 <span className="text-green-700 font-bold">$5.35–$5.89/sqft</span>
               </div>
               <p className="text-slate-600 text-sm mb-3">
-                The most affordable entry point for solid hardwood. Northernest maple starts at just $5.35/sqft — the lowest price for genuine ¾&quot; solid hardwood in the GTA. Available in hard maple and white oak with Select (ABC) and Character (ABCD) grades. Great for large-area projects where budget matters.
+                The most affordable entry point for solid hardwood. Northernest maple starts at just $5.35/sqft — our lowest price for genuine ¾&quot; solid hardwood. Available in hard maple and white oak with Select (ABC) and Character (ABCD) grades. Great for large-area projects where budget matters.
               </p>
               <p className="text-sm">
                 <span className="text-slate-500">Featured product: </span>

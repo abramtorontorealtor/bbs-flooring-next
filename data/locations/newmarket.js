@@ -185,7 +185,7 @@ const data = {
           "BBS Flooring buys direct from manufacturers across 15 brands, which is how we keep prices around 20-40% below big box for comparable product — a realistic range, not a guaranteed number. We've been family-owned since 2012, and our own installation crews handle the work start to finish, rather than subcontracting out to whoever's available that week.",
           "We back every installation with a 2-year workmanship warranty on top of whatever warranty the manufacturer offers on the product itself, and we're rated 4.8 stars on Google. Over roughly 2,000 projects, we've learned that matching the right product to the subfloor and heating setup matters more than a fast timeline — we schedule around your dates, not the other way around."
         ],
-        "link": { "href": "/price-match", "label": "See our price match policy" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       }
     ]
   }

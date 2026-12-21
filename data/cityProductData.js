@@ -163,7 +163,7 @@ All prices include the flooring material. Professional installation is available
     h1: 'Hardwood Flooring in Markham',
     heroSubtitle: 'Premium engineered and solid hardwood from $3.19/sqft — over 300 styles in stock at our Markham showroom.',
     content: {
-      intro: `BBS Flooring is Markham's destination for premium hardwood flooring. With over 300 engineered and solid hardwood options in stock at our showroom on Highway 7, we offer the largest selection in York Region at prices that beat the big-box stores. From wide-plank European white oak to classic Canadian maple, every plank is hand-selected from trusted manufacturers like Vidar, NAF, Wickham, and Appalachian.`,
+      intro: `BBS Flooring is Markham's destination for premium hardwood flooring. With over 300 engineered and solid hardwood options in stock at our showroom on Highway 7, we offer the largest selection in York Region at prices that usually come in below the big-box stores. From wide-plank European white oak to classic Canadian maple, every plank is hand-selected from trusted manufacturers like Vidar, NAF, Wickham, and Appalachian.`,
 
       whyVinylHere: `Markham homeowners consistently choose hardwood flooring for its timeless beauty and lasting value. Whether you're upgrading a heritage home in Unionville with character-grade oak or installing sleek, modern wide-plank in a Cornell new-build, hardwood transforms your space and adds significant resale value.
 
@@ -193,7 +193,7 @@ Professional installation is available and quoted during your free in-home estim
     faqs: [
       {
         question: 'How much does hardwood flooring cost in Markham?',
-        answer: 'At BBS Flooring in Markham, engineered hardwood starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank and hand-scraped options range from $4.99 to $6.99/sqft. These prices beat most Markham competitors because we sell direct — no middleman markup. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
+        answer: 'At BBS Flooring in Markham, engineered hardwood starts from $3.19/sqft and solid hardwood from $5.35/sqft. Premium wide-plank and hand-scraped options range from $4.99 to $6.99/sqft. We sell direct with no middleman markup, which keeps these prices competitive in Markham. Visit our showroom at 6061 Highway 7 or call (647) 428-1111.',
       },
       {
         question: 'What is the best hardwood flooring for Markham homes?',
@@ -262,7 +262,7 @@ Markham landlords and investors are also turning to laminate for rental properti
 • **Unionville & Markham Village** — Our hand-scraped and distressed laminate patterns complement the character of heritage homes.
 • **Downtown Markham condos** — Laminate with built-in underlayment meets sound requirements and installs quickly in occupied units.`,
 
-      pricingSection: `Laminate flooring at BBS is priced to beat the competition:
+      pricingSection: `Laminate flooring at BBS is priced to compete:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
@@ -276,7 +276,7 @@ Note: For truly waterproof applications (basements, bathrooms), we recommend vin
     faqs: [
       {
         question: 'How much does laminate flooring cost in Markham?',
-        answer: 'BBS Flooring in Markham offers laminate starting from just $1.49/sqft — among the lowest prices in the GTA. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B, or call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring in Markham offers laminate starting from just $1.49/sqft. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B, or call (647) 428-1111 for a free quote.',
       },
       {
         question: 'Is laminate flooring durable enough for families in Markham?',
@@ -422,7 +422,7 @@ Vaughan's finished basements are where vinyl truly shines. The 100% waterproof c
 • **Concord** — Townhome renovations get maximum impact at minimum cost with our $1.79/sqft vinyl range.
 • **VMC condos** — Sound-rated vinyl with attached underlayment meets building requirements without compromising on style.`,
 
-      pricingSection: `BBS Flooring delivers Vaughan-area pricing that beats the big chains:
+      pricingSection: `BBS Flooring pricing for Vaughan-area homes, usually below the big chains:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
@@ -436,7 +436,7 @@ Delivery available across Vaughan — free warehouse pickup or delivery from $14
     faqs: [
       {
         question: 'How much does vinyl flooring cost in Vaughan?',
-        answer: 'BBS Flooring offers luxury vinyl plank for Vaughan homes starting from $1.79/sqft. Premium SPC options with cork underlayment range from $2.99 to $3.59/sqft. These prices beat Vaughan big-box stores. Our Markham showroom is 20 minutes east on Highway 7. Call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring offers luxury vinyl plank for Vaughan homes starting from $1.79/sqft. Premium SPC options with cork underlayment range from $2.99 to $3.59/sqft. These prices usually come in below Vaughan big-box stores. Our Markham showroom is 20 minutes east on Highway 7. Call (647) 428-1111 for a free quote.',
       },
       {
         question: 'Do you install vinyl flooring in Maple and Woodbridge?',
@@ -508,7 +508,7 @@ Delivery available across Vaughan — free warehouse pickup or delivery from $14
 
 Every installation includes: professional subfloor assessment, old flooring removal (optional), precision installation, trim and transition work, and a final walkthrough to ensure you're 100% satisfied.`,
 
-      pricingSection: `BBS Flooring offers competitive installation rates — supply + install packages that beat the big-box stores:
+      pricingSection: `BBS Flooring offers competitive installation rates — supply + install packages that usually come in below the big-box stores:
 
 | Flooring Type | Material From | Best For |
 |---|---|---|
@@ -1566,7 +1566,7 @@ Laminate is the smart choice for Newmarket homeowners who want a premium wood-lo
 
       whyVinylHere: `Laminate flooring is one of the smartest choices for Newmarket homeowners. Here's why:
 
-**Unbeatable value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Newmarket home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
+**Strong value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Newmarket home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
 
 **Built for real life.** Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It handles dog claws, dropped toys, dragged furniture, and high foot traffic without showing damage. For Newmarket families with kids and pets, laminate is practically indestructible.
 
@@ -1585,7 +1585,7 @@ Laminate is the smart choice for Newmarket homeowners who want a premium wood-lo
 
 Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Newmarket.`,
 
-      pricingSection: `Laminate flooring at BBS is priced to beat the competition:
+      pricingSection: `Laminate flooring at BBS is priced to compete:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
@@ -1601,7 +1601,7 @@ Professional installation quoted during your free in-home estimate. Popular bran
     faqs: [
       {
         question: 'How much does laminate flooring cost in Newmarket?',
-        answer: 'BBS Flooring offers laminate for Newmarket homes starting from just $1.49/sqft — among the lowest prices in the GTA. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring offers laminate for Newmarket homes starting from just $1.49/sqft. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
       },      {
         question: 'Is laminate flooring durable enough for Newmarket families?',
         answer: 'Absolutely. Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It\'s the top choice for Newmarket families with kids and pets. BBS Flooring carries 140+ laminate options — visit our Highway 7 showroom to test the durability yourself.',
@@ -2006,7 +2006,7 @@ Laminate is the smart choice for Scarborough homeowners who want a premium wood-
 
       whyVinylHere: `Laminate flooring is one of the smartest choices for Scarborough homeowners. Here's why:
 
-**Unbeatable value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Scarborough home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
+**Strong value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Scarborough home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
 
 **Built for real life.** Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It handles dog claws, dropped toys, dragged furniture, and high foot traffic without showing damage. For Scarborough families with kids and pets, laminate is practically indestructible.
 
@@ -2025,7 +2025,7 @@ Laminate is the smart choice for Scarborough homeowners who want a premium wood-
 
 Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Scarborough.`,
 
-      pricingSection: `Laminate flooring at BBS is priced to beat the competition:
+      pricingSection: `Laminate flooring at BBS is priced to compete:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
@@ -2041,7 +2041,7 @@ Professional installation quoted during your free in-home estimate. Popular bran
     faqs: [
       {
         question: 'How much does laminate flooring cost in Scarborough?',
-        answer: 'BBS Flooring offers laminate for Scarborough homes starting from just $1.49/sqft — among the lowest prices in the GTA. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring offers laminate for Scarborough homes starting from just $1.49/sqft. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
       },      {
         question: 'Is laminate flooring durable enough for Scarborough families?',
         answer: 'Absolutely. Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It\'s the top choice for Scarborough families with kids and pets. BBS Flooring carries 140+ laminate options — visit our Highway 7 showroom to test the durability yourself.',
@@ -2264,7 +2264,7 @@ Laminate is the smart choice for Richmond Hill homeowners who want a premium woo
 
       whyVinylHere: `Laminate flooring is one of the smartest choices for Richmond Hill homeowners. Here's why:
 
-**Unbeatable value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Richmond Hill home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
+**Strong value.** At $1.49/sqft for quality 8mm options, laminate delivers the highest aesthetic impact per dollar of any hard flooring. A 1,000 sqft Richmond Hill home can be completely transformed for under $2,000 in materials — less than the cost of hardwood for a single large room.
 
 **Built for real life.** Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It handles dog claws, dropped toys, dragged furniture, and high foot traffic without showing damage. For Richmond Hill families with kids and pets, laminate is practically indestructible.
 
@@ -2283,7 +2283,7 @@ Laminate is the smart choice for Richmond Hill homeowners who want a premium woo
 
 Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Richmond Hill.`,
 
-      pricingSection: `Laminate flooring at BBS is priced to beat the competition:
+      pricingSection: `Laminate flooring at BBS is priced to compete:
 
 | Product Type | Price Range | Best For |
 |---|---|---|
@@ -2299,7 +2299,7 @@ Professional installation quoted during your free in-home estimate. Popular bran
     faqs: [
       {
         question: 'How much does laminate flooring cost in Richmond Hill?',
-        answer: 'BBS Flooring offers laminate for Richmond Hill homes starting from just $1.49/sqft — among the lowest prices in the GTA. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
+        answer: 'BBS Flooring offers laminate for Richmond Hill homes starting from just $1.49/sqft. Premium 10-12mm options range from $1.99 to $3.29/sqft. Visit our showroom at 6061 Highway 7, Unit B in Markham, or call (647) 428-1111 for a free quote.',
       },      {
         question: 'Is laminate flooring durable enough for Richmond Hill families?',
         answer: 'Absolutely. Our AC5-rated laminate (the highest durability class) is more scratch-resistant than most real hardwood. It\'s the top choice for Richmond Hill families with kids and pets. BBS Flooring carries 140+ laminate options — visit our Highway 7 showroom to test the durability yourself.',

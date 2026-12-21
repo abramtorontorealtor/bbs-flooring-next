@@ -179,7 +179,7 @@ const data = {
           "BBS Flooring has been family-owned since 2012, and we buy direct from manufacturers across 15 brands rather than going through big-box markups. That typically puts our pricing 20-40% below big-box shelf prices on comparable product. We also run our own installation crews instead of subcontracting to whoever's available that week, so the people measuring your home are the same people installing the floor.",
           "Every installation carries a 2-year workmanship warranty from us, separate from the manufacturer's product warranty on the material itself. We've completed roughly 2,000 projects since opening and hold a 4.8-star rating on Google. For Vaughan homeowners comparing us to a big-box aisle, the difference shows up in fit, finish, and having someone to call after installation."
         ],
-        "link": { "href": "/price-match", "label": "price match" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       },
       {
         "heading": "Hardwood Refinishing vs. Replacing in Thornhill and Concord",

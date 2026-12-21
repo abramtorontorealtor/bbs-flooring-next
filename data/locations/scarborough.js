@@ -214,7 +214,7 @@ const data = {
           "BBS Flooring buys directly from manufacturers — brands like Vidar, NAF, and Northernest among the 15 we carry — instead of going through a big-box distributor, which is where the 20-40% savings against places like Home Depot or Lowe's typically comes from. We've been doing this since 2012, with roughly 2,000+ projects completed, and we hold a 4.8-star rating on Google.",
           "Because we use our own installation crews rather than subcontracting to whoever's available, every job comes with a 2-year workmanship warranty from us directly, separate from the manufacturer's product warranty. For Scarborough homeowners weighing a Markham showroom against a big-box store, that combination — direct pricing, our own crews, and a warranty we stand behind — is usually the deciding factor."
         ],
-        "link": { "href": "/price-match", "label": "See our price match policy" }
+        "link": { "href": "/price-match", "label": "How we handle competing quotes" }
       }
     ]
   },

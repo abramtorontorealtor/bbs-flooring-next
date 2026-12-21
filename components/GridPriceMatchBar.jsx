@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 /**
- * Slim store-wide "Best Price Guarantee" negotiation bar for listing/grid pages
+ * Slim store-wide competing-quote bar for listing/grid pages (no price promise: Abram Dec 21 2026)
  * (category, brand, city-product grids). ONE instance under the grid header —
  * catches comparison-shoppers at the price-scanning moment before they bounce.
  * Phone-first (calls > forms). Reuses the PDP negotiation-door voice. Reversible.
@@ -14,10 +14,10 @@ export default function GridPriceMatchBar({ className = '' }) {
       className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm ${className}`}
     >
       <span className="font-semibold text-slate-800">
-        <span aria-hidden="true">🏷️ </span>Best Price Guarantee.
+        <span aria-hidden="true">🏷️ </span>Have a written quote from another store?
       </span>
       <span className="text-slate-600">
-        Found it cheaper locally? We&apos;ll beat any written quote.
+        Send it over. We work hard to beat it, and we tell you straight when we can&apos;t.
       </span>
       <a
         href="tel:6474281111"
