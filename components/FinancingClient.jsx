@@ -99,7 +99,7 @@ export default function FinancingClient() {
             <p className="text-xs font-semibold text-slate-500 mb-3">{PROGRAM.subtitle}</p>
             <p className="text-sm text-slate-600 flex-1">{PROGRAM.description}</p>
             <div className="mt-4 bg-white/70 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700">📊 {PROGRAM.highlight}</div>
-            <a href={PROGRAM.link} target="_blank" rel="noopener noreferrer"
+            <a href={PROGRAM.link} data-fin-placement="financing_page_program" target="_blank" rel="noopener noreferrer"
               className="mt-4 block text-center text-white font-bold px-4 py-3 rounded-xl transition-colors text-sm bg-emerald-600 hover:bg-emerald-700">
               Apply Now →
             </a>
