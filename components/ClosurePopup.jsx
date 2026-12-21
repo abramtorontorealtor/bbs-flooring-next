@@ -45,7 +45,7 @@ const INLINE_LINK = 'font-semibold text-slate-900 underline';
 /** What is open right now: the first thing read after the headline. */
 function OpenStrip({ items }) {
   return (
-    <ul className="mt-4 space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-sm font-semibold text-emerald-900">
+    <ul className="mt-4 space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-left text-sm font-semibold text-emerald-900">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2">
           <svg className="mt-0.5 h-4 w-4 flex-none text-emerald-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -124,8 +124,8 @@ export default function ClosurePopup() {
         aria-hidden="true"
       />
 
-      {/* card */}
-      <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
+      {/* card: scrolls inside itself on a short screen, so the close button and "Got it" stay reachable */}
+      <div className="relative max-h-full w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-6 text-center shadow-2xl">
         <button
           type="button"
           onClick={dismiss}
@@ -148,7 +148,7 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{range(notice.from, notice.to)}</p>
 
-            <OpenStrip items={['Online orders and quotes open the whole time', 'Free measurement bookings open']} />
+            <OpenStrip items={['Online orders and quotes stay open', 'Free measurement bookings open']} />
 
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Our Markham showroom is closed {range(notice.from, notice.to)}.
@@ -174,7 +174,7 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
 
-            <OpenStrip items={[`Phones answered ${eveDay}, 10am to 5pm`, 'Online quotes and orders open now']} />
+            <OpenStrip items={[`Phones open ${eveDay}, 10am to 5pm`, 'Online quotes and orders open now']} />
 
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Planning to visit our Markham showroom {eveDay}? Call or text{' '}
@@ -198,7 +198,7 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
 
-            <OpenStrip items={['Phones answered today, 10am to 5pm', 'Online quotes and orders open']} />
+            <OpenStrip items={['Phones open today, 10am to 5pm', 'Online quotes and orders open']} />
 
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Coming to our Markham showroom today? Call or{' '}
