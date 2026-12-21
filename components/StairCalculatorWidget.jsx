@@ -4,7 +4,7 @@ import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { validatePhone } from '@/lib/validations';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT } from '@/lib/service-constants';
-import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
+import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
 
 // ─── Pricing constants (single source of truth) ───────────────────────────────
 const P = {
@@ -149,6 +149,18 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
   const [submitting, setSubmitting] = useState(false);
   // submitted state handled via gate ('unlocked')
   const [submitError, setSubmitError] = useState('');
+  // 'Apply to pay monthly' (Dec 2026): id of the quote saved at unlock, sent to /api/quotes/financing
+  // on the tap (note on the quote + Telegram alert) before the link opens Financeit in a new tab.
+  const savedQuoteIdRef = useRef(null);
+  const [financingAsked, setFinancingAsked] = useState(false);
+  const onApplyMonthly = (amount) => {
+    setFinancingAsked(true);
+    if (!savedQuoteIdRef.current) return;
+    fetch('/api/quotes/financing', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ quoteId: savedQuoteIdRef.current, placement: 'stair_calculator', amount }),
+    }).catch(() => {});
+  };
   const calcRef = useRef(null);
 
   const set = (key, val) => setS(prev => {
@@ -343,9 +355,16 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                 <p className="text-stone-400 text-sm italic">Configure your staircase on the left to see pricing.</p>
               ) : gate === 'unlocked' ? (
                 <div className="space-y-3 mb-4">
-                  <div className="border border-stone-200 rounded-lg p-4 flex justify-between items-center">
-                    <span className="font-bold text-stone-900">Your Estimated Total</span>
-                    <span className="font-bold text-2xl text-amber-600">${total.toLocaleString()}</span>
+                  <div className="border border-stone-200 rounded-lg p-4">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold text-stone-900">Your Estimated Total</span>
+                      <span className="font-bold text-2xl text-amber-600">${total.toLocaleString()}</span>
+                    </div>
+                    {getMonthlyPayment(total) && (
+                      <p data-fin-line="stair_total" className="text-right text-sm text-stone-600 mt-0.5">
+                        or about <span className="font-bold text-blue-700">${getMonthlyPayment(total)} a month</span> with financing
+                      </p>
+                    )}
                   </div>
                   <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800">
                     ✅ Full itemized quote sent to {form.email}. A team member will call to confirm and book your free measurement.
@@ -361,11 +380,25 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
 
               {/* Financing nudge — only after unlock (the monthly figure would back-calc the total) */}
               {gate === 'unlocked' && total >= 1000 && getMonthlyPayment && (() => { const mo = getMonthlyPayment(total); return mo ? (
-                <a href={FINANCEIT_LINKS?.freeProgram || '#'} data-fin-placement="stair_calculator" target="_blank" rel="noopener noreferrer" className="block bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-center hover:bg-blue-100 transition-colors">
-                  <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Finance it</p>
-                  <p className="text-xl font-extrabold text-blue-700">~${mo}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
-                  <p className="text-xs text-blue-400">OAC · Apply in 2 min →</p>
-                </a>
+                <div data-fin-box="stair_calculator" className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 text-center">
+                  <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Pay monthly instead</p>
+                  <p className="text-xl font-extrabold text-blue-700">About ${mo}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
+                  <p className="text-xs text-blue-500 mb-3">With Financeit, on approved credit</p>
+                  <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="stair_calculator" data-fin-amount={Number(total).toFixed(2)} target="_blank" rel="noopener noreferrer"
+                    onClick={() => onApplyMonthly(total)}
+                    className="block bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition-colors">
+                    Apply to pay monthly →
+                  </a>
+                  {financingAsked ? (
+                    <p data-fin-asked="1" className="text-xs font-medium text-blue-700 mt-3">
+                      The Financeit application opened in a new tab. Stuck on it? Call or text (647) 428-1111 and we&apos;ll walk you through it.
+                    </p>
+                  ) : (
+                    <p className="text-[11px] leading-snug text-blue-500 mt-3">
+                      The monthly figure uses {(FINANCEIT_RATE * 100).toFixed(2)}% over the longest amortization Financeit offers, admin fee included. Financeit sets your rate when you apply. Open loan: pay it off any time with no penalty.
+                    </p>
+                  )}
+                </div>
               ) : null; })()}
 
               {gate !== 'unlocked' ? (
@@ -417,6 +450,8 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                         const res = await fetch('/api/quotes/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quote }) });
                         const data = await res.json();
                         if (!data.success) throw new Error(data.error || 'Server error');
+                        savedQuoteIdRef.current = data.quoteId || null;
+                        setFinancingAsked(false);
                         setGate('unlocked');
                         if (data.quoteId && typeof window !== 'undefined' && window.gtag) window.gtag('event', 'submit_quote', { event_category: 'conversion', event_label: 'Stair Renovation', value: total, currency: 'CAD' });
                         if (typeof window !== 'undefined' && window.gtag) window.gtag('event', 'conversion', { send_to: 'AW-11095246827/BBS_Lead_Form_Submit' });

@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import Image from 'next/image';
 import { entities } from '@/lib/base44-compat';
-import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
+import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -308,6 +308,23 @@ export default function QuoteCalculatorClient() {
   const topRef = useRef(null);
   const formRef = useRef(null);
   const calcTrackTimeoutRef = useRef(null);
+  // 'Apply to pay monthly' (Dec 2026): the tap tells /api/quotes/financing which saved quote wants
+  // financing (note on the quote + Telegram alert), then the link opens Financeit in a new tab.
+  // The quote id arrives a moment after unlock; a tap before it does is kept and sent when it lands.
+  const savedQuoteIdRef = useRef(null);
+  const financingWantedRef = useRef(null);
+  const [financingAsked, setFinancingAsked] = useState(false);
+  const sendFinancingRequest = (quoteId, amount) => {
+    fetch('/api/quotes/financing', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ quoteId, placement: 'quote_calculator', amount }),
+    }).catch(() => {});
+  };
+  const onApplyMonthly = (amount) => {
+    setFinancingAsked(true);
+    if (savedQuoteIdRef.current) sendFinancingRequest(savedQuoteIdRef.current, amount);
+    else financingWantedRef.current = amount;
+  };
 
   useEffect(() => () => clearTimeout(calcTrackTimeoutRef.current), []);
 
@@ -490,6 +507,11 @@ export default function QuoteCalculatorClient() {
       last_total: total.toFixed(2), last_product: selectedProduct?.name, timestamp: Date.now(),
     }));
 
+    // A new calculation is a new quote: the financing tap belongs to the one saved next.
+    savedQuoteIdRef.current = null;
+    financingWantedRef.current = null;
+    setFinancingAsked(false);
+
     if (currentUser) {
       setLeadCaptured(true);
       setQuoteState('unlocked');
@@ -549,6 +571,11 @@ export default function QuoteCalculatorClient() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || 'Quote send failed');
       if (data.quoteId) {
+        savedQuoteIdRef.current = data.quoteId;
+        if (financingWantedRef.current) {
+          sendFinancingRequest(data.quoteId, financingWantedRef.current);
+          financingWantedRef.current = null;
+        }
         Analytics.trackQuoteSubmit(selectedProduct?.name || 'unknown', quoteData.total, 'CAD');
         if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
           window.fbq('track', 'Lead', { content_name: selectedProduct?.name || 'unknown', value: quote.displayTotal, currency: 'CAD' });
@@ -587,6 +614,11 @@ export default function QuoteCalculatorClient() {
     const params = new URLSearchParams({ from: 'calculator', total: quote.displayTotal.toFixed(2), sqft: formData.square_footage, product: product.name });
     return createPageUrl(route.page) + '?' + params.toString();
   };
+
+  // The total the shopper sees (stair estimate included when they added one) and its monthly figure.
+  // Rendered only inside the unlocked quote: the monthly figure would give the total away.
+  const shownTotal = quote ? quote.displayTotal + (formData.includes_stairs ? stairTotal : 0) : 0;
+  const monthlyFigure = quote ? getMonthlyPayment(shownTotal) : null;
 
   // ─── Render ───
   return (
@@ -1007,8 +1039,13 @@ export default function QuoteCalculatorClient() {
                 <div className="border-t-2 border-slate-200 pt-3">
                   <div className="flex justify-between items-center gap-2">
                     <span className="text-base font-bold text-slate-800">Estimated Total</span>
-                    <span className="text-2xl font-bold text-amber-600">C${(quote.displayTotal + (formData.includes_stairs ? stairTotal : 0)).toLocaleString('en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                    <span className="text-2xl font-bold text-amber-600">C${shownTotal.toLocaleString('en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                   </div>
+                  {monthlyFigure && (
+                    <p data-fin-line="quote_total" className="text-right text-sm text-slate-600 mt-0.5">
+                      or about <span className="font-bold text-blue-700">C${monthlyFigure} a month</span> with financing
+                    </p>
+                  )}
                   {quote.minimumApplied && (
                     <p className="text-xs text-slate-500 mt-1">* $500 minimum project charge applies</p>
                   )}
@@ -1032,17 +1069,29 @@ export default function QuoteCalculatorClient() {
                 )}
 
                 {/* Financing */}
-                {getMonthlyPayment(quote.displayTotal) && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Or finance it</p>
-                      <p className="text-2xl font-extrabold text-blue-700">~${getMonthlyPayment(quote.displayTotal)}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
-                      <p className="text-xs text-blue-400 mt-0.5">OAC · Max amortization · 13.99%</p>
+                {monthlyFigure && (
+                  <div data-fin-box="quote_calculator" className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Pay monthly instead</p>
+                        <p className="text-2xl font-extrabold text-blue-700">About C${monthlyFigure}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
+                        <p className="text-xs text-blue-500 mt-0.5">With Financeit, on approved credit</p>
+                      </div>
+                      <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="quote_calculator" data-fin-amount={shownTotal.toFixed(2)} target="_blank" rel="noopener noreferrer"
+                        onClick={() => onApplyMonthly(shownTotal)}
+                        className="shrink-0 text-center bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition-colors whitespace-nowrap">
+                        Apply to pay monthly →
+                      </a>
                     </div>
-                    <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="quote_calculator" target="_blank" rel="noopener noreferrer"
-                      className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap">
-                      Apply Now →
-                    </a>
+                    {financingAsked ? (
+                      <p data-fin-asked="1" className="text-xs font-medium text-blue-700 mt-3">
+                        The Financeit application opened in a new tab. Stuck on it? Call or text (647) 428-1111 and we&apos;ll walk you through it.
+                      </p>
+                    ) : (
+                      <p className="text-[11px] leading-snug text-blue-500 mt-3">
+                        The monthly figure uses {(FINANCEIT_RATE * 100).toFixed(2)}% over the longest amortization Financeit offers, admin fee included. Financeit sets your rate when you apply. Open loan: pay it off any time with no penalty.
+                      </p>
+                    )}
                   </div>
                 )}
 
