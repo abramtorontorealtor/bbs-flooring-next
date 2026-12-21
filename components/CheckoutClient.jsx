@@ -586,6 +586,13 @@ export default function CheckoutClient() {
           await entities.CartItem.delete(item.id);
         }
         window.dispatchEvent(new Event('cartUpdated'));
+        // Pay monthly: straight to the Financeit application in this tab, the way the card path goes
+        // to Stripe (a same-tab move is not blocked; a new tab after the save would be). The confirmation
+        // screen is already set, so Back shows it with the same link; the email carries it too.
+        if (formData.payment_method === 'financing') {
+          try { track('financing_click', { meta: { placement: 'checkout_redirect', amount: Math.round(Number(order?.total) || totals.total) } }); } catch {}
+          window.location.href = FINANCEIT_LINKS.freeProgram;
+        }
       }
     } catch (error) {
       console.error('Checkout error:', error);
@@ -1390,7 +1397,7 @@ export default function CheckoutClient() {
                     {isCustomZone
                       ? 'No payment now. We email you the freight quote first.'
                       : formData.payment_method === 'financing'
-                      ? 'No payment today. After you place the order, you finish a short Financeit application.'
+                      ? 'No payment today. Placing the order takes you straight to the Financeit application.'
                       : formData.payment_method === 'credit_card' 
                       ? 'You will be directed to secure payment after placing your order.'
                       : 'After placing your order, you\'ll receive e-Transfer instructions via email.'}
