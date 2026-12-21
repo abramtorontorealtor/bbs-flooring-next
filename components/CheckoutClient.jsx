@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Package, Truck, Store, CheckCircle, AlertCircle, Phone, Loader, Copy, Check, Clock, ShieldCheck, MessageSquare, Wrench, CreditCard } from 'lucide-react';
-import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
+import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { toast } from 'sonner';
 import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -60,6 +60,9 @@ export default function CheckoutClient() {
   // submit time (before cart rows are deleted) or from the persisted order on
   // Stripe-return, since live cartItems is unreliable once the cart is cleared.
   const [suppliesOnlyOrder, setSuppliesOnlyOrder] = useState(false);
+  // Set when a 'Pay monthly' order is saved: { total }. Drives the confirmation screen, which
+  // must not depend on the cart (it is emptied right after the order is saved).
+  const [financingDone, setFinancingDone] = useState(null);
   // Guards the supplies-only pickup default so it applies once on cart load and
   // never fights a user's later manual choice.
   const appliedDefaultDeliveryRef = useRef(false);
@@ -322,6 +325,19 @@ export default function CheckoutClient() {
     return { subtotal, tax, deliveryFee, processingFee, total, totalBoxes, totalSqft };
   }, [cartItems, formData.delivery_preference, formData.payment_method, formData.shipping_postal_code]);
 
+  // 'Pay monthly' (Financeit) is offered as a way to pay from PAY_MONTHLY_MIN, on the amount
+  // with no card fee. Not for out-of-zone freight quotes (no payment is chosen there).
+  const payMonthlyBase = totals.subtotal + totals.tax + totals.deliveryFee;
+  const payMonthlyOffered = !isCustomZone && payMonthlyBase >= PAY_MONTHLY_MIN;
+  const payMonthlyFigure = payMonthlyBase >= 1000 ? getMonthlyPayment(Math.round(payMonthlyBase)) : null;
+  // The cart dropped under the minimum (or the postal code left the zone) with it selected: back to card.
+  useEffect(() => {
+    if (orderComplete || isSubmitting) return;
+    if (formData.payment_method === 'financing' && !payMonthlyOffered) {
+      setFormData(prev => ({ ...prev, payment_method: 'credit_card' }));
+    }
+  }, [payMonthlyOffered, formData.payment_method, orderComplete, isSubmitting]);
+
   // Step: checkout seen with a real cart (not the confirmation or resume screens).
   useEffect(() => {
     if (isLoading || cartItems.length === 0 || orderComplete || resumeOrder) return;
@@ -551,7 +567,11 @@ export default function CheckoutClient() {
         clearAbandonedTracking();
         
         // Not `purchase`: no money has arrived yet (Dec 2026). Its own event.
-        Analytics.trackEtransferOrderOnce(createdOrderNumber, {
+        if (formData.payment_method === 'financing') {
+          const financed = Number(order?.total) || totals.total;
+          setFinancingDone({ total: financed });
+          try { if (window.gtag) window.gtag('event', 'financing_order', { currency: 'CAD', value: financed }); } catch {}
+        } else Analytics.trackEtransferOrderOnce(createdOrderNumber, {
           value: Number(order?.total) || totals.total,
           tax: Number(order?.tax) || totals.tax,
           items: cartItems.map(item => ({
@@ -642,7 +662,7 @@ export default function CheckoutClient() {
             <CheckCircle className="w-12 h-12 text-emerald-600" />
           </div>
           <h1 className="text-4xl font-bold text-slate-800 mb-4">
-            {isStripeSuccess ? 'Thank You for Your Order!' : 'Order Placed Successfully!'}
+            {isStripeSuccess ? 'Thank You for Your Order!' : financingDone ? 'Order Saved. One Step Left.' : 'Order Placed Successfully!'}
           </h1>
           <p className="text-xl text-slate-600 mb-2">Your order has been received.</p>
           <p className="text-lg text-amber-600 font-semibold mb-8">Order Number: {orderNumber}</p>
@@ -668,6 +688,41 @@ export default function CheckoutClient() {
                     <li className="flex items-start gap-3">
                       <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">4</span>
                       <span>Payment will be processed once you approve the freight quote.</span>
+                    </li>
+                  </>
+                ) : financingDone ? (
+                  <>
+                    <li className="flex items-start gap-3">
+                      <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">1</span>
+                      <span><strong>Order saved.</strong> Nothing has been charged.</span>
+                    </li>
+                    <li className="flex items-start gap-3" data-pay-monthly-apply>
+                      <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">2</span>
+                      <div className="flex-1">
+                        <span><strong>Apply with Financeit.</strong> A short application on their secure site.</span>
+                        <a
+                          href={FINANCEIT_LINKS.freeProgram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-fin-placement="checkout_done"
+                          data-fin-amount={Math.round(financingDone.total)}
+                          className="mt-3 flex items-center justify-center w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-6 py-3 rounded-xl"
+                        >
+                          Apply with Financeit →
+                        </a>
+                        <p className="text-xs text-slate-500 mt-2">
+                          Amount to finance: C${financingDone.total.toFixed(2)}.
+                          {getMonthlyPayment(Math.round(financingDone.total)) ? ` About C$${getMonthlyPayment(Math.round(financingDone.total))}/mo, on approved credit.` : ''}
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">3</span>
+                      <span><strong>We confirm your order</strong> once Financeit approves, then {isPickupOrder ? 'arrange your pickup' : 'schedule your delivery date'}.</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">4</span>
+                      <span>The same link is in your email. Questions? Call <a href="tel:+16474281111" className="text-amber-700 font-semibold hover:underline">(647) 428-1111</a>.</span>
                     </li>
                   </>
                 ) : isStripeSuccess || formData.payment_method === 'credit_card' ? (
@@ -741,7 +796,7 @@ export default function CheckoutClient() {
                 )}
 
                 {/* E-Transfer specific trust & help section */}
-                {!isCustomZone && !isStripeSuccess && formData.payment_method !== 'credit_card' && (
+                {!isCustomZone && !isStripeSuccess && !financingDone && formData.payment_method !== 'credit_card' && (
                   <>
                     <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
                       <h4 className="font-semibold text-blue-900 text-sm flex items-center gap-2 mb-2">
@@ -1062,9 +1117,49 @@ export default function CheckoutClient() {
                         <div className="text-sm text-slate-600">2.9% processing fee applies</div>
                       </div>
                     </label>
+                    {payMonthlyOffered && (
+                      <label
+                        className={`flex items-start space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.payment_method === 'financing' ? 'border-blue-500 bg-blue-50' : 'border-slate-200'}`}
+                        htmlFor="financing"
+                        data-pay-monthly-option
+                      >
+                        <RadioGroupItem value="financing" id="financing" className="mt-1 flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-semibold text-slate-800">Pay monthly</div>
+                          <div className="text-sm text-slate-600">
+                            {payMonthlyFigure ? `About C$${payMonthlyFigure}/mo with Financeit, on approved credit` : 'With Financeit, on approved credit'}
+                          </div>
+                          <div className="bg-slate-800 text-white px-2 py-0.5 rounded-full text-xs font-bold inline-block mt-2">
+                            NO PAYMENT TODAY
+                          </div>
+                        </div>
+                      </label>
+                    )}
                   </RadioGroup>
                 )}
 
+                {!isCustomZone && formData.payment_method === 'financing' && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm w-full max-w-full overflow-hidden" data-pay-monthly-how>
+                    <p className="font-semibold text-blue-900 mb-3">How Pay Monthly Works</p>
+                    <ol className="space-y-2.5 text-blue-900 w-full list-none">
+                      <li className="flex items-start gap-2.5 break-words w-full">
+                        <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-900 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-0.5">1</span>
+                        <span>Place your order. Nothing is charged today.</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 break-words w-full">
+                        <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-900 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-0.5">2</span>
+                        <span>Finish a short application with Financeit, our financing partner.</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 break-words w-full">
+                        <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-900 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-0.5">3</span>
+                        <span>Once you are approved, we confirm your order and arrange {isPickupOrder ? 'pickup' : 'delivery'}.</span>
+                      </li>
+                    </ol>
+                    <div className="mt-3 pt-3 border-t border-blue-200 text-xs text-blue-800">
+                      The monthly figure uses {(FINANCEIT_RATE * 100).toFixed(2)}% over the longest amortization Financeit offers, admin fee included. Financeit sets your rate when you apply. Open loan: pay it off any time with no penalty.
+                    </div>
+                  </div>
+                )}
                 {formData.payment_method === 'etransfer' && (
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm w-full max-w-full overflow-hidden">
                     <p className="font-semibold text-amber-800 mb-3 break-words flex items-center gap-2">
@@ -1200,22 +1295,47 @@ export default function CheckoutClient() {
                   </div>
                 )}
 
-                {/* Financing nudge — alternative to paying full amount now */}
-                {totals.total >= 1000 && (() => {
-                  const monthly = getMonthlyPayment(Math.round(totals.total));
-                  if (!monthly) return null;
-                  return (
+                {/* Financing under the total. From PAY_MONTHLY_MIN it selects 'Pay monthly' above, so the order is
+                    saved and we are alerted, instead of sending the shopper to Financeit with no record. Under it: the plain link. */}
+                {formData.payment_method === 'financing' && payMonthlyFigure && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800 text-center" data-pay-monthly-summary>
+                    About C${payMonthlyFigure}/mo with Financeit, on approved credit. Nothing is charged today.
+                  </div>
+                )}
+                {formData.payment_method !== 'financing' && payMonthlyFigure && (() => {
+                  const cls = 'w-full text-left flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg hover:border-amber-300 transition-colors group';
+                  const inner = (
+                    <>
+                      <CreditCard className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-700 group-hover:text-amber-700">Prefer monthly payments? From C${payMonthlyFigure}/mo</p>
+                        <p className="text-[10px] text-slate-500">{payMonthlyOffered ? 'Choose Pay monthly · Financeit · OAC' : 'Apply with Financeit · Instant decision · OAC'}</p>
+                      </div>
+                    </>
+                  );
+                  return payMonthlyOffered ? (
+                    <button
+                      type="button"
+                      data-pay-monthly-nudge
+                      className={cls}
+                      onClick={() => {
+                        setFormData(prev => ({ ...prev, payment_method: 'financing' }));
+                        trackStep('payment_changed', { choice: 'financing', from: 'summary' }, false);
+                        try { document.getElementById('financing')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+                      }}
+                    >
+                      {inner}
+                    </button>
+                  ) : (
                     <a
                       href={FINANCEIT_LINKS.freeProgram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg hover:border-amber-300 transition-colors group"
+                      data-fin-placement="checkout_summary"
+                      data-fin-amount={Math.round(payMonthlyBase)}
+                      className={cls}
                     >
-                      <CreditCard className="w-5 h-5 text-amber-500 flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-slate-700 group-hover:text-amber-700">Prefer monthly payments? From C${monthly}/mo</p>
-                        <p className="text-[10px] text-slate-500">Apply with Financeit · Instant decision · OAC</p>
-                      </div>
+                      {inner}
                     </a>
                   );
                 })()}
@@ -1255,6 +1375,8 @@ export default function CheckoutClient() {
                     </>
                   ) : isCustomZone ? (
                     'Submit Quote Request'
+                  ) : formData.payment_method === 'financing' ? (
+                    'Place Order & Apply for Monthly Payments'
                   ) : formData.payment_method === 'etransfer' ? (
                     'Place Order & Get E-Transfer Instructions'
                   ) : (
@@ -1267,6 +1389,8 @@ export default function CheckoutClient() {
                   <span>
                     {isCustomZone
                       ? 'No payment now. We email you the freight quote first.'
+                      : formData.payment_method === 'financing'
+                      ? 'No payment today. After you place the order, you finish a short Financeit application.'
                       : formData.payment_method === 'credit_card' 
                       ? 'You will be directed to secure payment after placing your order.'
                       : 'After placing your order, you\'ll receive e-Transfer instructions via email.'}

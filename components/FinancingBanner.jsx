@@ -21,7 +21,7 @@ export default function FinancingBanner({ monthlyFrom = 68 }) {
       </div>
       <div className="flex gap-3 shrink-0">
         <a
-          href={FINANCEIT_LINKS.freeProgram}
+          href={FINANCEIT_LINKS.freeProgram} data-fin-placement="banner"
           target="_blank"
           rel="noopener noreferrer"
           className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-5 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap"

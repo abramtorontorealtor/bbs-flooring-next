@@ -1039,7 +1039,7 @@ export default function QuoteCalculatorClient() {
                       <p className="text-2xl font-extrabold text-blue-700">~${getMonthlyPayment(quote.displayTotal)}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
                       <p className="text-xs text-blue-400 mt-0.5">OAC · Max amortization · 13.99%</p>
                     </div>
-                    <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
+                    <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="quote_calculator" target="_blank" rel="noopener noreferrer"
                       className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap">
                       Apply Now →
                     </a>

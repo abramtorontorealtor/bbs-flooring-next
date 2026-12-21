@@ -735,7 +735,7 @@ export default function CartClient() {
                   <p className="mt-1 text-center text-xs text-slate-500" data-cart-financeit>
                     Or{' '}
                     <a
-                      href={FINANCEIT_LINKS.freeProgram}
+                      href={FINANCEIT_LINKS.freeProgram} data-fin-placement="cart"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"

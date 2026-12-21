@@ -361,7 +361,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
 
               {/* Financing nudge — only after unlock (the monthly figure would back-calc the total) */}
               {gate === 'unlocked' && total >= 1000 && getMonthlyPayment && (() => { const mo = getMonthlyPayment(total); return mo ? (
-                <a href={FINANCEIT_LINKS?.freeProgram || '#'} target="_blank" rel="noopener noreferrer" className="block bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-center hover:bg-blue-100 transition-colors">
+                <a href={FINANCEIT_LINKS?.freeProgram || '#'} data-fin-placement="stair_calculator" target="_blank" rel="noopener noreferrer" className="block bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-center hover:bg-blue-100 transition-colors">
                   <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Finance it</p>
                   <p className="text-xl font-extrabold text-blue-700">~${mo}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
                   <p className="text-xs text-blue-400">OAC · Apply in 2 min →</p>

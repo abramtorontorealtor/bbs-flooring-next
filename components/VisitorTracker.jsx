@@ -24,6 +24,25 @@ export function VisitorTracker() {
     // pathname (e.g. ad landing redirects) still trigger a fresh page_view.
   }, [pathname, searchParams]);
 
+  // One row per click on any link to Financeit, site-wide (Dec 2026). The link names itself with
+  // data-fin-placement and, where a total sits beside it, data-fin-amount.
+  useEffect(() => {
+    const onClick = (e) => {
+      try {
+        const a = e.target?.closest?.('a[href*="financeit.ca"]');
+        if (!a) return;
+        const amount = Number(a.getAttribute('data-fin-amount'));
+        const meta = {
+          placement: a.getAttribute('data-fin-placement') || 'unlabelled',
+          amount: Number.isFinite(amount) && amount > 0 ? amount : null,
+        };
+        track('financing_click', { meta });
+        if (window.gtag) window.gtag('event', 'financing_click', meta);
+      } catch { /* tracking must never break a link */ }
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
   return null;
 }
 

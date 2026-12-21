@@ -8,6 +8,7 @@ import { lotViolations, lotViolationMessage, reserveLotLines, lotAlertLine } fro
 import { PHONE_DISPLAY } from '@/lib/contact';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { variantOptionLabel } from '@/lib/promo-price';
+import { FINANCEIT_MIN } from '@/lib/financing';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -221,6 +222,17 @@ export async function POST(request) {
       ? Math.round((subtotal + tax + deliveryFee) * 0.029 * 100) / 100
       : 0;
     const total = Math.round((subtotal + tax + deliveryFee + processingFee) * 100) / 100;
+
+    // 'Pay monthly' (Financeit, Dec 2026): the order is saved as pending_payment with
+    // payment_method 'financing' and nothing is charged here; the shopper finishes the
+    // application on Financeit's site. Financeit lends from $1,000 (the checkout offers it
+    // from PAY_MONTHLY_MIN). Emails and the Telegram alert branch on payment_method.
+    if (paymentMethod === 'financing' && (isCustomZone || total < FINANCEIT_MIN)) {
+      return NextResponse.json(
+        { success: false, error: 'Monthly payments are not available for this order. Please choose e-Transfer or card.' },
+        { status: 400 }
+      );
+    }
 
     // Credit card orders start as 'awaiting_payment' — emails fire ONLY after
     // Stripe webhook confirms authorization (checkout.session.completed).

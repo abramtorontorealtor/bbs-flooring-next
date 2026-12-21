@@ -498,7 +498,7 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
       actions.push({ key: 'capture', label: '✅ Capture Payment (Charge Card)', cls: 'bg-green-600 hover:bg-green-700 text-white', action: () => handleCapturePayment(o.id) });
     }
     if (isEt && (ps === 'pending' || s === 'pending_payment') && active) {
-      actions.push({ key: 'confirm-et', label: '🏦 Confirm E-Transfer Received', cls: 'bg-blue-600 hover:bg-blue-700 text-white', action: () => handleConfirmEtransfer(o.id) });
+      actions.push({ key: 'confirm-et', label: o.payment_method === 'financing' ? '📆 Confirm Financing Approved (Financeit)' : '🏦 Confirm E-Transfer Received', cls: 'bg-blue-600 hover:bg-blue-700 text-white', action: () => handleConfirmEtransfer(o.id) });
     }
     if (['pending', 'confirmed', 'paid', 'processing', 'shipped'].includes(s)) {
       actions.push({ key: 'delivered', label: isPickup ? '✅ Mark as Picked Up' : '✅ Mark as Delivered', cls: 'bg-emerald-600 hover:bg-emerald-700 text-white', action: () => handleStatusAdvance(o.id, 'delivered', o.delivery_preference) });

@@ -46,7 +46,7 @@ export default function FinancingClient() {
           <p className="text-lg text-slate-300 mb-8 max-w-xl mx-auto">
             Don&apos;t let budget hold you back. A decision in minutes and no penalty for paying it off early, through our partner Financeit.
           </p>
-          <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
+          <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="financing_page" target="_blank" rel="noopener noreferrer"
             className="inline-block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-8 py-4 rounded-xl text-lg transition-colors">
             Apply in Minutes →
           </a>
@@ -71,7 +71,7 @@ export default function FinancingClient() {
               <p className="text-sm text-slate-500 mb-1">Estimated monthly payment</p>
               <p className="text-5xl font-extrabold text-amber-600">${monthly}<span className="text-xl font-semibold text-slate-400">/mo</span></p>
               <p className="text-xs text-slate-500 mt-2" data-financing-calc-terms>13.99% · {amortYears}-year amortization · fee included · OAC</p>
-              <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
+              <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="financing_page_2" target="_blank" rel="noopener noreferrer"
                 className="mt-4 block bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-5 py-2.5 rounded-lg text-sm transition-colors">
                 Apply for This Rate →
               </a>
@@ -155,7 +155,7 @@ export default function FinancingClient() {
           <h2 className="text-3xl font-bold text-slate-900 mb-3">Ready to Get Started?</h2>
           <p className="text-slate-800 mb-6">Apply online in minutes or call us to discuss your project. No obligation, instant decision.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href={FINANCEIT_LINKS.freeProgram} target="_blank" rel="noopener noreferrer"
+            <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="financing_page_3" target="_blank" rel="noopener noreferrer"
               className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-8 py-4 rounded-xl transition-colors">
               Apply Online →
             </a>

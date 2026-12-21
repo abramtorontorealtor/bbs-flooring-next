@@ -462,7 +462,7 @@ export default function HomePage() {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <a
-              href={FINANCEIT_LINKS.freeProgram}
+              href={FINANCEIT_LINKS.freeProgram} data-fin-placement="home"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-7 py-3.5 rounded-xl transition-colors text-center whitespace-nowrap"
