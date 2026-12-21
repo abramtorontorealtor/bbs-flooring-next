@@ -339,8 +339,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   // where checkout offers 'Pay monthly', so the line never names a way to pay the shopper will not find.
   const monthlyLine = useMemo(() => {
     if (!calculation) return null;
-    const amount = Math.round(calculation.lineTotal * 1.13); // Ontario HST, as in cart and checkout
-    if (amount < PAY_MONTHLY_MIN) return null;
+    const withTax = calculation.lineTotal * 1.13; // Ontario HST, as in cart and checkout
+    if (withTax < PAY_MONTHLY_MIN) return null; // unrounded, as checkout compares it
+    const amount = Math.round(withTax);
     const monthly = getMonthlyPayment(amount);
     return monthly ? { monthly, amount } : null;
   }, [calculation]);
