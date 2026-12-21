@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hours';
+import { track } from '@/lib/track';
 
 /**
  * Standing showroom notice (floating modal, does NOT affect page layout).
@@ -17,14 +18,49 @@ import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hou
  *   - any other day: renders nothing.
  * Dismissible per visitor via sessionStorage, keyed per notice (won't nag on every page view).
  *
+ * What is still open leads (Dec 21 2026): a green strip sits right under the headline on
+ * every variant, because most visitors were never coming to the showroom and must not read
+ * the notice as "this store is shut". Every variant also carries one online button.
+ *
+ * Every tap writes a cta_click row: meta.cta = notice_call / notice_text / notice_quote /
+ * notice_measure / notice_dismiss, meta.notice = the variant. Visitors that day with none
+ * of those rows and no later page_view are the ones the notice lost.
+ *
  * Rendered as a fixed-position overlay, so unlike the old top banner it never
  * reserves space in the document flow and cannot push/break the header layout.
  */
 
 const PHONE_HREF = 'tel:6474281111';
+const SMS_HREF = 'sms:6474281111';
 const PHONE_LABEL = '647-428-1111';
 const range = (from, to) => `${shortDateLabel(from)} to ${shortDateLabel(to)}`;
 const day = (ymd) => `${weekdayLabel(ymd)}, ${shortDateLabel(ymd)}`;
+
+const PRIMARY_BTN =
+  'mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500';
+const SECONDARY_BTN =
+  'mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400';
+const INLINE_LINK = 'font-semibold text-slate-900 underline';
+
+/** What is open right now: the first thing read after the headline. */
+function OpenStrip({ items }) {
+  return (
+    <ul className="mt-4 space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-sm font-semibold text-emerald-900">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <svg className="mt-0.5 h-4 w-4 flex-none text-emerald-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z"
+            />
+          </svg>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ClosurePopup() {
   const [notice, setNotice] = useState(null);
@@ -42,16 +78,37 @@ export default function ClosurePopup() {
 
   if (!notice) return null;
 
-  const dismiss = () => {
+  const close = () => {
     try {
       sessionStorage.setItem(`bbs-notice-${notice.key}-dismissed`, '1');
     } catch (_) {}
     setNotice(null);
   };
+  const log = (cta) => track('cta_click', { meta: { cta: `notice_${cta}`, notice: notice.kind } });
+  const dismiss = () => {
+    log('dismiss');
+    close();
+  };
+  // A page on this site: log the tap, then get the notice out of the way of the page.
+  const follow = (cta) => () => {
+    log(cta);
+    close();
+  };
+  // Call / text: log the tap; the notice stays up behind the dialer.
+  const tap = (cta) => () => log(cta);
 
   const closure = notice.kind === 'closure';
   const eve = notice.kind === 'appointment-eve';
   const eveDay = eve ? (notice.tomorrow ? 'tomorrow' : weekdayLabel(notice.ymd)) : null;
+
+  const after = eve ? notice.closureAfter : notice.closureTomorrow;
+  const nextLine = closure
+    ? null
+    : after
+      ? `We are closed for the holidays ${range(after[0], after[1])}.`
+      : notice.nextWalkIn
+        ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm.`
+        : null;
 
   return (
     <div
@@ -91,6 +148,8 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{range(notice.from, notice.to)}</p>
 
+            <OpenStrip items={['Online orders and quotes open the whole time', 'Free measurement bookings open']} />
+
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Our Markham showroom is closed {range(notice.from, notice.to)}.
               {notice.back && (
@@ -100,23 +159,11 @@ export default function ClosurePopup() {
                 </>
               )}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Online orders, online quotes and free measurement bookings stay open
-              the whole time.
-            </p>
 
-            <a
-              href="/quote-calculator"
-              onClick={dismiss}
-              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
-            >
+            <a href="/quote-calculator" onClick={follow('quote')} className={PRIMARY_BTN}>
               Get a free quote
             </a>
-            <a
-              href="/free-measurement"
-              onClick={dismiss}
-              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-            >
+            <a href="/free-measurement" onClick={follow('measure')} className={SECONDARY_BTN}>
               Book a free measurement
             </a>
           </>
@@ -127,32 +174,20 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
 
+            <OpenStrip items={[`Phones answered ${eveDay}, 10am to 5pm`, 'Online quotes and orders open now']} />
+
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Planning to visit our Markham showroom {eveDay}? Call or text{' '}
-              <a href={PHONE_HREF} className="font-semibold text-slate-900 underline">{PHONE_LABEL}</a>{' '}
+              <a href={PHONE_HREF} onClick={tap('call')} className={INLINE_LINK}>{PHONE_LABEL}</a>{' '}
               first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
               between 10am and 5pm.
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {notice.closureAfter
-                ? `We are closed for the holidays ${range(notice.closureAfter[0], notice.closureAfter[1])}. `
-                : notice.nextWalkIn
-                  ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm. `
-                  : ''}
-              Online quotes and orders are open right now.
-            </p>
+            {nextLine && <p className="mt-2 text-sm leading-relaxed text-slate-600">{nextLine}</p>}
 
-            <a
-              href="sms:6474281111"
-              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
-            >
+            <a href={SMS_HREF} onClick={tap('text')} className={PRIMARY_BTN}>
               Text {PHONE_LABEL}
             </a>
-            <a
-              href="/quote-calculator"
-              onClick={dismiss}
-              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-            >
+            <a href="/quote-calculator" onClick={follow('quote')} className={SECONDARY_BTN}>
               Get a free quote
             </a>
           </>
@@ -163,32 +198,22 @@ export default function ClosurePopup() {
             </h2>
             <p className="mt-1 text-sm font-medium text-amber-700">{day(notice.ymd)}</p>
 
+            <OpenStrip items={['Phones answered today, 10am to 5pm', 'Online quotes and orders open']} />
+
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Coming to our Markham showroom today? Call or text{' '}
-              <a href={PHONE_HREF} className="font-semibold text-slate-900 underline">{PHONE_LABEL}</a>{' '}
+              Coming to our Markham showroom today? Call or{' '}
+              <a href={SMS_HREF} onClick={tap('text')} className={INLINE_LINK}>text</a>{' '}
+              <a href={PHONE_HREF} onClick={tap('call')} className={INLINE_LINK}>{PHONE_LABEL}</a>{' '}
               first and we will meet you there. We need 2&nbsp;hours&rsquo; notice, any time
               between 10am and 5pm.
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {notice.closureTomorrow
-                ? `We are closed for the holidays ${range(notice.closureTomorrow[0], notice.closureTomorrow[1])}. `
-                : notice.nextWalkIn
-                  ? `Next walk-in day: ${day(notice.nextWalkIn)}, 10am to 5pm. `
-                  : ''}
-              Phones, online quotes and orders are open today.
-            </p>
+            {nextLine && <p className="mt-2 text-sm leading-relaxed text-slate-600">{nextLine}</p>}
 
-            <a
-              href={PHONE_HREF}
-              className="mt-5 block w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
-            >
+            <a href={PHONE_HREF} onClick={tap('call')} className={PRIMARY_BTN}>
               Call {PHONE_LABEL}
             </a>
-            <a
-              href="sms:6474281111"
-              className="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-            >
-              Text us
+            <a href="/quote-calculator" onClick={follow('quote')} className={SECONDARY_BTN}>
+              Get a free quote
             </a>
           </>
         )}
