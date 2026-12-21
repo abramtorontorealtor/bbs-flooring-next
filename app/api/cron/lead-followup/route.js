@@ -4,7 +4,7 @@ import { sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
 import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
-import { getMonthlyPayment } from '@/lib/financing';
+import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { torontoToday } from '@/lib/promo-price';
 
 export const dynamic = 'force-dynamic';
@@ -305,6 +305,8 @@ export async function GET(request) {
             product_short: isStairs ? 'stair renovation' : shortProduct(q.product_name),
             sqft: q.square_footage ? Number(q.square_footage).toLocaleString('en-CA') : null,
             quote_total: money(q.total || q.stair_total),
+            // Monthly line in day 1 and day 7, from PAY_MONTHLY_MIN.
+            monthly: Number(q.total || q.stair_total) >= PAY_MONTHLY_MIN ? getMonthlyPayment(Math.round(Number(q.total || q.stair_total))) : null,
             includes_install: Number(q.installation_cost) > 0 || isStairs,
             quote_date: fmtDate(q.created_at),
             resume_url: q.resume_token && !isStairs ? `https://bbsflooring.ca/quote-calculator?resume=${q.resume_token}` : null,
