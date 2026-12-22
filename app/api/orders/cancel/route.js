@@ -32,11 +32,23 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Order is already cancelled' }, { status: 400 });
     }
 
-    // If credit card with Stripe payment intent — cancel the authorization
+    // If credit card with Stripe payment intent — cancel the authorization.
+    // CRM stress test round 1 (Dec 22 2026): a Stripe failure used to be logged and the order was
+    // cancelled anyway, with the customer told "cancelled" while the card was still held or
+    // charged. Now the card comes first: if Stripe does not confirm the release or the refund,
+    // the order stays as it is, nothing is emailed, and the screen is told why.
+    // `money` says what happened to the card: 'released' (hold dropped, never charged),
+    // 'refunded' (charged, refunded in full), or null (no card money to move).
     let stripeResult = null;
+    let money = null;
+    const notCancelled = (why, status = 502) => NextResponse.json(
+      { error: `Order NOT cancelled: ${why} Nothing changed and no customer email was sent.`, code: 'stripe_failed' },
+      { status }
+    );
     if (order.payment_method === 'credit_card' && order.stripe_payment_intent_id) {
       const stripeKey = process.env.STRIPE_SECRET_KEY;
-      if (stripeKey) {
+      if (!stripeKey) return notCancelled('the card system is not configured, so the card could not be released.', 503);
+      {
         const stripe = require('stripe')(stripeKey);
         try {
           // Check current state — if captured, need to refund instead
@@ -46,16 +58,24 @@ export async function POST(request) {
             stripeResult = await stripe.paymentIntents.cancel(order.stripe_payment_intent_id, {
               cancellation_reason: 'abandoned',
             });
+            money = 'released';
           } else if (pi.status === 'succeeded') {
             // Already captured — full refund
             stripeResult = await stripe.refunds.create({
               payment_intent: order.stripe_payment_intent_id,
               reason: 'requested_by_customer',
             });
+            money = 'refunded';
           }
-          // If already cancelled, do nothing
+          // Already cancelled, or never paid (requires_payment_method etc.): no money to move.
         } catch (stripeErr) {
-          console.warn('[Cancel] Stripe operation failed (continuing with DB update):', stripeErr.message);
+          // A payment intent Stripe does not know holds no money: safe to go on.
+          if (stripeErr?.code === 'resource_missing') {
+            console.warn('[Cancel] Stripe has no such payment intent; nothing to release:', stripeErr.message);
+          } else {
+            console.error('[Cancel] Stripe operation failed, order left as it was:', stripeErr.message);
+            return notCancelled(`Stripe could not release or refund the card (${stripeErr.message}).`);
+          }
         }
       }
     }
@@ -77,8 +97,10 @@ export async function POST(request) {
       console.error('[Cancel] DB update failed:', updateError);
       return NextResponse.json(
         {
-          error: `Order NOT cancelled — database update failed (${updateError.message}). No customer email sent.`,
+          error: `Order NOT cancelled — database update failed (${updateError.message}). No customer email sent.`
+            + (money ? ` The card WAS ${money} at Stripe, so tell Abram: this order needs fixing by hand.` : ''),
           stripe: stripeResult ? { status: stripeResult.status || stripeResult.object } : null,
+          money,
         },
         { status: 500 }
       );
@@ -91,8 +113,10 @@ export async function POST(request) {
     let emailed = false;
     if (sendEmail) {
       try {
-        await sendOrderCancelled({ order, reason: cancelReason });
-        emailed = true;
+        // sendOrderCancelled reports a failed send as { success:false }; it does not throw.
+        const sent = await sendOrderCancelled({ order, reason: cancelReason });
+        emailed = sent?.success === true;
+        if (!emailed) console.warn('[Cancel] Customer email not sent:', sent?.reason || sent?.error || sent?.status);
       } catch (emailErr) {
         console.warn('[Cancel] Customer email failed (non-fatal):', emailErr);
       }
@@ -101,6 +125,8 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       emailed,
+      emailFailed: Boolean(sendEmail) && !emailed,
+      money,
       stripe: stripeResult ? { status: stripeResult.status || stripeResult.object } : null,
     });
   } catch (error) {
