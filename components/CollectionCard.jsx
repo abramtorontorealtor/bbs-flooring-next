@@ -30,6 +30,7 @@ export default function CollectionCard({ group, index, listName = 'clearance_col
         isSaved={isSaved}
         user={user}
         veneerChip={group.veneerChip ?? null}
+        clickChip={group.clickChip ?? null}
         veneerEvent={veneerEventValue(group.veneerChip ?? null, group.veneerNote ?? null)}
       />
       <CollectionColourStrip group={group} />

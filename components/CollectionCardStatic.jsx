@@ -17,7 +17,7 @@ export default function CollectionCardStatic({ group, priority = false }) {
 
   return (
     <div className="h-full flex flex-col">
-      <ProductCardStatic product={hero} priority={priority} veneerChip={group.veneerChip ?? null} />
+      <ProductCardStatic product={hero} priority={priority} veneerChip={group.veneerChip ?? null} clickChip={group.clickChip ?? null} />
       <CollectionColourStrip group={group} />
     </div>
   );

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
 import { callUrl, smsUrl, whatsappUrl } from '@/lib/contact';
 import { veneerChip as veneerChipFor } from '@/lib/veneer';
+import { clickChip as clickChipFor } from '@/lib/clickFloor';
 
 /* ── Static Product Card (Server Component) ──
  * Renders as real HTML in the server response — zero JS, zero hydration.
@@ -52,9 +53,11 @@ function getImageUrl(url) {
   return url.split('?')[0];
 }
 
-export default function ProductCardStatic({ product, priority = false, veneerChip }) {
+export default function ProductCardStatic({ product, priority = false, veneerChip, clickChip }) {
   // undefined = work it out from the product, null = show none, string = show that text
   const chip = veneerChip === undefined ? veneerChipFor(product) : veneerChip;
+  // Click pill: a collection card passes its own value (null unless every colour is click)
+  const click = clickChip === undefined ? clickChipFor(product) : clickChip;
   const isOutOfStock = product.in_stock === false;
   const autoBadges = getProductBadges(product);
   const isFastPickup = product.in_stock !== false && FAST_PICKUP_BRANDS.some(b => (product.brand || '').toLowerCase().includes(b));
@@ -176,6 +179,11 @@ export default function ProductCardStatic({ product, priority = false, veneerChi
             {chip && (
               <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-1.5 py-0.5 rounded whitespace-nowrap">
                 {chip}
+              </span>
+            )}
+            {click && (
+              <span data-click-chip className="text-[10px] font-semibold text-sky-800 bg-sky-50 ring-1 ring-inset ring-sky-200 px-1.5 py-0.5 rounded whitespace-nowrap">
+                {click}
               </span>
             )}
             {product.category && (

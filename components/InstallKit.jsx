@@ -123,19 +123,23 @@ export default function InstallKit({ product, floorSqft = null, onBrowseAll, cla
     .filter((l) => l.checked)
     .reduce((s, l) => s + l.price * ((hasSqft ? suggestQty(l, floorSqft) : 1) || 1), 0);
 
+  // A floor that floats on underpad (bare laminate, click engineered) says so on the strip.
+  const padLeads = kit.lines[0]?.key === 'underpad_3_black' && kit.lines[0]?.checked;
+
   if (!open) {
     return (
       <button
         ref={rootRef}
         type="button"
+        data-kit-strip={padLeads ? 'underpad' : 'kit'}
         onClick={() => setOpen(true)}
         className={`w-full flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left hover:border-amber-300 hover:bg-amber-50/40 transition-colors ${className}`}
       >
         <Wrench className="w-4 h-4 text-amber-600 flex-shrink-0" />
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-slate-800 leading-tight">Need underlay, trim or mouldings?</span>
+          <span className="block text-sm font-semibold text-slate-800 leading-tight">{padLeads ? 'Add underpad for this floor' : 'Need underlay, trim or mouldings?'}</span>
           <span className="block text-[11px] text-slate-500 leading-snug">
-            Add the install kit for this floor{defaultTotal > 0 ? ` · from C$${defaultTotal.toFixed(2)}` : ''}
+            {padLeads ? 'This floor floats on underpad. Underpad, trim and mouldings' : 'Add the install kit for this floor'}{defaultTotal > 0 ? ` · from C$${defaultTotal.toFixed(2)}` : ''}
           </span>
         </span>
         <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" />

@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth-context';
 import { callUrl, smsUrl, whatsappUrl } from '@/lib/contact';
 import { Analytics } from '@/components/analytics';
 import { veneerChip as veneerChipFor, veneerEventValue } from '@/lib/veneer';
+import { clickChip as clickChipFor } from '@/lib/clickFloor';
 
 /* Inline SVGs — avoids importing entire lucide-react */
 function MapPinIcon({ className }) {
@@ -51,9 +52,11 @@ function getProductBadges(product) {
 
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
 
-const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index, listName, veneerChip, veneerEvent }, ref) => {
+const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index, listName, veneerChip, veneerEvent, clickChip }, ref) => {
   // undefined = work it out from the product, null = show none, string = show that text
   const chip = veneerChip === undefined ? veneerChipFor(product) : veneerChip;
+  // Click pill: a collection card passes its own value (null unless every colour is click)
+  const click = clickChip === undefined ? clickChipFor(product) : clickChip;
   const isOutOfStock = product.in_stock === false;
   const autoBadges = getProductBadges(product);
   const { user: authUser } = useAuth();
@@ -201,6 +204,11 @@ const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index,
             {chip && (
               <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 ring-1 ring-inset ring-emerald-200 px-1.5 py-0.5 rounded whitespace-nowrap">
                 {chip}
+              </span>
+            )}
+            {click && (
+              <span data-click-chip className="text-[10px] font-semibold text-sky-800 bg-sky-50 ring-1 ring-inset ring-sky-200 px-1.5 py-0.5 rounded whitespace-nowrap">
+                {click}
               </span>
             )}
             {product.category && (

@@ -12,6 +12,7 @@ import { entities } from '@/lib/base44-compat';
 import { toast } from 'sonner';
 import { track } from '@/lib/track';
 import { kitLineToCartItem } from '@/lib/installKit';
+import { cartNameIsClickEngineered } from '@/lib/clickFloor';
 import { TRANSITION_CATALOG, TRIM_CATALOG, BASEBOARD_CATALOG, UNDERPAD_CATALOG } from '@/lib/accessoryCatalog';
 
 const money = (n) => `C$${Number(n).toFixed(2)}`;
@@ -45,7 +46,8 @@ function picksFor(item) {
   const trans = (key, sub) => ({ kind: 'transition', key, ...TRANSITION_CATALOG[key], qty: 1, name: `${TRANSITION_CATALOG[key].label}, 8 ft`, sub: `${money(TRANSITION_CATALOG[key].price)} each${sub ? ` · ${sub}` : ''}` });
   const acc = (row, name, sub) => ({ kind: 'accessory', ...row, qty: 1, name, sub });
   const out = [];
-  if (lam && !/14\s*mm|ixpe|attached|underpad|underlay/.test(n)) {
+  // Underpad leads for bare laminate and for click engineered (Abram, Dec 22 2026).
+  if ((lam && !/14\s*mm|ixpe|attached|underpad|underlay/.test(n)) || cartNameIsClickEngineered(n)) {
     const pad = UNDERPAD_CATALOG.underpad_3_black;
     const rolls = Math.max(1, Math.ceil((Number(item.actual_sqft) || 0) / (pad.coverage_sqft || 1)));
     out.push({ kind: 'accessory', ...pad, qty: rolls, name: pad.label, sub: `${rolls} ${rolls === 1 ? 'roll' : 'rolls'} for this floor · ${money(pad.price * rolls)}` });

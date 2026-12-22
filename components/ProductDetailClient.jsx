@@ -40,6 +40,7 @@ import { lotLabel } from '@/lib/lot';
 import { PHONE_DISPLAY, callUrl, smsUrl } from '@/lib/contact';
 import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { veneerSpecValue, is3mmPlus, VENEER_CHIP } from '@/lib/veneer';
+import { isClickEngineered, optionIsClick, CLICK_CHIP } from '@/lib/clickFloor';
 
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
@@ -609,9 +610,15 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           </h1>
 
           {/* 3mm+ veneer chip: follows the chosen option (currentPricing.wear_layer), engineered only */}
-          {product.category === 'engineered_hardwood' && is3mmPlus(currentPricing.wear_layer) && (
-            <div className="mb-3">
-              <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
+          {/* Click chip (Dec 22 2026): the colour is a click floor, or the chosen option is (Vidar Click System). lib/clickFloor.js */}
+          {product.category === 'engineered_hardwood' && (is3mmPlus(currentPricing.wear_layer) || isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {is3mmPlus(currentPricing.wear_layer) && (
+                <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
+              )}
+              {(isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
+                <span data-click-chip className="inline-flex items-center rounded-full bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 text-xs font-semibold">{CLICK_CHIP}</span>
+              )}
             </div>
           )}
 
