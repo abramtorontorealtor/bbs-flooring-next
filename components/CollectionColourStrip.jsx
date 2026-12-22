@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
 import { shownPrice, formatPrice } from '@/lib/collection-groups';
+import { swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 
 const MAX_SWATCHES = 4;
 
@@ -21,6 +22,9 @@ const MAX_SWATCHES = 4;
  * Dec 18 2026 (Abram): engineered collections where only some colours have a 3mm or
  * thicker veneer say so here ('3mm+ veneer on N of M colours'); the card's own pill
  * is kept for collections where every colour has it. Text from lib/veneer.js.
+ *
+ * Dec 22 2026 (Abram: every 3mm+ colour carries the tag on its swatch): a 3mm+ colour's
+ * small swatch has a green '3mm+' bar along its bottom edge (swatchVeneer, lib/veneer.js).
  */
 export default function CollectionColourStrip({ group }) {
   const {
@@ -68,7 +72,8 @@ export default function CollectionColourStrip({ group }) {
       <div className={`mt-1.5 flex gap-1.5 ${pricesVary ? 'items-start' : 'items-center'}`}>
         {swatches.map((c) => {
           const price = pricesVary ? shownPrice(c) : null;
-          const label = price != null ? `${c.name}, ${formatPrice(price)} per sqft` : c.name;
+          const thick = swatchVeneer(c);
+          const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sqft` : c.name}${thick ? ', 3mm+ veneer' : ''}`;
           return (
             <Link
               key={c.id || c.slug}
@@ -89,6 +94,9 @@ export default function CollectionColourStrip({ group }) {
                     className="object-cover"
                   />
                 ) : null}
+                {thick && (
+                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 bg-emerald-600 text-white text-[8px] font-bold leading-[10px] text-center">{VENEER_SWATCH_TAG}</span>
+                )}
               </span>
               {price != null && (
                 <span className="hidden sm:block text-[10px] leading-none font-semibold text-slate-700 tabular-nums whitespace-nowrap">

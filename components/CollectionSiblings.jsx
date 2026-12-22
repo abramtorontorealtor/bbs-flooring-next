@@ -25,9 +25,13 @@
  * the range. Same-price collections render exactly as before.
  *
  * Dec 18 2026 (Abram: 3mm veneer hunters): when only some colours of an engineered
- * collection have a 3mm or thicker veneer, those swatches carry a green '3mm+' tag and
- * a line under the heading gives the count. All-3mm and no-3mm collections render as
- * before (the product page chip already says it).
+ * collection have a 3mm or thicker veneer, a line under the heading gives the count.
+ *
+ * Dec 22 2026 (Abram: 'all current and future 3mm veneer hardwoods have this 3mm+ tag
+ * on the swatch'): EVERY swatch of a 3mm+ colour carries the green '3mm+' tag, also in
+ * a collection where all colours are 3mm+ (until now only a mixed collection was
+ * tagged). The test is swatchVeneer() in lib/veneer.js: the colour's wear_layer, or a
+ * 3mm+ option (veneer_mix, set by the server query). Nothing else to set per product.
  *
  * Renders nothing when siblings.length < 2 (self is included in siblings).
  * Parent/variant products (Vidar, Impressive) never receive siblings — they
@@ -41,7 +45,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Analytics } from '@/components/analytics';
 import { BRAND_PAGES } from '@/lib/breadcrumbs';
 import { shownPrice, priceSpread, formatPrice } from '@/lib/collection-groups';
-import { groupVeneer, veneerChip } from '@/lib/veneer';
+import { groupVeneer, swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
 // Desktop: 2 rows × 8 columns before collapsing behind "+N more"
@@ -112,7 +116,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
     const onSale = !hidePrice && p.sale_price_per_sqft && p.price_per_sqft && Number(p.sale_price_per_sqft) < Number(p.price_per_sqft);
     const label = swatchLabel(p);
     const price = pricesVary ? shownPrice(p) : null;
-    const thick = veneerNote ? Boolean(veneerChip(p)) : false;
+    const thick = swatchVeneer(p); // 'all' | 'some' (a 3mm+ option) | null
     const Wrapper = isCurrent ? 'div' : Link;
     const wrapperProps = isCurrent
       ? { 'aria-current': 'page' }
@@ -123,6 +127,8 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         key={p.id}
         {...wrapperProps}
         data-swatch={oos ? 'sold-out' : 'in-stock'}
+        data-swatch-slug={p.slug}
+        data-veneer={thick || undefined}
         className={`group flex-none w-[72px] sm:w-auto snap-start text-center ${extraClass}`}
       >
         <div
@@ -143,7 +149,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
             <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">SALE</span>
           )}
           {thick && (
-            <span data-swatch-veneer className="absolute top-1 right-1 bg-emerald-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">3mm+</span>
+            <span data-swatch-veneer title={thick === 'some' ? '3mm+ veneer option' : '3mm+ veneer'} className="absolute top-1 right-1 bg-emerald-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">{VENEER_SWATCH_TAG}</span>
           )}
           {oos && (
             <span className="absolute inset-x-0 bottom-0 bg-slate-800/80 text-white text-[9px] font-semibold py-px leading-tight">Sold out</span>

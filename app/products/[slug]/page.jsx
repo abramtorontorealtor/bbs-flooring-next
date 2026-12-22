@@ -7,6 +7,7 @@ import { generateProductMetaTags, generateProductSchema, generatePromoProductSch
 import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
 import { slimKitCatalog } from '@/lib/installKit';
 import { getProductDocuments } from '@/lib/productDocuments';
+import { withOptionVeneer } from '@/lib/veneer';
 
 // ISR: revalidate product pages every hour
 export const revalidate = 3600;
@@ -66,7 +67,9 @@ async function getChildVariants(parentId) {
 // one parent per colour, variants = width/grade) now get siblings too: other
 // parents of the same brand+collection. Child variants never do (filtered via
 // is_variant/parent_product_id). Returns [] (strip renders nothing) when < 2 rows.
-// category + wear_layer: the strip marks which colours are 3mm+ veneer when a collection is mixed (lib/veneer.js).
+// category + wear_layer: the strip tags every colour that is 3mm+ veneer (lib/veneer.js). For colour-parents
+// the options are read too (variants_json, server-side only: withOptionVeneer turns it into veneer_mix and
+// drops it), so a colour whose 3mm+ veneer is an option (Impressive 2mm / 4mm) is tagged as well.
 const SIBLING_COLUMNS = 'id, slug, name, colour, brand, collection, category, wear_layer, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, starting_price, has_variants, hide_price, in_stock';
 const getSiblings = cache(async (product) => {
   try {
@@ -77,7 +80,7 @@ const getSiblings = cache(async (product) => {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from('products')
-      .select(SIBLING_COLUMNS)
+      .select(isParent ? `${SIBLING_COLUMNS}, variants_json` : SIBLING_COLUMNS)
       .eq('brand', product.brand)
       .eq('collection', product.collection)
       .eq('category', product.category)
@@ -88,7 +91,7 @@ const getSiblings = cache(async (product) => {
       .order('name', { ascending: true })
       .limit(60);
     if (error) return [];
-    const rows = data || [];
+    const rows = (data || []).map(withOptionVeneer);
     return rows.length >= 2 ? rows : [];
   } catch {
     return [];
@@ -101,7 +104,7 @@ const getSiblings = cache(async (product) => {
 // width/thickness/price/locking — and each page earns its own traffic), so instead
 // of variants we SSR a "also available in" strip: same brand + colour + category,
 // different collection. Real links, crawlable. [] when nothing else matches.
-const COLOUR_MATCH_COLUMNS = 'id, slug, name, colour, brand, collection, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, in_stock, dimensions, thickness, grade';
+const COLOUR_MATCH_COLUMNS = 'id, slug, name, colour, brand, collection, category, wear_layer, image_url, image_alt_text, price_per_sqft, sale_price_per_sqft, in_stock, dimensions, thickness, grade';
 const getColourMatches = cache(async (product) => {
   try {
     if (!product?.brand || !product?.colour || !product?.category) return [];
@@ -110,7 +113,7 @@ const getColourMatches = cache(async (product) => {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from('products')
-      .select(COLOUR_MATCH_COLUMNS)
+      .select(`${COLOUR_MATCH_COLUMNS}, variants_json`)
       .eq('brand', product.brand)
       .eq('category', product.category)
       .ilike('colour', product.colour)
@@ -122,7 +125,8 @@ const getColourMatches = cache(async (product) => {
       .limit(12);
     if (error) return [];
     // Different collection only — same-collection rows are the sibling strip's job.
-    return (data || []).filter((r) => r.collection && r.collection !== product.collection);
+    // variants_json is read for the 3mm+ tag only (withOptionVeneer drops it before the rows reach the browser).
+    return (data || []).map(withOptionVeneer).filter((r) => r.collection && r.collection !== product.collection);
   } catch {
     return [];
   }

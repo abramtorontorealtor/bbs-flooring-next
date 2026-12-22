@@ -16,6 +16,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { swatchVeneer, withOptionVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 import { Analytics } from '@/components/analytics';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
@@ -72,11 +73,16 @@ export default function ColourAcrossCollections({ matches = [], current, hidePri
           const oos = p.in_stock === false;
           const price = priceOf(p);
           const width = widthLabel(p);
+          // 3mm+ veneer tag on the swatch (Dec 22 2026). The current row is the full product, so its options are read here.
+          const thick = swatchVeneer(isCurrent ? withOptionVeneer(p) : p);
           const label = `${shortCollection(p.collection)}${width ? ` · ${width}` : ''}${p.thickness && !width.includes('mm') && /mm/i.test(p.thickness) ? ` · ${p.thickness}` : ''}`;
           const inner = (
             <>
               <div className="relative w-10 h-10 rounded-md overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                 <Image src={cleanUrl(p.image_url)} alt="" fill sizes="40px" quality={50} loading="lazy" className="object-cover" />
+                {thick && (
+                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 bg-emerald-600 text-white text-[8px] font-bold leading-[10px] text-center">{VENEER_SWATCH_TAG}</span>
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-sm truncate ${isCurrent ? 'font-semibold text-slate-900' : 'font-medium text-slate-700 group-hover:text-amber-700'}`}>
