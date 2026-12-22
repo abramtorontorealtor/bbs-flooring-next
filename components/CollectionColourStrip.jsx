@@ -24,7 +24,8 @@ const MAX_SWATCHES = 4;
  * is kept for collections where every colour has it. Text from lib/veneer.js.
  *
  * Dec 22 2026 (Abram: every 3mm+ colour carries the tag on its swatch): a 3mm+ colour's
- * small swatch has a green '3mm+' bar along its bottom edge (swatchVeneer, lib/veneer.js).
+ * small swatch has a green '3mm+' bar along its bottom edge (swatchVeneer, lib/veneer.js);
+ * on a phone, where the swatch is a sliver, the bar is a plain green edge.
  */
 export default function CollectionColourStrip({ group }) {
   const {
@@ -95,7 +96,12 @@ export default function CollectionColourStrip({ group }) {
                   />
                 ) : null}
                 {thick && (
-                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 bg-emerald-600 text-white text-[8px] font-bold leading-[10px] text-center">{VENEER_SWATCH_TAG}</span>
+                  /* Phone: two cards a row squeeze these swatches to about 10 px, too narrow for
+                     text, so the bar is a plain green edge there (same green as the card's 3mm+
+                     pill / the 'N of M colours' line above). From sm up it reads '3mm+'. */
+                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 h-1 sm:h-auto bg-emerald-600 text-white text-[8px] font-bold leading-[10px] text-center">
+                    <span className="hidden sm:inline">{VENEER_SWATCH_TAG}</span>
+                  </span>
                 )}
               </span>
               {price != null && (
