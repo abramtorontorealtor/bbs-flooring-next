@@ -2,15 +2,18 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/api-auth';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { normalizePhone } from '@/lib/identify';
+import { commsKind, commsEvent, followUpEvent } from '@/lib/customerTimelineEvents';
 
 /**
- * GET /api/admin/customer-timeline?email=&phone=
+ * GET /api/admin/customer-timeline?email=&phone=[&leadId=&leadSource=]
  *
  * Admin-only. Builds one chronological activity timeline for a person by
  * matching lower(email) / last-10-digit phone across:
  *   visitor_identities → site_events (anonymous browsing linked at form submit)
  *   quotes, saved_quotes, bookings, orders, contact_leads (submissions)
  *   comms_events (Grasshopper calls/texts), emails (info@ inbox/sent)
+ *   lead_follow_ups for the open lead (CRM + automatic emails, logged calls / notes)
+ *   when leadId + leadSource are passed
  *
  * Returns { summary, events[] } — events sorted newest first, capped.
  */
@@ -46,6 +49,8 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const email = lowerEmail(searchParams.get('email'));
   const phone = normalizePhone(searchParams.get('phone'));
+  const leadId = searchParams.get('leadId');
+  const leadSource = searchParams.get('leadSource');
 
   if (!email && !phone) {
     return NextResponse.json({ error: 'email or phone required' }, { status: 400 });
@@ -82,9 +87,9 @@ export async function GET(request) {
     ]);
 
     // Phone-format for comms_events (+1XXXXXXXXXX) and emails (array contains)
-    const [comms, emailsIn, emailsOut] = await Promise.all([
+    const [comms, emailsIn, emailsOut, followUps] = await Promise.all([
       phone
-        ? supabase.from('comms_events').select('id, event_type, event_subtype, direction, from_number, to_number, caller_name, transcription, is_voicemail, is_missed, event_time')
+        ? supabase.from('comms_events').select('id, event_type, event_subtype, direction, from_number, to_number, caller_name, transcription, call_summary, is_voicemail, is_missed, event_time')
             .or(`from_number.in.(${phones.join(',')}),to_number.in.(${phones.join(',')})`)
             .order('event_time', { ascending: false }).limit(100)
         : Promise.resolve({ data: [] }),
@@ -95,6 +100,10 @@ export async function GET(request) {
       email
         ? supabase.from('emails').select('id, direction, from_address, from_name, to_addresses, subject, received_at, body_preview, category, web_link')
             .contains('to_addresses', [email]).order('received_at', { ascending: false }).limit(100)
+        : Promise.resolve({ data: [] }),
+      leadId && leadSource
+        ? supabase.from('lead_follow_ups').select('id, method, template, subject, recipient_email, sent_at, sent_by, notes')
+            .eq('lead_id', leadId).eq('lead_source', leadSource).order('sent_at', { ascending: false }).limit(100)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -148,12 +157,15 @@ export async function GET(request) {
     }
     for (const c of comms.data || []) {
       const inbound = String(c.direction || '').toLowerCase() === 'inbound';
-      const isText = /text|sms|message/i.test(`${c.event_type} ${c.event_subtype}`);
-      const kind = isText ? 'text' : 'call';
-      let title = isText ? (inbound ? 'Text received' : 'Text sent') : (inbound ? 'Call received' : 'Call placed');
-      if (c.is_voicemail) title = 'Voicemail';
-      else if (c.is_missed) title = 'Missed call';
-      events.push(ev(kind, c.event_time, title, (c.transcription || '').slice(0, 240) || null, { id: c.id, number: inbound ? c.from_number : c.to_number }, 'comms_events'));
+      const { kind, title, detail } = commsEvent(c);
+      events.push(ev(kind, c.event_time, title, detail, { id: c.id, number: inbound ? c.from_number : c.to_number }, 'comms_events'));
+    }
+    let followUpCount = 0;
+    for (const fu of followUps.data || []) {
+      const f = followUpEvent(fu);
+      if (!f) continue;
+      followUpCount += 1;
+      events.push(ev(f.type, fu.sent_at, f.title, f.detail, { id: fu.id }, 'lead_follow_ups'));
     }
     const seenEmail = new Set();
     for (const m of [...(emailsIn.data || []), ...(emailsOut.data || [])]) {
@@ -214,9 +226,10 @@ export async function GET(request) {
       orders: (orders.data || []).length,
       order_total: (orders.data || []).filter((o) => o.status !== 'cancelled').reduce((a, o) => a + (Number(o.total) || 0), 0),
       contacts: (contacts.data || []).length,
-      calls: (comms.data || []).filter((c) => !/text|sms|message/i.test(`${c.event_type} ${c.event_subtype}`)).length,
-      texts: (comms.data || []).filter((c) => /text|sms|message/i.test(`${c.event_type} ${c.event_subtype}`)).length,
+      calls: (comms.data || []).filter((c) => commsKind(c) === 'call').length,
+      texts: (comms.data || []).filter((c) => commsKind(c) === 'text').length,
       emails: seenEmail.size,
+      follow_ups: followUpCount,
       top_products: topProducts,
       first_seen: firstSeen,
       last_seen: lastSeen,

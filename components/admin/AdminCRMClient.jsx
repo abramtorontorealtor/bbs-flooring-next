@@ -2164,7 +2164,12 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                     </div>
 
                     {/* ── CUSTOMER TIMELINE (browsing + quotes + orders + calls/texts + emails) ── */}
-                    <CustomerTimeline email={lead.email || o?.customer_email || null} phone={lead.phone || o?.customer_phone || null} />
+                    <CustomerTimeline
+                      email={lead.email || o?.customer_email || null}
+                      phone={lead.phone || o?.customer_phone || null}
+                      leadId={lead.source === 'order' ? null : (lead.entityId || null)}
+                      leadSource={lead.source === 'order' ? null : lead.entityType === 'SavedQuote' ? 'saved_quote' : lead.source === 'quote' ? 'quote' : lead.source === 'booking' ? 'booking' : 'contact'}
+                    />
                   </div>
                 </>
               );

@@ -4,16 +4,19 @@ import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import {
   Eye, Calculator, FileText, ShoppingCart, Phone, MessageSquare, Mail,
-  Calendar, Package, MousePointerClick, Globe, Loader2, History, RefreshCw,
+  Calendar, Package, MousePointerClick, Globe, Loader2, History, RefreshCw, StickyNote,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CONVERSATION_TYPES } from '@/lib/customerTimelineEvents';
 
 /**
  * Customer activity timeline for the CRM lead dialog.
  * Fetches /api/admin/customer-timeline (admin-only) by email/phone and renders
  * summary chips + a newest-first timeline: browsing (site_events), quotes,
- * bookings, orders, contact forms, Grasshopper calls/texts, info@ emails.
+ * bookings, orders, contact forms, Grasshopper calls/texts, info@ emails, and (when the
+ * lead id is passed) the CRM follow-up log. 'Conversation only' keeps what was said:
+ * emails, texts, calls, notes.
  */
 
 const ICONS = {
@@ -27,6 +30,7 @@ const ICONS = {
   call: Phone,
   text: MessageSquare,
   email: Mail,
+  note: StickyNote,
 };
 
 const COLORS = {
@@ -40,6 +44,7 @@ const COLORS = {
   call: 'text-emerald-600',
   text: 'text-emerald-600',
   email: 'text-sky-600',
+  note: 'text-slate-600',
 };
 
 function fmtTime(iso) {
@@ -56,11 +61,12 @@ function Chip({ label, value, hidden }) {
   );
 }
 
-export default function CustomerTimeline({ email, phone }) {
+export default function CustomerTimeline({ email, phone, leadId = null, leadSource = null }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showPageViews, setShowPageViews] = useState(false);
+  const [conversationOnly, setConversationOnly] = useState(false);
   const [nonce, setNonce] = useState(0);
 
   const hasKey = Boolean((email && email.includes('@')) || (phone && phone.replace(/\D/g, '').length >= 10));
@@ -71,6 +77,7 @@ export default function CustomerTimeline({ email, phone }) {
     const qs = new URLSearchParams();
     if (email) qs.set('email', email);
     if (phone) qs.set('phone', phone);
+    if (leadId && leadSource) { qs.set('leadId', leadId); qs.set('leadSource', leadSource); }
     fetch(`/api/admin/customer-timeline?${qs.toString()}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -79,12 +86,15 @@ export default function CustomerTimeline({ email, phone }) {
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message || 'Failed'); })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [email, phone, hasKey, nonce]);
+  }, [email, phone, leadId, leadSource, hasKey, nonce]);
 
   if (!hasKey) return null;
 
   const s = data?.summary;
-  const events = (data?.events || []).filter((e) => showPageViews || e.type !== 'page_view');
+  const conversationCount = (data?.events || []).filter((e) => CONVERSATION_TYPES.includes(e.type)).length;
+  const events = (data?.events || []).filter((e) => (conversationOnly
+    ? CONVERSATION_TYPES.includes(e.type)
+    : (showPageViews || e.type !== 'page_view')));
   const hiddenPageViews = (data?.events || []).filter((e) => e.type === 'page_view').length;
 
   return (
@@ -94,7 +104,17 @@ export default function CustomerTimeline({ email, phone }) {
           <History className="w-4 h-4 text-slate-500" /> Customer Timeline
         </h3>
         <div className="flex items-center gap-2">
-          {hiddenPageViews > 0 && (
+          {conversationCount > 0 && (
+            <button
+              type="button"
+              data-timeline-conversation
+              onClick={() => setConversationOnly((v) => !v)}
+              className={`text-xs rounded-full border px-2.5 py-1 ${conversationOnly ? 'bg-slate-800 text-white border-slate-800' : 'text-slate-600 border-slate-300 hover:border-slate-500'}`}
+            >
+              {conversationOnly ? 'Show everything' : `Conversation only (${conversationCount})`}
+            </button>
+          )}
+          {hiddenPageViews > 0 && !conversationOnly && (
             <button
               type="button"
               onClick={() => setShowPageViews((v) => !v)}
@@ -144,7 +164,7 @@ export default function CustomerTimeline({ email, phone }) {
 
           {events.length === 0 ? (
             <p className="text-sm text-slate-500 py-2">
-              No activity found{s.visitors === 0 ? ' — no browsing linked yet (tracking started Sep 18, 2026)' : ''}.
+              {conversationOnly ? 'No emails, texts or calls found for this person.' : `No activity found${s.visitors === 0 ? ' — no browsing linked yet (tracking started Sep 18, 2026)' : ''}.`}
             </p>
           ) : (
             <ol className="relative border-l border-slate-200 ml-2 space-y-3 max-h-[420px] overflow-y-auto pr-1">
@@ -153,7 +173,7 @@ export default function CustomerTimeline({ email, phone }) {
                 const color = COLORS[e.type] || 'text-slate-500';
                 const href = e.type === 'site' && e.meta?.slug ? `/products/${e.meta.slug}` : (e.type === 'page_view' && e.meta?.path ? e.meta.path : null);
                 return (
-                  <li key={`${e.source}-${e.meta?.id || e.meta?.path || i}-${e.at}`} className="ml-4">
+                  <li key={`${e.source}-${e.meta?.id || e.meta?.path || i}-${e.at}`} className="ml-4" data-timeline-type={e.type} data-timeline-source={e.source}>
                     <span className={`absolute -left-[9px] mt-1 flex h-4 w-4 items-center justify-center rounded-full bg-white ring-2 ring-slate-100 ${color}`}>
                       <Icon className="w-3 h-3" />
                     </span>
@@ -165,7 +185,7 @@ export default function CustomerTimeline({ email, phone }) {
                         <a href={e.meta.link} target="_blank" rel="noopener" className="hover:underline">{e.title}</a>
                       ) : e.title}
                     </div>
-                    {e.detail && <div className="text-xs text-slate-500 mt-0.5 break-words">{e.detail}</div>}
+                    {e.detail && <div className={`mt-0.5 break-words ${e.type === 'text' ? 'text-sm text-slate-700 whitespace-pre-line' : 'text-xs text-slate-500'}`}>{e.detail}</div>}
                   </li>
                 );
               })}
