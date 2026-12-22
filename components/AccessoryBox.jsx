@@ -23,9 +23,11 @@ const GROUPS = [
 
 const UNDERPAD_ITEMS = Object.values(UNDERPAD_CATALOG);
 
-export default function AccessoryBox({ product, sessionId: initialSessionId, onAccessoryAdded, floorSqft = null }) {
+export default function AccessoryBox({ product, sessionId: initialSessionId, onAccessoryAdded, floorSqft = null, padRecommended = false }) {
   const [quantities, setQuantities] = useState({});
-  const padMode = underpadMode(product);
+  // padRecommended: the chosen OPTION is a click floor (Vidar White Oak 'Click System'), which
+  // underpadMode cannot see from the product row alone.
+  const padMode = padRecommended ? 'recommend' : underpadMode(product);
   const [showOptionalPad, setShowOptionalPad] = useState(false);
   // Lightbox: profiles matter (8 baseboard shapes, 6 doorstop profiles) — let the
   // customer tap the thumbnail to see the actual profile they're committing to.

@@ -93,3 +93,9 @@ test('accessories box: underpad is recommended on click engineered, hidden on na
   // a click OPTION (Vidar White Oak) does not make the colour a floating floor
   assert.equal(underpadMode({ ...eng('Coffee - Vidar White Oak Engineered Hardwood'), click_mix: 'some' }), 'hidden');
 });
+
+test('cart: a Vidar Click System option row is a click floor once its variant_label is read', () => {
+  assert.equal(cartNameIsClickEngineered('coffee - vidar white oak engineered hardwood'), false);
+  assert.equal(cartNameIsClickEngineered('coffee - vidar white oak engineered hardwood Click System — Character (ABCD)'), true);
+  assert.equal(cartNameIsClickEngineered('coffee - vidar white oak engineered hardwood Standard · 5" · Character (ABCD)'), false);
+});

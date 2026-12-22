@@ -47,7 +47,7 @@ function picksFor(item) {
   const acc = (row, name, sub) => ({ kind: 'accessory', ...row, qty: 1, name, sub });
   const out = [];
   // Underpad leads for bare laminate and for click engineered (Abram, Dec 22 2026).
-  if ((lam && !/14\s*mm|ixpe|attached|underpad|underlay/.test(n)) || cartNameIsClickEngineered(n)) {
+  if ((lam && !/14\s*mm|ixpe|attached|underpad|underlay/.test(n)) || cartNameIsClickEngineered(`${n} ${item.variant_label || ''}`)) {
     const pad = UNDERPAD_CATALOG.underpad_3_black;
     const rolls = Math.max(1, Math.ceil((Number(item.actual_sqft) || 0) / (pad.coverage_sqft || 1)));
     out.push({ kind: 'accessory', ...pad, qty: rolls, name: pad.label, sub: `${rolls} ${rolls === 1 ? 'roll' : 'rolls'} for this floor · ${money(pad.price * rolls)}` });

@@ -574,7 +574,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   // Product schema rendered by server component — no duplicate here
 
   // This floor floats on underpad (bare laminate, click engineered): the accessories box says so.
-  const padLeads = underpadMode(product) === 'recommend';
+  // A click OPTION counts while it is the chosen one (Vidar White Oak 'Click System').
+  const optionFloats = product.category === 'engineered_hardwood' && optionIsClick(selectedJsonVariant);
+  const padLeads = optionFloats || underpadMode(product) === 'recommend';
 
   return (
     <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-16">
@@ -1121,7 +1123,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             {(product.category === 'vinyl' || product.category === 'laminate') && (
               <TransitionPieces product={product} />
             )}
-            <AccessoryBox product={product} floorSqft={calculation?.hasUserSqft ? calculation.sqftNeeded : null} />
+            <AccessoryBox product={product} padRecommended={optionFloats} floorSqft={calculation?.hasUserSqft ? calculation.sqftNeeded : null} />
           </div>
         )}
       </section>
