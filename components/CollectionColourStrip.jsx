@@ -30,7 +30,7 @@ const MAX_SWATCHES = 4;
 export default function CollectionColourStrip({ group }) {
   const {
     hero, colours = [], count = colours.length, maxDiscountPct = 0, discountsVary = false,
-    priceMin = null, priceMax = null, pricesVary = false, veneerNote = null,
+    priceMin = null, priceMax = null, pricesVary = false, veneerNote = null, clickNote = null,
   } = group;
   if (!hero || count <= 1) return null;
 
@@ -68,6 +68,11 @@ export default function CollectionColourStrip({ group }) {
       {veneerNote && (
         <p className="mt-0.5 text-[11px] leading-tight font-semibold text-emerald-800" data-veneer-note>
           {veneerNote}
+        </p>
+      )}
+      {clickNote && (
+        <p className="mt-0.5 text-[11px] leading-tight font-semibold text-sky-800" data-click-note>
+          {clickNote}
         </p>
       )}
       <div className={`mt-1.5 flex gap-1.5 ${pricesVary ? 'items-start' : 'items-center'}`}>

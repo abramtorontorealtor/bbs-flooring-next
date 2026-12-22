@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabase';
-import { CARD_COLUMNS, fetchAllRows, sortScoreKey } from '@/lib/products-server';
+import { CARD_COLUMNS, fetchAllRows, sortScoreKey, attachClickMix } from '@/lib/products-server';
 
 // Card-level product endpoint for ALL listing/grid pages
 // Returns only the fields needed by ProductCard + filters + sorting
@@ -47,7 +47,10 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Failed to load products' }, { status: 500 });
   }
 
-  return NextResponse.json(rows, {
+  // click_mix for colours whose click install is an option (lib/products-server.js attachClickMix)
+  const out = await attachClickMix(supabase, rows, category);
+
+  return NextResponse.json(out, {
     headers: {
       'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
     },

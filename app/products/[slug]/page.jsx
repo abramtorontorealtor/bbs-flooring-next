@@ -8,6 +8,7 @@ import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
 import { slimKitCatalog } from '@/lib/installKit';
 import { getProductDocuments } from '@/lib/productDocuments';
 import { withOptionVeneer } from '@/lib/veneer';
+import { withOptionClick } from '@/lib/clickFloor';
 
 // ISR: revalidate product pages every hour
 export const revalidate = 3600;
@@ -91,7 +92,8 @@ const getSiblings = cache(async (product) => {
       .order('name', { ascending: true })
       .limit(60);
     if (error) return [];
-    const rows = (data || []).map(withOptionVeneer);
+    // withOptionClick first: it reads variants_json, withOptionVeneer drops it.
+    const rows = (data || []).map(withOptionClick).map(withOptionVeneer);
     return rows.length >= 2 ? rows : [];
   } catch {
     return [];

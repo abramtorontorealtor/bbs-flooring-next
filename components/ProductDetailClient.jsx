@@ -41,6 +41,7 @@ import { PHONE_DISPLAY, callUrl, smsUrl } from '@/lib/contact';
 import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { veneerSpecValue, is3mmPlus, VENEER_CHIP } from '@/lib/veneer';
 import { isClickEngineered, optionIsClick, CLICK_CHIP } from '@/lib/clickFloor';
+import { underpadMode } from '@/lib/installKit';
 
 /* ── FAST_PICKUP_BRANDS — warehouse-stocked brands with quick turnaround ── */
 const FAST_PICKUP_BRANDS = ['wickham', 'appalachian', 'northernest', 'sherwood', 'vidar', 'twelve oaks', 'falcon', 'infiniti'];
@@ -572,6 +573,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
   // Product schema rendered by server component — no duplicate here
 
+  // This floor floats on underpad (bare laminate, click engineered): the accessories box says so.
+  const padLeads = underpadMode(product) === 'recommend';
+
   return (
     <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-16">
       {/* Product JSON-LD schema is in app/products/[slug]/page.jsx (server component) */}
@@ -1093,14 +1097,21 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           <button
             type="button"
             onClick={() => setShowAllAccessories(true)}
+            data-accessory-toggle={padLeads ? 'underpad' : 'all'}
             className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/40 px-5 py-4 text-left hover:bg-amber-50 hover:border-amber-400 transition-colors"
           >
             <div className="min-w-0">
-              <div className="font-bold text-slate-900 text-sm">Browse all accessories &amp; trim</div>
+              {/* A floor that floats on underpad (bare laminate, click engineered) says so here:
+                  underpadMode() = 'recommend' (lib/installKit.js). Dec 22 2026. */}
+              <div className="font-bold text-slate-900 text-sm">{padLeads ? 'Underpad, trim & accessories for this floor' : <>Browse all accessories &amp; trim</>}</div>
               <div className="text-xs text-slate-500 mt-0.5">
-                {(product.category === 'vinyl' || product.category === 'laminate')
-                  ? 'Reducers, stair nosing, 6 doorstop profiles, 8 baseboard styles, all underlay tiers'
-                  : '6 doorstop profiles, 8 baseboard styles, underlay'}
+                {padLeads
+                  ? (product.category === 'laminate'
+                      ? 'This floor floats on underpad. 3 underpad options, reducers, stair nosing, doorstops, baseboards'
+                      : 'A click floor floats on underpad. 3 underpad options, 6 doorstop profiles, 8 baseboard styles')
+                  : (product.category === 'vinyl' || product.category === 'laminate')
+                    ? 'Reducers, stair nosing, 6 doorstop profiles, 8 baseboard styles, all underlay tiers'
+                    : '6 doorstop profiles, 8 baseboard styles, underlay'}
               </div>
             </div>
             <span className="flex-shrink-0 text-sm font-semibold text-amber-700">Show ↓</span>

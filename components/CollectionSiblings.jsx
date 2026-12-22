@@ -33,6 +33,12 @@
  * tagged). The test is swatchVeneer() in lib/veneer.js: the colour's wear_layer, or a
  * 3mm+ option (veneer_mix, set by the server query). Nothing else to set per product.
  *
+ * Dec 22 2026 (Abram: 'put a click tag on click engineered. So people know'): when only
+ * SOME colours of an engineered collection are click (NAF Designer: the 7 1/2" Click, 7 of
+ * 21), those swatches carry a blue 'Click' tag and a line under the heading gives the
+ * count. A collection where every colour is click gets no swatch tag: the chip under the
+ * product name already says it. The test is clickMix() in lib/clickFloor.js.
+ *
  * Renders nothing when siblings.length < 2 (self is included in siblings).
  * Parent/variant products (Vidar, Impressive) never receive siblings — they
  * have VariantSelector — the server query already excludes them.
@@ -46,6 +52,7 @@ import { Analytics } from '@/components/analytics';
 import { BRAND_PAGES } from '@/lib/breadcrumbs';
 import { shownPrice, priceSpread, formatPrice } from '@/lib/collection-groups';
 import { groupVeneer, swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
+import { groupClick, clickMix } from '@/lib/clickFloor';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
 // Desktop: 2 rows × 8 columns before collapsing behind "+N more"
@@ -94,6 +101,8 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
   const pricesVary = Boolean(spreadVaries);
   // Part of the collection is 3mm+ veneer: note text is '3mm+ veneer on N of M colours', else null.
   const { veneerNote } = groupVeneer(siblings);
+  // Part of the collection is click: note text is 'Click install on N of M colours', else null.
+  const { clickNote } = groupClick(siblings);
   // In stock first, sold out last (then price when prices vary). The sort is stable and
   // never reads the current colour, so nothing moves while a shopper compares.
   const soldOut = (p) => (p.in_stock === false ? 1 : 0);
@@ -117,6 +126,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
     const label = swatchLabel(p);
     const price = pricesVary ? shownPrice(p) : null;
     const thick = swatchVeneer(p); // 'all' | 'some' (a 3mm+ option) | null
+    const click = clickNote ? clickMix(p) : null; // tagged only in a mixed collection
     const Wrapper = isCurrent ? 'div' : Link;
     const wrapperProps = isCurrent
       ? { 'aria-current': 'page' }
@@ -129,6 +139,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         data-swatch={oos ? 'sold-out' : 'in-stock'}
         data-swatch-slug={p.slug}
         data-veneer={thick || undefined}
+        data-click={click || undefined}
         className={`group flex-none w-[72px] sm:w-auto snap-start text-center ${extraClass}`}
       >
         <div
@@ -145,8 +156,15 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
             loading={idx < EAGER_COUNT ? 'eager' : 'lazy'}
             className="object-cover"
           />
-          {onSale && !oos && (
-            <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">SALE</span>
+          {((onSale && !oos) || click) && (
+            <span className="absolute top-1 left-1 flex flex-col items-start gap-0.5">
+              {onSale && !oos && (
+                <span className="bg-red-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">SALE</span>
+              )}
+              {click && (
+                <span data-swatch-click title={click === 'some' ? 'Click install option' : 'Click install'} className="bg-sky-700 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">Click</span>
+              )}
+            </span>
           )}
           {thick && (
             <span data-swatch-veneer title={thick === 'some' ? '3mm+ veneer option' : '3mm+ veneer'} className="absolute top-1 right-1 bg-emerald-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">{VENEER_SWATCH_TAG}</span>
@@ -211,6 +229,12 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
       {veneerNote && (
         <p className="-mt-1 mb-2 text-xs font-semibold text-emerald-800" data-veneer-note>
           {veneerNote}<span className="font-normal text-slate-600">, tagged 3mm+ below.</span>
+        </p>
+      )}
+
+      {clickNote && (
+        <p className="-mt-1 mb-2 text-xs font-semibold text-sky-800" data-click-note>
+          {clickNote}<span className="font-normal text-slate-600">, tagged Click below.</span>
         </p>
       )}
 

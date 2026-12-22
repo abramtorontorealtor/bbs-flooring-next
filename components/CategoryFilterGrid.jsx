@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/auth-context';
 import { Analytics } from '@/components/analytics';
 import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
+import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -168,6 +169,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       isWaterproof: searchParams.get('waterproof') === 'true',
       isNewArrival: searchParams.get('new') === 'true',
       isClearance: searchParams.get('clearance') === 'true',
+      isClick: searchParams.get('click') === 'true',
       brands: p('brand') ? p('brand').split(',') : [],
       collections: p('collection') ? p('collection').split(',') : [],
       species: p('species') ? p('species').split(',') : [],
@@ -186,7 +188,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       defaults.species.length || defaults.colours.length || defaults.widths.length ||
       defaults.thicknesses.length || defaults.finishes.length || defaults.grades.length ||
       defaults.wearLayers.length || defaults.acRatings.length || defaults.categories.length ||
-      defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance ||
+      defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance || defaults.isClick ||
       defaults.sortBy !== 'recommended' || defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== null;
 
     if (hasUrlFilters) return defaults;
@@ -320,6 +322,18 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     };
   }, [products, filters.brands, showSpecies, showGrades, showWearLayer, showAcRating, isMixedCategory, bucketVeneer]);
   const veneer3PlusCount = bucketVeneer ? (filterOptions.wearLayers.find(o => o.value === VENEER_3PLUS_LABEL)?.count || 0) : 0;
+  // 'Click install' filter (Abram, Dec 22 2026: 'put click next to this 3mm filter'). Hardwood
+  // grids only, as the veneer chip: on a mixed grid every laminate and vinyl is click too and
+  // the chip would hide them. Counts a colour that IS click and one with a click OPTION
+  // (Vidar White Oak, click_mix from the server). lib/clickFloor.js is the one test.
+  const clickCount = useMemo(() => (bucketVeneer ? products.filter(p => clickMix(p)).length : 0), [products, bucketVeneer]);
+  const clickOn = Boolean(filters.isClick) && clickCount > 0;
+  const toggleClick = useCallback((on, source) => {
+    if (on && typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      try { window.gtag('event', 'filter_click_install', { source }); } catch { /* analytics must never throw */ }
+    }
+    setFilters(f => ({ ...f, isClick: on }));
+  }, []);
 
   // ── Apply filters ──
   const filteredProducts = useMemo(() => {
@@ -343,6 +357,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.isWaterproof) result = result.filter(p => p.is_waterproof);
     if (filters.isNewArrival) result = result.filter(p => p.is_new_arrival);
     if (filters.isClearance) result = result.filter(p => p.is_clearance);
+    if (clickOn) result = result.filter(p => clickMix(p));
     if (filters.brands.length) result = result.filter(p => filters.brands.includes(p.brand));
     if (filters.collections.length) result = result.filter(p => filters.collections.includes(p.collection));
     if (filters.species.length) result = result.filter(p => filters.species.includes(p.species));
@@ -389,7 +404,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     }
 
     return result;
-  }, [products, filters, category, bucketVeneer, wearLayerValues]);
+  }, [products, filters, category, bucketVeneer, wearLayerValues, clickOn]);
 
   // One card per brand+collection (Oct 15 2026) — grouped AFTER filters + sort so a
   // colour filter leaves each card showing only the matching colours. Pagination is
@@ -409,6 +424,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.isWaterproof) pills.push({ key: 'waterproof', label: 'Waterproof', clear: () => setFilters(f => ({ ...f, isWaterproof: false })) });
     if (filters.isNewArrival) pills.push({ key: 'new', label: 'New Arrivals', clear: () => setFilters(f => ({ ...f, isNewArrival: false })) });
     if (filters.isClearance) pills.push({ key: 'clearance', label: 'Clearance', clear: () => setFilters(f => ({ ...f, isClearance: false })) });
+    if (clickOn) pills.push({ key: 'click', label: CLICK_CHIP, clear: () => setFilters(f => ({ ...f, isClick: false })) });
     filters.brands.forEach(b => pills.push({ key: `brand-${b}`, label: b, clear: () => setFilters(f => ({ ...f, brands: f.brands.filter(x => x !== b) })) }));
     filters.collections.forEach(c => pills.push({ key: `collection-${c}`, label: c, clear: () => setFilters(f => ({ ...f, collections: f.collections.filter(x => x !== c) })) }));
     filters.species.forEach(s => pills.push({ key: `species-${s}`, label: s, clear: () => setFilters(f => ({ ...f, species: f.species.filter(x => x !== s) })) }));
@@ -423,7 +439,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     filters.categories.forEach(c => pills.push({ key: `cat-${c}`, label: CAT_LABELS[c] || c, clear: () => setFilters(f => ({ ...f, categories: f.categories.filter(x => x !== c) })) }));
     if ((filters.priceRange[0] || 0) > 0 || (filters.priceRange[1] != null && filters.priceRange[1] < priceCeiling)) pills.push({ key: 'price', label: `C$${(filters.priceRange[0] || 0).toFixed(2)}–$${(filters.priceRange[1] ?? priceCeiling).toFixed(2)}/sqft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, null] })) });
     return pills;
-  }, [filters, priceCeiling, bucketVeneer, wearLayerValues]);
+  }, [filters, priceCeiling, bucketVeneer, wearLayerValues, clickOn]);
 
   const activeFilterCount = activeFilters.length;
 
@@ -431,7 +447,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   const clearAllFilters = useCallback(() => {
     const reset = {
       search: '', priceRange: [0, null],
-      isOnSale: false, isWaterproof: false, isNewArrival: false, isClearance: false,
+      isOnSale: false, isWaterproof: false, isNewArrival: false, isClearance: false, isClick: false,
       brands: [], collections: [], species: [], colours: [], widths: [],
       thicknesses: [], finishes: [], grades: [], wearLayers: [], acRatings: [],
       categories: [],
@@ -457,6 +473,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.isWaterproof) params.set('waterproof', 'true');
     if (filters.isNewArrival) params.set('new', 'true');
     if (filters.isClearance) params.set('clearance', 'true');
+    if (clickOn) params.set('click', 'true');
     if (filters.widths.length) params.set('width', filters.widths.join(','));
     if (filters.thicknesses.length) params.set('thickness', filters.thicknesses.join(','));
     if (filters.finishes.length) params.set('finish', filters.finishes.join(','));
@@ -473,7 +490,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }
-  }, [filters, wearLayerValues]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filters, wearLayerValues, clickOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── GA4: view_item_list + select_item (same list name → position-CTR) ──
   const gaListName = category
@@ -655,6 +672,17 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         </FilterSection>
       )}
 
+      {/* Install: click (hardwood grids with a click floor on them) */}
+      {clickCount > 0 && (
+        <FilterSection title="Install" defaultOpen>
+          <CheckboxFilterList
+            options={[{ value: 'click', label: CLICK_CHIP, count: clickCount }]}
+            selected={clickOn ? ['click'] : []}
+            onChange={(val) => toggleClick(val.includes('click'), 'sidebar')}
+          />
+        </FilterSection>
+      )}
+
       {/* AC Rating — laminate only */}
       {filterOptions.acRatings.length > 0 && (
         <FilterSection title="AC Rating" defaultOpen={filters.acRatings.length > 0}>
@@ -706,8 +734,9 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         />
 
         {/* Mobile quick toggle: sidebar is behind a button below lg */}
-        {veneer3PlusCount > 0 && (
-          <div className="lg:hidden flex mb-3">
+        {(veneer3PlusCount > 0 || clickCount > 0) && (
+          <div className="lg:hidden flex flex-wrap gap-1.5 mb-3">
+            {veneer3PlusCount > 0 && (
             <button
               type="button"
               aria-pressed={wearLayerValues.includes(VENEER_3PLUS_LABEL)}
@@ -725,6 +754,22 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
             >
               Veneer: {VENEER_3PLUS_LABEL}
             </button>
+            )}
+            {clickCount > 0 && (
+              <button
+                type="button"
+                data-click-filter
+                aria-pressed={clickOn}
+                onClick={() => toggleClick(!clickOn, 'quick_toggle')}
+                className={`inline-flex items-center gap-1 pl-2.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  clickOn
+                    ? 'bg-amber-600 text-slate-900 border-amber-600 hover:bg-amber-700'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'
+                }`}
+              >
+                {CLICK_CHIP}
+              </button>
+            )}
           </div>
         )}
 

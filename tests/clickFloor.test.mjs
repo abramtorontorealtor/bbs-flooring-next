@@ -6,7 +6,7 @@ import {
   clickMix, clickChip, isClickEngineered, optionIsClick, groupClick, withOptionClick,
   floatsOnUnderpad, cartNameIsClickEngineered, CLICK_CHIP, CLICK_CHIP_OPTION,
 } from '../lib/clickFloor.js';
-import { buildInstallKit } from '../lib/installKit.js';
+import { buildInstallKit, underpadMode } from '../lib/installKit.js';
 
 const eng = (name, extra = {}) => ({ category: 'engineered_hardwood', name, ...extra });
 
@@ -84,4 +84,12 @@ test('install kit: click engineered leads with underpad and drops the glue; nail
   const tg = buildInstallKit(eng('Whiskey - Zinbahr 7.5" Oak')).lines.map((l) => l.key);
   assert.ok(!tg.includes('underpad_3_black'));
   assert.ok(tg.includes('prosol_eco983'));
+});
+
+test('accessories box: underpad is recommended on click engineered, hidden on nail / glue engineered', () => {
+  assert.equal(underpadMode(eng(CLICK_NAMES[0])), 'recommend');
+  assert.equal(underpadMode(eng('Whiskey - Zinbahr 7.5" Oak')), 'hidden');
+  assert.equal(underpadMode({ category: 'solid_hardwood', name: 'Red Oak Click' }), 'hidden');
+  // a click OPTION (Vidar White Oak) does not make the colour a floating floor
+  assert.equal(underpadMode({ ...eng('Coffee - Vidar White Oak Engineered Hardwood'), click_mix: 'some' }), 'hidden');
 });
