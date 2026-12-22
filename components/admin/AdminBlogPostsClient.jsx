@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Edit, Trash2, Eye, Search, Upload, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { typedConfirm } from '@/lib/admin/guards';
 import RichTextEditor from './RichTextEditor';
 
 export default function AdminBlogPostsClient() {
@@ -459,7 +460,7 @@ export default function AdminBlogPostsClient() {
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          if (confirm('Delete this post?')) {
+                          if (typedConfirm(`Delete "${post.title}" for good? The page comes off the site, its Google ranking goes with it, and nothing keeps a copy.`)) {
                             deleteMutation.mutate(post.id);
                           }
                         }}

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, Calendar, DollarSign, Package, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { typedConfirm } from '@/lib/admin/guards';
 
 export default function AdminQuotesClient() {
   const queryClient = useQueryClient();
@@ -19,7 +20,8 @@ export default function AdminQuotesClient() {
   });
 
   const deleteQuote = async (id) => {
-    if (!confirm('Are you sure you want to delete this quote?')) return;
+    // Typed confirmation (Dec 22 2026): a deleted quote is a lead erased for good.
+    if (!typedConfirm('Delete this quote for good? It is a customer lead: the name, phone and what they asked for are erased and nothing keeps a copy. To close a lead, mark it Lost in the CRM instead.')) return;
     try {
       await entities.Quote.delete(id);
       toast.success('Quote deleted');
