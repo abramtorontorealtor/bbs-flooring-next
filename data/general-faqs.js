@@ -113,7 +113,7 @@ export const GENERAL_FAQ_SECTIONS = [
       },
       {
         question: 'What is your return policy?',
-        answer: 'We offer a 30-day return policy for unopened, undamaged products returned to our showroom. The customer is responsible for return shipping/transport costs. Custom orders and clearance items may have different terms. Full details at bbsflooring.ca/return-policy.',
+        answer: 'Returns are accepted within 14 days of purchase and are subject to a 25% restocking fee. Items must be unused, in their original packaging and in original condition; material that has been installed or cut cannot be returned. The customer is responsible for return transport costs. The restocking fee may be waived for a documented manufacturer defect or shipping damage, and custom colour or custom gloss products may not be eligible for return. Full details at bbsflooring.ca/return-policy.',
       },
       {
         question: 'What warranty do you offer?',
