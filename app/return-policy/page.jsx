@@ -34,8 +34,10 @@ export default function ReturnPolicy() {
           {/* Deposit rule = Abram, Dec 24 2026 (msgs 40817 to 40850): 50% flat, held to the job date,
               72 h cancel line, final once it leaves the warehouse except wrong / damaged, custom colour
               or gloss not refundable, balance before it leaves (material) or on completion (install).
-              The same rule is quoted in components/ClearanceClient.jsx and data/flooringCostGuideFaq.js:
-              change all three together. */}
+              The deposit, hold and balance parts are quoted in components/ClearanceClient.jsx and
+              data/flooringCostGuideFaq.js: change all three together. Those two sales answers do NOT
+              carry the cancel / refund line, on purpose (Abram, Dec 24 2026: terms for cancelling live
+              on this page only, never in a selling answer). */}
           <section id="deposits" className="scroll-mt-40">
             <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">Deposits and Order Holds</h2>
             <ul className="list-disc ml-6 space-y-2">

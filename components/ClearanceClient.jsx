@@ -38,7 +38,7 @@ const CLEARANCE_FAQS = [
   {
     question: 'Can I reserve clearance flooring?',
     answer:
-      'Yes. A 50% deposit holds your flooring until your pickup, delivery or installation date, and you can cancel for a full refund up to 72 hours before that date. Call (647) 428-1111 or visit our Markham showroom. We do not hold items without a deposit.',
+      'Yes. A 50% deposit holds your flooring until your pickup, delivery or installation date. Call (647) 428-1111 or visit our Markham showroom. We do not hold items without a deposit.',
   },
   {
     question: 'What brands and categories are on sale?',
