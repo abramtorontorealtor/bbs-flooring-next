@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Pencil, Trash2, Plus, Search, Loader2, Sparkles, CheckCircle2, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { typedConfirm } from '@/lib/admin/guards';
 import ProductEditDialog from '@/components/admin/ProductEditDialog';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -85,7 +86,8 @@ export default function AdminProductsClient() {
   };
 
   const handleDelete = async (product) => {
-    if (window.confirm(`Are you sure you want to delete "${product.name}"?`)) {
+    // Typed confirmation (Dec 22 2026): this erases the product row for good, there is no undo.
+    if (typedConfirm(`Delete "${product.name}" for good? Its page, price and photos go with it and nothing keeps a copy. To take a product off the site, set it out of stock instead.`)) {
       deleteMutation.mutate(product.id);
     }
   };
@@ -93,13 +95,27 @@ export default function AdminProductsClient() {
   const handleSetAllInStock = async () => {
     setSettingInStock(true);
     try {
-      
-      const response = await fetch('/api/admin/set-all-in-stock', { method: 'POST' });
-      const data = await response.json();
-      const { updated, total } = data;
+      // Guard (Dec 22 2026): count first, then a typed confirmation. The server refuses a bare call.
+      const post = (body) => fetch('/api/admin/set-all-in-stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }));
+
+      const dry = await post({ dryRun: true });
+      if (!dry.ok || !dry.data.success) throw new Error(dry.data.error || 'Could not count the out-of-stock products');
+      const n = dry.data.wouldUpdate;
+      if (!n) { toast.info('Every product is already in stock. Nothing to change.'); return; }
+      if (!typedConfirm(
+        `This puts ALL ${n} out-of-stock products back IN STOCK on the live site, at once. Customers can then order them. There is no undo and no list of which ones were out.`,
+        'IN STOCK'
+      )) { toast.info('Nothing changed.'); return; }
+
+      const run = await post({ confirm: 'IN STOCK', expected: n });
+      if (!run.ok || !run.data.success) throw new Error(run.data.error || 'Update failed');
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
       queryClient.invalidateQueries({ queryKey: ['products-v2'] });
-      toast.success(`Set ${updated} products in stock out of ${total} total!`);
+      toast.success(`${run.data.updated} products set to in stock.`);
     } catch (error) {
       toast.error('Update failed: ' + error.message);
     } finally {

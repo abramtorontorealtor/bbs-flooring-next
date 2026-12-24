@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context';
 import { Input } from '@/components/ui/input';
 import { Loader2, Search, Layers } from 'lucide-react';
 import { toast } from 'sonner';
+import { parsePriceAdjustment, applyPriceAdjustment } from '@/lib/admin/guards';
 
 // ─── ProductVariantCard ───────────────────────────────────────────────────────
 function ProductVariantCard({ product, expanded, onToggle, onSave, saving, onChange }) {
@@ -56,16 +57,22 @@ function ProductVariantCard({ product, expanded, onToggle, onSave, saving, onCha
     );
     if (!adjustment) return;
 
-    const updated = variants.map((v) => {
-      let newPrice;
-      if (adjustment.startsWith('=')) {
-        newPrice = parseFloat(adjustment.slice(1));
-      } else {
-        newPrice = (v.price_per_sqft || 0) + parseFloat(adjustment);
-      }
-      newPrice = Math.round(newPrice * 100) / 100;
-      return { ...v, price_per_sqft: newPrice };
-    });
+    // Guard (Dec 22 2026): a typo here used to write a blank or wrong price on every variant.
+    const adj = parsePriceAdjustment(adjustment);
+    if (!adj.ok) { toast.error(adj.error); return; }
+    const next = variants.map((v) => applyPriceAdjustment(v.price_per_sqft, adj));
+    if (next.some((n) => n == null)) {
+      toast.error('That change would put a variant at $0 or less. Nothing was changed.');
+      return;
+    }
+    const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+    const lines = variants.slice(0, 8).map((v, i) => `${v.label || v.dimensions || v.sku || `Variant ${i + 1}`}: ${money(v.price_per_sqft)} → ${money(next[i])}`);
+    if (variants.length > 8) lines.push(`…and ${variants.length - 8} more`);
+    if (!window.confirm(
+      `Change the regular price on ${variants.length} variant${variants.length === 1 ? '' : 's'} of ${product.name}?\n\n${lines.join('\n')}\n\nCustomers see the new price as soon as you press Save.`
+    )) return;
+
+    const updated = variants.map((v, i) => ({ ...v, price_per_sqft: next[i] }));
     onChange({ ...product, variants_json: JSON.stringify(updated) });
   }
 
@@ -293,6 +300,12 @@ function VariantManager() {
     setSaving(product.id);
     try {
       const variants = Array.isArray(product.variants_json) ? product.variants_json : JSON.parse(product.variants_json || '[]');
+      // Guard (Dec 22 2026): never save a variant with a blank, zero or non-number regular price.
+      const badPrice = variants.find((v) => !(Number(v.price_per_sqft) > 0) || (v.on_sale && v.sale_price != null && v.sale_price !== '' && !(Number(v.sale_price) > 0)));
+      if (badPrice) {
+        toast.error(`Not saved: "${badPrice.label || badPrice.dimensions || badPrice.sku || 'a variant'}" has no valid price. Fix it first.`);
+        return;
+      }
       const prices = variants.map((v) => v.on_sale && v.sale_price ? v.sale_price : v.price_per_sqft).filter((p) => p > 0);
       const lowestPrice = prices.length ? Math.min(...prices) : null;
 
