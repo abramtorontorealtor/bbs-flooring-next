@@ -28,6 +28,7 @@ import CustomerGroupCard, { CustomerGroupHeader } from '@/components/admin/Custo
 import { groupLeadsByContact } from '@/components/admin/crmGrouping';
 import { bookingSyncWarning, isUnverifiedOwnership, isUncertainCreate } from '@/lib/booking/sync-warning';
 import { planLeadStatusUpdate, leadStatusToast } from '@/lib/booking/crm-followup';
+import { checkFollowUpContent } from '@/lib/followup/send-guards';
 import { format } from 'date-fns';
 
 // ─── HELPERS ────────────────────────────────────────────────────────────────
@@ -104,6 +105,15 @@ const CLOSED_STATUSES = ['lost', 'cancelled', 'completed', 'delivered', 'abandon
 // Human label for how an order is (or will be) paid. NEVER a binary — a
 // quote_request or blank method must not masquerade as "Credit Card".
 const PAYMENT_LABELS = { credit_card: 'Credit Card', etransfer: 'E-Transfer', quote_request: 'Freight Quote' };
+
+// Booking date guards (Dec 22 2026). The showroom runs on Toronto time whatever the browser is set to.
+const torontoTodayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const bookingDatePassed = (d) => Boolean(d) && String(d).slice(0, 10) < torontoTodayISO();
+const bookingDateLabel = (d) => {
+  if (!d) return 'no date';
+  const dt = new Date(String(d).slice(0, 10) + 'T12:00:00');
+  return isNaN(dt) ? String(d) : dt.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+};
 const paymentLabel = (o) => {
   const base = PAYMENT_LABELS[o.payment_method] || '—';
   // Custom-freight order where the method was set after the quote call → show both.
@@ -208,8 +218,14 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
       if (!r.ok) { const err = await r.json().catch(() => ({})); throw new Error(err.error || 'Capture failed'); }
       return r.json();
     },
-    onSuccess: () => { refreshAll(); toast.success('💰 Payment captured!'); setSelectedLead(null); },
-    onError: (err) => toast.error('Capture failed: ' + err.message),
+    onSuccess: (data) => {
+      refreshAll();
+      // The route says what did not happen after the charge (order row, customer email).
+      if (data?.warning) toast.warning(`⚠️ ${data.warning}`, { duration: 30000 });
+      else toast.success(`💰 Card charged${data?.amount_captured ? ` $${Number(data.amount_captured).toFixed(2)}` : ''}. Customer emailed.`);
+      setSelectedLead(null);
+    },
+    onError: (err) => toast.error('Not captured: ' + err.message, { duration: 15000 }),
   });
 
   const cancelOrderMutation = useMutation({
@@ -224,16 +240,20 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
     },
     onSuccess: (data) => {
       refreshAll();
-      toast.success(data?.emailed ? 'Order cancelled — customer emailed' : 'Order cancelled (no email sent)');
+      const card = data?.money === 'refunded' ? ' Card refunded in full.' : data?.money === 'released' ? ' Card hold released (never charged).' : '';
+      if (data?.emailFailed) toast.warning(`⚠️ Order cancelled.${card} The email to the customer did NOT go out. Call them.`, { duration: 30000 });
+      else toast.success(`Order cancelled.${card} ${data?.emailed ? 'Customer emailed.' : 'No email sent.'}`);
       setSelectedLead(null);
       setCancelOrderId(null);
     },
-    onError: (err) => toast.error('Cancel failed: ' + err.message),
+    // The route keeps the order as it was when Stripe fails, and says so.
+    onError: (err) => toast.error(err.message, { duration: 20000 }),
   });
 
   const openCancelDialog = (orderId) => {
     setCancelReason('customer_request');
-    setCancelSendEmail(true);
+    // Starts unticked (Dec 22 2026): emailing the customer is a choice, not the default.
+    setCancelSendEmail(false);
     setCancelOrderId(orderId);
   };
 
@@ -255,14 +275,6 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
     onError: (err) => toast.error('Update failed: ' + err.message),
   });
 
-  const updateOrderMutation = useMutation({
-    mutationFn: async ({ orderId, updates }) => {
-      return await entities.Order.update(orderId, updates);
-    },
-    onSuccess: () => { refreshAll(); toast.success('Order updated'); },
-    onError: (err) => toast.error('Update failed: ' + err.message),
-  });
-
   const confirmEtransferMutation = useMutation({
     mutationFn: async (orderId) => {
       const r = await fetch('/api/orders/confirm-payment', {
@@ -273,8 +285,13 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
       if (!r.ok) { const err = await r.json().catch(() => ({})); throw new Error(err.error || err.message || 'Failed'); }
       return r.json();
     },
-    onSuccess: () => { refreshAll(); toast.success('💰 E-Transfer confirmed — customer emailed!'); },
-    onError: (err) => toast.error('Confirm failed: ' + err.message),
+    onSuccess: (data) => {
+      refreshAll();
+      if (data?.emailSent) toast.success('💰 Marked paid. Customer emailed.');
+      else toast.warning('⚠️ Marked paid, but the email to the customer did NOT go out. Call them.', { duration: 30000 });
+    },
+    // 409 = already paid / cancelled / changed by someone else: nothing happened, the message says which.
+    onError: (err) => { refreshAll(); toast.error(err.message, { duration: 15000 }); },
   });
 
   const updateStatusMutation = useMutation({
@@ -456,14 +473,22 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
   });
 
   // ─── ORDER ACTION HELPERS ────────────────────────────────────────────────
+  // Every confirm names the order, the person and the amount, so a click on the wrong row is caught.
+  const orderLine = (orderId) => {
+    const o = (orders || []).find((x) => x.id === orderId);
+    if (!o) return 'this order';
+    const total = Number(o.total);
+    return `${o.order_number || 'this order'}, ${o.customer_name || o.customer_email || 'no name'}${total > 0 ? `, $${total.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}`;
+  };
+
   const handleCapturePayment = (orderId) => {
-    if (confirm('Capture this payment? The customer\'s card will be charged. This cannot be undone.')) {
+    if (confirm(`CHARGE THE CARD for ${orderLine(orderId)}?\n\nThe money is taken now and the customer gets a "payment confirmed" email. This cannot be undone here.\n\nOnly press OK if the product is confirmed in stock.`)) {
       capturePaymentMutation.mutate(orderId);
     }
   };
 
   const handleConfirmEtransfer = (orderId) => {
-    if (confirm('Confirm e-Transfer received? This marks the order as paid and emails the customer.')) {
+    if (confirm(`Mark ${orderLine(orderId)} as PAID?\n\nOnly press OK if you have seen the money arrive in the bank for this exact amount. The customer gets a "payment confirmed" email.`)) {
       confirmEtransferMutation.mutate(orderId);
     }
   };
@@ -990,6 +1015,12 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
     setFollowUpBody(preview.body);
   }, [followUpLead, followUpTemplate, generateFollowUpPreview, buildFollowUpVars]);
 
+  // Why the composer will not send right now (null = it can). Same function the server uses.
+  const followUpBlock = useMemo(() => {
+    if (!followUpLead?.email || !followUpSubject || !followUpBody) return null;
+    return checkFollowUpContent({ to: followUpLead.email, subject: followUpSubject, body: followUpBody });
+  }, [followUpLead, followUpSubject, followUpBody]);
+
   const sendFollowUp = useCallback(async () => {
     if (!followUpLead || !followUpSubject || !followUpBody) {
       toast.error('Subject and body are required');
@@ -1001,6 +1032,11 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
       toast.error('This lead has no email address');
       return;
     }
+    // Same checks the server runs (blank price, greeting that is an email address, bad address).
+    const block = checkFollowUpContent({ to: email, subject: followUpSubject, body: followUpBody });
+    if (block) { toast.error(block.error, { duration: 15000 }); return; }
+    // One last look: this goes to a customer under Abram's name.
+    if (!confirm(`Send this email to ${followUpLead.name || 'this customer'} <${email}>?\n\nSubject: ${followUpSubject}\n\nIt goes out now, signed by Abram, and cannot be taken back. If you are not sure about a price or a promise in it, press Cancel and ask Abram first.`)) return;
 
     setFollowUpSending(true);
     try {
@@ -1019,8 +1055,10 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
+        // A guard refusal (unsubscribed, same email twice, blank price) already says nothing was sent.
+        if (data.code) { toast.error(data.error, { duration: 20000 }); return; }
         throw new Error(data.error || 'Failed to send');
       }
 
@@ -1987,24 +2025,13 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                             </Button>
                           )}
 
-                          {/* Order status dropdown */}
-                          <div className="flex gap-2 items-center">
-                            <Label className="text-xs text-slate-500 whitespace-nowrap">Change Status:</Label>
-                            <Select value={o.status} onValueChange={(val) => updateOrderMutation.mutate({ orderId: lead.entityId, updates: { status: val }})}>
-                              <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="quote_requested">Quote Requested</SelectItem>
-                                <SelectItem value="awaiting_payment">Awaiting Payment (card)</SelectItem>
-                                <SelectItem value="pending_payment">Pending Payment</SelectItem>
-                                <SelectItem value="paid">Paid</SelectItem>
-                                <SelectItem value="confirmed">Confirmed</SelectItem>
-                                <SelectItem value="processing">Processing</SelectItem>
-                                <SelectItem value="shipped">Shipped</SelectItem>
-                                <SelectItem value="delivered">Delivered</SelectItem>
-                                <SelectItem value="cancelled">Cancelled</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
+                          {/* The raw "Change Status" dropdown was removed Dec 22 2026 (CRM stress test round 1).
+                              It wrote the status straight to the database: "Cancelled" there did not release
+                              the card or the reserved boxes, "Paid" checked no payment, "Delivered" sent no
+                              thank-you. The buttons above and Cancel Order do each step properly. */}
+                          <p className="text-[11px] text-slate-500 leading-snug">
+                            To move this order, use the buttons above. To cancel it, use Cancel Order (it releases or refunds the card). If the status shown is wrong, tell Abram.
+                          </p>
                         </div>
                       )}
 
@@ -2045,13 +2072,21 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                           )}
 
                           {/* Confirm button — only for pending bookings */}
-                          {(o.status === 'pending' || o.status === 'new') && (
+                          {(o.status === 'pending' || o.status === 'new') && (bookingDatePassed(o.preferred_date) ? (
+                            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                              This visit was for {bookingDateLabel(o.preferred_date)}, which has passed, so it cannot be confirmed (the customer would get an email for a past date). Reschedule it to a new date below, or cancel it.
+                            </p>
+                          ) : (
                             <Button className="w-full bg-green-600 hover:bg-green-700 text-white"
                               disabled={bookingAdminAction.isPending}
-                              onClick={() => bookingAdminAction.mutate({ bookingId: lead.entityId, action: 'confirm' })}>
+                              onClick={() => {
+                                if (confirm(`Confirm ${lead.name || 'this customer'}'s visit for ${bookingDateLabel(o.preferred_date)}${o.preferred_time ? ` at ${o.preferred_time}` : ' (no time set)'}?\n\nThis emails the customer a confirmation and puts the visit on the calendar.`)) {
+                                  bookingAdminAction.mutate({ bookingId: lead.entityId, action: 'confirm' });
+                                }
+                              }}>
                               {bookingAdminAction.isPending ? '⏳ Confirming...' : '✅ Confirm Booking (sends email)'}
                             </Button>
-                          )}
+                          ))}
 
                           {/* Reschedule — available for pending/confirmed */}
                           {!['completed', 'cancelled'].includes(o.status) && (
@@ -2062,6 +2097,7 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                                   time is a free picker (any clock time). */}
                               <div className="flex gap-2">
                                 <Input type="date" value={bookingRescheduleDate}
+                                  min={torontoTodayISO()}
                                   onChange={(e) => setBookingRescheduleDate(e.target.value)}
                                   className="h-8 text-sm flex-1" />
                                 <Input type="time" value={bookingRescheduleTime24}
@@ -2074,12 +2110,22 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                               )}
                               <Button size="sm" variant="outline" className="w-full"
                                 disabled={!bookingRescheduleDate || bookingAdminAction.isPending}
-                                onClick={() => bookingAdminAction.mutate({
-                                  bookingId: lead.entityId,
-                                  action: 'reschedule',
-                                  preferred_date: bookingRescheduleDate,
-                                  preferred_time: bookingRescheduleTime,
-                                })}>
+                                onClick={() => {
+                                  if (bookingDatePassed(bookingRescheduleDate)) {
+                                    toast.error(`${bookingDateLabel(bookingRescheduleDate)} has already passed. Pick today or a later date.`);
+                                    return;
+                                  }
+                                  const timeNote = bookingRescheduleTime
+                                    ? ` at ${bookingRescheduleTime}`
+                                    : `, with NO time set${o.preferred_time ? ` (the ${o.preferred_time} time will be removed)` : ''}`;
+                                  if (!confirm(`Move ${lead.name || 'this customer'}'s visit to ${bookingDateLabel(bookingRescheduleDate)}${timeNote}?\n\nThe booking becomes CONFIRMED, the customer is emailed the new date, and the calendar moves.`)) return;
+                                  bookingAdminAction.mutate({
+                                    bookingId: lead.entityId,
+                                    action: 'reschedule',
+                                    preferred_date: bookingRescheduleDate,
+                                    preferred_time: bookingRescheduleTime,
+                                  });
+                                }}>
                                 📅 Reschedule (sends email)
                               </Button>
                             </div>
@@ -2164,7 +2210,12 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                     </div>
 
                     {/* ── CUSTOMER TIMELINE (browsing + quotes + orders + calls/texts + emails) ── */}
-                    <CustomerTimeline email={lead.email || o?.customer_email || null} phone={lead.phone || o?.customer_phone || null} />
+                    <CustomerTimeline
+                      email={lead.email || o?.customer_email || null}
+                      phone={lead.phone || o?.customer_phone || null}
+                      leadId={lead.source === 'order' ? null : (lead.entityId || null)}
+                      leadSource={lead.source === 'order' ? null : lead.entityType === 'SavedQuote' ? 'saved_quote' : lead.source === 'quote' ? 'quote' : lead.source === 'booking' ? 'booking' : 'contact'}
+                    />
                   </div>
                 </>
               );
@@ -2218,9 +2269,30 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
             />
             <span>
               <span className="block text-sm font-medium text-slate-800">Email the customer a cancellation notice</span>
-              <span className="block text-xs text-slate-500 mt-0.5">Uncheck for a silent DB correction (e.g. already handled by phone). Any Stripe auth/refund still processes either way.</span>
+              <span className="block text-xs text-slate-500 mt-0.5">Off unless you tick it. Tick it only if the customer has not been told yet. The card step below happens either way.</span>
             </span>
           </label>
+
+          {(() => {
+            const co = (orders || []).find((x) => x.id === cancelOrderId);
+            if (!co) return null;
+            const amt = Number(co.total) > 0 ? ` $${Number(co.total).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '';
+            const isCard = co.payment_method === 'credit_card' && co.stripe_payment_intent_id;
+            const money = !isCard
+              ? (['completed', 'paid'].includes(co.payment_status)
+                ? `This order was paid by ${PAYMENT_LABELS[co.payment_method] || 'e-Transfer'}. Cancelling does NOT send the${amt} back: Abram has to refund it by hand. Tell him.`
+                : 'No card on this order, so no money moves.')
+              : co.payment_status === 'captured'
+                ? `The card was charged. Cancelling REFUNDS the full${amt} to the customer's card.`
+                : `The card is only on hold. Cancelling releases the${amt} hold; the customer is never charged.`;
+            return (
+              <div className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-900 space-y-1">
+                <p className="font-semibold">{co.order_number || 'Order'} · {co.customer_name || co.customer_email || 'no name'}</p>
+                <p>{money}</p>
+                <p>If the card step fails, the order is NOT cancelled and you will see why.</p>
+              </div>
+            );
+          })()}
 
           <div className="flex gap-3 pt-1">
             <Button
@@ -2328,6 +2400,11 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                 placeholder="Write your follow-up message..."
               />
               <p className="text-xs text-slate-400 mt-1">Sent as Abram from BBS Flooring. Includes Book Free Measurement CTA + contact info.</p>
+              {followUpBlock && (
+                <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-md p-2 mt-2" data-send-block={followUpBlock.code}>
+                  Cannot send yet: {followUpBlock.error.replace(/\s*Nothing was sent\.$/, '')}
+                </p>
+              )}
             </div>
 
             {/* Schedule next follow-up */}
@@ -2357,7 +2434,7 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
               </Button>
               <Button
                 onClick={sendFollowUp}
-                disabled={followUpSending || !followUpSubject || !followUpBody}
+                disabled={followUpSending || !followUpSubject || !followUpBody || !!followUpBlock}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
               >
                 {followUpSending ? (
