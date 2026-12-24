@@ -36,7 +36,7 @@ export default function ReturnPolicy() {
               or gloss not refundable, balance before it leaves (material) or on completion (install).
               The same rule is quoted in components/ClearanceClient.jsx and data/flooringCostGuideFaq.js:
               change all three together. */}
-          <section id="deposits" className="scroll-mt-28">
+          <section id="deposits" className="scroll-mt-40">
             <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">Deposits and Order Holds</h2>
             <ul className="list-disc ml-6 space-y-2">
               <li>A 50% deposit holds your order until your installation, delivery or pickup date.</li>
