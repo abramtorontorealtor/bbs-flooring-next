@@ -1,0 +1,849 @@
+{
+ "made": "2026-12-24",
+ "note": "The 18 real PDP price requests of Oct 25 to Dec 24 2026, product rows + quote prices as of Dec 24. No customer data. Made by the workspace script tmp/price-request/mk-fixture.py.",
+ "cases": [
+  {
+   "date": "2026-10-29",
+   "label": "Haze - Wickham Solid Red Oak Hardwood Flooring",
+   "product": {
+    "id": "6fd08367-3512-4e99-b65d-b2d1bd6ef7bf",
+    "name": "Haze - Wickham Solid Red Oak Hardwood Flooring",
+    "sku": "WICKHAM-REDOAK-HAZE",
+    "slug": "haze-wickham-solid-red-oak-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "WICK-HAZE-RO-314",
+      "pattern": "Standard",
+      "width": "3 1/4\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20
+     },
+     {
+      "sku": "WICK-HAZE-RO-414",
+      "pattern": "Standard",
+      "width": "4 1/4\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "WICK-HAZE-RO-314",
+    "pattern": "Standard",
+    "width": "3 1/4\"",
+    "grade": "Select (ABC)"
+   },
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-01",
+   "label": "Macaroon (VS81) - 7\" SPC Vinyl",
+   "product": {
+    "id": "b62addd9-fe9b-49a2-a510-a2edd04f2cc3",
+    "name": "Macaroon (VS81) - 7\" SPC Vinyl",
+    "sku": "VID-VS81-SPC-7",
+    "slug": "vidar-macaroon-vs81-spc-waterproof-vinyl-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "vinyl",
+    "hide_price": true,
+    "sqft_per_box": 20.82,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 510.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "": 2.69
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "label": "Naked Oak (VS83) - 7\" SPC Vinyl",
+   "product": {
+    "id": "08dc3aa9-9848-43c8-ab63-d58f95decec1",
+    "name": "Naked Oak (VS83) - 7\" SPC Vinyl",
+    "sku": "VID-VS83-SPC-7",
+    "slug": "vidar-naked-oak-vs83-spc-waterproof-vinyl-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "vinyl",
+    "hide_price": true,
+    "sqft_per_box": 20.82,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 660.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "": 2.69
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "label": "Moka - Wickham Solid Maple Hardwood Flooring",
+   "product": {
+    "id": "ab0c57d9-fb02-4f7d-a842-1d90c9836318",
+    "name": "Moka - Wickham Solid Maple Hardwood Flooring",
+    "sku": "WICKHAM-MAPLE-MOKA",
+    "slug": "moka-wickham-solid-maple-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-08",
+   "label": "Edison - Wickham Solid Maple Hardwood Flooring",
+   "product": {
+    "id": "1c7d4518-e937-4687-b175-d2d615d721e6",
+    "name": "Edison - Wickham Solid Maple Hardwood Flooring",
+    "sku": "WICKHAM-MAPLE-EDISON",
+    "slug": "edison-wickham-solid-maple-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 800.0,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-09",
+   "label": "Nevada - Wickham Solid Red Oak Hardwood Flooring",
+   "product": {
+    "id": "b88fc5a5-2642-4dbc-98b5-9c8b1348890e",
+    "name": "Nevada - Wickham Solid Red Oak Hardwood Flooring",
+    "sku": "WICKHAM-REDOAK-NEVADA",
+    "slug": "nevada-wickham-solid-red-oak-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "WICK-NEVA-RO-314",
+      "pattern": "Standard",
+      "width": "3 1/4\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20
+     },
+     {
+      "sku": "WICK-NEVA-RO-414",
+      "pattern": "Standard",
+      "width": "4 1/4\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "WICK-NEVA-RO-314",
+    "pattern": "Standard",
+    "width": "3 1/4\"",
+    "grade": "Select (ABC)"
+   },
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-13",
+   "label": "Honey Wheat - Vidar White Oak Engineered Hardwood",
+   "product": {
+    "id": "b9e93af5-f8e7-4137-b6ae-c6433a524964",
+    "name": "Honey Wheat - Vidar White Oak Engineered Hardwood",
+    "sku": "HONEY_WHEAT_PARENT",
+    "slug": "honey-wheat-vidar-design-flooring-american-white-oak-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 24.18,
+    "in_stock": true,
+    "promo": {
+     "label": "December promo",
+     "until": "2026-12-31",
+     "from_price": 5.49
+    },
+    "variants_json": [
+     {
+      "sku": "VID-HOWH-AWO-61/2-SEL",
+      "pattern": "Standard",
+      "width": "6\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 21.32
+     },
+     {
+      "sku": "VID-HOWH-AWO-61/2-SELBETTER",
+      "pattern": "Standard",
+      "width": "6\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 21.32
+     },
+     {
+      "sku": "VID-HOWH-AWO-5H-SEL",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 18.19
+     },
+     {
+      "sku": "VID-HOWH-AWO-5H-SELBETTER",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 18.19,
+      "promo_price": 5.49
+     },
+     {
+      "sku": "VID-HOWH-AWO-5C-SELBETTER",
+      "pattern": "Chevron",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 13.46
+     },
+     {
+      "sku": "VID-HOWH-AWO-5CL-CHAR",
+      "pattern": "Click System",
+      "width": "5\"",
+      "grade": "Character (ABCD)",
+      "in_stock": true,
+      "sqft_box": 24.18
+     },
+     {
+      "sku": "VID-HOWH-AWO-5CL-SEL",
+      "pattern": "Click System",
+      "width": "5\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 24.18
+     },
+     {
+      "sku": "VID-HOWH-AWO-5CL-SELBETTER",
+      "pattern": "Click System",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": false,
+      "sqft_box": 24.18
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "VID-HOWH-AWO-61/2-SELBETTER",
+    "pattern": "Standard",
+    "width": "6 1/2\"",
+    "grade": "Select & Better (AB)"
+   },
+   "sqft": 3200.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Herringbone|5\"|Select (ABC)": 5.49,
+    "Herringbone|5\"|Select & Better (AB)": 6.99,
+    "Chevron|5\"|Select & Better (AB)": 8.19,
+    "Click System|5\"|Character (ABCD)": 4.79,
+    "Click System|5\"|Select (ABC)": 4.99
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "label": "Graphite - Wickham Solid Maple Hardwood Flooring",
+   "product": {
+    "id": "ce57c0f2-3c7b-4f6d-b699-c26d7bb83423",
+    "name": "Graphite - Wickham Solid Maple Hardwood Flooring",
+    "sku": "WICKHAM-MAPLE-GRAPHITE",
+    "slug": "graphite-wickham-solid-maple-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-23",
+   "label": "Clear - 7 1/2\" Select & Better (AB)",
+   "product": {
+    "id": "e2d0a3de-1bf4-45f7-a47c-512a53403752",
+    "name": "Clear - 7 1/2\" Select & Better (AB)",
+    "sku": "VID-CL-EWA-71/2-SELBETTER",
+    "slug": "clear-vidar-7-5-european-white-ash-engineered-hardwood-select-better-ab",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 24.43,
+    "in_stock": false,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": true,
+    "parent_product_id": "a1c1ea5e-0000-4000-8000-20260915c1ea",
+    "variant_width": "7 1/2",
+    "variant_grade": "Select & Better (AB) - 3/4 x 7 1/2 x RL - $5.29"
+   },
+   "parent": {
+    "id": "a1c1ea5e-0000-4000-8000-20260915c1ea",
+    "name": "Clear - Vidar White Ash Engineered Hardwood",
+    "sku": "CLEAR_ASH_PARENT",
+    "slug": "clear-vidar-european-white-ash-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 24.43,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "VID-CL-EWA-71/2-SELBETTER",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": false,
+      "sqft_box": 24.43
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "asked": null,
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-11-24",
+   "label": "Clear",
+   "product": {
+    "id": "ea5d1550-353c-44f4-9f4b-25f85803c893",
+    "name": "Clear - Vidar European Oak Engineered Hardwood",
+    "sku": "CLEAR_EWO_PARENT",
+    "slug": "clear-vidar-european-white-oak-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": null,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "VID-CL-EWO-71/2-CHAR",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Character (ABCD)",
+      "in_stock": true,
+      "sqft_box": 24.56
+     },
+     {
+      "sku": "VID-CL-EWO-71/2-SEL",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 24.56
+     },
+     {
+      "sku": "VID-CL-EWO-71/2-SELBETTER",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 24.56
+     },
+     {
+      "sku": "VID-CL-EWO-5H-SEL",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20.18
+     },
+     {
+      "sku": "VID-CL-EWO-5H-SELBETTER",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 20.18
+     },
+     {
+      "sku": "VID-CL-EWO-5C-SELBETTER",
+      "pattern": "Chevron",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 14.53
+     },
+     {
+      "sku": "VID-CL-EWO-VERS-SELBETTER",
+      "pattern": "Versailles",
+      "width": "31.5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 13.78
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "VID-CL-EWO-71/2-SELBETTER",
+    "pattern": "Standard",
+    "width": "7 1/2\"",
+    "grade": "Select & Better (AB)"
+   },
+   "sqft": 954.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Standard|7 1/2\"|Character (ABCD)": 5.99,
+    "Standard|7 1/2\"|Select (ABC)": 6.49,
+    "Standard|7 1/2\"|Select & Better (AB)": 7.99,
+    "Herringbone|5\"|Select (ABC)": 5.49,
+    "Herringbone|5\"|Select & Better (AB)": 6.99,
+    "Chevron|5\"|Select & Better (AB)": 8.19,
+    "Versailles|31.5\"|Select & Better (AB)": 8.69
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "label": "Como - Woden Monte Rosa 6 1/2\" American Oak Engineered Hardwood Flooring",
+   "product": {
+    "id": "635c0525-c9e3-4752-a9df-a9c5195f3e2d",
+    "name": "Como - Woden Monte Rosa 6 1/2\" American Oak Engineered Hardwood Flooring",
+    "sku": "",
+    "slug": "como-woden-monte-rosa-6-1-2-american-oak-engineered-hardwood-flooring",
+    "brand": "Woden Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.62,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 1000.0,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-12-10",
+   "label": "Daisy - Vidar White Oak Engineered Hardwood",
+   "product": {
+    "id": "e731f5a0-f4a1-4a84-b434-61e385a9fa67",
+    "name": "Daisy - Vidar White Oak Engineered Hardwood",
+    "sku": "DAISY_PARENT",
+    "slug": "daisy-vidar-design-flooring-american-white-oak-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.3,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "VID-DA-AWO-9-CHAR",
+      "pattern": "Standard",
+      "width": "9\"",
+      "grade": "Character (ABCD)",
+      "in_stock": true,
+      "sqft_box": 20.3
+     },
+     {
+      "sku": "VID-DA-AWO-9-SEL",
+      "pattern": "Standard",
+      "width": "9\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20.3
+     },
+     {
+      "sku": "VID-DA-AWO-9-SELBETTER",
+      "pattern": "Standard",
+      "width": "9\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 20.3
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "VID-DA-AWO-9-SELBETTER",
+    "pattern": "Standard",
+    "width": "9\"",
+    "grade": "Select & Better (AB)"
+   },
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Standard|9\"|Character (ABCD)": 6.19,
+    "Standard|9\"|Select (ABC)": 7.69,
+    "Standard|9\"|Select & Better (AB)": 8.69
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "label": "Banff - Vidar White Oak Engineered Hardwood",
+   "product": {
+    "id": "3862381f-af65-4b9d-97dc-3594c82488c5",
+    "name": "Banff - Vidar White Oak Engineered Hardwood",
+    "sku": "BANFF_PARENT",
+    "slug": "banff-vidar-design-flooring-european-white-oak-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 24.56,
+    "in_stock": true,
+    "promo": {
+     "label": "December promo",
+     "until": "2026-12-31",
+     "from_price": 4.99
+    },
+    "variants_json": [
+     {
+      "sku": "VID-BA-EWO-71/2-CHAR",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Character (ABCD)",
+      "in_stock": true,
+      "sqft_box": 24.56,
+      "promo_price": 4.99
+     },
+     {
+      "sku": "VID-BA-EWO-71/2-SEL",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 24.56
+     },
+     {
+      "sku": "VID-BA-EWO-71/2-SELBETTER",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 24.56
+     },
+     {
+      "sku": "VID-BA-EWO-5H-SEL",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 20.18
+     },
+     {
+      "sku": "VID-BA-EWO-5H-SELBETTER",
+      "pattern": "Herringbone",
+      "width": "5\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 20.18
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "VID-BA-EWO-71/2-CHAR",
+    "pattern": "Standard",
+    "width": "7 1/2\"",
+    "grade": "Character (ABCD)"
+   },
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Standard|7 1/2\"|Character (ABCD)": 5.99,
+    "Standard|7 1/2\"|Select (ABC)": 6.49,
+    "Standard|7 1/2\"|Select & Better (AB)": 7.99,
+    "Herringbone|5\"|Select (ABC)": 5.49,
+    "Herringbone|5\"|Select & Better (AB)": 6.99
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "label": "Macaroon - 7 1/2\" Select & Better (AB)",
+   "product": {
+    "id": "804eac26-e0c4-4821-b031-54359b7b44c7",
+    "name": "Macaroon - 7 1/2\" Select & Better (AB)",
+    "sku": "VID-M-AWO-7.5-SELBETTER",
+    "slug": "macaroon-vidar-7-5-european-white-ash-engineered-hardwood-select-better-ab",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 24.43,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": true,
+    "parent_product_id": "26143f5f-2cb5-488c-b7a8-0955ed418aee",
+    "variant_width": "7 1/2",
+    "variant_grade": "Select & Better (AB) - 3/4 x 7 1/2 x RL - $6.99"
+   },
+   "parent": {
+    "id": "26143f5f-2cb5-488c-b7a8-0955ed418aee",
+    "name": "Macaroon - Vidar White Ash Engineered Hardwood",
+    "sku": "MACAROON_PARENT",
+    "slug": "macaroon-vidar-european-white-ash-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 19.04,
+    "in_stock": true,
+    "promo": {
+     "label": "December promo",
+     "until": "2026-12-31",
+     "from_price": 4.39
+    },
+    "variants_json": [
+     {
+      "sku": "VID-MA-EWA-6-SELBETTER",
+      "pattern": "Standard",
+      "width": "6\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 19.04,
+      "promo_price": 4.39
+     },
+     {
+      "sku": "VID-MA-EWA-71/2-SELBETTER",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select & Better (AB)",
+      "in_stock": true,
+      "sqft_box": 24.43,
+      "promo_price": 4.69
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "asked": null,
+   "sqft": 849.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Standard|6\"|Select & Better (AB)": 4.99,
+    "Standard|7 1/2\"|Select & Better (AB)": 5.99
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "label": "Snowwhite - Vidar White Oak Engineered Hardwood",
+   "product": {
+    "id": "92bd98aa-aee7-408f-b9d3-b6ced0891f31",
+    "name": "Snowwhite - Vidar White Oak Engineered Hardwood",
+    "sku": "SNOWWHITE_PARENT",
+    "slug": "snowwhite-vidar-design-flooring-american-white-oak-engineered-hardwood-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 25.32,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": [
+     {
+      "sku": "VID-SN-AWO-71/2-SEL",
+      "pattern": "Standard",
+      "width": "7 1/2\"",
+      "grade": "Select (ABC)",
+      "in_stock": true,
+      "sqft_box": 25.32
+     }
+    ],
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": {
+    "sku": "VID-SN-AWO-71/2-SEL",
+    "pattern": "Standard",
+    "width": "7 1/2\"",
+    "grade": "Select (ABC)"
+   },
+   "sqft": 1000.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "Standard|7 1/2\"|Select (ABC)": 6.49
+   }
+  },
+  {
+   "date": "2026-12-20",
+   "label": "Toffee Crunch (VS84) - 7\" SPC Vinyl",
+   "product": {
+    "id": "83549971-22ee-409a-84c7-a88421e982dc",
+    "name": "Toffee Crunch (VS84) - 7\" SPC Vinyl",
+    "sku": "VID-VS84-SPC-7",
+    "slug": "vidar-toffee-crunch-vs84-spc-waterproof-vinyl-flooring",
+    "brand": "Vidar Design Flooring",
+    "category": "vinyl",
+    "hide_price": true,
+    "sqft_per_box": 20.82,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 1500.0,
+   "madeToOrder": false,
+   "quotePrices": {
+    "": 2.69
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "label": "Verona - Woden Monte Rosa 6 1/2\" American Oak Engineered Hardwood Flooring",
+   "product": {
+    "id": "77acc977-7bd8-4d61-a5c9-d6a049b3a3e2",
+    "name": "Verona - Woden Monte Rosa 6 1/2\" American Oak Engineered Hardwood Flooring",
+    "sku": "",
+    "slug": "verona-woden-monte-rosa-6-1-2-american-oak-engineered-hardwood-flooring",
+    "brand": "Woden Flooring",
+    "category": "engineered_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.62,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": null,
+   "madeToOrder": false,
+   "quotePrices": {}
+  },
+  {
+   "date": "2026-12-21",
+   "label": "Natural - Wickham Solid Maple Hardwood Flooring",
+   "product": {
+    "id": "0ce7c181-523f-4adf-b637-37d85d8f1d64",
+    "name": "Natural - Wickham Solid Maple Hardwood Flooring",
+    "sku": "WICKHAM-MAPLE-NATURAL",
+    "slug": "natural-wickham-solid-maple-hardwood-flooring",
+    "brand": "Wickham Hardwood Flooring",
+    "category": "solid_hardwood",
+    "hide_price": true,
+    "sqft_per_box": 20.0,
+    "in_stock": true,
+    "promo": null,
+    "variants_json": null,
+    "is_variant": false,
+    "parent_product_id": null,
+    "variant_width": null,
+    "variant_grade": null
+   },
+   "parent": null,
+   "asked": null,
+   "sqft": 400.0,
+   "madeToOrder": false,
+   "quotePrices": {}
+  }
+ ]
+}

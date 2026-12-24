@@ -13,7 +13,9 @@ import { GOOGLE_MAPS_URL, GOOGLE_RATING } from '@/lib/service-constants';
 // (lib/promo-price.js). The lead then records the exact price the shopper was shown.
 export default function RequestQuoteBox({ product, selectedVariant = null, pricePerSqft = null, promo = null }) {
   const isMTO = !!selectedVariant?.made_to_order;
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', sqft: '', message: '' });
+  // 'email' | 'text' | 'email+text' when the server sent the price itself (automatic price reply): the thank-you screen says so.
+  const [priceSent, setPriceSent] = useState('');
 
   // Rich descriptor for the pre-filled SMS/WhatsApp deep links so the customer's
   // first message already identifies the exact floor + selected options + SKU.
@@ -60,6 +62,8 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         if (promo?.price) lines.push(`PROMO PRICE SHOWN: C$${Number(promo.price).toFixed(2)}/sqft (${promo.label}, ends ${promo.until})`);
         if (isMTO) lines.push(`MADE TO ORDER width — lead time ${selectedVariant.lead_time || '~2 weeks'}, production fee C$${selectedVariant.mto_fee || 250}, final sale${pricePerSqft ? `, C$${Number(pricePerSqft).toFixed(2)}/sqft` : ''}`);
       }
+      const sqft = form.sqft.trim();
+      if (sqft) lines.push(`Square feet: ${sqft}`);
       if (form.message.trim()) lines.push(`\nCustomer note: ${form.message.trim()}`);
 
       const res = await fetch('/api/contact', {
@@ -71,12 +75,19 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           email: form.email.trim() || undefined,
           message: lines.join('\n'),
           source: 'pdp_quote_request',
+          // Structured copy of what is in the message, for the automatic price reply. The server
+          // reads the product and its price from the database by this id; no price is sent from here.
+          product_id: product.id || undefined,
+          variant: selectedVariant ? { sku: selectedVariant.sku, pattern: selectedVariant.pattern, width: selectedVariant.width, grade: selectedVariant.grade } : undefined,
+          sqft: sqft || undefined,
+          made_to_order: isMTO || undefined,
         }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Submission failed');
 
+      setPriceSent(typeof data.price_sent === 'string' ? data.price_sent : '');
       setSubmitted(true);
 
       // Analytics — only for persisted leads (spam-filtered = no `saved` → no Ads/Meta conversion)
@@ -118,8 +129,8 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         </div>
         <h3 className="text-lg font-bold text-slate-900 mb-2">Quote Request Sent!</h3>
         <p className="text-sm text-slate-600 mb-4">
-          We&apos;ll text or call you with pricing for{' '}
-          <span className="font-medium text-slate-800">{product.name}</span>.
+          {priceSent ? 'Your price for' : <>We&apos;ll text or call you with pricing for</>}{' '}
+          <span className="font-medium text-slate-800">{product.name}</span>{priceSent ? ` is on its way to you now by ${priceSent === 'email+text' ? 'email and text' : priceSent}.` : '.'}
         </p>
         <p className="text-sm text-slate-600">
           Need it sooner? Call us now:
@@ -188,9 +199,19 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           onChange={handleChange}
           className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
         />
+        <input
+          type="text"
+          name="sqft"
+          inputMode="numeric"
+          placeholder="Square feet (optional)"
+          value={form.sqft}
+          onChange={handleChange}
+          maxLength={12}
+          className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+        />
         <textarea
           name="message"
-          placeholder="Message (optional — e.g., room size, timeline)"
+          placeholder="Message (optional, e.g. timeline, questions)"
           value={form.message}
           onChange={handleChange}
           rows={2}
