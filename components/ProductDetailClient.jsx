@@ -942,7 +942,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 {tradeLine && !isOutOfStock && (
                   <div data-trade-line className="mt-2 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
                     <div className="flex justify-between items-baseline gap-3">
-                      <span className="text-sm"><span className="font-semibold">Your trade price</span> · C${tradeLine.unit.toFixed(2)}/sq ft</span>
+                      <span className="text-sm whitespace-nowrap"><span className="font-semibold">Trade price</span> · C${tradeLine.unit.toFixed(2)}/sq ft</span>
                       <span className="text-base font-extrabold">C${tradeLine.total.toFixed(2)}</span>
                     </div>
                     <p className="text-xs text-emerald-800">Taken off in your cart while you are signed in.</p>
