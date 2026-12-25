@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Package, Truck, Store, CheckCircle, AlertCircle, Phone, Loader, Copy, Check, Clock, ShieldCheck, MessageSquare, Wrench, CreditCard } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE, PAY_MONTHLY_MIN } from '@/lib/financing';
+import { readPriceLinkCode, clearPriceLinkCode } from '@/lib/price-link/use-price-link';
 import { toast } from 'sonner';
 import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -512,7 +513,10 @@ export default function CheckoutClient() {
           orderData,
           paymentMethod: isCustomZone ? 'quote_request' : formData.payment_method,
           isCustomZone,
-          termsAcceptedAt: new Date().toISOString()
+          termsAcceptedAt: new Date().toISOString(),
+          // A price Abram set for this customer (app/q/[code]). The server bills the quoted lines
+          // from its own copy of the link; with no quoted line in the cart it ignores the code.
+          priceLinkCode: readPriceLinkCode() || undefined,
         }),
       });
 
@@ -526,7 +530,8 @@ export default function CheckoutClient() {
           return;
         }
         // Sold out, or a promo price that ended, since the cart was built: the server's message names the line.
-        if (orderResult.code === 'PRICE_UNAVAILABLE' || orderResult.code === 'OUT_OF_STOCK') {
+        // A quoted price (price link) that ended, was used, or whose quantity was changed: same handling.
+        if (orderResult.code === 'PRICE_UNAVAILABLE' || orderResult.code === 'OUT_OF_STOCK' || orderResult.code === 'PRICE_LINK_ENDED' || orderResult.code === 'PRICE_LINK_CHANGED') {
           toast.error(orderResult.error || 'An item in your cart is no longer available. Please update your cart.', { duration: 12000 });
           setIsSubmitting(false);
           return;
@@ -535,6 +540,8 @@ export default function CheckoutClient() {
       }
 
       const { order, orderNumber: createdOrderNumber } = orderResult;
+      // The order exists: a price link's code has done its job in this browser.
+      clearPriceLinkCode();
       // A new order replaces any Pay monthly confirmation kept for this tab.
       try { sessionStorage.removeItem(FINANCING_DONE_KEY); } catch {}
       trackStep('order_created', { payment: isCustomZone ? 'quote_request' : formData.payment_method, delivery: isCustomZone ? 'custom_freight' : formData.delivery_preference });

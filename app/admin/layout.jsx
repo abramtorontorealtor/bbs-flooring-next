@@ -4,7 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Loader2, LayoutDashboard, ShoppingCart, BarChart3, Calendar, FileText,
-  Users, Package, Wrench, MessageSquare, Star, Search, ArrowLeft, ClipboardList } from 'lucide-react';
+  Users, Package, Wrench, MessageSquare, Star, Search, ArrowLeft, ClipboardList, Link2 } from 'lucide-react';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/orders', label: 'Orders', icon: ShoppingCart },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
   { href: '/admin/quotes', label: 'Quotes', icon: FileText },
+  { href: '/admin/price-links', label: 'Price links', icon: Link2 },
   { href: '/admin/customers', label: 'Customers', icon: Users },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/variants', label: 'Variants', icon: Wrench },

@@ -21,6 +21,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { isSuppliesOnlyCart, hasNoFlooringLines } from '@/lib/fulfilment';
 import { priceOrderLine } from '@/lib/order-line-price';
+import { usePriceLink } from '@/lib/price-link/use-price-link';
 
 export default function CartClient() {
   const queryClient = useQueryClient();
@@ -105,10 +106,16 @@ export default function CartClient() {
   // price on the exact option, or refuses the order (lib/order-line-price.js). Same check here,
   // on fresh rows, so the shopper sees it in the cart: promo ended, option sold out, or the
   // price is no longer the one saved on the line. item.id -> 'ended' | 'sold_out' | 'changed'.
+  // A price link (a price Abram set for this customer, app/q/[code]): its lines keep the quoted
+  // price and a fixed quantity; the order route bills them from the link. `issues` = a line that
+  // still shows a quoted price the link can no longer bill.
+  const priceLink = usePriceLink(cartItems);
+  const quoteIssue = (item) => priceLink.issues.get(item.id) || null;
   const promoLineIssues = useMemo(() => {
     const m = new Map();
     cartItems.forEach((item) => {
       if (item.item_type && item.item_type !== 'product') return;
+      if (priceLink.quoted.has(item.id) || priceLink.issues.has(item.id)) return;
       const p = item.product_id ? cartProductMap[item.product_id] : null;
       if (!p || p.hide_price !== true || p.in_stock === false) return;
       const lp = priceOrderLine(p, item);
@@ -116,7 +123,7 @@ export default function CartClient() {
       else if (Math.abs(lp.unit - Number(item.price_per_sqft)) > 0.004) m.set(item.id, 'changed');
     });
     return m;
-  }, [cartItems, cartProductMap]);
+  }, [cartItems, cartProductMap, priceLink]);
   // The date the cart quote box promises the price to (lib/cart-quote-hold.js): 7 days, or a
   // supplier promo's last day when a line is billed at a promo price that ends sooner. The
   // quote route works out the same date on the server; the email carries the server's.
@@ -129,12 +136,16 @@ export default function CartClient() {
   // Lines that block checkout until removed: sold out, or a promo line that can no longer be billed as shown.
   const outOfStockItems = useMemo(() => cartItems.filter((item) => {
     if (item.item_type && item.item_type !== 'product') return false;
-    if (promoLineIssues.has(item.id)) return true;
+    if (promoLineIssues.has(item.id) || priceLink.issues.has(item.id)) return true;
     const p = item.product_id ? cartProductMap[item.product_id] : null;
     return !!p && p.in_stock === false;
-  }), [cartItems, cartProductMap, promoLineIssues]);
+  }), [cartItems, cartProductMap, promoLineIssues, priceLink]);
   const promoIssue = (item) => { const k = promoLineIssues.get(item.id); return k && k !== 'sold_out' ? k : null; };
-  const hasPromoIssue = outOfStockItems.some((item) => !!promoIssue(item));
+  const hasPromoIssue = outOfStockItems.some((item) => !!promoIssue(item) || !!quoteIssue(item));
+  const quoteIssueTitle = (item) => (quoteIssue(item) === 'changed' ? 'The quantity no longer matches your quoted price'
+    : priceLink.link?.state === 'expired' ? `Your quoted price ended on ${priceLink.heldLabel}`
+      : priceLink.link?.state === 'ordered' ? 'Your quoted price was already used on an order'
+        : 'Your quoted price is no longer active');
   const outOfStockIds = useMemo(() => new Set(outOfStockItems.map(i => i.id)), [outOfStockItems]);
   const hasOutOfStock = outOfStockItems.length > 0;
 
@@ -403,8 +414,8 @@ export default function CartClient() {
                             <p className="text-sm text-slate-500 mt-1 truncate">SKU: {item.sku}</p>
                             {outOfStockIds.has(item.id) && (
                               <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-                                <div className="font-semibold text-sm">{promoIssue(item) === 'ended' ? 'This promo price has ended' : promoIssue(item) === 'changed' ? 'This promo price has changed' : 'Sold out since you added it'}</div>
-                                <div className="mt-0.5">{promoIssue(item) ? 'Remove this line to check out, then add it again from the product page or call us for current pricing.' : 'Remove this line to check out, or pick an in-stock colour from the same collection.'}</div>
+                                <div className="font-semibold text-sm">{quoteIssue(item) ? quoteIssueTitle(item) : promoIssue(item) === 'ended' ? 'This promo price has ended' : promoIssue(item) === 'changed' ? 'This promo price has changed' : 'Sold out since you added it'}</div>
+                                <div className="mt-0.5">{quoteIssue(item) === 'changed' ? 'Open your price link again to reset it, or remove this line to check out.' : quoteIssue(item) ? 'Remove this line to check out, or call or text us for a current price.' : promoIssue(item) ? 'Remove this line to check out, then add it again from the product page or call us for current pricing.' : 'Remove this line to check out, or pick an in-stock colour from the same collection.'}</div>
                                 <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                                   <Link href={`/products/${slugMap[item.product_id] || item.product_id}#collection-siblings-heading`} className="font-semibold underline hover:text-red-900">
                                     See in-stock colours →
@@ -422,11 +433,19 @@ export default function CartClient() {
                           <span className="text-sm text-slate-600" data-line-facts>{item.boxes_required} {item.boxes_required === 1 ? 'box' : 'boxes'} · {item.actual_sqft?.toFixed(1)} sq ft · C${item.price_per_sqft?.toFixed(2)}/sq ft</span>
                           <span className="whitespace-nowrap text-base font-extrabold text-slate-900" data-line-total>C${item.line_total?.toFixed(2)}</span>
                         </div>
+                        {priceLink.quoted.has(item.id) && (
+                          <div className="mt-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-quoted-line>
+                            <div className="font-semibold">Your quoted price{priceLink.heldLabel ? `, held to ${priceLink.heldLabel}` : ''}</div>
+                            <div className="mt-0.5 text-emerald-800">The price is for this quantity. Need more or less? Call or text us and we will update it.</div>
+                          </div>
+                        )}
                         <div className="mt-1 flex items-center gap-6 text-sm font-semibold text-amber-800">
-                          <button type="button" className="py-2 hover:underline" aria-expanded={editId === item.id} onClick={() => setEditId(editId === item.id ? null : item.id)}>Change sq ft</button>
+                          {!priceLink.quoted.has(item.id) && !quoteIssue(item) && (
+                            <button type="button" className="py-2 hover:underline" aria-expanded={editId === item.id} onClick={() => setEditId(editId === item.id ? null : item.id)}>Change sq ft</button>
+                          )}
                           <button type="button" className="py-2 hover:underline" onClick={() => deleteMutation.mutate(item.id)}>Remove</button>
                         </div>
-                        {editId === item.id && (
+                        {editId === item.id && !priceLink.quoted.has(item.id) && (
                           <div className="mt-2 text-sm" data-line-edit>
                           <div>
                             <span className="text-slate-500 block mb-1">Sq.ft needed</span>
@@ -752,7 +771,7 @@ export default function CartClient() {
                   watches; the bar's scroll reader (quoteRef, above) brings the Checkout bar back while
                   this box is on screen and the button has gone up under the header.
                   Not drawn on a trade account, or while a line cannot be ordered. */}
-              {totals.total >= 1000 && !isTrade && !hasOutOfStock && (
+              {totals.total >= 1000 && !isTrade && !hasOutOfStock && priceLink.quoted.size === 0 && (
                 <div ref={quoteRef}>
                   <CartQuoteBox sessionId={sessionId} lineCount={cartItems.length} heldTo={quoteHeldTo} />
                 </div>

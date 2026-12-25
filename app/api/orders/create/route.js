@@ -9,6 +9,9 @@ import { PHONE_DISPLAY } from '@/lib/contact';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { variantOptionLabel } from '@/lib/promo-price';
 import { FINANCEIT_MIN } from '@/lib/financing';
+import { randomUUID } from 'node:crypto';
+import { decideLinkForOrder, priceLinkedLine, orderAlertLine } from '@/lib/price-link/core';
+import { loadPriceLink, attachOrder, detachOrder } from '@/lib/price-link/handlers';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -32,7 +35,7 @@ async function generateOrderNumber(supabase) {
 
 export async function POST(request) {
   try {
-    const { orderData, paymentMethod, isCustomZone, termsAcceptedAt } = await request.json();
+    const { orderData, paymentMethod, isCustomZone, termsAcceptedAt, priceLinkCode } = await request.json();
 
     if (!orderData || !orderData.customer_email || !orderData.items?.length) {
       return NextResponse.json(
@@ -79,14 +82,31 @@ export async function POST(request) {
     // billed a live supplier promo on the exact option; anything else is refused here,
     // before an order row or a Stripe authorization exists. See lib/order-line-price.js.
     const prodById = Object.fromEntries(prods.map((p) => [p.id, p]));
-    const lineSqft = (it) => Number(it.actual_sqft || it.sqft || it.square_footage || 0);
+
+    // ── PRICE LINK (Dec 2026): a price Abram set for this customer (table price_links, service
+    // role only). The checkout posts the link's code; the price, the boxes and the square feet of
+    // a quoted line are read from the table, never from the browser. A cart that shows a quoted
+    // price the link can no longer bill (ended, cancelled, used, quantity changed) is refused
+    // here, so nobody is charged more than their screen showed. See lib/price-link/core.js.
+    let priceLink = null;
+    let linkPairs = new Map(); // order item -> the link line it is billed from
+    if (typeof priceLinkCode === 'string' && priceLinkCode) {
+      const loaded = await loadPriceLink(supabase, priceLinkCode);
+      const decision = decideLinkForOrder(loaded.link, loaded.state, orderData.items, { phone: PHONE_DISPLAY });
+      if (decision.refuse) {
+        return NextResponse.json({ success: false, ...decision.refuse }, { status: 409 });
+      }
+      if (decision.use) { priceLink = loaded.link; linkPairs = decision.pairs; }
+    }
+
+    const lineSqft = (it) => (linkPairs.has(it) ? Number(linkPairs.get(it).sqft) : Number(it.actual_sqft || it.sqft || it.square_footage || 0));
     const linePricing = new Map(); // item -> priceOrderLine() result, flooring lines only
     const unpriced = [];
     for (const it of orderData.items || []) {
       const p = prodById[it.product_id || it.id];
       const sqft = lineSqft(it);
       if (!p || !(Number.isFinite(sqft) && sqft > 0)) continue;
-      const lp = priceOrderLine(p, it);
+      const lp = linkPairs.has(it) ? priceLinkedLine(p, linkPairs.get(it)) : priceOrderLine(p, it);
       linePricing.set(it, lp);
       const label = [p.name || p.id, it.variant_label].filter(Boolean).join(' · ');
       if (lp.refuse === 'OUT_OF_STOCK' && !soldOut.includes(p.name || p.id)) soldOut.push(label);
@@ -182,6 +202,17 @@ export async function POST(request) {
           // Which option was bought (width / grade), read from the matched option, not the client.
           // Order emails and the Telegram alert print it next to the product name.
           ...(lp?.source === 'promo' ? { variant_label: variantOptionLabel(lp.variant) || it.variant_label || null } : {}),
+          // A line billed from a price link: quantities and names come from the link, and the
+          // order records which link and what the site price was that day.
+          ...(lp?.source === 'quoted' ? (() => {
+            const ll = linkPairs.get(it);
+            return {
+              product_name: ll.product_name, variant_label: ll.variant_label || null, sku: ll.sku || null,
+              boxes_required: ll.boxes, sqft_per_box: ll.sqft_per_box, actual_sqft: ll.sqft, sqft_needed: ll.sqft,
+              price_source: 'quoted', price_link_id: priceLink.id,
+              ...(ll.site_price != null ? { site_price_per_sqft: ll.site_price } : {}),
+            };
+          })() : {}),
         });
         continue;
       }
@@ -260,9 +291,31 @@ export async function POST(request) {
       }
     }
 
+    const releaseLots = async () => {
+      for (const r of lotRes.reserved) {
+        try { await supabase.rpc('lot_release', { p_product_id: r.product_id, p_boxes: r.boxes }); }
+        catch (relErr) { console.error('[Order] lot release:', relErr?.message); }
+      }
+    };
+
+    // A price link is taken BEFORE the order row exists, and only if nobody took it since it was
+    // read above: two checkouts on one link cannot both get the price.
+    const orderId = randomUUID();
+    if (priceLink) {
+      const got = await attachOrder(supabase, priceLink, { id: orderId, order_number: orderNumber });
+      if (!got) {
+        await releaseLots();
+        return NextResponse.json(
+          { success: false, code: 'PRICE_LINK_ENDED', error: `Your quoted price was just used on another order. Call or text us at ${PHONE_DISPLAY} if that was not you.` },
+          { status: 409 }
+        );
+      }
+    }
+
     const { data: order, error } = await supabase
       .from('orders')
       .insert({
+        id: orderId,
         order_number: orderNumber,
         customer_name: orderData.customer_name,
         customer_email: orderData.customer_email,
@@ -290,10 +343,11 @@ export async function POST(request) {
       .single();
 
     if (error) {
-      // Insert failed after boxes were reserved — give them back before bubbling up.
-      for (const r of lotRes.reserved) {
-        try { await supabase.rpc('lot_release', { p_product_id: r.product_id, p_boxes: r.boxes }); }
-        catch (relErr) { console.error('[Order] lot release after failed insert:', relErr?.message); }
+      // Insert failed after boxes were reserved (and a price link taken): give both back before bubbling up.
+      await releaseLots();
+      if (priceLink) {
+        try { await detachOrder(supabase, priceLink, orderId); }
+        catch (relErr) { console.error('[Order] price link release after failed insert:', relErr?.message); }
       }
       throw error;
     }
@@ -333,7 +387,7 @@ export async function POST(request) {
 
     // Telegram alert fires for ALL orders — AWAIT so it isn't dropped on Vercel.
     try {
-      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved));
+      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved) + orderAlertLine(priceLink, [...linkPairs.values()]));
     } catch (e) {
       console.error('[Order] Telegram alert failed:', e?.message);
     }
