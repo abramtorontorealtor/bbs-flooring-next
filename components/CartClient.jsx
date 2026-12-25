@@ -417,9 +417,11 @@ export default function CartClient() {
                                 <div className="font-semibold text-sm">{quoteIssue(item) ? quoteIssueTitle(item) : promoIssue(item) === 'ended' ? 'This promo price has ended' : promoIssue(item) === 'changed' ? 'This promo price has changed' : 'Sold out since you added it'}</div>
                                 <div className="mt-0.5">{quoteIssue(item) === 'changed' ? 'Open your price link again to reset it, or remove this line to check out.' : quoteIssue(item) ? 'Remove this line to check out, or call or text us for a current price.' : promoIssue(item) ? 'Remove this line to check out, then add it again from the product page or call us for current pricing.' : 'Remove this line to check out, or pick an in-stock colour from the same collection.'}</div>
                                 <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-                                  <Link href={`/products/${slugMap[item.product_id] || item.product_id}#collection-siblings-heading`} className="font-semibold underline hover:text-red-900">
-                                    See in-stock colours →
-                                  </Link>
+                                  {!quoteIssue(item) && (
+                                    <Link href={`/products/${slugMap[item.product_id] || item.product_id}#collection-siblings-heading`} className="font-semibold underline hover:text-red-900">
+                                      See in-stock colours →
+                                    </Link>
+                                  )}
                                   <button type="button" onClick={() => deleteMutation.mutate(item.id)} className="font-semibold underline hover:text-red-900">
                                     Remove
                                   </button>

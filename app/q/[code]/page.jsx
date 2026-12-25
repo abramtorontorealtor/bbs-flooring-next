@@ -24,9 +24,11 @@ function Shell({ children }) {
 }
 
 function CallUs({ lead = 'Questions?' }) {
+  // A lead that ends in a comma runs on into the sentence: 'For a current price, call or text us'.
+  const verb = /,\s*$/.test(lead) ? 'call' : 'Call';
   return (
     <p className="text-slate-600 mt-6 text-base">
-      {lead} Call or text us at{' '}
+      {lead} {verb} or text us at{' '}
       <a href={callUrl()} className="font-semibold text-amber-800 underline whitespace-nowrap">{PHONE_DISPLAY}</a>.
     </p>
   );
@@ -46,9 +48,9 @@ function Lines({ link }) {
             {l.variant_label && <div className="text-sm text-slate-700 mt-0.5">{l.variant_label}</div>}
             <div className="text-sm text-slate-600 mt-1">{l.boxes} {l.boxes === 1 ? 'box' : 'boxes'} · {Number(l.sqft).toFixed(2)} sq ft</div>
             <div className="mt-1 flex items-baseline justify-between gap-3">
-              <span className="text-base text-slate-900">
-                <span className="font-extrabold">{money(l.price_per_sqft)}</span> / sq ft
-                {l.regular_price != null && <span className="ml-2 text-sm text-slate-500 line-through">{money(l.regular_price)}</span>}
+              <span className="flex flex-wrap items-baseline gap-x-2 text-base text-slate-900">
+                <span className="whitespace-nowrap"><span className="font-extrabold">{money(l.price_per_sqft)}</span> / sq ft</span>
+                {l.regular_price != null && <span className="whitespace-nowrap text-sm text-slate-500 line-through">{money(l.regular_price)}</span>}
               </span>
               <span className="whitespace-nowrap font-extrabold text-slate-900">{money(l.line_total)}</span>
             </div>
