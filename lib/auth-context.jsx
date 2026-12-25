@@ -93,14 +93,10 @@ export function AuthProvider({ children }) {
       const supabaseConfirmed = !!authUser?.email_confirmed_at;
       const profileVerified = profile?.is_verified === true;
 
-      // Background sync — fire and forget
+      // Background sync, fire and forget. The server sets the profile flag from the sign-in
+      // record (/api/auth/sync-verified); the browser no longer writes is_verified itself.
       if (supabaseConfirmed && !profileVerified && profile?.id) {
-        supabase
-          .from('users')
-          .update({ is_verified: true, verified_at: new Date().toISOString() })
-          .eq('id', userId)
-          .then(() => {})
-          .catch(() => {});
+        fetch('/api/auth/sync-verified', { method: 'POST' }).catch(() => {});
       }
 
       setUser({

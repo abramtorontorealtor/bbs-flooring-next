@@ -1,41 +1,24 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { getSessionUser } from '@/lib/api-auth';
 
 export async function GET() {
   try {
-    // Get authenticated user from session cookies
-    const cookieStore = await cookies();
-    const supabaseAuth = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      {
-        cookies: {
-          getAll: () => cookieStore.getAll(),
-        },
-      }
-    );
-
-    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
-    if (authError || !user) {
+    const user = await getSessionUser();
+    if (!user) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    // Use admin client to fetch orders by email (bypasses RLS)
-    const admin = getSupabaseAdminClient();
-
-    // Get the user's email from public.users table too (belt + suspenders)
-    const { data: profile } = await admin
-      .from('users')
-      .select('email')
-      .eq('id', user.id)
-      .single();
-
-    const email = profile?.email || user.email;
+    // The orders of the address this person signed in with, and no other. It used to prefer
+    // public.users.email, a profile field: whoever could change that field would be shown
+    // another customer's orders. The sign-in email is confirmed, the profile copy is not proof.
+    const email = user.email;
     if (!email) {
       return NextResponse.json({ error: 'No email found' }, { status: 400 });
     }
+
+    // Admin client: orders has no customer-facing read rule, the email filter below is the rule.
+    const admin = getSupabaseAdminClient();
 
     const { data: orders, error } = await admin
       .from('orders')

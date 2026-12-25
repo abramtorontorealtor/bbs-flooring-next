@@ -1,5 +1,9 @@
-import { getSupabaseServerClient } from '@/lib/supabase';
+import { getSupabaseAdminClient } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+
+// Both handlers use the service key and always name ONE cart (session_id): the public key will
+// be limited to the cart named in the browser's x-cart-session header (lib/cart-session.js), and
+// a server call carries no such header.
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -10,7 +14,7 @@ export async function GET(request) {
   }
 
   try {
-    const supabase = getSupabaseServerClient();
+    const supabase = getSupabaseAdminClient();
     const { count, error } = await supabase
       .from('cart_items')
       .select('id', { count: 'exact', head: true })
@@ -59,7 +63,7 @@ export async function POST(request) {
     return NextResponse.json({ error: 'each row needs product_name + line_total' }, { status: 400 });
   }
 
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabaseAdminClient();
   if (!supabase) return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
   const { data, error } = await supabase.from('cart_items').insert(rows).select('id');
   if (error) {
