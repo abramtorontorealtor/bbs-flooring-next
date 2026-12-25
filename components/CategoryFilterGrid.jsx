@@ -15,6 +15,7 @@ import PriceRangeSlider from '@/components/PriceRangeSlider';
 import { X, ChevronDown, RotateCcw } from 'lucide-react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
@@ -138,6 +139,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user: currentUser } = useAuth();
+  const trade = useTradePrices(); // trade account: filter and sort by the price its cards print
 
   // When using categoryFilter (brand pages), detect categories dynamically
   // Otherwise use the single category prop
@@ -370,8 +372,9 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
     if (filters.categories.length) result = result.filter(p => filters.categories.includes(p.category));
 
+    const priceOf = (p) => trade.card(p)?.unit ?? (p.sale_price_per_sqft || p.price_per_sqft || 0);
     result = result.filter(p => {
-      const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
+      const price = priceOf(p);
       return price >= (filters.priceRange[0] || 0) && price <= (filters.priceRange[1] ?? Infinity);
     });
 
@@ -391,10 +394,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         break;
       }
       case 'price_low':
-        result.sort((a, b) => (a.sale_price_per_sqft || a.price_per_sqft || 0) - (b.sale_price_per_sqft || b.price_per_sqft || 0));
+        result.sort((a, b) => priceOf(a) - priceOf(b));
         break;
       case 'price_high':
-        result.sort((a, b) => (b.sale_price_per_sqft || b.price_per_sqft || 0) - (a.sale_price_per_sqft || a.price_per_sqft || 0));
+        result.sort((a, b) => priceOf(b) - priceOf(a));
         break;
       case 'newest':
         result.sort((a, b) => new Date(b.created_at || b.created_date || 0) - new Date(a.created_at || a.created_date || 0));
@@ -404,7 +407,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     }
 
     return result;
-  }, [products, filters, category, bucketVeneer, wearLayerValues, clickOn]);
+  }, [products, filters, category, bucketVeneer, wearLayerValues, clickOn, trade]);
 
   // One card per brand+collection (Oct 15 2026) — grouped AFTER filters + sort so a
   // colour filter leaves each card showing only the matching colours. Pagination is

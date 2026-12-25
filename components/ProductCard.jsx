@@ -5,6 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
+import TradeCardPrice from '@/components/TradeCardPrice';
 import SaveButton from './SaveButton';
 import { useAuth } from '@/lib/auth-context';
 import { callUrl, smsUrl, whatsappUrl } from '@/lib/contact';
@@ -172,30 +173,34 @@ const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index,
                   </a>
                 </div>
               </div>
-            ) : product.has_variants && product.starting_price ? (
-              <div className="flex items-baseline gap-1 flex-wrap">
-                <span className="text-[11px] text-slate-500">From</span>
-                <span className="text-lg font-bold text-slate-900">C${product.starting_price.toFixed(2)}</span>
-                <span className="text-[11px] text-slate-400">/sqft</span>
-                {product.variant_count > 1 && (
-                  <span className="text-[10px] text-amber-700 font-medium ml-auto">{product.variant_count} options</span>
-                )}
-              </div>
-            ) : hasSale ? (
-              <div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-lg font-bold text-red-600">C${parseFloat(product.sale_price_per_sqft).toFixed(2)}</span>
-                  <span className="text-xs text-slate-400 line-through">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
-                  <span className="text-[11px] text-slate-400">/sqft</span>
-                </div>
-              </div>
-            ) : product.price_per_sqft ? (
-              <div className="flex items-baseline gap-0.5">
-                <span className="text-lg font-bold text-slate-900">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
-                <span className="text-[11px] text-slate-400">/sqft</span>
-              </div>
             ) : (
-              <span className="text-sm font-medium text-slate-500">Call for Pricing</span>
+              <TradeCardPrice product={product}>
+                {product.has_variants && product.starting_price ? (
+                  <div className="flex items-baseline gap-1 flex-wrap">
+                    <span className="text-[11px] text-slate-500">From</span>
+                    <span className="text-lg font-bold text-slate-900">C${product.starting_price.toFixed(2)}</span>
+                    <span className="text-[11px] text-slate-400">/sqft</span>
+                    {product.variant_count > 1 && (
+                      <span className="text-[10px] text-amber-700 font-medium ml-auto">{product.variant_count} options</span>
+                    )}
+                  </div>
+                ) : hasSale ? (
+                  <div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-lg font-bold text-red-600">C${parseFloat(product.sale_price_per_sqft).toFixed(2)}</span>
+                      <span className="text-xs text-slate-400 line-through">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
+                      <span className="text-[11px] text-slate-400">/sqft</span>
+                    </div>
+                  </div>
+                ) : product.price_per_sqft ? (
+                  <div className="flex items-baseline gap-0.5">
+                    <span className="text-lg font-bold text-slate-900">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
+                    <span className="text-[11px] text-slate-400">/sqft</span>
+                  </div>
+                ) : (
+                  <span className="text-sm font-medium text-slate-500">Call for Pricing</span>
+                )}
+              </TradeCardPrice>
             )}
           </div>
 

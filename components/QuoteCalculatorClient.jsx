@@ -20,6 +20,8 @@ import { CheckCircle2, Info, Lock, ArrowRight, ArrowLeft, BookmarkCheck, Footpri
 import { toast } from 'sonner';
 import { createPageUrl } from '@/lib/routes';
 import { useAuth } from '@/lib/auth-context';
+import { useTradePrices } from '@/lib/trade/use-trade-prices';
+import { TradePriceNote } from '@/components/TradeCardPrice';
 
 import { Analytics } from '@/components/analytics';
 import { validatePhone } from '@/lib/validations';
@@ -152,12 +154,11 @@ function getEffectivePrice(product) {
   return sale > 0 && (regular === 0 || sale < regular) ? sale : regular;
 }
 
-function getDisplayPrice(product) {
-  return getEffectivePrice(product);
-}
-
-function getQuotePrice(product) {
-  return getEffectivePrice(product);
+// What this visitor is quoted: { unit, regular }. `regular` is set only when `unit` is a trade
+// price (signed-in trade account, lib/trade/shown-price.js); everyone else gets the price above.
+export function getQuotePrice(product, tradeAt) {
+  const shown = getEffectivePrice(product);
+  return tradeAt(product, shown) || { unit: shown, regular: null };
 }
 
 function getImageUrl(url) {
@@ -220,8 +221,9 @@ function StepIndicator({ currentStep, steps }) {
 }
 
 // ─── Product Selection Card (with image) ───
-function SelectedProductCard({ product }) {
+function SelectedProductCard({ product, tradeAt }) {
   if (!product) return null;
+  const price = getQuotePrice(product, tradeAt);
   return (
     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-3 animate-fade-in-up">
       <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
@@ -235,7 +237,8 @@ function SelectedProductCard({ product }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-slate-800 truncate">{product.name}</p>
-        <p className="text-xs text-slate-500">{product.brand} · C${getDisplayPrice(product).toFixed(2)}/sqft</p>
+        <p className="text-xs text-slate-500">{product.brand} · C${price.unit.toFixed(2)}/sqft</p>
+        {price.regular != null && <TradePriceNote regular={price.regular} />}
       </div>
       <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
     </div>
@@ -302,6 +305,7 @@ export default function QuoteCalculatorClient() {
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [productSearchOpen, setProductSearchOpen] = useState(false);
   const { user: authUser, isLoadingAuth } = useAuth();
+  const { at: tradeAt } = useTradePrices();
   const currentUser = isLoadingAuth ? undefined : (authUser || null);
   const [quoteSavedToAccount, setQuoteSavedToAccount] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -465,7 +469,7 @@ export default function QuoteCalculatorClient() {
 
     const sqft = parseFloat(formData.square_footage);
     const linearFeet = sqft / 3;
-    const pricePerSqft = getQuotePrice(selectedProduct);
+    const { unit: pricePerSqft, regular: regularPricePerSqft } = getQuotePrice(selectedProduct, tradeAt);
     const flooringCost = sqft * pricePerSqft;
     const installationRate = getInstallationPrice(selectedProduct);
     const installationCost = sqft * installationRate;
@@ -480,7 +484,7 @@ export default function QuoteCalculatorClient() {
 
     const displayTotal = Math.max(total, MINIMUM_QUOTE);
     const minimumApplied = total < MINIMUM_QUOTE;
-    const newQuote = { flooringCost, installationCost, removalCost, baseboardCost, shoeMouldingCost, deliveryCost, linearFeet, subtotal, tax, total, displayTotal, minimumApplied, pricePerSqft, isMember: currentUser?.role === 'trade' }; // isMember = approved trade account (users.role 'trade'), NOT merely logged in
+    const newQuote = { flooringCost, installationCost, removalCost, baseboardCost, shoeMouldingCost, deliveryCost, linearFeet, subtotal, tax, total, displayTotal, minimumApplied, pricePerSqft, regularPricePerSqft, isMember: currentUser?.role === 'trade' }; // isMember = approved trade account (users.role 'trade'), NOT merely logged in
     setQuote(newQuote);
 
     clearTimeout(calcTrackTimeoutRef.current);
@@ -722,7 +726,9 @@ export default function QuoteCalculatorClient() {
                     <div className="overflow-auto flex-1">
                       {groupedProducts.map(([groupName, groupProducts]) => (
                         <CommandGroup key={groupName} heading={groupName}>
-                          {groupProducts.map(product => (
+                          {groupProducts.map(product => {
+                            const price = getQuotePrice(product, tradeAt);
+                            return (
                             <CommandItem key={product.id} value={product.name}
                               onSelect={() => { setFormData(f => ({ ...f, product_id: product.id })); setProductSearchOpen(false); }}>
                               <Check className={`mr-2 h-4 w-4 ${formData.product_id === product.id ? 'opacity-100' : 'opacity-0'}`} />
@@ -734,11 +740,13 @@ export default function QuoteCalculatorClient() {
                                 )}
                                 <div className="min-w-0">
                                   <div className="font-medium truncate">{product.name}</div>
-                                  <div className="text-xs text-slate-500">C${getDisplayPrice(product).toFixed(2)}/sqft{product.brand && ` · ${product.brand}`}</div>
+                                  <div className="text-xs text-slate-500">C${price.unit.toFixed(2)}/sqft{product.brand && ` · ${product.brand}`}</div>
+                                  {price.regular != null && <TradePriceNote regular={price.regular} />}
                                 </div>
                               </div>
                             </CommandItem>
-                          ))}
+                            );
+                          })}
                         </CommandGroup>
                       ))}
                     </div>
@@ -748,7 +756,7 @@ export default function QuoteCalculatorClient() {
             </div>
 
             {/* Selected product preview with image */}
-            <SelectedProductCard product={selectedProduct} />
+            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
 
             {/* Next button */}
             <Button onClick={goNext} disabled={!selectedProduct} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900" size="lg">
@@ -768,7 +776,7 @@ export default function QuoteCalculatorClient() {
             </div>
 
             {/* Selected product reminder */}
-            <SelectedProductCard product={selectedProduct} />
+            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
 
             {/* Square Footage */}
             <div>
@@ -865,7 +873,7 @@ export default function QuoteCalculatorClient() {
             </div>
 
             {/* Selected product reminder */}
-            <SelectedProductCard product={selectedProduct} />
+            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
 
             {/* Removal Type */}
             <div>
@@ -1014,6 +1022,7 @@ export default function QuoteCalculatorClient() {
                         <div className="min-w-0">
                           <p className="font-semibold text-sm text-slate-700 truncate">{selectedProduct.name}</p>
                           <p className="text-xs text-slate-500">{formData.square_footage} sq ft · C${quote.pricePerSqft.toFixed(2)}/sqft</p>
+                          {quote.regularPricePerSqft != null && <TradePriceNote regular={quote.regularPricePerSqft} />}
                         </div>
                       </div>
                     )}
@@ -1102,7 +1111,9 @@ export default function QuoteCalculatorClient() {
                     onClick={() => {
                       const quoteData = { product_id: selectedProduct?.id, product_name: selectedProduct?.name,
                         square_footage: parseFloat(formData.square_footage), customer_name: formData.customer_name,
-                        customer_email: formData.customer_email, customer_phone: formData.customer_phone, total: quote.displayTotal };
+                        customer_email: formData.customer_email, customer_phone: formData.customer_phone, total: quote.displayTotal,
+                        // Tells the shop the trade price is already in this total (note on the quote alert).
+                        ...(quote.regularPricePerSqft != null && { trade_note: `Trade price C$${quote.pricePerSqft.toFixed(2)}/sq ft is in this estimate (regular C$${quote.regularPricePerSqft.toFixed(2)})` }) };
                       window.location.href = `${createPageUrl('QuoteBooking')}?quote=${encodeURIComponent(JSON.stringify(quoteData))}`;
                     }}>
                     📅 Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />

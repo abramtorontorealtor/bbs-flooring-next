@@ -208,6 +208,8 @@ export default function QuoteBookingClient() {
                 preferred_date: formData.preferred_date,
                 preferred_time: formData.preferred_time,
                 notes: [
+                  // Shop only (quote alert + admin): the customer's quote email does not print notes.
+                  typeof quoteData.trade_note === 'string' && quoteData.trade_note,
                   serviceInterest && `Service: ${serviceInterest}`,
                   flooringInterests.length && `Interested in: ${flooringInterests.join(', ')}`,
                   formData.notes,

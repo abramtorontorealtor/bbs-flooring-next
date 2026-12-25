@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
 import { track } from '@/lib/track';
+import TradeCardPrice from '@/components/TradeCardPrice';
 
 // The site promises '3 real matches' (homepage, finder CTA, meta description). The API
 // returns up to 6: show the best 3, keep the rest behind one tap.
@@ -250,26 +251,28 @@ export default function FloorFinderQuiz() {
                     <h3 className="font-bold text-slate-900 group-hover:text-amber-600 transition-colors line-clamp-2 mb-2 text-sm sm:text-base">
                       {product.name}
                     </h3>
-                    <div className="flex items-baseline gap-2">
-                      {product.sale_price_per_sqft ? (
-                        <>
-                          <span className="text-lg font-bold text-red-600">
-                            ${Number(product.sale_price_per_sqft).toFixed(2)}
-                          </span>
-                          <span className="text-sm text-slate-400 line-through">
-                            ${Number(product.price_per_sqft).toFixed(2)}
-                          </span>
-                          <span className="text-xs text-slate-500">/sqft</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-lg font-bold text-slate-900">
-                            ${Number(product.price_per_sqft).toFixed(2)}
-                          </span>
-                          <span className="text-xs text-slate-500">/sqft</span>
-                        </>
-                      )}
-                    </div>
+                    <TradeCardPrice product={product} shown={product.sale_price_per_sqft || product.price_per_sqft}>
+                      <div className="flex items-baseline gap-2">
+                        {product.sale_price_per_sqft ? (
+                          <>
+                            <span className="text-lg font-bold text-red-600">
+                              ${Number(product.sale_price_per_sqft).toFixed(2)}
+                            </span>
+                            <span className="text-sm text-slate-400 line-through">
+                              ${Number(product.price_per_sqft).toFixed(2)}
+                            </span>
+                            <span className="text-xs text-slate-500">/sqft</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-lg font-bold text-slate-900">
+                              ${Number(product.price_per_sqft).toFixed(2)}
+                            </span>
+                            <span className="text-xs text-slate-500">/sqft</span>
+                          </>
+                        )}
+                      </div>
+                    </TradeCardPrice>
                   </div>
                 </Link>
               ))}

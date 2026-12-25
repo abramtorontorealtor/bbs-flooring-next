@@ -90,7 +90,7 @@ export default async function CommercialVinylPage() {
   const commercialTiles = tiles.filter((p) => /aqua commercial/i.test(p.name || ''));
   const products = [...planks, ...commercialTiles];
   // Curated, finite collection — show every SKU (default grid caps at 24 and would drop tiles).
-  const serverGrid = <ProductGridServer products={products} limit={100} />;
+  const serverGrid = <ProductGridServer products={products} limit={100} standalone />;
   const count = products.length;
 
   const prices = products.map((p) => Number(p.sale_price_per_sqft || p.price_per_sqft)).filter((n) => n > 0);

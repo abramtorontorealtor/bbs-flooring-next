@@ -18,6 +18,7 @@ import { topSupplySlug } from '@/lib/supplySearch';
 import GridPriceMatchBar from '@/components/GridPriceMatchBar';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 
 // ── Constants ──
@@ -118,6 +119,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user: currentUser } = useAuth();
+  const trade = useTradePrices(); // trade account: filter and sort by the price its cards print
 
   const { data: savedItems = [] } = useQuery({
     queryKey: ['saved-items', currentUser?.email],
@@ -294,13 +296,14 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
 
     result = result.filter(p => {
-      const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
+      const price = trade.card(p)?.unit ?? (p.sale_price_per_sqft || p.price_per_sqft || 0);
       return price >= filters.priceRange[0] && price <= filters.priceRange[1];
     });
 
     // Sort
     if (isSearchMode && filters.sortBy === 'recommended') return result;
 
+    const sortPrice = (p) => trade.card(p)?.unit ?? (p.price_per_sqft || p.sale_price_per_sqft || 0);
     switch (filters.sortBy) {
       case 'recommended': {
         // All Flooring → global `sort_score_all`; a single category tab → per-category `sort_score`.
@@ -309,10 +312,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         break;
       }
       case 'price_low':
-        result.sort((a, b) => (a.price_per_sqft || a.sale_price_per_sqft || 0) - (b.price_per_sqft || b.sale_price_per_sqft || 0));
+        result.sort((a, b) => sortPrice(a) - sortPrice(b));
         break;
       case 'price_high':
-        result.sort((a, b) => (b.price_per_sqft || b.sale_price_per_sqft || 0) - (a.price_per_sqft || a.sale_price_per_sqft || 0));
+        result.sort((a, b) => sortPrice(b) - sortPrice(a));
         break;
       case 'newest':
         result.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
@@ -322,7 +325,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     }
 
     return result;
-  }, [products, filters, isSearchMode]);
+  }, [products, filters, isSearchMode, trade]);
 
   // One card per brand+collection (Oct 15 2026) — grouped AFTER filters + sort so a
   // colour filter leaves each card showing only the matching colours. Pagination is

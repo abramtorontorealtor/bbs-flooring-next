@@ -3,6 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
+import TradeCardPrice from '@/components/TradeCardPrice';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
@@ -164,11 +165,15 @@ export default function ProjectDetailClient({ slug }) {
                     <h4 className="font-semibold text-slate-800 mb-3 line-clamp-2">
                       {product.name}
                     </h4>
-                    <div className="flex items-baseline gap-2 mb-3">
-                      <span className="text-xl font-bold text-slate-900">
-                        C${(product.sale_price_per_sqft || product.price_per_sqft).toFixed(2)}
-                      </span>
-                      <span className="text-xs text-slate-500">/sq.ft</span>
+                    <div className="mb-3">
+                      <TradeCardPrice product={product} shown={product.sale_price_per_sqft || product.price_per_sqft}>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xl font-bold text-slate-900">
+                            C${(product.sale_price_per_sqft || product.price_per_sqft).toFixed(2)}
+                          </span>
+                          <span className="text-xs text-slate-500">/sq.ft</span>
+                        </div>
+                      </TradeCardPrice>
                     </div>
                     <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900">
                       View Product

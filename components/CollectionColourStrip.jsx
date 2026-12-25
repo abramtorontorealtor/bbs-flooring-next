@@ -27,7 +27,7 @@ const MAX_SWATCHES = 4;
  * small swatch has a green '3mm+' bar along its bottom edge (swatchVeneer, lib/veneer.js);
  * on a phone, where the swatch is a sliver, the bar is a plain green edge.
  */
-export default function CollectionColourStrip({ group }) {
+export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
   const {
     hero, colours = [], count = colours.length, maxDiscountPct = 0, discountsVary = false,
     priceMin = null, priceMax = null, pricesVary = false, veneerNote = null, clickNote = null,
@@ -35,9 +35,9 @@ export default function CollectionColourStrip({ group }) {
   if (!hero || count <= 1) return null;
 
   // Mixed-price collection: lead with the colours that cost what the card says.
-  const heroPrice = pricesVary ? shownPrice(hero) : null;
+  const heroPrice = pricesVary ? priceOf(hero) : null;
   const ordered = heroPrice != null
-    ? [...colours.filter((c) => shownPrice(c) === heroPrice), ...colours.filter((c) => shownPrice(c) !== heroPrice)]
+    ? [...colours.filter((c) => priceOf(c) === heroPrice), ...colours.filter((c) => priceOf(c) !== heroPrice)]
     : colours;
   const swatches = ordered.slice(0, MAX_SWATCHES);
   const extra = count - swatches.length;
@@ -77,7 +77,7 @@ export default function CollectionColourStrip({ group }) {
       )}
       <div className={`mt-1.5 flex gap-1.5 ${pricesVary ? 'items-start' : 'items-center'}`}>
         {swatches.map((c) => {
-          const price = pricesVary ? shownPrice(c) : null;
+          const price = pricesVary ? priceOf(c) : null;
           const thick = swatchVeneer(c);
           const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sqft` : c.name}${thick ? ', 3mm+ veneer' : ''}`;
           return (

@@ -27,7 +27,7 @@ function sortProducts(products, scoreKey) {
   return [...products].sort((a, b) => (b[scoreKey] || 0) - (a[scoreKey] || 0));
 }
 
-export default function ProductGridServer({ products, category, viewMode = 'grid', limit = ITEMS_PER_PAGE }) {
+export default function ProductGridServer({ products, category, viewMode = 'grid', limit = ITEMS_PER_PAGE, standalone = false }) {
   if (!products || products.length === 0) return null;
 
   const eligible = filterProducts(products);
@@ -44,7 +44,7 @@ export default function ProductGridServer({ products, category, viewMode = 'grid
       }
     >
       {visible.map((group, index) => (
-        <CollectionCardStatic key={group.key} group={group} priority={index < 4} />
+        <CollectionCardStatic key={group.key} group={group} priority={index < 4} standalone={standalone} />
       ))}
     </div>
   );

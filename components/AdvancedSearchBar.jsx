@@ -14,6 +14,8 @@ import { useRouter } from 'next/navigation';
 import { track } from '@/lib/track';
 import { getBrandAlias } from '@/lib/brandAliases';
 import { buildFuzzyRegex, scoreSupply, normalizeSupplyRow } from '@/lib/supplySearch';
+import { useTradePrices } from '@/lib/trade/use-trade-prices';
+import { tradeFields } from '@/lib/trade/shown-price';
 
 const Product = entities.Product;
 
@@ -120,6 +122,7 @@ async function loadClientCache() {
         category: p.category || '',
         colour: p.colour || '',
         collection: p.collection || '',
+        _trade: tradeFields(p),
         _name: (p.name || '').toLowerCase(),
         // Brand + consumer alias (e.g. Triforest → Toucan) so "toucan" finds the planks
         _brand: ((p.brand || '') + ' ' + (getBrandAlias(p.brand)?.alias || '')).trim().toLowerCase(),
@@ -143,7 +146,8 @@ async function loadClientCache() {
   }
 }
 
-function clientSearch(query, limit) {
+// `tradeAt` = useTradePrices().at: null for every floor unless the visitor is a trade account.
+function clientSearch(query, limit, tradeAt) {
   if (!limit) limit = 8;
   if (!productCache || productCache.length === 0) return { products: [], supplies: [] };
   var rawTerms = query.toLowerCase().trim().split(/\s+/);
@@ -151,6 +155,10 @@ function clientSearch(query, limit) {
   var scored = productCache
     .map(function(p) { return Object.assign({}, p, { score: scoreProduct(p, terms) }); })
     .filter(function(p) { return p.score > 0; })
+    .map(function(p) {
+      var t = p.hide_price ? null : tradeAt(p._trade, p.price_per_sqft);
+      return t ? Object.assign(p, { price_per_sqft: t.unit, isTradePrice: true }) : p;
+    })
     .sort(function(a, b) { return b.score - a.score; });
   // Nov 30 2026 (Abram): one colour sold in several collections/widths (Tosca
   // "Marble Grey" = Monarch 7½" / Noble 6½" / Royal Oak 6" / Magic 5") used to fill
@@ -171,7 +179,7 @@ function clientSearch(query, limit) {
       g.optionCount += 1;
       g.isMulti = true;
       if (!p.hide_price && p.price_per_sqft) {
-        if (g.priceLow == null || p.price_per_sqft < g.priceLow) g.priceLow = p.price_per_sqft;
+        if (g.priceLow == null || p.price_per_sqft < g.priceLow) { g.priceLow = p.price_per_sqft; g.isTradePrice = !!p.isTradePrice; }
         if (g.priceHigh == null || p.price_per_sqft > g.priceHigh) g.priceHigh = p.price_per_sqft;
       }
       continue;
@@ -179,7 +187,7 @@ function clientSearch(query, limit) {
     var clean = {
       id: p.id, slug: p.slug, name: p.name, brand: p.brand, colour: p.colour, collection: p.collection,
       image_url: p.image_url, price_per_sqft: p.price_per_sqft, hide_price: p.hide_price, category: p.category,
-      kind: 'product', isMulti: false, optionCount: 1,
+      kind: 'product', isMulti: false, optionCount: 1, isTradePrice: !!p.isTradePrice,
       priceLow: (!p.hide_price && p.price_per_sqft) ? p.price_per_sqft : null,
       priceHigh: (!p.hide_price && p.price_per_sqft) ? p.price_per_sqft : null
     };
@@ -197,7 +205,7 @@ function clientSearch(query, limit) {
           var gg = results[groupIndex[qk]];
           gg.optionCount += 1; gg.isMulti = true;
           if (!q.hide_price && q.price_per_sqft) {
-            if (gg.priceLow == null || q.price_per_sqft < gg.priceLow) gg.priceLow = q.price_per_sqft;
+            if (gg.priceLow == null || q.price_per_sqft < gg.priceLow) { gg.priceLow = q.price_per_sqft; gg.isTradePrice = !!q.isTradePrice; }
             if (gg.priceHigh == null || q.price_per_sqft > gg.priceHigh) gg.priceHigh = q.price_per_sqft;
           }
         }
@@ -260,6 +268,7 @@ export default function AdvancedSearchBar({ onClose }) {
   // Height the dropdown may take, in px. null = not measured yet (CSS 70vh applies).
   const [maxHeight, setMaxHeight] = useState(null);
   const router = useRouter();
+  const { at: tradeAt } = useTradePrices();
 
   // One flat list for keyboard navigation: flooring rows then accessory rows.
   const allRows = results.concat(supplyResults);
@@ -309,7 +318,7 @@ export default function AdvancedSearchBar({ onClose }) {
     setHasError(false);
     debounceRef.current = setTimeout(function() {
       try {
-        var found = clientSearch(trimmed, 8);
+        var found = clientSearch(trimmed, 8, tradeAt);
         setResults(found.products);
         setSupplyResults(found.supplies);
         setShowDropdown(true);
@@ -323,7 +332,7 @@ export default function AdvancedSearchBar({ onClose }) {
       }
     }, 150);
     return function() { clearTimeout(debounceRef.current); };
-  }, [query, cacheReady, cacheFailed]);
+  }, [query, cacheReady, cacheFailed, tradeAt]);
 
   useEffect(function() {
     function onClickOutside(e) {
@@ -546,6 +555,7 @@ export default function AdvancedSearchBar({ onClose }) {
                             <span className="block text-xs text-slate-400">/sq.ft</span>
                           </>
                         )}
+                        {product.isTradePrice && <span className="block text-[11px] font-medium text-emerald-700" data-trade-line>Trade price</span>}
                       </div>
                     </button>
                   </li>

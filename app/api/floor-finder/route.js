@@ -149,7 +149,7 @@ export async function POST(request) {
     // Build query — fetch more than we need, then score and rank
     let query = supabase
       .from('products')
-      .select('id, name, slug, category, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, is_waterproof, image_url, colour, thickness, wear_layer, hide_price, is_new_arrival, review_rating, review_count')
+      .select('id, name, slug, category, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, has_variants, is_waterproof, image_url, colour, thickness, wear_layer, hide_price, is_new_arrival, review_rating, review_count')
       .in('category', filters.categories)
       .eq('in_stock', true)
       .eq('is_variant', false)
@@ -186,7 +186,7 @@ export async function POST(request) {
       // Fallback: relax filters and try again
       let fallbackQuery = supabase
         .from('products')
-        .select('id, name, slug, category, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, is_waterproof, image_url, colour, thickness, wear_layer, hide_price, is_new_arrival, review_rating, review_count')
+        .select('id, name, slug, category, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, has_variants, is_waterproof, image_url, colour, thickness, wear_layer, hide_price, is_new_arrival, review_rating, review_count')
         .in('category', filters.categories)
         .eq('in_stock', true)
         .eq('is_variant', false)

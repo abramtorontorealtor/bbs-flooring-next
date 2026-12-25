@@ -3,6 +3,7 @@
 import React from 'react';
 import ProductCard from '@/components/ProductCard';
 import CollectionColourStrip from '@/components/CollectionColourStrip';
+import TradeColourStrip from '@/components/TradeColourStrip';
 import { veneerEventValue } from '@/lib/veneer';
 
 /**
@@ -33,7 +34,9 @@ export default function CollectionCard({ group, index, listName = 'clearance_col
         clickChip={group.clickChip ?? null}
         veneerEvent={veneerEventValue(group.veneerChip ?? null, group.veneerNote ?? null)}
       />
-      <CollectionColourStrip group={group} />
+      <TradeColourStrip group={group}>
+        <CollectionColourStrip group={group} />
+      </TradeColourStrip>
     </div>
   );
 }
