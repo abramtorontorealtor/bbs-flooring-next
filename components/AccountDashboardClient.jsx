@@ -243,7 +243,7 @@ export default function AccountDashboardClient() {
                   <span className="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Approved</span>
                 </div>
                 <p className="text-green-700 text-sm mt-0.5">
-                  Every quote we prepare for you is priced as trade. Prices on the site are list prices, so before you pay online send us the job: call or text <a href="tel:+16474281111" className="underline font-semibold">(647) 428-1111</a>.
+                  Your trade price shows on our regular-price floors while you are signed in, and it is the price you pay at checkout. Sale and clearance floors are already at their lowest price. Large job? Call or text <a href="tel:+16474281111" className="underline font-semibold">(647) 428-1111</a> and we price the whole job.
                 </p>
               </div>
               <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0 hidden sm:block" />

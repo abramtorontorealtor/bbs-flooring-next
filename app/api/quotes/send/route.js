@@ -6,6 +6,35 @@ import { sendTelegramAlert, formatQuoteAlert } from '@/lib/telegram';
 import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { buildLeadContext } from '@/lib/leadContext';
 import { normalizeInstallMethod } from '@/lib/installMethods';
+import { getTradeSession } from '@/lib/trade/session';
+import { confirmQuoteTrade } from '@/lib/trade/quote-price';
+
+// Who is trade, and is a trade price in this quote real? (Dec 25 2026)
+// The body says so twice: is_member, and trade_price when the calculator worked the quote out at a
+// trade price. Both come from the browser, so neither is believed. `trade` is what the signed-in
+// session says (users.role, lib/trade/session.js); `tradeNote` is the check of the claimed price
+// against the floor's row (null = no trade price claimed). A quote that claims neither reads nothing.
+async function checkTrade(supabase, quote, claimsMember) {
+  const claimsPrice = !!quote.trade_price && typeof quote.trade_price === 'object';
+  if (!claimsPrice && !claimsMember) return { trade: false, tradeNote: null };
+  const trade = (await getTradeSession()).trade === true; // any failure reads as not trade
+  if (!claimsPrice) return { trade, tradeNote: null };
+  let product = null;
+  const id = typeof quote.product_id === 'string' && quote.product_id.length <= 64 ? quote.product_id : null;
+  if (trade && id) {
+    try {
+      const { data } = await supabase
+        .from('products')
+        .select('id, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, hide_price, has_variants, variants_json')
+        .eq('id', id)
+        .maybeSingle();
+      product = data || null;
+    } catch (e) {
+      console.warn('[Quote] trade check: floor not read, treated as not confirmed:', e?.message);
+    }
+  }
+  return { trade, tradeNote: confirmQuoteTrade({ quote, product, sessionTrade: trade }) };
+}
 
 export async function POST(request) {
   try {
@@ -25,6 +54,8 @@ export async function POST(request) {
 
     // Persist quote to database
     const supabase = getSupabaseAdminClient();
+    // From here on `isMember` is the server's answer; the posted is_member is not used again.
+    const { trade: isMember, tradeNote } = await checkTrade(supabase, quote, !!is_member);
     const { data: savedQuote, error: dbError } = await supabase
       .from('quotes')
       .insert({
@@ -38,7 +69,7 @@ export async function POST(request) {
         product_name: quote.product_name,
         square_footage: quote.square_footage || quote.sqft,
         price_per_sqft: quote.price_per_sqft,
-        is_member: is_member || false,
+        is_member: isMember,
         removal_type: quote.removal_type,
         needs_baseboards: quote.needs_baseboards,
         needs_shoe_moulding: quote.needs_shoe_moulding,
@@ -100,8 +131,8 @@ export async function POST(request) {
 
     // Send emails in parallel (non-blocking)
     const results = await Promise.allSettled([
-      sendQuoteToCustomer({ quote: emailQuote, isMember: is_member }),
-      sendQuoteAdminNotification({ quote: emailQuote, isMember: is_member, leadContext }),
+      sendQuoteToCustomer({ quote: emailQuote, isMember }),
+      sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote }),
     ]);
 
     const customerResult = results[0];
@@ -114,7 +145,7 @@ export async function POST(request) {
     // Fire Telegram alert — AWAIT so the serverless function doesn't terminate
     // before the fetch completes (unawaited promises get killed on Vercel).
     try {
-      await sendTelegramAlert(formatQuoteAlert({ ...emailQuote, is_member: is_member || false }, leadContext));
+      await sendTelegramAlert(formatQuoteAlert({ ...emailQuote, is_member: isMember, trade_note: tradeNote }, leadContext));
     } catch (e) {
       console.error('[Quote] Telegram alert failed:', e?.message);
     }

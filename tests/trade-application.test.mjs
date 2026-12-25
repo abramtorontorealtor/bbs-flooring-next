@@ -216,7 +216,9 @@ test('approval email: says what is true today, names no rate, button matches the
   assert.equal(direct.lines[0], 'Hi,');
   assert.equal(direct.button.url, 'https://bbsflooring.ca/account');
   const text = [...link.lines, ...direct.lines].join(' ');
-  assert.ok(text.includes('list prices'));
+  const price = 'Sign in and your trade price shows on our regular-price floors: it is the price you pay at checkout. Sale and clearance floors are already at their lowest price. For a large job, reply to this email or call (647) 428-1111 and we price the whole job.';
+  for (const mail of [link, direct]) assert.ok(mail.lines.includes(price));
+  assert.doesNotMatch(text, /list price/i, 'false since the trade price shows on the site');
   assert.equal(/\$\s?\d|\d\s?%|per sq|a sq ft|discount|save /i.test(text), false, 'no rate, no discount claim');
   assert.equal(/refund|cancel|special.order|order.in|in stock/i.test(text), false);
   assert.equal(text.includes('—'), false);

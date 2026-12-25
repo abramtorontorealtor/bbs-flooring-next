@@ -554,6 +554,8 @@ export default function QuoteCalculatorClient() {
         : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
       delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
       customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
+      // Worked out at a trade price: say so. /api/quotes/send checks it before anyone calls it one.
+      ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }),
     };
 
     // Show the quote instantly (UX), but DO NOT fire conversions yet.
@@ -1112,8 +1114,9 @@ export default function QuoteCalculatorClient() {
                       const quoteData = { product_id: selectedProduct?.id, product_name: selectedProduct?.name,
                         square_footage: parseFloat(formData.square_footage), customer_name: formData.customer_name,
                         customer_email: formData.customer_email, customer_phone: formData.customer_phone, total: quote.displayTotal,
-                        // Tells the shop the trade price is already in this total (note on the quote alert).
-                        ...(quote.regularPricePerSqft != null && { trade_note: `Trade price C$${quote.pricePerSqft.toFixed(2)}/sq ft is in this estimate (regular C$${quote.regularPricePerSqft.toFixed(2)})` }) };
+                        // The trade price is already in this total: the booking page posts this on to
+                        // /api/quotes/send, which checks it and tells the shop.
+                        ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }) };
                       window.location.href = `${createPageUrl('QuoteBooking')}?quote=${encodeURIComponent(JSON.stringify(quoteData))}`;
                     }}>
                     📅 Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
