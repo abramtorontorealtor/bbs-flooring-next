@@ -60,7 +60,7 @@ export default function TradeActivateClient() {
             <>
               <p className="text-green-700 font-semibold mt-3">Trade is on for {user?.email}.</p>
               <p className="text-slate-600 mt-2">
-                Every quote we prepare for you is priced as trade. Prices on the site are list prices, so send us the job before you pay online.
+                Your trade price now shows on our regular-price floors while you are signed in, and it is the price you pay at checkout. Sale and clearance floors are already at their lowest price.
               </p>
               <Link href="/account" className="inline-block mt-5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-3 rounded-xl">Go to my account</Link>
             </>

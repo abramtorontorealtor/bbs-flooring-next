@@ -131,7 +131,7 @@ export async function POST(request) {
 
     // Send emails in parallel (non-blocking)
     const results = await Promise.allSettled([
-      sendQuoteToCustomer({ quote: emailQuote, isMember }),
+      sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote }),
       sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote }),
     ]);
 

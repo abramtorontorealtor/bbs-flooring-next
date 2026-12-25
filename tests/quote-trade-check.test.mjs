@@ -155,6 +155,28 @@ test('route: a quote that claims nothing reads nothing and says nothing about tr
   assert.deepEqual(r.reads, []);
 });
 
+test("customer email: the price row says 'trade price' only when the server confirmed it", async () => {
+  const row = (r) => r.customer.match(/<tr><td[^>]*>💰 Price\/sqft<\/td>.*?<\/tr>/)[0];
+  // The row as it was before trade prices existed, byte for byte.
+  const bare = (price) => `<tr><td style="padding:6px 0;color:#64748b;font-size:14px;">💰 Price/sqft</td><td style="padding:6px 0;font-weight:600;font-size:14px;">$${price}/sqft</td></tr>`;
+
+  const applied = await send({ quote: posted(), is_member: true }, { role: 'trade' });
+  assert.equal(row(applied), bare('4.69').replace('/sqft</td></tr>', '/sqft <span style="color:#059669;">(trade price, regular $4.99)</span></td></tr>'));
+
+  // A trade account without a confirmed trade price: a sale floor, then a claim that did not hold.
+  const sale = await send({ quote: plain(), is_member: true }, { role: 'trade' });
+  const moved = await send({ quote: posted(), is_member: true }, { role: 'trade', product: floor({ is_clearance: true }) });
+  assert.equal(sale.saved.is_member && moved.saved.is_member, true);
+  assert.equal(row(sale), bare('4.99'));
+  assert.equal(row(moved), bare('4.69'));
+
+  // Not a trade account: nothing claimed, then a forged claim.
+  assert.equal(row(await send({ quote: plain() })), bare('4.99'));
+  assert.equal(row(await send({ quote: posted(), is_member: true })), bare('4.69'));
+
+  for (const r of [applied, sale, moved]) assert.doesNotMatch(r.customer, /final quote|\(list/);
+});
+
 test('wiring: both ways out of the calculator send the claim, and the booking page passes on no note of its own', () => {
   const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   const sent = src('components/QuoteCalculatorClient.jsx').match(/trade_price: \{ unit: quote\.pricePerSqft, regular: quote\.regularPricePerSqft \}/g);
