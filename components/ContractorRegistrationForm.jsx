@@ -35,11 +35,13 @@ export default function ContractorRegistrationForm() {
     email: '',
     trade_type: '',
     monthly_volume: '',
+    hst_number: '',
     message: '',
     hp_ref: '', // honeypot — must stay empty; bots fill it
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [hasAccount, setHasAccount] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -82,6 +84,7 @@ export default function ContractorRegistrationForm() {
           window.fbq('track', 'Lead', { content_name: 'Contractor Registration' });
         }
       }
+      setHasAccount(!!data.has_account);
       setSubmitted(true);
     } catch (err) {
       toast.error('Something went wrong. Please call us at (647) 428-1111.');
@@ -98,7 +101,10 @@ export default function ContractorRegistrationForm() {
           <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-slate-800 mb-3">Application Received!</h2>
           <p className="text-slate-600 text-lg mb-2">
-            Thanks — you&apos;re in. We&apos;ll review your application and call you at {form.phone}. Already have a BBS account with this email? It&apos;s now flagged as a trade account.
+            Thanks. We review every application and get back to you at {form.email} or {form.phone}.
+            {hasAccount
+              ? ' Your account shows the application as pending until then.'
+              : ' Once it is approved, our email carries the button that turns on your trade account.'}
           </p>
           <p className="text-sm text-slate-500">
             Need immediate assistance? Call us at{' '}
@@ -117,7 +123,7 @@ export default function ContractorRegistrationForm() {
           <h2 className="text-3xl font-bold text-slate-800">Open a Contractor Account</h2>
         </div>
         <p className="text-slate-600 mb-8 text-lg">
-          Trade pricing quoted per job. Fill out the form and we&apos;ll review your trade account application.
+          Trade pricing quoted per job. Fill out the form and we review your application. Approved accounts get an email from us.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -191,6 +197,19 @@ export default function ContractorRegistrationForm() {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+
+          <div>
+            <Label className="font-semibold" htmlFor="contractor-hst">HST Number <span className="font-normal text-slate-500">(optional)</span></Label>
+            <Input
+              id="contractor-hst"
+              className="mt-1"
+              placeholder="123456789 RT0001"
+              autoComplete="off"
+              maxLength={40}
+              value={form.hst_number}
+              onChange={(e) => setForm({ ...form, hst_number: e.target.value })}
+            />
           </div>
 
           <div>

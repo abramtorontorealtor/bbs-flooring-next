@@ -32,6 +32,62 @@ export default function AdminCustomersClient() {
     queryFn: () => entities.SavedItem.list('-created_date', 500),
   });
 
+  // Trade applications (service-role table, read through the admin API). Deciding one here is the
+  // same call the Telegram Review link makes: Approve emails the applicant once, Decline sends nothing.
+  const { data: tradeApps = [] } = useQuery({
+    queryKey: ['admin-trade-applications'],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/trade', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'failed');
+      return data.applications || [];
+    },
+  });
+
+  const decideTrade = useMutation({
+    mutationFn: async ({ id, decision }) => {
+      const res = await fetch('/api/trade/decide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ a: id, decision }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'failed');
+      return data;
+    },
+    onSuccess: (data, { decision, email }) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-trade-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+      if (decision === 'declined') toast.success('Declined. Nothing was sent.');
+      else if (data.emailed) toast.success(`Approved. ${email} was emailed.`);
+      else if (data.already) toast.success('Already approved.');
+      else toast.error(`Approved, but the email to ${email} did NOT go out.`);
+    },
+    onError: () => toast.error('That did not go through. Try again.'),
+  });
+
+  // Switch on one account, no application and no email. The server sets the role; admins are never changed.
+  const setTrade = useMutation({
+    mutationFn: async ({ id, trade }) => {
+      const res = await fetch('/api/admin/trade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: id, trade }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'failed');
+      return data;
+    },
+    onSuccess: (_, { full_name, trade }) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+      toast.success(`${full_name}: trade ${trade ? 'on' : 'off'}`);
+    },
+    onError: () => toast.error('That did not go through. Try again.'),
+  });
+
+  const pendingTrade = tradeApps.filter((a) => a.status === 'pending');
+  const decidedTrade = tradeApps.filter((a) => a.status !== 'pending').slice(0, 10);
+
   const toggleVerification = useMutation({
     mutationFn: ({ id, is_verified }) => entities.User.update(id, { is_verified }),
     onSuccess: (_, { full_name, is_verified }) => {
@@ -107,6 +163,56 @@ export default function AdminCustomersClient() {
           ))}
         </div>
 
+        {/* Trade applications */}
+        {(pendingTrade.length > 0 || decidedTrade.length > 0) && (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-8">
+            <h2 className="font-bold text-slate-800 text-lg">
+              Trade applications
+              {pendingTrade.length > 0 && (
+                <span className="ml-2 text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full align-middle">{pendingTrade.length} waiting</span>
+              )}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">Approve emails the applicant once. Decline sends nothing. Trade is a label for now: no price changes on the site.</p>
+            <div className="divide-y divide-slate-100 mt-3">
+              {pendingTrade.map((a) => (
+                <div key={a.id} className="py-3 flex flex-col md:flex-row md:items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-slate-800 text-sm">
+                      {a.contact_name}{a.company_name ? `, ${a.company_name}` : ''}
+                    </div>
+                    <div className="text-xs text-slate-500 break-words">
+                      {[a.email, a.phone, a.trade_type, a.monthly_volume ? `${a.monthly_volume} projects a month` : null, a.hst_number ? `HST ${a.hst_number}` : null, formatDate(a.created_at), a.user_id ? 'has an account' : 'no account yet'].filter(Boolean).join(' · ')}
+                    </div>
+                    {a.message && <div className="text-xs text-slate-600 mt-1 break-words">{a.message}</div>}
+                  </div>
+                  <div className="flex gap-2 flex-shrink-0">
+                    <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={decideTrade.isPending}
+                      onClick={() => decideTrade.mutate({ id: a.id, decision: 'approved', email: a.email })}>Approve</Button>
+                    <Button size="sm" variant="outline" disabled={decideTrade.isPending}
+                      onClick={() => decideTrade.mutate({ id: a.id, decision: 'declined', email: a.email })}>Decline</Button>
+                  </div>
+                </div>
+              ))}
+              {decidedTrade.map((a) => (
+                <div key={a.id} className="py-2 flex items-center gap-3 text-xs text-slate-500">
+                  <span className={`font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'}`}>{a.status}</span>
+                  <span className="flex-1 min-w-0 break-words">
+                    {a.contact_name}{a.company_name ? `, ${a.company_name}` : ''} · {a.email} · {formatDate(a.decided_at)}
+                    {a.status === 'approved' && !a.activated_at ? ' · link not opened yet' : ''}
+                  </span>
+                  {a.status === 'approved' ? (
+                    <button type="button" className="underline text-slate-600" disabled={decideTrade.isPending}
+                      onClick={() => decideTrade.mutate({ id: a.id, decision: 'declined', email: a.email })}>Take off</button>
+                  ) : (
+                    <button type="button" className="underline text-slate-600" disabled={decideTrade.isPending}
+                      onClick={() => decideTrade.mutate({ id: a.id, decision: 'approved', email: a.email })}>Approve</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Search */}
         <div className="relative mb-6">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -161,6 +267,9 @@ export default function AdminCustomersClient() {
                             <div>
                               <div className="font-semibold text-slate-800 text-sm">
                                 {u.full_name || '—'}
+                                {u.role === 'trade' && (
+                                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full align-middle">Trade</span>
+                                )}
                               </div>
                               <div className="text-xs text-slate-500">{u.email}</div>
                             </div>
@@ -197,7 +306,18 @@ export default function AdminCustomersClient() {
                             <span className="text-xs text-slate-300">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-5 py-4 text-right whitespace-nowrap">
+                          {u.role !== 'admin' && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="mr-2"
+                              disabled={setTrade.isPending}
+                              onClick={() => setTrade.mutate({ id: u.id, trade: u.role !== 'trade', full_name: u.full_name || u.email })}
+                            >
+                              {u.role === 'trade' ? 'Trade off' : 'Trade on'}
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="outline"
@@ -217,11 +337,11 @@ export default function AdminCustomersClient() {
                           >
                             {u.is_verified ? (
                               <>
-                                <ToggleRight className="w-4 h-4 mr-1" /> Revoke
+                                <ToggleRight className="w-4 h-4 mr-1" /> Unverify
                               </>
                             ) : (
                               <>
-                                <ToggleLeft className="w-4 h-4 mr-1" /> Approve
+                                <ToggleLeft className="w-4 h-4 mr-1" /> Verify email
                               </>
                             )}
                           </Button>

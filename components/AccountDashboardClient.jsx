@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Clock, Heart, ShoppingCart, User, Phone, Building2, Mail, RefreshCw, Calculator, ChevronDown, ChevronUp, ExternalLink, Trash2, Package, Truck, MapPin, CreditCard, Ban, CalendarCheck, Calendar as CalendarIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { finishRememberedActivation } from '@/lib/trade/activate-client';
 
 export default function AccountDashboardClient() {
   const router = useRouter();
@@ -24,6 +25,24 @@ export default function AccountDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [resending, setResending] = useState(false);
   const [verificationEmailSent, setVerificationEmailSent] = useState(false);
+  // approved | pending | declined | none. From the server (role + the account's own application),
+  // never from is_verified: that only means the email was confirmed.
+  const [tradeStatus, setTradeStatus] = useState('none');
+
+  useEffect(() => {
+    if (isLoadingAuth || !isAuthenticated) return;
+    let cancelled = false;
+    (async () => {
+      // An approval link opened on this device before signing up: finish it now, then read.
+      try { await finishRememberedActivation(); } catch { /* the banner just shows the current state */ }
+      try {
+        const res = await fetch('/api/trade/status', { cache: 'no-store' });
+        const data = await res.json();
+        if (!cancelled && data?.success && typeof data.status === 'string') setTradeStatus(data.status);
+      } catch { /* no banner */ }
+    })();
+    return () => { cancelled = true; };
+  }, [isLoadingAuth, isAuthenticated]);
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -209,24 +228,43 @@ export default function AccountDashboardClient() {
           </div>
         )}
 
-        {isVerified && (
+        {/* Trade account. Shown only for what is true: approved by Abram, or an application waiting.
+            (Until Dec 2026 every verified account was told 'Trade Member, $0.50/sqft off clearance,
+            active site-wide'; nothing applied it.) */}
+        {tradeStatus === 'approved' && (
           <div className="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-5">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white text-xl shadow-md">
-                ⭐
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-md">
+                <Building2 className="w-6 h-6" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-green-800 text-lg">Trade Member</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Active</span>
+                  <span className="font-bold text-green-800 text-lg">Trade account</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Approved</span>
                 </div>
                 <p className="text-green-700 text-sm mt-0.5">
-                  You save <strong>$0.50/sqft</strong> on every clearance product. Trade pricing is active site-wide.
+                  Every quote we prepare for you is priced as trade. Prices on the site are list prices, so before you pay online send us the job: call or text <a href="tel:+16474281111" className="underline font-semibold">(647) 428-1111</a>.
                 </p>
               </div>
               <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0 hidden sm:block" />
             </div>
           </div>
+        )}
+
+        {tradeStatus === 'pending' && (
+          <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+            <Clock className="w-7 h-7 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-amber-900">Trade application received</p>
+              <p className="text-amber-800 text-sm mt-0.5">We review every application. You get an email from us when yours is approved.</p>
+            </div>
+          </div>
+        )}
+
+        {tradeStatus === 'none' && isVerified && (
+          <p className="mb-6 text-sm text-slate-600">
+            Contractor, builder or property manager? <Link href="/contractor-flooring#contractor-form" className="text-amber-700 underline font-semibold">Apply for a trade account</Link>.
+          </p>
         )}
 
         <div className="grid md:grid-cols-3 gap-6">

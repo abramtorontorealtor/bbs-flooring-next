@@ -6,6 +6,8 @@ import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { buildLeadContext } from '@/lib/leadContext';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { detectContractorSpam } from '@/lib/spam-filter';
+import { getSessionUser } from '@/lib/api-auth';
+import { applicationRow, tradeLink, siteOrigin, tradeAlertHint } from '@/lib/trade/application';
 
 // 3 applications per IP per 15 minutes. A real contractor applies once.
 const CONTRACTOR_RATE_LIMIT = { maxRequests: 3, windowMs: 15 * 60 * 1000 };
@@ -26,6 +28,7 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Invalid request' }, { status: 400 });
     }
     const { company_name, contact_name, phone, email, trade_type, monthly_volume, message } = body;
+    const hst_number = typeof body.hst_number === 'string' ? body.hst_number.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
 
     if (!contact_name || !email || !phone) {
       return NextResponse.json({ success: false, error: 'Missing required fields' }, { status: 400 });
@@ -69,10 +72,11 @@ export async function POST(request) {
       `Company: ${company_name || 'N/A'}`,
       `Trade: ${trade_type || 'N/A'}`,
       `Monthly Volume: ${monthly_volume || 'N/A'}`,
+      hst_number ? `HST number: ${hst_number}` : '',
       message ? `Message: ${message}` : '',
     ].filter(Boolean).join('\n');
 
-    const { error } = await supabase
+    const { data: leadRow, error } = await supabase
       .from('contact_leads')
       .insert({
         customer_name: contact_name,
@@ -85,25 +89,39 @@ export async function POST(request) {
         source: 'contractor_registration',
         status: 'new',
         lead_status: 'new',
-        metadata: { company_name: company_name || null, trade_type: trade_type || null, monthly_volume: monthly_volume || null },
+        metadata: { company_name: company_name || null, trade_type: trade_type || null, monthly_volume: monthly_volume || null, hst_number: hst_number || null },
         visitor_id: visitorId,
-      });
+      })
+      .select('id')
+      .maybeSingle();
 
     if (error) throw error;
 
-    // Auto-flag an existing site account as trade. Guarded to role 'member' so admin/trade are never touched.
-    let tradeFlagged = false;
+    // The application waits for Abram's Approve / Decline (Dec 2026 trade plan). No account is
+    // flagged here any more: the old code made any member account trade by typing its email into
+    // this form, with no review. `user_id` = the account signed in right now (from the session
+    // cookie, never from the form), so approval can turn that account on directly.
+    // The lead above is already saved: a failure here must not lose it.
+    let applicationId = null;
+    let sessionUser = null;
     try {
-      const { data: flagged, error: flagErr } = await supabase
-        .from('users')
-        .update({ role: 'trade', company_name: company_name || null })
-        .eq('email', String(email).trim().toLowerCase())
-        .eq('role', 'member')
-        .select('id');
-      if (flagErr) throw flagErr;
-      tradeFlagged = Array.isArray(flagged) && flagged.length > 0;
+      sessionUser = await getSessionUser();
+      const form = { company_name, contact_name, phone, email, trade_type, monthly_volume, hst_number, message };
+      const insertApplication = (userId) => supabase
+        .from('trade_applications')
+        .insert(applicationRow({ form, userId, leadId: leadRow?.id || null }))
+        .select('id')
+        .maybeSingle();
+      let { data: appRow, error: appErr } = await insertApplication(sessionUser?.id || null);
+      if (appErr && sessionUser) {
+        // A session with no profile row fails the user_id reference: keep the application, drop the account link.
+        sessionUser = null;
+        ({ data: appRow, error: appErr } = await insertApplication(null));
+      }
+      if (appErr) throw appErr;
+      applicationId = appRow?.id || null;
     } catch (e) {
-      console.error('[Contractor] trade flag failed:', e?.message);
+      console.error('[Contractor] trade application row failed:', e?.message);
     }
 
     await identifyVisitor(supabase, {
@@ -130,7 +148,7 @@ export async function POST(request) {
           name: `[CONTRACTOR] ${contact_name} — ${company_name || 'No company'}`,
           email,
           phone,
-          message: `Trade: ${trade_type}\nVolume: ${monthly_volume}\n${message || ''}`,
+          message: `Trade: ${trade_type || 'N/A'}\nVolume: ${monthly_volume || 'N/A'}\n${hst_number ? `HST number: ${hst_number}\n` : ''}${message || ''}`,
           source: 'contractor_registration',
           leadContext,
         }),
@@ -146,14 +164,20 @@ export async function POST(request) {
     }
 
     // Fire Telegram alert — AWAIT so the serverless function doesn't terminate first.
+    // The Review button opens /trade/decide (signed link, this chat only). Opening it decides nothing.
     try {
-      await sendTelegramAlert(formatContractorAlert({ contact_name, email, phone, company_name, trade_type, monthly_volume, message }, leadContext));
+      const reviewUrl = applicationId ? tradeLink(siteOrigin(request.url), 'decide', applicationId) : null;
+      await sendTelegramAlert(
+        formatContractorAlert({ contact_name, email, phone, company_name, trade_type, monthly_volume, hst_number, message, hint: tradeAlertHint(!!reviewUrl) }, leadContext),
+        reviewUrl ? { buttons: [[{ text: 'Review: approve or decline', url: reviewUrl }]] } : undefined,
+      );
     } catch (e) {
       console.error('[Contractor] Telegram alert failed:', e?.message);
     }
 
     // `saved` = a real, persisted application. The form only counts a conversion on it.
-    return NextResponse.json({ success: true, saved: true, trade_flagged: tradeFlagged });
+    // `has_account` only picks the thank-you wording (signed in = 'your account shows it as pending').
+    return NextResponse.json({ success: true, saved: true, has_account: !!(sessionUser && applicationId) });
   } catch (error) {
     console.error('Contractor registration error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
