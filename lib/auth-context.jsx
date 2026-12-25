@@ -95,8 +95,10 @@ export function AuthProvider({ children }) {
 
       // Background sync, fire and forget. The server sets the profile flag from the sign-in
       // record (/api/auth/sync-verified); the browser no longer writes is_verified itself.
+      // keepalive: the login page moves to /account right after sign-in, and a plain fetch in
+      // flight at that moment can be dropped by the browser.
       if (supabaseConfirmed && !profileVerified && profile?.id) {
-        fetch('/api/auth/sync-verified', { method: 'POST' }).catch(() => {});
+        fetch('/api/auth/sync-verified', { method: 'POST', keepalive: true }).catch(() => {});
       }
 
       setUser({
