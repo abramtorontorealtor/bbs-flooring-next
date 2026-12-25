@@ -22,6 +22,9 @@ import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { isSuppliesOnlyCart, hasNoFlooringLines } from '@/lib/fulfilment';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { usePriceLink } from '@/lib/price-link/use-price-link';
+import { useTradeCart } from '@/lib/trade/use-trade-cart';
+import { storedLine } from '@/lib/trade/cart-lines';
+import { TRADE_RATE } from '@/lib/trade-price';
 
 export default function CartClient() {
   const queryClient = useQueryClient();
@@ -60,7 +63,7 @@ export default function CartClient() {
     try { setCutMap(JSON.parse(localStorage.getItem('bbs_cut_extra')) || {}); } catch { /* private mode */ }
   }, []);
 
-  const { data: cartItems = [], isLoading } = useQuery({
+  const { data: rawCartItems = [], isLoading } = useQuery({
     queryKey: ['cart', sessionId],
     queryFn: () => sessionId ? entities.CartItem.filter({ session_id: sessionId }) : [],
     enabled: !!sessionId,
@@ -69,6 +72,12 @@ export default function CartClient() {
     staleTime: 0,
     refetchOnMount: 'always',
   });
+
+  // Trade price (Dec 25 2026): an approved trade account sees each regular-price floor at its
+  // trade price, the figure the order route bills (lib/trade/cart-lines.js). The saved rows keep
+  // the regular price; for everyone else `cartItems` is the saved rows, untouched.
+  const tradeCart = useTradeCart(rawCartItems);
+  const cartItems = tradeCart.items;
 
   // Batch-fetch product slugs for cart item links
   const productIds = useMemo(() => {
@@ -173,7 +182,9 @@ export default function CartClient() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ itemId, newSqft, product, fromCut }) => {
+    mutationFn: ({ itemId, newSqft, product: shownLine, fromCut }) => {
+      // The row is saved at the regular price; a trade line on screen is never written back.
+      const product = storedLine(shownLine);
       if (!fromCut) setCut(itemId, null);
       const sqftPerBox = product.sqft_per_box || 20;
       let boxesRequired = Math.ceil(newSqft / sqftPerBox);
@@ -435,6 +446,11 @@ export default function CartClient() {
                           <span className="text-sm text-slate-600" data-line-facts>{item.boxes_required} {item.boxes_required === 1 ? 'box' : 'boxes'} · {item.actual_sqft?.toFixed(1)} sq ft · C${item.price_per_sqft?.toFixed(2)}/sq ft</span>
                           <span className="whitespace-nowrap text-base font-extrabold text-slate-900" data-line-total>C${item.line_total?.toFixed(2)}</span>
                         </div>
+                        {item.trade_regular_price != null && (
+                          <p className="mt-0.5 text-xs font-medium text-emerald-700" data-trade-line>
+                            Trade price · regular C${Number(item.trade_regular_price).toFixed(2)}/sq ft
+                          </p>
+                        )}
                         {priceLink.quoted.has(item.id) && (
                           <div className="mt-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-quoted-line>
                             <div className="font-semibold">Your quoted price{priceLink.heldLabel ? `, held to ${priceLink.heldLabel}` : ''}</div>
@@ -694,7 +710,14 @@ export default function CartClient() {
               {isTrade && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-800 flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 flex-shrink-0" />
-                  <span><strong>Trade account</strong> — trade pricing is confirmed on your quote. Call or text <a href="tel:+16474281111" className="underline">(647) 428-1111</a> before paying for job pricing.</span>
+                  <span data-trade-summary>
+                    {tradeCart.lines > 0 ? (
+                      <><strong>Trade account.</strong> Your trade price, C${TRADE_RATE.toFixed(2)} a sq ft off, is on {tradeCart.lines === 1 ? 'the floor' : `${tradeCart.lines} floors`} in this cart: C${tradeCart.saved.toFixed(2)} off.</>
+                    ) : (
+                      <><strong>Trade account.</strong> The trade price is C${TRADE_RATE.toFixed(2)} a sq ft off regular-price floors. Sale, clearance and promo prices stay as they are.</>
+                    )}{' '}
+                    Over 2,000 sq ft? Call or text <a href="tel:+16474281111" className="underline">(647) 428-1111</a> for a project price.
+                  </span>
                 </div>
               )}
               {!isTrade && (

@@ -14,6 +14,7 @@ import { sendTelegramAlert } from '@/lib/telegram';
 import { PHONE_DISPLAY } from '@/lib/contact';
 import { priceCartForQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { holdNote, holdDateLabel } from '@/lib/cart-quote-hold';
+import { getTradeSession } from '@/lib/trade/session';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RATE = { maxRequests: 5, windowMs: 15 * 60 * 1000 };
@@ -24,7 +25,7 @@ const tg = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 
 function lineText(l) {
   if (l.kind === 'floor') {
-    const bits = [l.boxes ? `${l.boxes} boxes` : null, `${l.sqft} sq ft`, `${money(l.unit)} per sq ft`].filter(Boolean).join(', ');
+    const bits = [l.boxes ? `${l.boxes} boxes` : null, `${l.sqft} sq ft`, `${money(l.unit)} per sq ft${l.trade ? ` (trade price, regular ${money(l.trade.regular)})` : ''}`].filter(Boolean).join(', ');
     return `${[l.name, l.option].filter(Boolean).join(' · ')}: ${bits} = ${money(l.total)}`;
   }
   return `${l.qty ? `${l.qty} x ` : ''}${l.name} = ${money(l.total)}`;
@@ -61,13 +62,16 @@ export async function POST(request) {
     if (ids.length) {
       const { data, error } = await supabase
         .from('products')
-        .select('id, name, slug, price_per_sqft, sale_price_per_sqft, in_stock, sqft_per_box, lot_boxes_left, hide_price, promo, has_variants, variants_json')
+        .select('id, name, slug, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, in_stock, sqft_per_box, lot_boxes_left, hide_price, promo, has_variants, variants_json')
         .in('id', ids);
       if (error) throw new Error(`products read: ${error.message}`);
       prods = data || [];
     }
 
-    const priced = await priceCartForQuote(rows, prods, await getSuppliesCatalog());
+    // A signed-in, approved trade account gets its trade price in writing (lib/trade/session.js:
+    // read from the session on the server, never from the body).
+    const tradeSession = await getTradeSession();
+    const priced = await priceCartForQuote(rows, prods, await getSuppliesCatalog(), new Date(), { trade: tradeSession.trade });
     if (priced.refused.length || !(priced.total > 0)) {
       const names = [...new Set(priced.refused.map((r) => r.name))].join(', ');
       return NextResponse.json({

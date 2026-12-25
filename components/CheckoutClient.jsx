@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Package, Truck, Store, CheckCircle, AlertCircle, Phone, Loader, Copy, Check, Clock, ShieldCheck, MessageSquare, Wrench, CreditCard } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { readPriceLinkCode, clearPriceLinkCode } from '@/lib/price-link/use-price-link';
+import { useTradeCart } from '@/lib/trade/use-trade-cart';
 import { toast } from 'sonner';
 import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -279,13 +280,18 @@ export default function CheckoutClient() {
     }
   }, [orderComplete]);
 
-  const { data: cartItems = [], isLoading, isFetching } = useQuery({
+  const { data: rawCartItems = [], isLoading, isFetching } = useQuery({
     queryKey: ['cart', sessionId],
     queryFn: () => sessionId ? entities.CartItem.filter({ session_id: sessionId }) : [],
     enabled: !!sessionId,
     staleTime: 0,
     refetchOnMount: 'always',
   });
+  // Trade price (Dec 25 2026): an approved trade account sees each regular-price floor at its
+  // trade price, the figure the order route bills (lib/trade/cart-lines.js). For everyone else
+  // `cartItems` is the saved rows, untouched.
+  const tradeCart = useTradeCart(rawCartItems);
+  const cartItems = tradeCart.items;
 
   // Pay monthly: Back from Financeit reloads /checkout on most browsers, and by then the cart is
   // empty and the confirmation lived only in React state, so the shopper saw 'Your cart is empty'
@@ -1285,6 +1291,11 @@ export default function CheckoutClient() {
                     </div>
                   ))}
                 </div>
+                {tradeCart.lines > 0 && (
+                  <p className="text-xs font-medium text-emerald-700" data-trade-summary>
+                    Trade price applied: C${tradeCart.saved.toFixed(2)} off {tradeCart.lines === 1 ? 'one floor' : `${tradeCart.lines} floors`}.
+                  </p>
+                )}
 
                 <Separator />
 

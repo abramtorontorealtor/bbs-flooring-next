@@ -12,6 +12,8 @@ import { FINANCEIT_MIN } from '@/lib/financing';
 import { randomUUID } from 'node:crypto';
 import { decideLinkForOrder, priceLinkedLine, orderAlertLine } from '@/lib/price-link/core';
 import { loadPriceLink, attachOrder, detachOrder } from '@/lib/price-link/handlers';
+import { getTradeSession } from '@/lib/trade/session';
+import { tradeAlertLine } from '@/lib/trade-price';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -68,7 +70,7 @@ export async function POST(request) {
     if (itemIds.length) {
       const { data: prodRows } = await supabase
         .from('products')
-        .select('id, name, price_per_sqft, sale_price_per_sqft, in_stock, sqft_per_box, lot_boxes_left, hide_price, promo, has_variants, variants_json')
+        .select('id, name, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, in_stock, sqft_per_box, lot_boxes_left, hide_price, promo, has_variants, variants_json')
         .in('id', itemIds);
       prods = prodRows || [];
       for (const p of prods) {
@@ -99,6 +101,12 @@ export async function POST(request) {
       if (decision.use) { priceLink = loaded.link; linkPairs = decision.pairs; }
     }
 
+    // ── TRADE PRICE (Dec 25 2026): an approved trade account is billed the flat trade rate off
+    // regular-price floors (lib/trade-price.js). Who is trade comes from the signed-in session
+    // and users.role, read here on the server; the posted body cannot say so. A line billed from
+    // a price link, a promo, a sale or a clearance price keeps that price.
+    const tradeSession = await getTradeSession();
+
     const lineSqft = (it) => (linkPairs.has(it) ? Number(linkPairs.get(it).sqft) : Number(it.actual_sqft || it.sqft || it.square_footage || 0));
     const linePricing = new Map(); // item -> priceOrderLine() result, flooring lines only
     const unpriced = [];
@@ -106,7 +114,7 @@ export async function POST(request) {
       const p = prodById[it.product_id || it.id];
       const sqft = lineSqft(it);
       if (!p || !(Number.isFinite(sqft) && sqft > 0)) continue;
-      const lp = linkPairs.has(it) ? priceLinkedLine(p, linkPairs.get(it)) : priceOrderLine(p, it);
+      const lp = linkPairs.has(it) ? priceLinkedLine(p, linkPairs.get(it)) : priceOrderLine(p, it, new Date(), { trade: tradeSession.trade });
       linePricing.set(it, lp);
       const label = [p.name || p.id, it.variant_label].filter(Boolean).join(' · ');
       if (lp.refuse === 'OUT_OF_STOCK' && !soldOut.includes(p.name || p.id)) soldOut.push(label);
@@ -199,6 +207,8 @@ export async function POST(request) {
           line_total: lineTotal,
           // Record what the price was, so the order explains itself after the promo ends.
           ...(lp?.source === 'promo' ? { price_source: 'promo', promo_label: lp.promo?.label || 'Promo', promo_until: lp.promo?.until || null } : {}),
+          // A line billed at the trade price records the rate and the regular price that day.
+          ...(lp?.source === 'trade' ? { price_source: 'trade', trade_rate: lp.trade.rate, regular_price_per_sqft: lp.trade.regular } : {}),
           // Which option was bought (width / grade), read from the matched option, not the client.
           // Order emails and the Telegram alert print it next to the product name.
           ...(lp?.source === 'promo' ? { variant_label: variantOptionLabel(lp.variant) || it.variant_label || null } : {}),
@@ -387,7 +397,7 @@ export async function POST(request) {
 
     // Telegram alert fires for ALL orders — AWAIT so it isn't dropped on Vercel.
     try {
-      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved) + orderAlertLine(priceLink, [...linkPairs.values()]));
+      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved) + orderAlertLine(priceLink, [...linkPairs.values()]) + tradeAlertLine(normalizedItems));
     } catch (e) {
       console.error('[Order] Telegram alert failed:', e?.message);
     }

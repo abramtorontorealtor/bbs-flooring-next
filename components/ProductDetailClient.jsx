@@ -33,6 +33,7 @@ import CollectionSiblings from '@/components/CollectionSiblings';
 import ColourAcrossCollections from '@/components/ColourAcrossCollections';
 import DocumentsDownloads from '@/components/DocumentsDownloads';
 import { useAuth } from '@/lib/auth-context';
+import { priceOrderLine } from '@/lib/order-line-price';
 import { track } from '@/lib/track';
 import { hasRealImage } from '@/lib/imagePlaceholder';
 import { getBrandAlias, brandDisplayLabel, brandSpecValue } from '@/lib/brandAliases';
@@ -335,6 +336,27 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     const lineTotal = actualSqft * pricePerSqft;
     return { sqftNeeded: sqft, sqftPerBox, boxesRequired, actualSqft, pricePerSqft, lineTotal, extraSqft: actualSqft - sqft, hasUserSqft, overLot, ...(overLot ? { lotMax: lotLeft } : {}) };
   }, [currentPricing, sqftNeeded, lotLeft]);
+
+  // Trade price (Dec 25 2026): an approved trade account sees its price under the total. Worked
+  // out by the call the order route makes (priceOrderLine with the trade flag) on the row and the
+  // option Add to Cart would write, and shown only when its regular price is the price this page
+  // shows, so the line can never disagree with the price above it. The cart row is still saved at
+  // the regular price; the cart and checkout take the trade price off for a signed-in trade account.
+  const tradeLine = useMemo(() => {
+    if (currentUser?.role !== 'trade' || !product || !calculation) return null;
+    let row = product;
+    let sku = product.sku;
+    if (product.has_variants && selectedJsonVariant) sku = selectedJsonVariant.sku;
+    else if (product.is_parent_product && selectedVariantId) {
+      const v = productVariants.find((x) => x.id === selectedVariantId);
+      if (!v) return null;
+      row = v; sku = v.sku;
+    }
+    const lp = priceOrderLine(row, { sku }, new Date(), { trade: true });
+    if (lp.source !== 'trade') return null;
+    if (Math.abs(lp.trade.regular - Number(calculation.pricePerSqft)) > 0.004) return null;
+    return { unit: lp.unit, regular: lp.trade.regular, total: Math.round(lp.unit * calculation.actualSqft * 100) / 100 };
+  }, [currentUser, product, calculation, selectedJsonVariant, selectedVariantId, productVariants]);
 
   // Monthly line under the buy-box total (financing step 2, Dec 2026). Figured on the total with HST,
   // the amount checkout would finance before delivery, and shown only from PAY_MONTHLY_MIN: that is
@@ -917,6 +939,15 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   </span>
                   <span className="text-[22px] leading-none font-extrabold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
                 </div>
+                {tradeLine && !isOutOfStock && (
+                  <div data-trade-line className="mt-2 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
+                    <div className="flex justify-between items-baseline gap-3">
+                      <span className="text-sm"><span className="font-semibold">Your trade price</span> · C${tradeLine.unit.toFixed(2)}/sq ft</span>
+                      <span className="text-base font-extrabold">C${tradeLine.total.toFixed(2)}</span>
+                    </div>
+                    <p className="text-xs text-emerald-800">Taken off in your cart while you are signed in.</p>
+                  </div>
+                )}
                 {monthlyLine && !isOutOfStock && (
                   <p data-fin-line="pdp_total" className="text-right text-xs text-slate-600 mt-1.5">
                     or about <span className="font-bold text-slate-900">C${monthlyLine.monthly} a month</span> with Pay monthly at checkout
