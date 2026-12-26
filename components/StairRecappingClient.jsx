@@ -54,6 +54,7 @@ export default function StairRecappingClient() {
     <div className="bg-white">
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 85%"
         heroAlt="Stair recapping with new hardwood treads over an existing staircase"
         breadcrumbPath="/stair-recapping"
         badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '⏱️ 2-3 Day Turnaround', '🎨 Custom Stain Matching']}

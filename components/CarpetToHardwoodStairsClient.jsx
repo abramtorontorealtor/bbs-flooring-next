@@ -65,6 +65,7 @@ export default function CarpetToHardwoodStairsClient() {
       {/* ─── Dark Hero ─── */}
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 100%"
         heroAlt="Carpet to hardwood stair conversion showing beautiful dark-stained treads"
         breadcrumbPath="/carpet-to-hardwood-stairs"
         badges={[

@@ -57,6 +57,7 @@ export default function CarpetToHardwoodStairsCityClient({ data }) {
     <div className="bg-white">
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 100%"
         heroAlt={`Carpet to hardwood stair conversion in ${city}`}
         breadcrumbPath={breadcrumbPath}
         badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '⏱️ 2-3 Day Turnaround', '🎨 Custom Stain Matching']}

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { createPageUrl } from '@/lib/routes';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import HeroPhoto from '@/components/service/HeroPhoto';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { GOOGLE_REVIEWS, GOOGLE_REVIEW_STATS } from '@/data/googleReviews';
 import { GOOGLE_RATING, GOOGLE_REVIEWS_URL, CDN_GALLERY, PHONE_HREF, PHONE_DISPLAY, SERVICE_AREAS } from '@/lib/service-constants';
@@ -150,70 +151,70 @@ export default function ContractorFlooringClient() {
   return (
     <main className="min-h-screen bg-white">
       {/* ── HERO ── */}
-      <section className="relative overflow-hidden bg-slate-900">
-        <Image
-          src={HERO_IMAGE}
-          alt="Commercial flooring project — BBS Flooring contractor program"
-          fill
-          priority
-          className="object-cover opacity-30"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/40 to-slate-900/80" />
+      <section className="bg-slate-900">
+        {/* The photo file is 360 px wide, so it is never drawn wider than that on a big screen. */}
+        <div className="max-w-6xl mx-auto lg:px-4 lg:py-14 lg:grid lg:grid-cols-[1fr_360px] lg:gap-12 lg:items-center">
+          <HeroPhoto
+            src={HERO_IMAGE}
+            alt="Commercial flooring project — BBS Flooring contractor program"
+            sizes="(min-width: 1024px) 360px, 100vw"
+            className="h-[200px] sm:h-[320px] lg:h-[440px] lg:rounded-2xl lg:order-2"
+          />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 pt-10 pb-16 md:pt-14 md:pb-24">
-          <Breadcrumbs items={breadcrumbs} variant="dark" />
+          <div className="px-4 lg:px-0 pt-5 pb-10 lg:py-0">
+            <Breadcrumbs items={breadcrumbs} variant="dark" />
 
-          {/* Trust badges */}
-          <div className="flex flex-wrap items-center gap-3 mt-6 mb-6">
-            <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
-              <StarIcon className="w-4 h-4 text-amber-400" /> {GOOGLE_RATING}/5 on Google
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
-              🏗️ WSIB Insured
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
-              📦 1,000+ Products In Stock
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
-              ⚡ Same-Day Pickup
-            </span>
-          </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight max-w-3xl">
+              Flooring for Contractors &amp; Trade Professionals
+            </h1>
+            <p className="mt-4 text-lg md:text-xl text-slate-200 max-w-2xl leading-relaxed">
+              Trade pricing quoted per job, in-stock material for same-day pickup, and a direct line to the owner — built for GTA contractors who demand quality, reliability, and margins that work.
+            </p>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight max-w-3xl">
-            Flooring for Contractors &amp; Trade Professionals
-          </h1>
-          <p className="mt-4 text-lg md:text-xl text-slate-200 max-w-2xl leading-relaxed">
-            Trade pricing quoted per job, in-stock material for same-day pickup, and a direct line to the owner — built for GTA contractors who demand quality, reliability, and margins that work.
-          </p>
+            {/* Pricing pills */}
+            <div className="flex flex-wrap gap-3 mt-6">
+              <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
+                💰 No Annual Fees
+              </span>
+              <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
+                📦 No Minimum Orders
+              </span>
+              <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
+                🚚 GTA-Wide Delivery
+              </span>
+            </div>
 
-          {/* Pricing pills */}
-          <div className="flex flex-wrap gap-3 mt-6">
-            <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
-              💰 No Annual Fees
-            </span>
-            <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
-              📦 No Minimum Orders
-            </span>
-            <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
-              🚚 GTA-Wide Delivery
-            </span>
-          </div>
+            {/* Dual CTAs */}
+            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+              <a
+                href="#contractor-form"
+                className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
+              >
+                Apply for Trade Pricing
+              </a>
+              <a
+                href="tel:6474281111"
+                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold py-3.5 px-8 rounded-xl text-lg transition-colors"
+              >
+                <PhoneIcon className="w-5 h-5" /> (647) 428-1111
+              </a>
+            </div>
 
-          {/* Dual CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 mt-8">
-            <a
-              href="#contractor-form"
-              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"
-            >
-              Apply for Trade Pricing
-            </a>
-            <a
-              href="tel:6474281111"
-              className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-bold py-3.5 px-8 rounded-xl text-lg transition-colors"
-            >
-              <PhoneIcon className="w-5 h-5" /> (647) 428-1111
-            </a>
+            {/* Trust badges */}
+            <div className="flex flex-wrap items-center gap-2 mt-6">
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
+                <StarIcon className="w-4 h-4 text-amber-400" /> {GOOGLE_RATING}/5 on Google
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
+                🏗️ WSIB Insured
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
+                📦 1,000+ Products In Stock
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full">
+                ⚡ Same-Day Pickup
+              </span>
+            </div>
           </div>
         </div>
       </section>

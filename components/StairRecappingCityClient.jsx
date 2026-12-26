@@ -56,6 +56,7 @@ export default function StairRecappingCityClient({ data }) {
     <div className="bg-white">
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 85%"
         heroAlt={`Stair recapping with new hardwood treads in ${city}`}
         breadcrumbPath={breadcrumbPath}
         badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '⏱️ 2-3 Day Turnaround', '🎨 Custom Stain Matching']}

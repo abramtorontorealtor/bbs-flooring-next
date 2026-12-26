@@ -38,17 +38,16 @@ function PostCard({ post, featured = false }) {
     return (
       <Link href={`/blog/${post.slug}`} className="group block mb-12">
         <div className="relative rounded-2xl overflow-hidden bg-slate-900">
-          <div className="relative aspect-[21/9] sm:aspect-[2.4/1]">
+          <div className="relative overflow-hidden aspect-[16/9] sm:aspect-[2.4/1]">
             <BlogImage
               src={post.featured_image}
               alt={post.image_alt_text || post.title}
-              className="object-cover opacity-60 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
               sizes="(max-width: 768px) 100vw, 1280px"
               priority
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 md:p-10">
+          <div className="p-5 sm:p-8">
             <div className="flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1 bg-amber-500 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full">
                 Latest

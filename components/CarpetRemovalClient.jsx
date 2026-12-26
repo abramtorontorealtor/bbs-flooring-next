@@ -50,13 +50,10 @@ export default function CarpetRemovalClient() {
     <>
       {/* Hero */}
       <div className="relative bg-slate-900 text-white overflow-hidden">
-        <img
-          src="https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/professional-carpet-removal-service-markham-toronto.webp"
-          alt="Professional carpet removal and subfloor preparation service in Markham and Toronto"
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <Breadcrumbs items={getStaticBreadcrumbs('/carpet-removal')} />
+        {/* No picture here on purpose: the old one had another company's name and logo in it.
+            A real tear-out photo can go in with components/service/HeroPhoto.jsx. */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 md:py-20">
+          <Breadcrumbs items={getStaticBreadcrumbs('/carpet-removal')} variant="dark" />
           {/* Trust Badges */}
           <div className="flex flex-wrap gap-2 mb-6">
             {['Serving Markham, Toronto & Durham', 'Fully Insured', '24-Hour Turnaround'].map(b => (
