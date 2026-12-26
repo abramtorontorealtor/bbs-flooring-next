@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, Check, Star, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Check, Star, ChevronRight, MessageSquare } from 'lucide-react';
 import VariantSelector from '@/components/VariantSelector';
 import SaveButton from '@/components/SaveButton';
 import { toast } from 'sonner';
@@ -81,6 +81,14 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const PLACEHOLDER = '/images/product-placeholder.svg';
   const buyBoxRef = useRef(null);
   const quoteBoxRef = useRef(null);
+  // Sold-out floor with options: the button in the buy box opens the page's own request form under it.
+  const [soldOutAsk, setSoldOutAsk] = useState(false);
+  const soldOutAskRef = useRef(null);
+  useEffect(() => {
+    if (!soldOutAsk || !soldOutAskRef.current) return;
+    soldOutAskRef.current.focus({ preventScroll: true });
+    soldOutAskRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [soldOutAsk]);
   const accessoryBoxRef = useRef(null);
   // Dec 19 2026 redraw: Specifications / About fold on a phone, open on a wide screen.
   const specsFoldRef = useRef(null);
@@ -960,6 +968,22 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             {canBuyPromo && (
               <p className="text-xs font-semibold text-red-700">{promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
             )}
+            {isOutOfStock && product.has_variants ? (
+              <button
+                type="button"
+                data-pdp-soldout-btn
+                aria-expanded={soldOutAsk}
+                onClick={() => {
+                  track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_soldout_ask', placement: 'buy_box' } });
+                  if (soldOutAsk) soldOutAskRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  else setSoldOutAsk(true);
+                }}
+                className="w-full h-[54px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white text-slate-900 text-[17px] font-bold hover:bg-slate-50 active:bg-slate-100 transition-colors"
+              >
+                <MessageSquare className="w-5 h-5" aria-hidden="true" />
+                {isVariantOutOfStock ? 'Special Order: Contact Us' : 'Out of Stock: Contact Us'}
+              </button>
+            ) : (
             <Button
               className={`w-full h-[54px] text-[17px] font-bold rounded-xl transition-all ${
                 (calculation && !(product.has_variants && !selectedJsonVariant) && !isOutOfStock)
@@ -970,9 +994,17 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               disabled={isAddingToCart || isOutOfStock || !calculation || (product.has_variants && !selectedJsonVariant)}
             >
               <ShoppingCart className="w-5 h-5 mr-2" />
-              {isAddingToCart ? 'Adding...' : isOutOfStock ? (isVariantOutOfStock ? 'Special Order — Contact Us' : 'Out of Stock') : (product.has_variants && !selectedJsonVariant) ? 'Select an option' : (calculation && !calculation.hasUserSqft) ? 'Add 1 Box to Cart' : 'Add to Cart'}
+              {isAddingToCart ? 'Adding...' : isOutOfStock ? 'Out of Stock' : (product.has_variants && !selectedJsonVariant) ? 'Select an option' : (calculation && !calculation.hasUserSqft) ? 'Add 1 Box to Cart' : 'Add to Cart'}
             </Button>
+            )}
           </div>
+          )}
+
+          {/* The same request form the call-for-price floors use, opened by the sold-out button above. */}
+          {soldOutAsk && isOutOfStock && product.has_variants && !quoteOnly && (
+            <div ref={soldOutAskRef} tabIndex={-1} className="mt-4 scroll-mt-32 outline-none" data-pdp-soldout-ask>
+              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={null} soldOut />
+            </div>
           )}
 
           {/* Promo option on a call-for-price colour: the Reserve / quote box stays on the page,

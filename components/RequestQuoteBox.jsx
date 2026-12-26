@@ -12,7 +12,8 @@ import { GOOGLE_MAPS_URL, GOOGLE_RATING } from '@/lib/service-constants';
 
 // promo = { price, until, label } when the selected option is on a live supplier promo
 // (lib/promo-price.js). The lead then records the exact price the shopper was shown.
-export default function RequestQuoteBox({ product, selectedVariant = null, pricePerSqft = null, promo = null }) {
+// soldOut = opened from the sold-out button of a floor with options: same form, stock wording.
+export default function RequestQuoteBox({ product, selectedVariant = null, pricePerSqft = null, promo = null, soldOut = false }) {
   const isMTO = !!selectedVariant?.made_to_order;
   const [form, setForm] = useState({ name: '', email: '', phone: '', sqft: '', message: '' });
   // 'email' | 'text' | 'email+text' when the server sent the price itself (automatic price reply): the thank-you screen says so.
@@ -63,6 +64,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         if (promo?.price) lines.push(`PROMO PRICE SHOWN: C$${Number(promo.price).toFixed(2)}/sqft (${promo.label}, ends ${promo.until})`);
         if (isMTO) lines.push(`MADE TO ORDER width — lead time ${selectedVariant.lead_time || '~2 weeks'}, production fee C$${selectedVariant.mto_fee || 250}, final sale${pricePerSqft ? `, C$${Number(pricePerSqft).toFixed(2)}/sqft` : ''}`);
       }
+      if (soldOut) lines.push('STOCK QUESTION: the site shows this floor as out of stock');
       const sqft = form.sqft.trim();
       if (sqft) lines.push(`Square feet: ${sqft}`);
       if (form.message.trim()) lines.push(`\nCustomer note: ${form.message.trim()}`);
@@ -128,9 +130,9 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-7 h-7 text-emerald-600" />
         </div>
-        <h3 className="text-lg font-bold text-slate-900 mb-2">Quote Request Sent!</h3>
+        <h3 className="text-lg font-bold text-slate-900 mb-2">{soldOut ? 'Request Sent!' : 'Quote Request Sent!'}</h3>
         <p className="text-sm text-slate-600 mb-4">
-          {priceSent ? 'Your price for' : <>We&apos;ll text or call you with pricing for</>}{' '}
+          {priceSent ? 'Your price for' : soldOut ? <>We&apos;ll text or call you about</> : <>We&apos;ll text or call you with pricing for</>}{' '}
           <span className="font-medium text-slate-800">{product.name}</span>{priceSent ? ` is on its way to you now by ${priceSent === 'email+text' ? 'email and text' : priceSent}.` : '.'}
         </p>
         <p className="text-sm text-slate-600">
@@ -153,10 +155,12 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
       <div>
         <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
           <Phone className="w-5 h-5 text-amber-600" />
-          {isMTO ? 'Request a Made-to-Order Quote' : promo?.price ? `Reserve ${product.name} at C$${Number(promo.price).toFixed(2)}/sqft` : `Get Pricing for ${product.name}`}
+          {soldOut ? `Ask About ${product.name}` : isMTO ? 'Request a Made-to-Order Quote' : promo?.price ? `Reserve ${product.name} at C$${Number(promo.price).toFixed(2)}/sqft` : `Get Pricing for ${product.name}`}
         </h3>
         <p className="text-sm text-slate-500 mt-1">
-          {isMTO
+          {soldOut
+            ? 'Out of stock right now. Contact us for availability.'
+            : isMTO
             ? <>{pricePerSqft ? <>C${Number(pricePerSqft).toFixed(2)}/sqft + one-time C${selectedVariant.mto_fee || 250} production fee · {selectedVariant.lead_time || '~2 weeks'} · final sale. </> : null}We confirm coverage (+10–15% waste) and lead time before ordering.</>
             : 'Available at our Markham showroom or by phone.'}
         </p>
@@ -228,7 +232,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           {submitting ? (
             <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Sending...</>
           ) : (
-            'Get My Price'
+            soldOut ? 'Ask About This Floor' : 'Get My Price'
           )}
         </Button>
         {/* Speed + no-obligation reassurance directly under the CTA */}
