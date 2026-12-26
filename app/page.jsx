@@ -1,8 +1,7 @@
 import { Suspense, lazy } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import HeroCtaLink from '@/components/HeroCtaLink';
-import CategoryCardServer from '@/components/CategoryCardServer';
+import Showroom from '@/components/home/Showroom';
 import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import { recentProjectsShowcase } from '@/data/galleryImages';
 import { createPageUrl } from '@/lib/routes';
@@ -46,76 +45,11 @@ function WhatsAppIcon({ className = 'w-6 h-6' }) {
   return <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>;
 }
 
-const CATEGORIES = [
-  {
-    category: 'solid_hardwood',
-    title: 'Solid Hardwood',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/solid-hardwood.webp',
-    imageAlt: 'Solid Hardwood Flooring - Premium solid wood floors',
-    description: 'Premium solid hardwood flooring with timeless beauty and durability.',
-    featured: true,
-  },
-  {
-    category: 'engineered_hardwood',
-    title: 'Engineered Hardwood',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/engineered-hardwood.webp',
-    imageAlt: 'Engineered Hardwood Flooring - Versatile engineered wood',
-    description: 'Versatile engineered wood with real hardwood top layer.',
-    featured: true,
-  },
-  {
-    category: 'laminate',
-    title: 'Laminate',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/laminate.webp',
-    imageAlt: 'Laminate Flooring - Durable waterproof laminate',
-    description: 'Durable, waterproof laminate flooring at great prices.',
-  },
-  {
-    category: 'vinyl',
-    title: 'Vinyl',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/vinyl.webp',
-    imageAlt: 'Vinyl Flooring - Luxury vinyl plank and tile',
-    description: 'Luxury vinyl plank (LVP) and luxury vinyl tile (LVT) — 100% waterproof.',
-  },
-  {
-    category: 'waterproof',
-    title: 'Waterproof Flooring',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/waterproof.webp',
-    imageAlt: 'Waterproof flooring - SPC and WPC vinyl for basements and kitchens',
-    description: 'SPC and WPC vinyl built for basements, kitchens, and high-moisture areas.',
-  },
-  {
-    category: 'clearance',
-    title: 'Clearance Deals',
-    image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/clearance.webp',
-    imageAlt: 'Clearance flooring deals - discounted hardwood, vinyl, and laminate',
-    description: 'Premium flooring at closeout prices. Limited stock — shop now.',
-  },
-];
-
-/* Hero quick-nav: thumbnails reuse the category images; routes match CATEGORY_ROUTES. */
-const HERO_CATEGORY_NAV = [
-  { label: 'Engineered Hardwood', href: '/engineered-hardwood', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/engineered-hardwood.webp' },
-  { label: 'Vinyl', href: '/vinyl', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/vinyl.webp' },
-  { label: 'Laminate', href: '/laminate', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/laminate.webp' },
-  { label: 'Waterproof', href: '/waterproof-flooring', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/waterproof.webp' },
-  { label: 'Solid Hardwood', href: '/solid-hardwood', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/solid-hardwood.webp' },
-  { label: 'Clearance', href: '/clearance', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/clearance.webp', accent: true },
-];
-
 const SERVICES = [
   { title: 'Flooring Installation', description: 'Hardwood, vinyl, laminate — expert installation with free in-home measurement.', href: '/installation', icon: '🔨' },
   { title: 'Stair Renovation', description: 'Custom treads, refinishing, iron pickets. Transform your staircase.', href: '/stairs', icon: '🪜' },
   { title: 'Hardwood Refinishing', description: 'Sand, stain, and refinish your existing hardwood to like-new condition.', href: '/hardwood-refinishing', icon: '✨' },
   { title: 'Carpet Removal', description: 'Fast carpet tearout from $1/sqft. We handle disposal and subfloor prep.', href: '/carpet-removal', icon: '🧹' },
-];
-
-const STATS = [
-  { value: '1,000+', label: 'Products In Stock' },
-  { value: '2012', label: 'Family-Owned Since' },
-  { value: '4.8★', label: 'Google Reviews' },
-  // Dec 20 2026: was '0%' / 'Financing Available'. No 0% offer is live; the figure is the standard Financeit estimate on $5,000.
-  { value: `$${getMonthlyPayment(5000)}/mo`, label: 'Finance $5,000, OAC' },
 ];
 
 /* ─── Lazy-load the ONLY client components needed ─── */
@@ -135,151 +69,8 @@ export default function HomePage() {
   ];
 
   return (
-    <div>
-      {/* ═══ HERO — Full-viewport, immersive, mobile-first ═══ */}
-      <section className="relative flex items-center md:min-h-[100svh] overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src="https://cdn.bbsflooring.ca/storage/v1/object/public/Base44/hero-optimized-v2.webp"
-            alt="Warm sunlit living room with premium wide-plank hardwood flooring in a modern Markham home"
-            className="w-full h-full object-cover object-[center_72%] md:object-[center_55%]"
-            width={1920}
-            height={1080}
-            priority
-            fetchPriority="high"
-            sizes="100vw"
-            quality={75}
-          />
-          {/* Mobile: dark at TOP for headline legibility, but lighter through the lower-middle so the floor (the product) stays visible. */}
-          <div
-            className="absolute inset-0 md:hidden"
-            style={{ background: 'linear-gradient(to bottom, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0.78) 30%, rgba(15,23,42,0.42) 55%, rgba(15,23,42,0.28) 78%, rgba(15,23,42,0.4) 100%)' }}
-          />
-          <div
-            className="absolute inset-0 hidden md:block"
-            style={{ background: 'linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.7) 40%, rgba(15,23,42,0.3) 70%, transparent 100%)' }}
-          />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 w-full pb-24 pt-[4.5rem] sm:pt-32 md:py-20 md:pb-20 lg:grid lg:grid-cols-2 lg:gap-10 lg:items-center">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-500/30 rounded-full px-3 py-1.5 md:px-4 md:py-2 mb-4 md:mb-6">
-              <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-              <span className="text-amber-400 text-xs md:text-sm font-medium">4.8★ Google · Since 2012 in Markham</span>
-            </div>
-            <h1 className="text-[2.25rem] leading-[1.1] sm:text-5xl md:text-6xl font-extrabold text-white md:leading-[1.05] mb-3 md:mb-5 tracking-tight">
-              Markham Flooring Store.{' '}
-              <span className="text-amber-500">1,000+ Floors. Wholesale Prices.</span>
-            </h1>
-            <p className="text-base md:text-xl text-slate-300 mb-4 md:mb-6 leading-relaxed max-w-lg">
-              Laminate from $1.49 · Vinyl (LVP/LVT) from $1.89 · Engineered hardwood on sale from $3.19/sqft. Free in-home measurements. Installed by our own crew.
-            </p>
-            {/* ONE primary (amber) + ONE secondary. Phone lives in the top bar, the desktop card and the mobile sticky bar —
-                a third copy here was noise (D1/D8). Finder demoted to a text link so it stays in viewport 1 without competing. */}
-            <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
-              <HeroCtaLink
-                href="/products"
-                cta="hero_shop"
-                className="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-700 text-slate-900 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full w-full sm:w-auto font-bold shadow-lg shadow-amber-600/30 hover:shadow-amber-600/40 hover:-translate-y-0.5 transition-all"
-              >
-                Shop All Floors <ArrowIcon />
-              </HeroCtaLink>
-              {/* Dec 20 2026: solid white, dark text. It was a 10% white ghost button, easy to miss on the photo.
-                  Amber stays on Shop All Floors: 715 of 1,399 homepage visitors go on to products, 69 to the measurement page (90 days). */}
-              <HeroCtaLink
-                href="/free-measurement"
-                cta="hero_measure"
-                className="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-100 px-7 py-3.5 md:px-8 md:py-4 text-base md:text-lg rounded-full font-bold w-full sm:w-auto shadow-lg shadow-black/20 hover:-translate-y-0.5 transition-all"
-              >
-                Get Free In-Home Quote
-              </HeroCtaLink>
-            </div>
-            <Link
-              href="/floor-finder"
-              className="inline-flex items-center gap-1.5 mt-4 md:mt-5 text-sm md:text-base text-slate-200 hover:text-amber-300 font-medium underline underline-offset-4 decoration-white/30 hover:decoration-amber-300 transition-colors"
-            >
-              Not sure where to start? Find my floor in 60 seconds <ArrowIcon className="w-4 h-4" />
-            </Link>
-            <Link href="/planner" className="block mt-2 text-sm text-slate-300 hover:text-amber-300 font-medium transition-colors">
-              Planning several rooms? Project Planner →
-            </Link>
-
-            {/* ═══ HERO CATEGORY QUICK-NAV — surfaces the catalogue in viewport 1 on every breakpoint ═══ */}
-            {/* Sep 15 2026: restored on desktop (Abram) — browsers self-segment into a category from viewport 1 instead of hunting. */}
-            <div className="mt-6 md:mt-9">
-              <p className="text-xs md:text-sm font-medium text-slate-300 uppercase tracking-wider mb-2.5 md:mb-3">
-                Shop by category
-              </p>
-              {/* Mobile: horizontal snap-scroll. Desktop (md+): clean full-width row, no scroll. */}
-              <div className="flex gap-3 md:gap-4 overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-1 px-1 snap-x snap-mandatory scrollbar-thin">
-                {HERO_CATEGORY_NAV.map((c) => (
-                  <Link
-                    key={c.href}
-                    href={c.href}
-                    className={`group shrink-0 md:shrink md:flex-1 snap-start w-[112px] md:w-auto rounded-2xl overflow-hidden border-2 bg-slate-900/40 backdrop-blur-sm transition-all hover:-translate-y-1 hover:shadow-lg ${
-                      c.accent
-                        ? 'border-orange-500 hover:border-orange-400 hover:shadow-orange-500/30'
-                        : 'border-amber-500/70 hover:border-amber-400 hover:shadow-amber-500/30'
-                    }`}
-                  >
-                    <span className="relative block w-full h-[72px] md:h-[84px] overflow-hidden">
-                      {c.accent ? (
-                        <span className="flex items-center justify-center w-full h-full bg-gradient-to-br from-orange-500 to-orange-600 text-2xl">
-                          🔥
-                        </span>
-                      ) : (
-                        <Image
-                          src={c.image}
-                          alt={c.label}
-                          fill
-                          sizes="130px"
-                          quality={80}
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      )}
-                    </span>
-                    <span className={`flex items-center justify-center text-center text-xs md:text-sm font-bold leading-tight min-h-[2.5rem] py-1.5 px-1.5 ${c.accent ? 'text-orange-100 bg-orange-600/90' : 'text-white bg-slate-900/70'}`}>
-                      {c.label}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ═══ HERO RIGHT — one-tap human contact (desktop only) ═══ */}
-          {/* Compact on purpose: it supports the H1, it doesn't compete with it. The trust bullets it used to carry
-              already live in the badge + subhead on the left (D1). NO email form — WhatsApp/phone only. */}
-          <div className="hidden lg:block">
-            <div className="ml-auto max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-7 xl:p-8">
-              <p className="text-xl xl:text-2xl font-bold text-white leading-snug mb-2">
-                Talk to a real flooring expert — <span className="text-amber-400">not a call centre.</span>
-              </p>
-              <p className="text-slate-200 text-base mb-6 leading-relaxed">
-                Send a photo of your room and we&apos;ll help you pick the right floor. Honest advice, wholesale prices.
-              </p>
-              <a
-                href="https://wa.me/message/CQQRGZKI3U2VH1"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white px-6 py-3.5 rounded-2xl font-bold text-base shadow-md hover:-translate-y-0.5 transition-all mb-3"
-              >
-                <WhatsAppIcon className="w-5 h-5" />
-                Message us on WhatsApp
-              </a>
-              <a
-                href="tel:+16474281111"
-                className="flex items-center justify-center gap-2 w-full border-2 border-white/30 bg-white/5 hover:bg-white/15 text-white px-6 py-3 rounded-2xl font-semibold text-base transition-all"
-              >
-                <PhoneIcon className="w-5 h-5" />
-                Call (647) 428-1111
-              </a>
-              <p className="text-center text-xs text-slate-300 mt-4">
-                A real person replies.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="bg-white pt-[var(--header-h)] text-slate-900">
+      <Showroom />
 
       {/* ═══ BBS RESERVE — HOUSE BRAND STRIP (Oct 15, 2026: was a "Clearance" strip; Reserve is our own label, not a closeout) ═══ */}
       <div className="bg-amber-500 text-slate-900">
@@ -292,35 +83,6 @@ export default function HomePage() {
           </p>
         </div>
       </div>
-
-      {/* ═══ STATS BAR — Compact on mobile, prominent on desktop ═══ */}
-      <section className="bg-slate-900 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-5 md:py-10">
-          <div className="grid grid-cols-4 md:gap-8 gap-2">
-            {STATS.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-xl md:text-4xl font-extrabold text-amber-500 mb-0.5 md:mb-1">{stat.value}</div>
-                <div className="text-[10px] md:text-sm text-slate-400 font-medium uppercase tracking-wider leading-tight">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ CATEGORIES — Clean card grid ═══ */}
-      <section className="py-12 md:py-20 px-4 sm:px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-8 md:mb-12">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-800 mb-3">Shop by Category</h2>
-            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto">A dozen brands, 1,000+ products in stock. Find the perfect floor for every room and budget.</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
-            {CATEGORIES.map((cat) => (
-              <CategoryCardServer key={cat.category} {...cat} />
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ═══ GOOGLE REVIEWS — Client (carousel). Social proof sits right after the catalogue, not 6 screens down (D5). ═══ */}
       <Suspense fallback={<div className="min-h-[200px]" />}>
