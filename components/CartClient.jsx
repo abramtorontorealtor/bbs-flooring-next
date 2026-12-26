@@ -21,7 +21,7 @@ import { track } from '@/lib/track';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
-import { DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
+import { CART_FEE_NOTE, CART_FEE_SHORT, DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { usePriceLink } from '@/lib/price-link/use-price-link';
 import { useTradeCart } from '@/lib/trade/use-trade-cart';
@@ -782,6 +782,7 @@ export default function CartClient() {
                 <span className="font-semibold">{totalLabel({ delivery })}</span>
                 <span className="font-bold text-xl" data-testid={delivery ? 'cart-delivered-total' : undefined}>C${delivered.total.toFixed(2)}</span>
               </div>
+              <p className="text-xs text-slate-600" data-testid="cart-card-fee">{CART_FEE_NOTE}</p>
 
               {/* A2: surface the 25% restocking policy upfront, not only at checkout */}
               <p className="text-xs text-slate-400 mt-1">Returns accepted within 14 days in-store · 25% restocking fee on returned uninstalled product. See our <a href="/return-policy" className="underline hover:text-slate-600">return policy</a>.</p>
@@ -843,8 +844,9 @@ export default function CartClient() {
 
       {/* Phone: Checkout stays in reach while the button in the summary is off screen. */}
       {!ctaInView && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur" data-cart-sticky>
+        <div className="cart-checkout-bar lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur" data-cart-sticky>
           {checkoutButton()}
+          <p className="mt-1.5 text-center text-xs text-slate-600">{CART_FEE_SHORT}</p>
         </div>
       )}
     </div>

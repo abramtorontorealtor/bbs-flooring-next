@@ -25,7 +25,7 @@ import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
-import { DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, isOutOfZone, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
+import { CARD_FEE_LINE, CARD_FEE_NOTE, DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, isOutOfZone, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
 import { buildCapture, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
@@ -1229,7 +1229,7 @@ export default function CheckoutClient() {
                       <RadioGroupItem value="credit_card" id="credit_card" />
                       <div className="flex-1">
                         <div className="font-semibold">Credit Card</div>
-                        <div className="text-sm text-slate-600">2.9% processing fee applies</div>
+                        <div className="text-sm text-slate-600">{CARD_FEE_NOTE}</div>
                       </div>
                     </label>
                     {payMonthlyOffered && (
@@ -1396,7 +1396,7 @@ export default function CheckoutClient() {
                   )}
                   {totals.processingFee > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Credit Card Processing Fee (2.9%)</span>
+                      <span className="text-slate-600">{CARD_FEE_LINE}</span>
                       <span className="font-medium text-amber-600">C${totals.processingFee.toFixed(2)}</span>
                     </div>
                   )}

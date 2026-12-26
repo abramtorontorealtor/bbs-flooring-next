@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  DELIVERY_OPTIONS, HST_RATE, deliveredTotals, feeLabel, isDeliveryChoice, isOutOfZone,
+  CARD_FEE_LINE, CARD_FEE_NOTE, CART_FEE_NOTE, CART_FEE_SHORT, DELIVERY_OPTIONS, HST_RATE, deliveredTotals, feeLabel, isDeliveryChoice, isOutOfZone,
   readDeliveryChoice, saveDeliveryChoice, totalLabel,
 } from '../lib/checkout-totals.js';
 
@@ -56,6 +56,16 @@ test('the order route bills the same rate and fees', () => {
   assert.equal(Number(src.match(/const HST_RATE = ([\d.]+);/)[1]), HST_RATE);
   const fees = Object.fromEntries([...src.match(/const DELIVERY_FEES = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map((m) => [m[1], Number(m[2])]));
   assert.deepEqual(fees, Object.fromEntries(DELIVERY_OPTIONS.map((o) => [o.value, o.fee])));
+});
+
+test("the card fee: the cart uses the checkout's words, and they name the rate that is billed", () => {
+  const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const checkout = src('components/CheckoutClient.jsx');
+  assert.equal(CART_FEE_NOTE, 'Paying by Credit Card? 2.9% processing fee applies at checkout. No fee with E-Transfer.');
+  for (const words of [CARD_FEE_NOTE, CARD_FEE_LINE, CART_FEE_NOTE, CART_FEE_SHORT]) assert.match(words, /2\.9%/);
+  for (const name of ['CARD_FEE_NOTE', 'CARD_FEE_LINE']) assert.ok(checkout.includes(`>{${name}}<`), name);
+  for (const label of ['Credit Card', 'E-Transfer']) assert.ok(checkout.includes(`>${label}</div>`), label);
+  for (const page of [checkout, src('app/api/orders/create/route.js')]) assert.match(page, /0\.029\b/);
 });
 
 test('labels', () => {
