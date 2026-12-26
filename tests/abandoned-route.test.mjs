@@ -115,3 +115,27 @@ test('ordered in the last 10 minutes: nothing is written or sent, at either stag
   assert.equal(leads().length, 0);
   assert.equal(world.alerts.length, 0);
 });
+
+test('flood guard: 30 an hour from one address, the rest does nothing', async () => {
+  for (let i = 0; i < 33; i += 1) await post({ customerEmail: `a${i}@example.com`, stage: 'left' });
+  assert.equal(leads().length, 30);
+  assert.equal(world.alerts.length, 30);
+  await post({ customerEmail: 'z@example.com' }, '10.9.9.9');
+  assert.equal(leads().length, 31, 'someone else is not held up');
+});
+
+test('unfinished or missing addresses are ignored', async () => {
+  for (const customerEmail of ['', null, 'ann', 'ann@mail', 'a b@mail.com', { x: 1 }, `${'a'.repeat(250)}@mail.com`]) await post({ customerEmail, stage: 'left' });
+  assert.equal(leads().length, 0);
+  assert.equal(world.alerts.length, 0);
+});
+
+test('caps, and a body with the wrong types', async () => {
+  await post({ customerName: 'n'.repeat(500), customerPhone: '1'.repeat(90), cartItems: Array.from({ length: 50 }, () => ({ product_name: 'p'.repeat(900), boxes_required: '3', actual_sqft: 'x' })) });
+  const [l] = leads();
+  assert.deepEqual([l.customer_name.length, l.customer_phone.length, l.metadata.cart_items.length, l.metadata.cart_items[0].product_name.length], [120, 40, 30, 200]);
+  assert.deepEqual([l.metadata.cart_items[0].boxes_required, l.metadata.cart_items[0].actual_sqft], [3, null]);
+  await post({ customerEmail: 'bob@example.com', cartItems: 'nope', cartValue: 'lots', stage: 'left' });
+  await post({ customerEmail: 'cy@example.com', cartItems: [null, 4], cartValue: undefined });
+  assert.deepEqual(leads().slice(1).map((x) => [x.customer_email, x.metadata.cart_value, x.metadata.cart_items.length]), [['bob@example.com', null, 0], ['cy@example.com', null, 0]]);
+});

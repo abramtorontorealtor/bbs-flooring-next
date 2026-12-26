@@ -3,9 +3,11 @@ import { getSupabaseAdminClient } from '@/lib/supabase';
 import { sendTelegramAlert, formatAbandonedCartAlert } from '@/lib/telegram';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
+import { isCompleteEmail } from '@/lib/checkout-capture';
 
-// Rate limit: 2 abandoned-cart logs per IP per hour (anti-flood on the beacon endpoint)
-const RATE_LIMIT = { maxRequests: 2, windowMs: 60 * 60 * 1000 };
+// Flood guard: per IP per hour. One checkout sends up to 10 (lib/checkout-capture.js PAGE_MAX).
+const RATE_LIMIT = { maxRequests: 30, windowMs: 60 * 60 * 1000 };
+const MAX = { email: 254, name: 120, phone: 40, lines: 30, productName: 200 };
 
 // I-2: no recovery email is sent from here. The follow-up cron (/api/cron/lead-followup) sends it
 // after a real 1h delay, plus a 48h second touch, and skips anyone who ordered in the meantime.
@@ -17,12 +19,12 @@ const RATE_LIMIT = { maxRequests: 2, windowMs: 60 * 60 * 1000 };
 // metadata.alerted (false on insert, true once the alert is out) is also what the cron's backstop
 // reads: a shopper whose browser never reported the leave is alerted from there.
 
-const text = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
+const text = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : '');
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
 function cartLines(items) {
-  return (Array.isArray(items) ? items : []).filter((i) => i && typeof i === 'object').map((i) => ({
-    product_name: text(i.product_name),
+  return (Array.isArray(items) ? items : []).filter((i) => i && typeof i === 'object').slice(0, MAX.lines).map((i) => ({
+    product_name: text(i.product_name, MAX.productName),
     boxes_required: num(i.boxes_required),
     actual_sqft: num(i.actual_sqft),
     quantity: num(i.quantity),
@@ -70,25 +72,21 @@ async function updateLead(supabase, lead, { name, phone, message, cart_value, ca
 export async function POST(request) {
   try {
     const body = await request.json();
-    const email = text(body.customerEmail);
-    const name = text(body.customerName);
-    const phone = text(body.customerPhone);
+    const email = text(body.customerEmail, MAX.email + 1);
+    const name = text(body.customerName, MAX.name);
+    const phone = text(body.customerPhone, MAX.phone);
     const lines = cartLines(body.cartItems);
     const cartValue = num(body.cartValue);
     const left = body.stage !== 'save';
 
-    if (!email) {
-      return NextResponse.json({ success: true }); // Silent — don't fail UX
-    }
+    // Silent, both: a refused capture must never show in the checkout.
+    if (!isCompleteEmail(email) || email.length > MAX.email) return NextResponse.json({ success: true });
+    if (!checkRateLimit(`abandoned:${getClientIP(request)}`, RATE_LIMIT).ok) return NextResponse.json({ success: true });
 
     const supabase = getSupabaseAdminClient();
     const visitorId = getVisitorIdFromRequest(request, body);
 
     await identifyVisitor(supabase, { visitorId, email, phone, name, source: 'abandoned_cart' });
-
-    // Rate limit to prevent log/alert flooding
-    const ip = getClientIP(request);
-    checkRateLimit(`abandoned:${ip}`, RATE_LIMIT);
 
     // Check if this person already placed an order recently — if so, suppress everything
     const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
