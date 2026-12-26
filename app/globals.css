@@ -115,6 +115,16 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
+/* Checkout total bar (phone). While the cookie banner is still open it lies over
+   the bottom of the screen: the bar grows by the banner's height so the total
+   stays readable above it. */
+.checkout-total-bar {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+html:has([data-cookie-consent]) .checkout-total-bar {
+  padding-bottom: 5.5rem;
+}
+
 /* Hide scrollbar but keep scroll functionality */
 .scrollbar-none {
   -ms-overflow-style: none;

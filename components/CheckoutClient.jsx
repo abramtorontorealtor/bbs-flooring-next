@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Package, Truck, Store, CheckCircle, AlertCircle, Phone, Loader, Copy, Check, Clock, ShieldCheck, MessageSquare, Wrench, CreditCard } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Package, Truck, Store, CheckCircle, AlertCircle, Phone, Loader, Copy, Check, Clock, ShieldCheck, MessageSquare, Wrench, CreditCard } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { readPriceLinkCode, clearPriceLinkCode } from '@/lib/price-link/use-price-link';
 import { useTradeCart } from '@/lib/trade/use-trade-cart';
@@ -399,6 +399,30 @@ export default function CheckoutClient() {
       trackStep('address_done');
     }
   }, [formData]);
+
+  // Phone total bar: shown while the order button is still below the screen, gone once that button
+  // is on screen or past it, so the bar never sits on it. Read from the button's position on every
+  // scroll / resize / layout change, the way the cart's phone bar does it (CartClient).
+  const submitRef = useRef(null);
+  const [submitReached, setSubmitReached] = useState(false);
+  useEffect(() => {
+    const el = submitRef.current;
+    if (!el) return;
+    let raf = 0;
+    const read = () => { raf = 0; setSubmitReached(el.getBoundingClientRect().top < window.innerHeight); };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(read); };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(queue) : null;
+    if (ro) ro.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      if (ro) ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [isLoading, cartItems.length, orderComplete, resumeOrder]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -938,6 +962,8 @@ export default function CheckoutClient() {
     );
   }
 
+  const totalName = totalLabel({ delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code });
+
   if (cartItems.length === 0) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-20 text-center">
@@ -1283,7 +1309,7 @@ export default function CheckoutClient() {
 
           {/* Order Summary */}
           <div className="w-full min-w-0">
-            <Card className="sticky top-32 w-full">
+            <Card id="order-summary" className="sticky top-32 w-full scroll-mt-32">
               <CardHeader>
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>
@@ -1366,7 +1392,7 @@ export default function CheckoutClient() {
                 <Separator />
 
                 <div className="flex justify-between text-lg">
-                  <span className="font-semibold">{totalLabel({ delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code })}</span>
+                  <span className="font-semibold">{totalName}</span>
                   <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
                 </div>
 
@@ -1444,6 +1470,7 @@ export default function CheckoutClient() {
                 <TrustStrip variant="full" className="pt-1" />
 
                 <Button
+                  ref={submitRef}
                   type="submit"
                   size="lg"
                   className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900"
@@ -1510,6 +1537,23 @@ export default function CheckoutClient() {
           </div>
         </div>
       </form>
+
+      {/* Phone: the Order Summary total stays in view while the form is filled in. Tap = go to the summary. */}
+      {!submitReached && (
+        <button
+          type="button"
+          data-testid="checkout-total-bar"
+          data-sticky-bar
+          onClick={() => document.getElementById('order-summary')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="checkout-total-bar lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 pt-2.5 text-left shadow-[0_-2px_8px_rgba(15,23,42,0.08)]"
+        >
+          <span className="text-sm font-semibold text-slate-800">{totalName}</span>
+          <span className="flex items-center gap-1.5 text-lg font-bold text-slate-900">
+            C${totals.total.toFixed(2)}
+            <ChevronDown className="w-4 h-4 text-slate-500" aria-hidden="true" />
+          </span>
+        </button>
+      )}
     </div>
   );
 }
