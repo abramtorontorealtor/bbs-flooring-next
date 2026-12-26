@@ -48,11 +48,11 @@ export default function ServiceHero({
           src={heroImage}
           alt={heroAlt}
           position={heroPosition}
-          className="h-[200px] sm:h-[320px] lg:h-[480px] lg:rounded-2xl lg:order-2"
+          className="h-[170px] sm:h-[320px] lg:h-[480px] lg:rounded-2xl lg:order-2"
         />
 
-        <div className="px-4 sm:px-6 lg:px-0 pt-5 pb-10 lg:py-0">
-          <Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" />
+        <div className="px-4 sm:px-6 lg:px-0 pt-3 pb-10 lg:py-0">
+          <div className="-mb-3 lg:mb-0"><Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" /></div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-3 lg:mb-4">
             {titleLine1}

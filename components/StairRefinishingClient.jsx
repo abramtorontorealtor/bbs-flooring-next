@@ -74,6 +74,7 @@ export default function StairRefinishingClient() {
       {/* ─── Dark Hero ─── */}
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 90%"
         heroAlt="Professional staircase refinishing with dark stain and white risers"
         breadcrumbPath="/stair-refinishing"
         badges={[

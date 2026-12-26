@@ -158,21 +158,21 @@ export default function ContractorFlooringClient() {
             src={HERO_IMAGE}
             alt="Commercial flooring project — BBS Flooring contractor program"
             sizes="(min-width: 1024px) 360px, 100vw"
-            className="h-[200px] sm:h-[320px] lg:h-[440px] lg:rounded-2xl lg:order-2"
+            className="h-[170px] sm:h-[320px] lg:h-[440px] lg:rounded-2xl lg:order-2"
           />
 
-          <div className="px-4 lg:px-0 pt-5 pb-10 lg:py-0">
-            <Breadcrumbs items={breadcrumbs} variant="dark" />
+          <div className="px-4 lg:px-0 pt-3 pb-10 lg:py-0">
+            <div className="-mb-3 lg:mb-0"><Breadcrumbs items={breadcrumbs} variant="dark" /></div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight max-w-3xl">
               Flooring for Contractors &amp; Trade Professionals
             </h1>
-            <p className="mt-4 text-lg md:text-xl text-slate-200 max-w-2xl leading-relaxed">
+            <p className="mt-3 lg:mt-4 text-lg md:text-xl text-slate-200 max-w-2xl leading-relaxed">
               Trade pricing quoted per job, in-stock material for same-day pickup, and a direct line to the owner — built for GTA contractors who demand quality, reliability, and margins that work.
             </p>
 
             {/* Pricing pills */}
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="flex flex-wrap gap-2 lg:gap-3 mt-5 lg:mt-6">
               <span className="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-sm px-4 py-2 rounded-full">
                 💰 No Annual Fees
               </span>
@@ -185,7 +185,7 @@ export default function ContractorFlooringClient() {
             </div>
 
             {/* Dual CTAs */}
-            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+            <div className="flex flex-col sm:flex-row gap-3 mt-6 lg:mt-8">
               <a
                 href="#contractor-form"
                 className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3.5 px-8 rounded-xl text-lg transition-colors shadow-lg shadow-amber-500/25"

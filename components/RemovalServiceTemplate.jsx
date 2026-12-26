@@ -72,13 +72,13 @@ export default function RemovalServiceTemplate({ config }) {
           <HeroPhoto
             src={heroImage}
             alt={heroAlt}
-            className="h-[200px] sm:h-[320px] lg:h-[300px] lg:rounded-2xl lg:col-start-1 lg:row-start-2"
+            className="h-[170px] sm:h-[320px] lg:h-[300px] lg:rounded-2xl lg:col-start-1 lg:row-start-2"
           />
 
-          <div className="px-4 sm:px-6 lg:px-0 pt-5 lg:pt-0 lg:col-start-1 lg:row-start-1">
-            <Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" />
+          <div className="px-4 sm:px-6 lg:px-0 pt-3 lg:pt-0 lg:col-start-1 lg:row-start-1">
+            <div className="-mb-3 lg:mb-0"><Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" /></div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-3 lg:mb-4">
               {titleLine1}
               {titleLine2 && (
                 <>
@@ -87,12 +87,12 @@ export default function RemovalServiceTemplate({ config }) {
                 </>
               )}
             </h1>
-            <p className="text-slate-300 text-lg md:text-xl leading-relaxed mb-8">
+            <p className="text-slate-300 text-lg md:text-xl leading-relaxed mb-5 lg:mb-8">
               {subtitle}
             </p>
 
             {/* Pricing Pills */}
-            <div className="flex flex-wrap gap-3 mb-8">
+            <div className="flex flex-wrap gap-3 mb-5 lg:mb-8">
               {pricingPills.map(pill => (
                 <div key={pill.label} className="bg-white/10 rounded-xl px-4 py-2.5 text-center min-w-[100px]">
                   <p className="text-xl md:text-2xl font-black text-amber-400">{pill.value}</p>
@@ -102,7 +102,7 @@ export default function RemovalServiceTemplate({ config }) {
             </div>
 
             {/* Checklist */}
-            <ul className="space-y-2 mb-8">
+            <ul className="space-y-2 mb-6 lg:mb-8">
               {checklist.map(item => (
                 <li key={item} className="flex items-center gap-2 text-slate-200 text-sm">
                   <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
