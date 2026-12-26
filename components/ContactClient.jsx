@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import HolidayHoursNote from '@/components/HolidayHoursNote';
+import TodayHours from '@/components/TodayHours';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle, Calendar, MessageCircle } from 'lucide-react';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
@@ -94,23 +95,25 @@ export default function ContactClient() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Hero */}
-      <section className="bg-slate-900 text-white py-16 px-4">
-        <div className="max-w-6xl mx-auto text-center">
+      <section className="bg-slate-900 text-white pt-4 pb-6 lg:py-16 px-4">
+        <div className="max-w-6xl mx-auto lg:text-center">
           <Breadcrumbs items={getStaticBreadcrumbs('/contact')} variant="dark" />
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Get In Touch</h1>
-          <p className="text-slate-300 text-lg max-w-2xl mx-auto">
+          <h1 className="text-3xl md:text-5xl font-bold lg:mb-4">Get In Touch</h1>
+          <p className="hidden lg:block text-slate-300 text-lg max-w-2xl mx-auto">
             Ready to transform your floors? Our team is here to help with a free consultation and quote.
           </p>
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      {/* Phone: address, today's hours, directions and the number come first, then the form, then the map.
+          Wide screen: form on the left, the cards and the map stacked on the right, as before. */}
+      <section className="max-w-6xl mx-auto px-4 pt-4 pb-12 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_1fr] gap-4 lg:gap-x-12 lg:gap-y-6">
 
           {/* Left: Contact Form */}
-          <div>
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+          <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-8">
               <h2 className="text-2xl font-bold text-slate-900 mb-2">Send Us a Message</h2>
               <p className="text-slate-500 text-sm mb-6">We read every message and get back to you as soon as we can.</p>
 
@@ -260,16 +263,58 @@ export default function ContactClient() {
             </div>
           </div>
 
-          {/* Right: Info Cards + Map */}
-          <div className="flex flex-col gap-6">
+          {/* Right: address, today's hours, phone */}
+          <div className="order-1 lg:order-none lg:col-start-2 lg:row-start-1 flex flex-col gap-3 lg:gap-6">
+
+            {/* Address */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 lg:p-6 flex items-start gap-4">
+              <div className="bg-amber-100 text-amber-600 rounded-xl p-3 shrink-0">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="font-semibold text-slate-900 mb-1">Showroom</h2>
+                <p className="text-slate-700 font-medium">6061 Highway 7, Unit B</p>
+                <p className="text-slate-700 font-medium">Markham, Ontario, L3P 3B2</p>
+                <a
+                  href="https://maps.google.com/?q=6061+Highway+7+Unit+B+Markham+Ontario+L3P+3B2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 h-11 px-5 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
+                >
+                  Get Directions
+                </a>
+              </div>
+            </div>
+
+            {/* Hours: today first, the week under it */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 lg:p-6 flex items-start gap-4">
+              <div className="bg-amber-100 text-amber-600 rounded-xl p-3 shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="font-semibold text-slate-900 mb-1">Hours</h2>
+                <TodayHours />
+                <ul className="mt-2 pt-2 border-t border-slate-100 space-y-1 text-sm text-slate-700 max-w-xs">
+                  <li className="flex justify-between gap-8">
+                    <span>Monday to Saturday</span>
+                    <span className="font-medium">10am to 5pm</span>
+                  </li>
+                  <li className="flex justify-between gap-8">
+                    <span>Sunday</span>
+                    <span className="font-medium text-slate-600">Closed</span>
+                  </li>
+                </ul>
+                <HolidayHoursNote where="contact" online className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" />
+              </div>
+            </div>
 
             {/* Phone */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-start gap-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 lg:p-6 flex items-start gap-4">
               <div className="bg-amber-100 text-amber-600 rounded-xl p-3 shrink-0">
                 <Phone className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Phone</h3>
+                <h2 className="font-semibold text-slate-900 mb-1">Phone</h2>
                 <a
                   href="tel:+16474281111"
                   className="text-amber-700 hover:text-amber-900 font-semibold text-lg underline underline-offset-2 transition-colors"
@@ -279,52 +324,10 @@ export default function ContactClient() {
                 <p className="text-slate-500 text-sm mt-1">Call or text anytime during business hours</p>
               </div>
             </div>
+          </div>
 
-            {/* Address */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-start gap-4">
-              <div className="bg-amber-100 text-amber-600 rounded-xl p-3 shrink-0">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Showroom</h3>
-                <p className="text-slate-700 font-medium">6061 Highway 7, Unit B</p>
-                <p className="text-slate-700 font-medium">Markham, Ontario, L3P 3B2</p>
-                <a
-                  href="https://maps.google.com/?q=6061+Highway+7+Unit+B+Markham+Ontario+L3P+3B2"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber-700 hover:text-amber-900 text-sm mt-1 inline-block underline underline-offset-2 transition-colors"
-                >
-                  Get Directions →
-                </a>
-              </div>
-            </div>
-
-            {/* Hours */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-start gap-4">
-              <div className="bg-amber-100 text-amber-600 rounded-xl p-3 shrink-0">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Store Hours</h3>
-                <ul className="space-y-1 text-sm text-slate-700">
-                  <li className="flex justify-between gap-8">
-                    <span>Mon – Fri</span>
-                    <span className="font-medium">10am – 5pm</span>
-                  </li>
-                  <li className="flex justify-between gap-8">
-                    <span>Saturday</span>
-                    <span className="font-medium">10am – 5pm</span>
-                  </li>
-                  <li className="flex justify-between gap-8">
-                    <span>Sunday</span>
-                    <span className="font-medium text-slate-400">Closed</span>
-                  </li>
-                </ul>
-                <HolidayHoursNote where="contact" online className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" />
-              </div>
-            </div>
-
+          {/* Map: under the form on a phone, under the cards on a wide screen */}
+          <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-2">
             {/* Google Maps Embed */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
               <iframe
