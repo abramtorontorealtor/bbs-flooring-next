@@ -103,9 +103,10 @@ export default function CheckoutClient() {
   }, []);
 
   // ─── Abandoned Cart Tracking ───
-  // Strategy: keep the latest email + cart waiting as the form changes, send it once when the
-  // shopper leaves without ordering. What is sent, and never sending the same email with the same
-  // cart twice, lives in lib/checkout-capture.js. Filled by the effect under `cartItems`.
+  // Strategy: keep the latest email + cart waiting as the form changes, send it once the address is
+  // complete (a short pause in typing, or leaving the field), else when the shopper leaves. What is
+  // sent, and never sending the same email with the same cart twice, lives in
+  // lib/checkout-capture.js. Filled by the effect under `cartItems`.
   const captureRef = useRef(null);
   const getCapture = () => {
     if (!captureRef.current) {
@@ -297,6 +298,14 @@ export default function CheckoutClient() {
     const payload = orderComplete ? null : buildCapture({ form: formData, cartItems, pageUrl: window.location.href });
     getCapture().queue(payload, payload && captureKey(payload.customerEmail, cartItems));
   }, [formData.customer_name, formData.customer_email, formData.customer_phone, cartItems, orderComplete]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Email first (Dec 26 2026): save it as soon as it is complete, not only when they leave. The pause
+  // lets a longer address finish ('ann@mail.co' on the way to 'ann@mail.com').
+  const saveEmailNow = () => { if (!isSubmittingRef.current) getCapture().flush(); };
+  useEffect(() => {
+    const timer = setTimeout(saveEmailNow, 1200);
+    return () => clearTimeout(timer);
+  }, [formData.customer_email, cartItems]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pay monthly: Back from Financeit reloads /checkout on most browsers, and by then the cart is
   // empty and the confirmation lived only in React state, so the shopper saw 'Your cart is empty'
@@ -964,6 +973,25 @@ export default function CheckoutClient() {
                 <CardTitle>Contact Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 w-full">
+                <div>
+                  <Label htmlFor="customer_email">Email Address *</Label>
+                  <Input
+                    id="customer_email"
+                    name="customer_email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={formData.customer_email}
+                    onChange={handleInputChange}
+                    onFocus={() => trackStep('contact_start', { via: 'focus' })}
+                    onBlur={saveEmailNow}
+                    required
+                    className="mt-1"
+                    aria-describedby="customer_email_note"
+                    data-testid="checkout-email"
+                  />
+                  <p id="customer_email_note" className="mt-1.5 text-xs text-slate-500">We save your cart to this email so you can finish later.</p>
+                </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="customer_name">Full Name *</Label>
@@ -994,21 +1022,6 @@ export default function CheckoutClient() {
                       placeholder="647-XXX-XXXX"
                     />
                   </div>
-                </div>
-                <div>
-                  <Label htmlFor="customer_email">Email Address *</Label>
-                  <Input
-                    id="customer_email"
-                    name="customer_email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={formData.customer_email}
-                    onChange={handleInputChange}
-                    onFocus={() => trackStep('contact_start', { via: 'focus' })}
-                    required
-                    className="mt-1"
-                  />
                 </div>
               </CardContent>
             </Card>
