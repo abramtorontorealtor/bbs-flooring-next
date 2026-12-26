@@ -407,8 +407,9 @@ export default function CartClient() {
       <h1 className="text-xl sm:text-3xl font-bold text-slate-800 mb-3 sm:mb-5">Your Cart</h1>
 
       <div className="grid lg:grid-cols-3 gap-8">
-        {/* Cart Items */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* Cart Items. min-w-0 on both columns: without it a grid column is never narrower than its widest
+            row, and the accessory row (photo + stepper + price + bin) pushed the whole cart off a phone. */}
+        <div className="min-w-0 lg:col-span-2 space-y-6">
           {/* Product Items */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-slate-800">Flooring Products</h2>
@@ -712,7 +713,7 @@ export default function CartClient() {
         </div>
 
         {/* Order Summary */}
-        <div>
+        <div className="min-w-0">
           <Card className="sticky top-32">
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
