@@ -120,7 +120,9 @@ export default function ProductToolbar({
               </SheetClose>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
-              {FilterSidebar && <FilterSidebar />}
+              {/* Called, not rendered as a component: it is a new function on every render, so as a
+                  component React rebuilt it after each tick and the opened sections snapped shut. */}
+              {FilterSidebar && FilterSidebar()}
             </div>
             <div className="flex-shrink-0 border-t border-slate-200 bg-white px-5 pt-3 safe-bottom">
               <SheetClose className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-base font-bold tabular-nums">
