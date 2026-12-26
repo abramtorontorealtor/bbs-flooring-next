@@ -1019,7 +1019,7 @@ export default function CheckoutClient() {
                     aria-describedby="customer_email_note"
                     data-testid="checkout-email"
                   />
-                  <p id="customer_email_note" className="mt-1.5 text-xs text-slate-500">We save your cart to this email so you can finish later.</p>
+                  <p id="customer_email_note" className="mt-1.5 text-xs text-slate-500">Your order confirmation goes to this email. If you stop before ordering, we&apos;ll email you a reminder of what&apos;s in your cart.</p>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
