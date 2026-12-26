@@ -25,6 +25,7 @@ import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
+import { buildCapture, captureKey, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
 const FINANCING_DONE_KEY = 'bbs_financing_done';
@@ -102,43 +103,40 @@ export default function CheckoutClient() {
   }, []);
 
   // ─── Abandoned Cart Tracking ───
-  // Strategy: capture data on email blur, fire only when user actually leaves the page.
-  const pendingAbandonedRef = useRef(null);
-
-  const handleEmailBlur = () => {
-    const email = formData.customer_email?.trim();
-    if (!email || !email.includes('@')) return;
-    if (!cartItems || cartItems.length === 0) return;
-    // Store the payload — will fire on page leave if order not completed
-    const subtotal = cartItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
-    pendingAbandonedRef.current = {
-      customerName: formData.customer_name || '',
-      customerEmail: email,
-      customerPhone: formData.customer_phone || '',
-      cartItems: cartItems.map(item => ({
-        product_name: item.product_name,
-        boxes_required: item.boxes_required,
-        actual_sqft: item.actual_sqft,
-        line_total: item.line_total,
-      })),
-      cartValue: subtotal,
-      pageUrl: window.location.href,
-    };
+  // Strategy: keep the latest email + cart waiting as the form changes, send it once when the
+  // shopper leaves without ordering. What is sent, and never sending the same email with the same
+  // cart twice, lives in lib/checkout-capture.js. Filled by the effect under `cartItems`.
+  const captureRef = useRef(null);
+  const getCapture = () => {
+    if (!captureRef.current) {
+      let storage = null;
+      try { storage = window.localStorage; } catch { /* storage blocked */ }
+      captureRef.current = createCaptureQueue({
+        storage,
+        send: (payload) => {
+          try {
+            const body = JSON.stringify(payload);
+            const blob = new Blob([body], { type: 'application/json' });
+            if (navigator.sendBeacon?.('/api/tracking/abandoned', blob)) return true;
+            fetch('/api/tracking/abandoned', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+            return true;
+          } catch { return false; }
+        },
+      });
+    }
+    return captureRef.current;
   };
 
   // Fire abandoned tracking only when user truly leaves (not just switching tabs).
   // Strategy: on visibilitychange→hidden, start a 30s timer. If they come back
   // before it fires, cancel it. On pagehide (actual navigation away), fire immediately.
+  // An in-site link or Back unmounts this page without a pagehide: fire on unmount too.
   const abandonedTimerRef = useRef(null);
 
   useEffect(() => {
     const fireAbandoned = () => {
-      if (!pendingAbandonedRef.current) return;
       if (isSubmittingRef.current) return;
-      const payload = pendingAbandonedRef.current;
-      pendingAbandonedRef.current = null; // prevent double-fire
-      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-      navigator.sendBeacon('/api/tracking/abandoned', blob);
+      getCapture().flush();
     };
 
     const handleVisibilityChange = () => {
@@ -170,12 +168,13 @@ export default function CheckoutClient() {
       if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
+      fireAbandoned();
     };
   }, []);
 
   // Clear pending abandoned data when order completes
   const clearAbandonedTracking = () => {
-    pendingAbandonedRef.current = null;
+    getCapture().clear();
     isSubmittingRef.current = false;
     sessionStorage.removeItem('bbs_abandoned_checkout_tracked');
   };
@@ -292,6 +291,12 @@ export default function CheckoutClient() {
   // `cartItems` is the saved rows, untouched.
   const tradeCart = useTradeCart(rawCartItems);
   const cartItems = tradeCart.items;
+
+  // Runs on every change of the contact fields, so an email the browser filled in (no blur) counts.
+  useEffect(() => {
+    const payload = orderComplete ? null : buildCapture({ form: formData, cartItems, pageUrl: window.location.href });
+    getCapture().queue(payload, payload && captureKey(payload.customerEmail, cartItems));
+  }, [formData.customer_name, formData.customer_email, formData.customer_phone, cartItems, orderComplete]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pay monthly: Back from Financeit reloads /checkout on most browsers, and by then the cart is
   // empty and the confirmation lived only in React state, so the shopper saw 'Your cart is empty'
@@ -1001,7 +1006,6 @@ export default function CheckoutClient() {
                     value={formData.customer_email}
                     onChange={handleInputChange}
                     onFocus={() => trackStep('contact_start', { via: 'focus' })}
-                    onBlur={handleEmailBlur}
                     required
                     className="mt-1"
                   />
