@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import TableScroll from '@/components/TableScroll';
 
 export default function CondoRequirementsClient() {
   return (
@@ -66,7 +67,7 @@ export default function CondoRequirementsClient() {
             Every condo corporation in Ontario governs alterations differently — your building&apos;s declaration and rules always take precedence over anything general we say here. But across the hundreds of GTA condo installs BBS has completed since 2012, the paperwork list is remarkably consistent. Here&apos;s what shows up on almost every property manager&apos;s checklist, and who is responsible for providing it.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-6">
+          <TableScroll className="rounded-xl border border-stone-200 mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -92,7 +93,7 @@ export default function CondoRequirementsClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="text-stone-700 font-medium">
@@ -108,7 +109,7 @@ export default function CondoRequirementsClient() {
             This is the requirement homeowners get tripped up on most, because two different ratings get mentioned and buildings don&apos;t all ask for the same number.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-6">
+          <TableScroll className="rounded-xl border border-stone-200 mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -130,7 +131,7 @@ export default function CondoRequirementsClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-red-50 border border-red-200 rounded-xl p-5 mb-6">
             <p className="text-stone-700 font-medium">
@@ -231,7 +232,7 @@ export default function CondoRequirementsClient() {
             Here&apos;s the material + installation math for a typical 700 sqft GTA condo unit, before any acoustic underlay upgrade your building may require.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-6">
+          <TableScroll className="rounded-xl border border-stone-200 mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -256,7 +257,7 @@ export default function CondoRequirementsClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <p className="text-stone-500 text-sm">
             Add $0.50–$1.50/sqft if your building requires premium acoustic underlay beyond a product&apos;s built-in pad, plus old flooring removal (from $1.50/sqft) if applicable. BBS provides a free, detailed quote after measurement — final pricing depends on your specific product choice and building requirements.

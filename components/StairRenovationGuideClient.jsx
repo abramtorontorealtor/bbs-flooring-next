@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
 import DeepPageCapture from '@/components/DeepPageCapture';
+import TableScroll from '@/components/TableScroll';
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function StairRenovationGuideClient() {
@@ -137,7 +138,7 @@ export default function StairRenovationGuideClient() {
             All BBS Flooring stair pricing is per-item with no hidden fees. Labour and standard materials included unless noted.
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-stone-100">
@@ -214,7 +215,7 @@ export default function StairRenovationGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-stone-50 border border-stone-200 rounded-xl p-6 mb-6">
             <h3 className="text-lg font-semibold text-stone-800 mb-4">📊 Sample Project Estimates</h3>
@@ -255,7 +256,7 @@ export default function StairRenovationGuideClient() {
             The railing system — posts, handrail, pickets, and stringers — often makes as much visual impact as the treads themselves. Here's everything you need to know about banister renovation costs in Toronto and the GTA.
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-stone-100">
@@ -275,7 +276,7 @@ export default function StairRenovationGuideClient() {
                 <tr><td className="p-4 font-medium">Stringer — Stained</td><td className="p-4 text-center">per side</td><td className="p-4 text-center font-bold text-amber-700">$900</td><td className="p-4 text-sm">Only available when installing new treads</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-stone-800 text-white rounded-xl p-6">
@@ -348,7 +349,7 @@ export default function StairRenovationGuideClient() {
             Stairs take more concentrated traffic and impact than any floor in the house. Species choice matters more here than anywhere else.
           </p>
 
-          <div className="overflow-x-auto mb-6">
+          <TableScroll className="mb-6">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-stone-100">
@@ -366,7 +367,7 @@ export default function StairRenovationGuideClient() {
                 <tr><td className="p-3 font-semibold">Walnut</td><td className="p-3 text-center">1,010 lbf</td><td className="p-3">Natural walnut (rarely stained)</td><td className="p-3">Luxury aesthetics — best in lower-traffic areas</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-stone-50 border border-stone-200 rounded-xl p-5 mb-6">
             <p className="text-stone-800 font-semibold mb-2">Our Recommendation</p>
@@ -475,7 +476,7 @@ export default function StairRenovationGuideClient() {
         <section id="timeline">
           <h2 className="text-3xl font-bold text-stone-900 mb-6">What to Expect: Project Timeline</h2>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-stone-100">
@@ -492,7 +493,7 @@ export default function StairRenovationGuideClient() {
                 <tr><td className="p-3 font-medium">Carpet removal + new treads + railing upgrade</td><td className="p-3 text-center">4–6 days</td><td className="p-3">Day 2–3 for treads; full use day 4–5</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
             <p className="text-blue-800 font-semibold mb-2">📅 Booking &amp; Lead Time</p>

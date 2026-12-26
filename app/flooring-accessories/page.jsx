@@ -5,6 +5,7 @@ import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
 import { buildCategorySection } from '@/lib/supplyGuides';
 import { resolveProPicks, familyUrl, stockInfo } from '@/lib/supplyFamilies';
 import { Package } from 'lucide-react';
+import TableScroll from '@/components/TableScroll';
 
 export const revalidate = 3600;
 
@@ -224,7 +225,7 @@ function buildUnderlayCompare(catalog) {
 function UnderlayCompare({ rows }) {
   if (rows.length < 2) return null;
   return (
-    <div className="mt-6 overflow-x-auto">
+    <TableScroll className="mt-6">
       <h3 className="font-semibold text-slate-900">Foam vs DMX vs cork — which underlay?</h3>
       <table className="mt-3 w-full text-sm text-left border-separate border-spacing-0">
         <thead>
@@ -251,7 +252,7 @@ function UnderlayCompare({ rows }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

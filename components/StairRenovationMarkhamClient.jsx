@@ -67,6 +67,7 @@ export default function StairRenovationMarkhamClient() {
     <div className="bg-white">
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 90%"
         heroAlt="Full staircase renovation with hardwood treads and iron pickets in Markham"
         breadcrumbPath="/stair-renovation-markham"
         badges={[`⭐ ${GOOGLE_RATING}/5 Google Reviews`, '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}

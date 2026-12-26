@@ -3,6 +3,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 export default function FlooringComparisonGuideClient() {
   return (
@@ -89,7 +90,7 @@ export default function FlooringComparisonGuideClient() {
           <p className="text-stone-600 text-lg leading-relaxed mb-8">
             Every number below is real — pulled from the BBS Flooring catalogue and installation pricing. Use this as your quick-reference before diving into the individual deep dives.
           </p>
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -127,7 +128,7 @@ export default function FlooringComparisonGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         {/* 3. Engineered Hardwood */}
@@ -392,7 +393,7 @@ export default function FlooringComparisonGuideClient() {
             Real installed costs using BBS Flooring material prices and professional installation rates. No hidden fees — what you see is what you pay.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -429,7 +430,7 @@ export default function FlooringComparisonGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="mt-4 text-stone-500 text-sm">
             * Labour: nail-down $2.25/sqft, glue-down $3.25/sqft, herringbone $4.25/sqft, vinyl/laminate $2.00/sqft. Old flooring removal additional ($1.00–$3.00/sqft). Free in-home measurement included with all BBS installations.{' '}
             <Link href="/installation" className="text-amber-700 underline hover:text-amber-800">See full installation services →</Link>

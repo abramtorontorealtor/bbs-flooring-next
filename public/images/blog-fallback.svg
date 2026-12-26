@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="planks" width="480" height="300" patternUnits="userSpaceOnUse">
+      <rect width="480" height="300" fill="#e2e8f0"/>
+      <rect x="0" y="0" width="318" height="98" fill="#e9eef4"/>
+      <rect x="320" y="0" width="160" height="98" fill="#dde4ec"/>
+      <rect x="0" y="100" width="158" height="98" fill="#dfe6ee"/>
+      <rect x="160" y="100" width="320" height="98" fill="#edf1f6"/>
+      <rect x="0" y="200" width="238" height="98" fill="#e6ebf2"/>
+      <rect x="240" y="200" width="240" height="98" fill="#dbe2ea"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#planks)"/>
+</svg>

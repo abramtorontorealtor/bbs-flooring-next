@@ -56,6 +56,7 @@ export default function StairRefinishingCityClient({ data }) {
     <div className="bg-white">
       <ServiceHero
         heroImage={HERO_IMAGE}
+        heroPosition="50% 90%"
         heroAlt={`Professional staircase refinishing in ${city}`}
         breadcrumbPath={breadcrumbPath}
         badges={[`⭐ ${GOOGLE_RATING}/5 on Google`, '🛡️ WSIB Insured', '🪜 Dedicated Stair Crew', '🎨 Custom Stain Matching']}

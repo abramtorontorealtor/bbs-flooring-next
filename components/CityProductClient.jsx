@@ -8,6 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ProductCard from '@/components/ProductCard';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import TableScroll from '@/components/TableScroll';
 
 // ── Icon map ─────────────────────────────────────────────────────────────────
 const iconMap = { Hammer, Layers, Home };
@@ -176,7 +177,7 @@ export default function CityProductClient({ pageData, productType, initialProduc
               const headers = lines[0].split('|').filter(c => c.trim()).map(c => c.trim());
               const rows = lines.slice(2).map(l => l.split('|').filter(c => c.trim()).map(c => c.trim()));
               return (
-                <div key={i} className="overflow-x-auto mb-4">
+                <TableScroll key={i} className="mb-4">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-200">
@@ -197,7 +198,7 @@ export default function CityProductClient({ pageData, productType, initialProduc
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroll>
               );
             }
             return <p key={i} className="text-slate-600 leading-relaxed mb-4">{block}</p>;

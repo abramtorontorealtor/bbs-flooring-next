@@ -38,6 +38,7 @@ export default function BrandLandingServer({
   initialProducts,
   serverGrid,
   guidedNav,
+  shelf,
 }) {
   // Build breadcrumb items
   const breadcrumbs = [
@@ -94,7 +95,14 @@ export default function BrandLandingServer({
 
       {/* Product Grid — FIRST (paid-click / mobile: show floors before the reading) */}
       <div className="max-w-7xl mx-auto px-4 pt-10">
-        {showProducts && brandKey && (
+        {/* `shelf` (/cheap-flooring-gta): a ready-made row of cards. null = nothing to show, so no heading either. */}
+        {shelf !== undefined ? (shelf && (
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6">Products Available Now</h2>
+            {shelf}
+            {guidedNav && <div className="mt-6">{guidedNav}</div>}
+          </div>
+        )) : showProducts && brandKey && (
           <div className="mb-12">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Products Available Now</h2>
             {guidedNav}

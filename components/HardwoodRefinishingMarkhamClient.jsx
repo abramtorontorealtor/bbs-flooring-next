@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 const NEIGHBOURHOODS = [
   ['Unionville', 'Heritage homes with original oak that refinishes beautifully.'],
@@ -74,7 +75,7 @@ export default function HardwoodRefinishingMarkhamClient() {
 
         <section>
           <h2 className="text-3xl font-bold text-stone-900 mb-6">Markham Pricing</h2>
-          <div className="overflow-x-auto">
+          <TableScroll>
             <table className="w-full text-left border border-stone-200 rounded-lg overflow-hidden">
               <thead className="bg-stone-100 text-stone-800">
                 <tr><th className="p-4">Service</th><th className="p-4">Price</th><th className="p-4">Typical 1,000 sqft</th></tr>
@@ -85,7 +86,7 @@ export default function HardwoodRefinishingMarkhamClient() {
                 <tr className="border-t border-stone-200"><td className="p-4">Stairs (refinish)</td><td className="p-4 font-semibold">from $125/step</td><td className="p-4">see <Link href="/stair-refinishing-markham" className="text-amber-700 underline">stair refinishing</Link></td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="text-stone-500 text-sm mt-4">Final price depends on floor condition, species, and access. Every quote is free and in-home.</p>
         </section>
 

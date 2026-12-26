@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import HeroPhoto from '@/components/service/HeroPhoto';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import RemovalEstimator from '@/components/RemovalEstimator';
 import StaticFAQ from '@/components/StaticFAQ';
@@ -65,85 +66,83 @@ export default function RemovalServiceTemplate({ config }) {
   return (
     <>
       {/* Hero */}
-      <div className="relative bg-slate-900 text-white overflow-hidden">
-        <img
-          src={heroImage}
-          alt={heroAlt}
-          className="absolute inset-0 w-full h-full object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/40 to-slate-900/80" />
+      <div className="bg-slate-900 text-white">
+        {/* Phone: photo, words, estimator. Wide screen: words with the photo under them, estimator on the right. */}
+        <div className="max-w-7xl mx-auto lg:px-8 pb-12 lg:py-14 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8 lg:items-start">
+          <HeroPhoto
+            src={heroImage}
+            alt={heroAlt}
+            className="h-[170px] sm:h-[320px] lg:h-[300px] lg:rounded-2xl lg:col-start-1 lg:row-start-2"
+          />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 md:pt-14 md:pb-24">
-          <Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" />
+          <div className="px-4 sm:px-6 lg:px-0 pt-3 lg:pt-0 lg:col-start-1 lg:row-start-1">
+            <div className="-mb-3 lg:mb-0"><Breadcrumbs items={getStaticBreadcrumbs(breadcrumbPath)} variant="dark" /></div>
 
-          {/* Trust Badges */}
-          <div className="flex flex-wrap gap-2 mb-6 mt-2">
-            {badges.map(b => (
-              <span key={b} className="bg-white/10 backdrop-blur-sm text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/15">
-                {b}
-              </span>
-            ))}
-          </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-3 lg:mb-4">
+              {titleLine1}
+              {titleLine2 && (
+                <>
+                  <br />
+                  <span className="text-amber-400">{titleLine2}</span>
+                </>
+              )}
+            </h1>
+            <p className="text-slate-300 text-lg md:text-xl leading-relaxed mb-5 lg:mb-8">
+              {subtitle}
+            </p>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
-            <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-4">
-                {titleLine1}
-                {titleLine2 && (
-                  <>
-                    <br />
-                    <span className="text-amber-400">{titleLine2}</span>
-                  </>
-                )}
-              </h1>
-              <p className="text-slate-300 text-lg md:text-xl leading-relaxed mb-8">
-                {subtitle}
-              </p>
-
-              {/* Pricing Pills */}
-              <div className="flex flex-wrap gap-3 mb-8">
-                {pricingPills.map(pill => (
-                  <div key={pill.label} className="bg-white/10 backdrop-blur rounded-xl px-4 py-2.5 text-center min-w-[100px]">
-                    <p className="text-xl md:text-2xl font-black text-amber-400">{pill.value}</p>
-                    <p className="text-[11px] text-slate-300 leading-tight">{pill.label}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Checklist */}
-              <ul className="space-y-2 mb-8">
-                {checklist.map(item => (
-                  <li key={item} className="flex items-center gap-2 text-slate-200 text-sm">
-                    <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              {/* CTAs */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="#estimator"
-                  className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
-                >
-                  📐 Get Instant Estimate
-                </a>
-                <a
-                  href={PHONE_HREF}
-                  className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur text-white font-semibold text-base px-7 py-3.5 rounded-xl border border-white/20 transition-colors"
-                >
-                  <PhoneIcon className="w-4 h-4" />
-                  {PHONE_DISPLAY}
-                </a>
-              </div>
+            {/* Pricing Pills */}
+            <div className="flex flex-wrap gap-3 mb-5 lg:mb-8">
+              {pricingPills.map(pill => (
+                <div key={pill.label} className="bg-white/10 rounded-xl px-4 py-2.5 text-center min-w-[100px]">
+                  <p className="text-xl md:text-2xl font-black text-amber-400">{pill.value}</p>
+                  <p className="text-[11px] text-slate-300 leading-tight">{pill.label}</p>
+                </div>
+              ))}
             </div>
 
-            <section aria-label="Removal price estimator" id="estimator">
-              <RemovalEstimator {...estimator} />
-            </section>
+            {/* Checklist */}
+            <ul className="space-y-2 mb-6 lg:mb-8">
+              {checklist.map(item => (
+                <li key={item} className="flex items-center gap-2 text-slate-200 text-sm">
+                  <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href="#estimator"
+                className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base px-7 py-3.5 rounded-xl transition-colors"
+              >
+                📐 Get Instant Estimate
+              </a>
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-base px-7 py-3.5 rounded-xl border border-white/20 transition-colors"
+              >
+                <PhoneIcon className="w-4 h-4" />
+                {PHONE_DISPLAY}
+              </a>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="flex flex-wrap gap-2 mt-6">
+              {badges.map(b => (
+                <span key={b} className="bg-white/10 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/15">
+                  {b}
+                </span>
+              ))}
+            </div>
           </div>
+
+          <section aria-label="Removal price estimator" id="estimator" className="px-4 sm:px-6 lg:px-0 mt-10 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <RemovalEstimator {...estimator} />
+          </section>
         </div>
       </div>
 

@@ -248,3 +248,32 @@ html:has([data-cookie-consent]) :is(.checkout-total-bar, .cart-checkout-bar) {
   color: #334155;
 }
 .blog-callout p { margin: 0; }
+
+/* ── Wide tables on a phone (Dec 26 2026): components/TableScroll.jsx and the article tables ──
+   lib/table-swipe.js sets data-swipe only while the table is wider than its box. */
+.table-swipe-box { position: relative; }
+.table-swipe-hint { display: none; }
+.table-swipe[data-swipe] .table-swipe-hint {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: right;
+  color: #475569;
+}
+.table-swipe-box::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 36px;
+  border-radius: 0 .75rem .75rem 0;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.table-swipe[data-swipe='more'] .table-swipe-box::after { opacity: 1; }
+.blog-body .table-swipe { margin: 1.75rem 0; }
+.blog-body .table-swipe .blog-table-wrap { margin: 0; }
+.blog-body .table-swipe-hint { color: #475569; }

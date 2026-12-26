@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { MATERIAL as M, LABOUR as L, INSTALLED as I, REMOVAL as R, TRIM, DELIVERY as D, PICKS, FIGURES_UPDATED, IN_STOCK_LABEL, money, dollars, total, priceRange, span } from '@/data/flooringCostFigures';
 import { COST_GUIDE_FAQ } from '@/data/flooringCostGuideFaq';
+import TableScroll from '@/components/TableScroll';
 
 // Every dollar figure on this page is computed from data/flooringCostFigures.js.
 const optionsLabel = (n) => Math.floor(n / 10) * 10 + '+';
@@ -71,7 +72,7 @@ export default function FlooringCostGuideClient() {
             Every price below is what you&apos;ll actually pay for materials at BBS Flooring — no MSRP inflation, no &quot;starting from&quot; bait-and-switch. These are the regular prices of our {IN_STOCK_LABEL} in-stock floors, updated {FIGURES_UPDATED}. Lines on sale start lower.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -99,7 +100,7 @@ export default function FlooringCostGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="text-stone-700 font-medium">
@@ -138,7 +139,7 @@ export default function FlooringCostGuideClient() {
             BBS Flooring provides professional installation with WSIB-insured contractors across the entire GTA. All labour prices below are starting rates, per square foot unless noted otherwise — your exact per-sqft rate is confirmed at your free in-home measurement.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-6">
+          <TableScroll className="rounded-xl border border-stone-200 mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -171,7 +172,7 @@ export default function FlooringCostGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="bg-green-50 border border-green-200 rounded-xl p-5">
@@ -202,7 +203,7 @@ export default function FlooringCostGuideClient() {
             Material + labour combined, at regular prices. Budget uses our lowest regular price; Premium uses the top of our in-stock range. All numbers assume standard installation (no removal of old flooring).
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -237,7 +238,7 @@ export default function FlooringCostGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="mt-4 text-stone-500 text-sm">
             * Budget = our lowest regular-price material + its standard install. Engineered mid = our average engineered price, nail-down. Premium = the top of our in-stock range (wide-plank engineered is glue + nail). Allow 5–10% extra material for cuts, plus removal, delivery and baseboards if you need them.
           </p>

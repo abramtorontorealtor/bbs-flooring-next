@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 const NEIGHBOURHOODS = [
   ['Unionville', 'Carpet pulled from heritage homes, ready for new hardwood.'],
@@ -64,7 +65,7 @@ export default function CarpetRemovalMarkhamClient() {
 
         <section>
           <h2 className="text-3xl font-bold text-slate-900 mb-6">Markham Pricing</h2>
-          <div className="overflow-x-auto">
+          <TableScroll>
             <table className="w-full text-left border border-slate-200 rounded-lg overflow-hidden">
               <thead className="bg-slate-100 text-slate-800">
                 <tr><th className="p-4">Item</th><th className="p-4">Price</th></tr>
@@ -76,7 +77,7 @@ export default function CarpetRemovalMarkhamClient() {
                 <tr className="border-t border-slate-200 bg-slate-50"><td className="p-4">Typical 1,000 sqft home</td><td className="p-4 font-semibold">~$1,075</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="text-slate-500 text-sm mt-4">Stairs vary by structure and require a custom quote. Every estimate is free.</p>
         </section>
 
