@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Compass, Layers, Phone } from 'lucide-react';
 import Showroom from '@/components/home/Showroom';
+import ReserveBand from '@/components/home/ReserveBand';
 import Installation from '@/components/home/Installation';
 import ShowroomContact from '@/components/home/ShowroomContact';
 import ProductShowcase from '@/components/ProductShowcase';
@@ -34,15 +35,7 @@ export default function HomePage() {
     <div className="bg-white pt-[var(--header-h)] text-slate-900">
       <Showroom />
 
-      <Link href="/bbs-reserve" className="group block bg-slate-900 text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8 md:py-6">
-          <div className="md:flex md:items-center md:gap-8">
-            <h2 className="text-lg font-bold tracking-tight md:text-2xl">BBS Reserve <span className="ml-1 text-sm font-medium text-amber-400">Our own label</span></h2>
-            <p className="mt-1 text-sm leading-5 text-slate-100 md:mt-0 md:text-base">6½&quot; engineered oak from $3.59/sq ft<br className="md:hidden" /><span className="hidden md:inline"> · </span>7mm vinyl from $1.89/sq ft</p>
-          </div>
-          <ArrowRight aria-hidden className="size-6 shrink-0 text-amber-400 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
-        </div>
-      </Link>
+      <ReserveBand />
       <ProductShowcase clearance />
 
       <Installation />
