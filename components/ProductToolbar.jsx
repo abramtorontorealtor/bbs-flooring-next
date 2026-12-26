@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,16 @@ export default function ProductToolbar({
     onFilterChange({ ...filters, search: '' });
   };
 
+  // "Show N results": a tick in the drawer can leave the page scrolled to its very top, where no
+  // floor is on screen. Closing with this button lands on the filter row with the results under it.
+  const gridTopRef = useRef(null);
+  const showResults = () => {
+    requestAnimationFrame(() => gridTopRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  };
+
   return (
+    <>
+    <div ref={gridTopRef} aria-hidden="true" className="scroll-mt-[var(--header-h)]" />
     <div className="sticky top-[var(--header-h)] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
       {/* Row 1: Search + View toggle + Filter button (mobile) */}
       <div className="flex gap-2 items-center px-1">
@@ -125,7 +134,7 @@ export default function ProductToolbar({
               {FilterSidebar && FilterSidebar()}
             </div>
             <div className="flex-shrink-0 border-t border-slate-200 bg-white px-5 pt-3 safe-bottom">
-              <SheetClose className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-base font-bold tabular-nums">
+              <SheetClose onClick={showResults} className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-base font-bold tabular-nums">
                 Show {resultCount} {resultCount === 1 ? 'result' : 'results'}
               </SheetClose>
             </div>
@@ -156,5 +165,6 @@ export default function ProductToolbar({
         </span>
       </div>
     </div>
+    </>
   );
 }
