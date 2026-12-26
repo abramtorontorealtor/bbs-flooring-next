@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { Phone, MapPin, Calendar, ArrowRight, CheckCircle, Thermometer, Droplets, Layers, DollarSign } from 'lucide-react';
+import TableScroll from '@/components/TableScroll';
 
 const FALCON_COLOURS = [
   { name: 'Toasty', slug: 'toasty-falcon-floors-12mm-waterproof-laminate', price: '2.39' },
@@ -147,7 +148,7 @@ export default function WaterproofLaminateClient() {
           <p className="text-stone-600 leading-relaxed mb-5">
             We sell both, and both are excellent waterproof floors &mdash; this is an honest comparison to help you choose the right one for your room.
           </p>
-          <div className="overflow-x-auto">
+          <TableScroll>
             <table className="w-full text-sm border border-stone-200 rounded-lg overflow-hidden">
               <thead>
                 <tr className="bg-stone-800 text-white text-left">
@@ -175,7 +176,7 @@ export default function WaterproofLaminateClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="text-stone-500 text-xs mt-3">
             Bottom line: for most living spaces, 12mm waterproof laminate is the warmer, better-value pick. For basements with a history of standing water or flooding, SPC vinyl is the safer choice. Not sure? We will advise honestly during your free measurement.
           </p>

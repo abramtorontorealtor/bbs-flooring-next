@@ -9,6 +9,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { getLocationBreadcrumbs } from '@/lib/breadcrumbs';
 import ProductCardStatic from '@/components/ProductCardStatic';
 import AnswerBlock from '@/components/AnswerBlock';
+import TableScroll from '@/components/TableScroll';
 
 export const revalidate = 3600; // 1-hour ISR
 
@@ -300,7 +301,7 @@ export default async function LocationPage({ params }) {
           <div className="mb-16">
             <h2 className="text-3xl font-bold text-slate-800 mb-2">{data.pricingComparison.title}</h2>
             <p className="text-slate-600 mb-8">{data.pricingComparison.subtitle}</p>
-            <div className="overflow-x-auto">
+            <TableScroll>
               <table className="w-full bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <thead>
                   <tr className="bg-slate-50">
@@ -321,7 +322,7 @@ export default async function LocationPage({ params }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             <p className="text-sm text-slate-500 mt-4">* Prices are per square foot for materials only. Installation rates provided with free in-home estimate. Big box and specialty prices are typical ranges observed in the Markham area as of 2026.</p>
           </div>
         )}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 export default function LaminateFlooringGuideClient() {
   return (
@@ -153,7 +154,7 @@ export default function LaminateFlooringGuideClient() {
             At BBS Flooring, we carry only 12mm+ laminate. Here&apos;s why thickness matters and what each option offers — including why thinner products fall short:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -195,7 +196,7 @@ export default function LaminateFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-sm text-emerald-900">
             <strong>Why we don&apos;t carry 8mm or 10mm laminate:</strong> Thin laminate sounds hollow when walked on, telegraphs subfloor imperfections, and has weaker click-lock joints that gap over time. The $0.50–$1.00/sqft savings isn&apos;t worth the compromised feel, shorter lifespan, and more frequent replacement costs. Quality starts at 12mm — and the difference is immediately noticeable underfoot.
@@ -269,7 +270,7 @@ export default function LaminateFlooringGuideClient() {
             BBS Flooring carries 200+ laminate products (170+ in stock) from 8 brands. Here&apos;s how they compare:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -356,7 +357,7 @@ export default function LaminateFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         {/* Mid-scroll standout CTA */}
@@ -475,7 +476,7 @@ export default function LaminateFlooringGuideClient() {
             Laminate is the most budget-friendly hard-surface flooring. Here&apos;s the full cost picture:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -517,7 +518,7 @@ export default function LaminateFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-slate-100 rounded-xl p-6 mb-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-4">Sample Project: 500 sqft Living Area</h3>
@@ -579,7 +580,7 @@ export default function LaminateFlooringGuideClient() {
             Choosing between laminate, vinyl, and hardwood? Here&apos;s the honest comparison:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -646,7 +647,7 @@ export default function LaminateFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-sm text-emerald-900">
             <strong>Our recommendation:</strong> Choose laminate for budget-conscious projects on main floors where waterproofing isn&apos;t critical. Choose vinyl for basements, kitchens, and wet-prone areas. Choose solid hardwood for maximum longevity and resale value. See our full <Link href="/flooring-comparison-guide" className="text-emerald-700 underline">comparison guide</Link>.
@@ -700,7 +701,7 @@ export default function LaminateFlooringGuideClient() {
         <section id="best-rooms">
           <h2 className="text-3xl font-bold text-slate-900 mb-6">Best Rooms for Laminate</h2>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -752,7 +753,7 @@ export default function LaminateFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         {/* FAQ */}

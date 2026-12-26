@@ -7,6 +7,7 @@ import { getProductsForGrid } from '@/lib/products-server';
 import { createPageUrl } from '@/lib/routes';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CityLinks from '@/components/CityLinks';
+import TableScroll from '@/components/TableScroll';
 
 export const revalidate = 3600; // 1-hour ISR (was 5-min; prices change a few times/mo, force-refresh via /api/revalidate after reconcile)
 
@@ -224,7 +225,7 @@ export default async function CommercialVinylPage() {
         {/* ── Format comparison table (human-scannable + LLM-extractable) ── */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-800 mb-5">Commercial Vinyl Formats Compared</h2>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <TableScroll className="rounded-2xl border border-slate-200">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-900 text-white">
                 <tr>
@@ -249,7 +250,7 @@ export default async function CommercialVinylPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="text-xs text-slate-500 mt-2">All formats: NAF · 5mm · AC5 · 20mil wear layer · 100% waterproof · FloorScore certified · 15yr residential / 5yr light-commercial warranty.</p>
         </div>
 

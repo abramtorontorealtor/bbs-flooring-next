@@ -3,6 +3,7 @@ import { createPageUrl } from '@/lib/routes';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import DeepPageCapture from '@/components/DeepPageCapture';
+import TableScroll from '@/components/TableScroll';
 
 export const metadata = {
   title: 'Hardwood Flooring Grade Guide | Character, Select & Select Better Explained',
@@ -374,7 +375,7 @@ export default function GradeGuidePage() {
             <h2 className="text-3xl font-bold text-slate-900 mb-2">Grade Comparison at a Glance</h2>
             <p className="text-slate-600 leading-relaxed mb-10">A quick-reference table for the detail-oriented buyer.</p>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <TableScroll className="rounded-2xl border border-slate-200 shadow-sm">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-slate-900 text-white">
@@ -413,7 +414,7 @@ export default function GradeGuidePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </div>
         </section>
 

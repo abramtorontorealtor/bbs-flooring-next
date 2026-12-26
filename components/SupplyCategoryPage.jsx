@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SuppliesShopClient from '@/components/SuppliesShopClient';
 import { JsonLd, faqSchema } from '@/lib/schemas';
+import TableScroll from '@/components/TableScroll';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SupplyCategoryPage — shared server-rendered template for the 5 supplies
@@ -52,7 +53,7 @@ export default function SupplyCategoryPage({
         {decisionTable && (
           <section className="mt-10">
             <h2 className="text-xl font-bold text-slate-900">{decisionTable.title}</h2>
-            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+            <TableScroll className="mt-4 rounded-xl border border-slate-200">
               <table className="w-full text-sm min-w-[560px]">
                 <thead>
                   <tr className="bg-slate-50 text-left">
@@ -71,7 +72,7 @@ export default function SupplyCategoryPage({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </section>
         )}
 

@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { Phone, MapPin, Calendar, ArrowRight, CheckCircle } from 'lucide-react';
+import TableScroll from '@/components/TableScroll';
 
 export default function BasementFlooringGuideClient() {
   return (
@@ -245,7 +246,7 @@ export default function BasementFlooringGuideClient() {
             Since vinyl is the recommended #1 choice, here&apos;s everything you need to know about choosing the right vinyl for your basement.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-8">
+          <TableScroll className="rounded-xl border border-stone-200 mb-8">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -273,7 +274,7 @@ export default function BasementFlooringGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-stone-50 border border-stone-200 rounded-xl p-6 mb-6">
             <h3 className="text-xl font-bold text-stone-800 mb-4">Wear Layer Guide for Basements</h3>
@@ -294,7 +295,7 @@ export default function BasementFlooringGuideClient() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -322,7 +323,7 @@ export default function BasementFlooringGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         {/* 5. Cost Breakdown */}
@@ -332,7 +333,7 @@ export default function BasementFlooringGuideClient() {
             Typical basement sizes and what you&apos;ll actually pay — material + professional installation by BBS. Add-ons listed separately so you can build an accurate budget.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200 mb-6">
+          <TableScroll className="rounded-xl border border-stone-200 mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -365,7 +366,7 @@ export default function BasementFlooringGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-stone-50 border border-stone-200 rounded-xl p-6">
             <h3 className="font-semibold text-stone-800 mb-3">Common Add-Ons</h3>

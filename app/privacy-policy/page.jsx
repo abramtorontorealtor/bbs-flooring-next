@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -43,7 +44,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">3. Third-Party Services</h2>
             <p>We use the following third-party services to operate our website and business. Each service may collect data as described below:</p>
-            <div className="overflow-x-auto mt-4">
+            <TableScroll className="mt-4">
               <table className="min-w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-slate-100">
@@ -80,7 +81,7 @@ export default function PrivacyPolicy() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             <p className="mt-4">We do not sell or trade your personal information to third parties for their marketing purposes.</p>
             <p className="font-medium mt-4">
               All data sharing outlined in this policy excludes SMS opt-in consent. SMS opt-in data will never be shared, sold, or used for any purpose other than to deliver the services users have consented to receive.

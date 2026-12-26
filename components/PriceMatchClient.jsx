@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 const WHATSAPP_URL = 'https://wa.me/message/CQQRGZKI3U2VH1';
 const SMS_URL = 'sms:6474281111';
@@ -122,7 +123,7 @@ export default function PriceMatchClient() {
         <p className="text-center text-slate-600 max-w-2xl mx-auto mb-8">
           Most GTA homeowners price-check Home Depot or an online reseller before they call us. Here&apos;s the honest comparison — then bring us the quote.
         </p>
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+        <TableScroll className="rounded-2xl border border-slate-200 shadow-sm">
           <table className="w-full text-sm text-left border-collapse min-w-[560px]">
             <thead>
               <tr className="bg-slate-900 text-white">
@@ -151,7 +152,7 @@ export default function PriceMatchClient() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         <p className="text-slate-700 max-w-3xl mx-auto mt-6 leading-relaxed">
           <strong>The short answer to &ldquo;why not Home Depot?&rdquo;:</strong> BBS Flooring buys direct from the manufacturers and sells at wholesale prices from a 1,000+ floor showroom in Markham, then installs with its own WSIB-insured crews under a 2-year workmanship warranty. A big-box store sells the box at retail and hands the install to a third party; an online seller hands you the box and nothing else. Same brand and product quoted for less at another local store? Send us the quote. We work hard to beat it, and we tell you straight when we can&apos;t.
         </p>

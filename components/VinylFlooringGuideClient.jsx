@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TableScroll from '@/components/TableScroll';
 
 export default function VinylFlooringGuideClient() {
   return (
@@ -127,7 +128,7 @@ export default function VinylFlooringGuideClient() {
             The core material is the biggest decision when choosing vinyl plank. Here&apos;s how they compare:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -148,7 +149,7 @@ export default function VinylFlooringGuideClient() {
                 <tr><td className="p-4 font-medium">Best for</td><td className="p-4 font-semibold text-blue-700">Basements, kitchens, high-traffic</td><td className="p-4 font-semibold text-emerald-700">Bedrooms, living rooms, condos</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
             <p className="text-blue-800 font-semibold mb-2">📌 Our Recommendation</p>
@@ -308,7 +309,7 @@ export default function VinylFlooringGuideClient() {
             We carry 240+ vinyl products across 7 brands. Here&apos;s how they stack up:
           </p>
 
-          <div className="overflow-x-auto mb-6">
+          <TableScroll className="mb-6">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-100">
@@ -357,7 +358,7 @@ export default function VinylFlooringGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <p className="text-slate-500 text-sm italic mb-4">
             Prices current as of April 2026.{' '}
@@ -564,7 +565,7 @@ export default function VinylFlooringGuideClient() {
             Here&apos;s what a complete vinyl flooring project costs at BBS Flooring, broken down by room size:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-100">
@@ -584,7 +585,7 @@ export default function VinylFlooringGuideClient() {
                 <tr><td className="p-3 font-medium">Whole Home (1,000 sqft)</td><td className="p-3 text-center">$2,190</td><td className="p-3 text-center">$2,750</td><td className="p-3 text-center">$3,590</td><td className="p-3 text-center">$2,000</td><td className="p-3 text-center font-semibold text-blue-700">$4,190–$5,590</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-4">
             <p className="text-amber-800 font-semibold mb-2">💡 Budget Tip</p>
@@ -679,7 +680,7 @@ export default function VinylFlooringGuideClient() {
             Not sure which flooring type is right for you? Here&apos;s a quick comparison:
           </p>
 
-          <div className="overflow-x-auto mb-6">
+          <TableScroll className="mb-6">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-100">
@@ -700,7 +701,7 @@ export default function VinylFlooringGuideClient() {
                 <tr><td className="p-3 font-medium">Resale value impact</td><td className="p-3 text-center">Good</td><td className="p-3 text-center">Excellent</td><td className="p-3 text-center">Neutral</td></tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <p className="text-slate-600">
             Want a detailed comparison? Read our <Link href="/flooring-comparison-guide" className="text-blue-600 hover:underline font-medium">Hardwood vs Vinyl vs Laminate Comparison Guide →</Link>

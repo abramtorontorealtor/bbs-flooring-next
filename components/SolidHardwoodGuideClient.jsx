@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 export default function SolidHardwoodGuideClient() {
   return (
@@ -112,7 +113,7 @@ export default function SolidHardwoodGuideClient() {
             BBS Flooring carries four species of solid hardwood. Each has different hardness, grain character, and colour range. Here&apos;s how they compare:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -154,7 +155,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
             <strong>What is Janka hardness?</strong> The Janka test measures the force required to embed a steel ball into wood. Higher numbers = harder wood = better scratch and dent resistance. For reference, Douglas fir (softwood) is 660 lbf — all four species we carry are 2× harder or more.
@@ -300,7 +301,7 @@ export default function SolidHardwoodGuideClient() {
             This is the #1 question homeowners ask. Both are real wood. Both look identical when installed. The differences are structural:
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -362,7 +363,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm text-amber-900">
             <strong>Our recommendation:</strong> Choose solid hardwood for main floors (living room, dining room, bedrooms) on above-grade levels with plywood subfloors. Choose engineered for basements, condos with concrete subfloors, and over radiant heating systems. See our <Link href="/flooring-comparison-guide" className="text-amber-700 underline">full comparison guide</Link> for a deeper breakdown.
@@ -465,7 +466,7 @@ export default function SolidHardwoodGuideClient() {
             Real numbers from BBS Flooring in Markham. No hidden fees, no &ldquo;call for pricing&rdquo; games.
           </p>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -507,7 +508,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-slate-100 rounded-xl p-6 mb-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-4">Sample Project: 500 sqft Living Area</h3>
@@ -672,7 +673,7 @@ export default function SolidHardwoodGuideClient() {
           </div>
 
           <h3 className="text-lg font-semibold text-slate-800 mb-4">Screen-and-Recoat vs Full Sand</h3>
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -697,7 +698,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 text-sm text-slate-700">
             <p>BBS provides professional hardwood refinishing in the Markham and GTA area. <Link href="/hardwood-refinishing" className="text-amber-700 underline hover:text-amber-800">See our hardwood refinishing service →</Link> — pricing, process, and before/after examples.</p>
@@ -764,7 +765,7 @@ export default function SolidHardwoodGuideClient() {
         <section id="where-to-install">
           <h2 className="text-3xl font-bold text-slate-900 mb-6">Where to Install (and Where Not To)</h2>
 
-          <div className="overflow-x-auto mb-8">
+          <TableScroll className="mb-8">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-slate-100">
@@ -816,7 +817,7 @@ export default function SolidHardwoodGuideClient() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         {/* FAQ */}

@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import Link from 'next/link';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
 import { Calendar, Clock, MapPin, ArrowLeft, Share2, Phone, Ruler, Star, ChevronRight, Zap } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import BlogImage from '@/components/BlogImage';
 import { blogImageUrl, dropDeadImages } from '@/lib/blog-image';
+import { watchTableSwipe } from '@/lib/table-swipe';
 import { getBlogPostBreadcrumbs } from '@/lib/breadcrumbs';
 import MidArticleCTA from '@/components/MidArticleCTA';
 import { GOOGLE_RATING } from '@/lib/service-constants';
@@ -33,10 +34,10 @@ function enhanceBodyHtml(html) {
   if (!html || typeof html !== 'string') return html || '';
   // 0) A stored picture whose address is known dead never reaches the page.
   let out = dropDeadImages(html);
-  // 1) Wrap every <table> in a horizontally-scrollable, framed card (mobile-safe).
+  // 1) Wrap every <table> in a sideways-scrolling frame that says so on a phone (app/globals.css .table-swipe).
   out = out
-    .replace(/<table/gi, '<div class="blog-table-wrap"><table')
-    .replace(/<\/table>/gi, '</table></div>');
+    .replace(/<table/gi, '<div class="table-swipe"><p class="table-swipe-hint" aria-hidden="true">Swipe for more →</p><div class="table-swipe-box"><div class="blog-table-wrap"><table')
+    .replace(/<\/table>/gi, '</table></div></div></div>');
   // 2) Promote labelled lead-in lines ("Tip:", "Note:", "Bottom line", ...) to
   //    callout boxes. Text is untouched — the <p> is just wrapped. Rare in current
   //    content but keeps future cannon output consistent.
@@ -153,6 +154,14 @@ export default function BlogPostClient({ slug, initialPost = null }) {
     loadPost();
   }, [slug, initialPost]);
 
+  // Article tables: show the "Swipe for more" line and the edge fade only while columns are hidden.
+  const bodyRef = useRef(null);
+  useEffect(() => {
+    const stops = [...(bodyRef.current?.querySelectorAll('.table-swipe') || [])]
+      .map((frame) => watchTableSwipe(frame, frame.querySelector('.blog-table-wrap')));
+    return () => stops.forEach((stop) => stop());
+  }, [post?.content]);
+
   const handleShare = async () => {
     const shareData = { title: post?.title, text: post?.excerpt, url: window.location.href };
     if (navigator.share) {
@@ -196,7 +205,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
       <Breadcrumbs items={getBlogPostBreadcrumbs(post.title)} />
 
       {/* Article header — title FIRST, then image */}
-      <article>
+      <article ref={bodyRef}>
         {/* Meta badges */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">

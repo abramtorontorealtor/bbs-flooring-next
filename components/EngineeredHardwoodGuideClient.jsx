@@ -3,6 +3,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
+import TableScroll from '@/components/TableScroll';
 
 export default function EngineeredHardwoodGuideClient() {
   return (
@@ -105,7 +106,7 @@ export default function EngineeredHardwoodGuideClient() {
             Both are real wood. Both look beautiful. The difference is in construction, where you can install them, and how many times you can refinish them over their lifetime.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -135,7 +136,7 @@ export default function EngineeredHardwoodGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-5">
             <p className="text-stone-700 font-medium">
@@ -153,7 +154,7 @@ export default function EngineeredHardwoodGuideClient() {
             <div>
               <h3 className="text-xl font-bold text-stone-800 mb-3">1. Wood Species</h3>
               <p className="text-stone-600 mb-4">Species determines the colour, grain pattern, and hardness of your floor. The Janka hardness scale measures dent resistance — higher numbers mean a harder floor.</p>
-              <div className="overflow-x-auto rounded-xl border border-stone-200">
+              <TableScroll className="rounded-xl border border-stone-200">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-stone-100">
@@ -182,7 +183,7 @@ export default function EngineeredHardwoodGuideClient() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
 
               {/* Species Comparison Callout */}
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mt-5">
@@ -293,7 +294,7 @@ export default function EngineeredHardwoodGuideClient() {
             BBS Flooring carries engineered hardwood from 10 brands. Here&apos;s how they compare on price, selection, and what they&apos;re best for.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -327,7 +328,7 @@ export default function EngineeredHardwoodGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-green-50 border border-green-200 rounded-xl p-5">
@@ -399,7 +400,7 @@ export default function EngineeredHardwoodGuideClient() {
             What will you actually pay? Here are total installed costs based on real BBS pricing, including material and professional installation labour.
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <TableScroll className="rounded-xl border border-stone-200">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-stone-800 text-white">
@@ -426,7 +427,7 @@ export default function EngineeredHardwoodGuideClient() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <p className="mt-4 text-stone-500 text-sm">
             * Labour rates: nail-down $2.25/sqft, glue-down $3.25/sqft, herringbone $4.25/sqft. Removal of existing flooring is additional ($1.00–$3.00/sqft depending on type). Free in-home measurement included with all BBS installations.
