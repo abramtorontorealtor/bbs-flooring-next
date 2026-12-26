@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hours';
 import { track } from '@/lib/track';
 
@@ -17,6 +18,8 @@ import { track } from '@/lib/track';
  *     the last closed day.
  *   - any other day: renders nothing.
  * Dismissible per visitor via sessionStorage, keyed per notice (won't nag on every page view).
+ * Never drawn over /checkout (Dec 26 2026): someone paying does not need the showroom notice, and
+ * the checkout's phone box carries the holiday hours. It is not marked as seen there.
  *
  * What is still open leads (Dec 21 2026): a green strip sits right under the headline on
  * every variant, because most visitors were never coming to the showroom and must not read
@@ -29,6 +32,8 @@ import { track } from '@/lib/track';
  * Rendered as a fixed-position overlay, so unlike the old top banner it never
  * reserves space in the document flow and cannot push/break the header layout.
  */
+
+const SUPPRESSED_PATHS = ['/checkout']; // same rule as ExitIntentPopup
 
 const PHONE_HREF = 'tel:6474281111';
 const SMS_HREF = 'sms:6474281111';
@@ -68,6 +73,8 @@ function OpenStrip({ items }) {
 
 export default function ClosurePopup() {
   const [notice, setNotice] = useState(null);
+  const pathname = usePathname() || '';
+  const isSuppressed = SUPPRESSED_PATHS.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
     const n = showroomNotice();
@@ -80,7 +87,7 @@ export default function ClosurePopup() {
     setNotice(n);
   }, []);
 
-  if (!notice) return null;
+  if (!notice || isSuppressed) return null;
 
   const close = () => {
     try {
