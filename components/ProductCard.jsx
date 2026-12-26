@@ -102,7 +102,7 @@ const ProductCard = React.forwardRef(({ product, isSaved, user: userProp, index,
 
             {/* Badges — top left */}
             {autoBadges.length > 0 && (
-              <div className="absolute top-2 left-2 flex flex-col gap-1">
+              <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
                 {autoBadges.map(badge => (
                   <span key={badge.key} className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${badge.className}`}>
                     {badge.label}
