@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ShieldCheck, RotateCcw, BadgeDollarSign, Phone } from 'lucide-react';
+import { trackPdpTap } from '@/lib/pdp-contact';
 
 /**
  * TrustStrip — reusable point-of-purchase trust/risk-reversal block.
@@ -63,6 +64,7 @@ export default function TrustStrip({ variant = 'compact', className = '' }) {
             <Link
               key={label}
               href={href}
+              onClick={href.startsWith('tel:') ? () => trackPdpTap('call', 'trust_strip') : undefined}
               className="hover:text-amber-700 transition-colors"
             >
               {inner}

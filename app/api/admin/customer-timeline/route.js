@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/api-auth';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { normalizePhone } from '@/lib/identify';
-import { commsKind, commsEvent, followUpEvent } from '@/lib/customerTimelineEvents';
+import { commsKind, commsEvent, followUpEvent, ctaClickEvent } from '@/lib/customerTimelineEvents';
 
 /**
  * GET /api/admin/customer-timeline?email=&phone=[&leadId=&leadSource=]
@@ -186,11 +186,12 @@ export async function GET(request) {
         case 'sample_request': title = `Sample request — ${s.product_name || ''}`; break;
         case 'search': title = `Searched "${meta.query || ''}"`; break;
         case 'quote_saved': title = `Saved quote (site) — ${s.product_name || ''}`; break;
-        case 'cta_click': title = `Tapped ${meta.cta || 'CTA'}`; break;
+        case 'cta_click': title = ctaClickEvent(s).title; break;
         case 'compare': title = 'Compared products'; break;
         default: title = `Visited ${s.path || '/'}`;
       }
       const bits = [];
+      if (s.event_type === 'cta_click') bits.push(ctaClickEvent(s).detail);
       if (meta.sqft) bits.push(`${meta.sqft} sqft`);
       if (meta.total) bits.push(money(meta.total));
       if (meta.price_per_sqft) bits.push(`$${meta.price_per_sqft}/sqft`);

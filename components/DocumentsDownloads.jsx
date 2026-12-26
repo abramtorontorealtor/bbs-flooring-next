@@ -3,6 +3,7 @@
 import { FileText, Download } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/service-constants';
 import { track } from '@/lib/track';
+import { trackPdpTap } from '@/lib/pdp-contact';
 
 // "Documents & Downloads" — manufacturer PDFs for a product / supplies family.
 // Pure markup (no hooks) so it renders server-side inside both server pages and
@@ -139,7 +140,7 @@ export default function DocumentsDownloads({
       )}
       {!compact && (
         <p className="mt-3 text-xs text-slate-500">
-          Need a document that isn&apos;t listed, or help reading a spec? Call <a href={PHONE_HREF} className="font-medium text-slate-700 hover:text-amber-700">{PHONE_DISPLAY}</a>{' '}— we&apos;ll pull it from the manufacturer for you.
+          Need a document that isn&apos;t listed, or help reading a spec? Call <a href={PHONE_HREF} onClick={() => trackPdpTap('call', 'documents')} className="font-medium text-slate-700 hover:text-amber-700">{PHONE_DISPLAY}</a>{' '}— we&apos;ll pull it from the manufacturer for you.
         </p>
       )}
     </section>

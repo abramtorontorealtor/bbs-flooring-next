@@ -35,6 +35,7 @@ import DocumentsDownloads from '@/components/DocumentsDownloads';
 import { useAuth } from '@/lib/auth-context';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { track } from '@/lib/track';
+import { usePdpProduct, trackPdpTap } from '@/lib/pdp-contact';
 import { hasRealImage } from '@/lib/imagePlaceholder';
 import { getBrandAlias, brandDisplayLabel, brandSpecValue } from '@/lib/brandAliases';
 import { lotLabel } from '@/lib/lot';
@@ -386,6 +387,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const breadcrumbItems = useMemo(() => getProductBreadcrumbs(product), [product]);
 
   /* ── Analytics ── */
+  usePdpProduct(product, slug); // names the floor on every call / text / WhatsApp tap on this page
   useEffect(() => {
     if (!product) return;
     const displayedPrice = resolvePrice(product) || 0;
@@ -930,7 +932,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 {calculation.overLot && (
                   <p className="text-sm text-amber-900 font-medium mb-1.5">
                     This lot covers up to {lotMaxSqft} sq ft ({lotLeft} {lotLeft === 1 ? 'box' : 'boxes'}), so that is what goes in the cart. Need more? Call{' '}
-                    <a href={callUrl()} className="underline font-semibold">{PHONE_DISPLAY}</a>
+                    <a href={callUrl()} onClick={() => trackPdpTap('call', 'buy_box')} className="underline font-semibold">{PHONE_DISPLAY}</a>
                   </p>
                 )}
                 <div className="flex justify-between items-baseline gap-3">
@@ -1111,8 +1113,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <span className="text-[15px] font-bold text-slate-900">Questions? {PHONE_DISPLAY}</span>
           <span className="flex gap-2 flex-none">
-            <a href={callUrl()} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Call</a>
-            <a href={smsUrl(product?.name)} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Text</a>
+            <a href={callUrl()} onClick={() => trackPdpTap('call', 'questions_row')} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Call</a>
+            <a href={smsUrl(product?.name)} onClick={() => trackPdpTap('text', 'questions_row')} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Text</a>
           </span>
         </div>
       </section>

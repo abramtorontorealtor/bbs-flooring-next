@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/track';
+import { trackPdpTap } from '@/lib/pdp-contact';
 
 function formatPostalCode(value) {
   const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -197,7 +198,7 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
             </div>
             <p className="text-sm text-slate-600">
               Questions? Call or WhatsApp us at{' '}
-              <a href="tel:6474281111" className="text-amber-700 underline font-medium">(647) 428-1111</a>.
+              <a href="tel:6474281111" onClick={() => trackPdpTap('call', 'sample_modal')} className="text-amber-700 underline font-medium">(647) 428-1111</a>.
             </p>
             <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold" onClick={() => handleClose(false)}>
               Close

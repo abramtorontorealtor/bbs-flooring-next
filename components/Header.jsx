@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import useBusinessHours from '@/components/useBusinessHours';
 import { CLOSE_HOUR } from '@/lib/business-hours';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import { trackPdpTap } from '@/lib/pdp-contact';
 
 // Heavy components lazy-loaded — not in the critical JS path
 const MobileMenu = lazy(() => import('./MobileMenu'));
@@ -97,6 +98,7 @@ export default function Header({ cartCount = 0 }) {
         {/* Mobile: full-width tappable call bar */}
         <a
           href="tel:+16474281111"
+          onClick={() => trackPdpTap('call', 'header_mobile')}
           className="sm:hidden flex items-center justify-center gap-2 py-3 font-bold text-base active:bg-amber-800 transition-colors"
           style={{ WebkitTapHighlightColor: 'rgba(255,255,255,0.3)', touchAction: 'manipulation', minHeight: '48px' }}
         >
@@ -132,6 +134,7 @@ export default function Header({ cartCount = 0 }) {
             </span>
             <a
               href="tel:+16474281111"
+              onClick={() => trackPdpTap('call', 'header_desktop')}
               className="flex items-center gap-2 font-semibold hover:text-amber-100 transition-colors py-2 px-3 -mx-3 rounded shrink-0"
               style={{ WebkitTapHighlightColor: 'rgba(255,255,255,0.3)', touchAction: 'manipulation', minHeight: '44px', minWidth: '44px' }}
             >

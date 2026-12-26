@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
 import { callUrl, smsUrl, whatsappUrl, PHONE_DISPLAY } from '@/lib/contact';
+import { trackPdpTap } from '@/lib/pdp-contact';
 import { GOOGLE_MAPS_URL, GOOGLE_RATING } from '@/lib/service-constants';
 
 // promo = { price, until, label } when the selected option is on a live supplier promo
@@ -137,6 +138,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         </p>
         <a
           href="tel:6474281111"
+          onClick={() => trackPdpTap('call', 'quote_sent')}
           className="inline-flex items-center gap-2 mt-2 text-lg font-bold text-amber-600 hover:text-amber-700 transition-colors"
         >
           <Phone className="w-5 h-5" />
@@ -243,6 +245,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           {/* Call */}
           <a
             href={callUrl()}
+            onClick={() => trackPdpTap('call', 'quote_box')}
             aria-label={`Call BBS Flooring at ${PHONE_DISPLAY}`}
             className="flex flex-col items-center gap-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition-colors"
           >
@@ -252,6 +255,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           {/* Text */}
           <a
             href={smsUrl(enquiryTarget)}
+            onClick={() => trackPdpTap('text', 'quote_box')}
             aria-label="Text BBS Flooring"
             className="flex flex-col items-center gap-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition-colors"
           >
@@ -261,6 +265,7 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
           {/* WhatsApp */}
           <a
             href={whatsappUrl(enquiryTarget)}
+            onClick={() => trackPdpTap('whatsapp', 'quote_box')}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
