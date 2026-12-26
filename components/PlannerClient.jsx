@@ -15,12 +15,18 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ChevronDown, Plus, Printer, RotateCcw, Ruler, Search, ShoppingCart, Trash2, Wrench } from 'lucide-react';
+import { ChevronRight, Plus, Printer, RotateCcw, Ruler, ShoppingCart, Trash2, Wrench } from 'lucide-react';
 import { track } from '@/lib/track';
 import { usePageBar } from '@/lib/page-bar';
 import { buildInstallKit, suggestQty, kitLineToCartItem } from '@/lib/installKit';
+import { collectionKey } from '@/lib/collection-groups';
+import { colourMap, floorsInOtherRooms } from '@/lib/planner-picker';
+import ProductPicker from '@/components/planner/ProductPicker';
+import ColourStrip from '@/components/planner/ColourStrip';
+import SameFloorButton from '@/components/planner/SameFloorButton';
 
 const STORAGE_KEY = 'bbs_project';
+const RECENT_KEY = 'bbs_recently_viewed'; // product ids, newest first (components/RecentlyViewed.jsx)
 const HST = 0.13;
 // Only these kit lines belong in a per-room plan (underlay + shoe moulding).
 const PLANNER_KIT_KEYS = ['underpad_3_black', 'prosol_wax_paper', 'shoe_d02'];
@@ -32,14 +38,6 @@ const WASTE_OPTIONS = [
 ];
 
 const PRESETS = ['Living room', 'Bedroom', 'Kitchen', 'Hallway', 'Basement', 'Dining room', 'Office', 'Stairs'];
-
-const CATEGORY_CHIPS = [
-  { value: 'all', label: 'All' },
-  { value: 'engineered_hardwood', label: 'Engineered' },
-  { value: 'solid_hardwood', label: 'Solid hardwood' },
-  { value: 'vinyl', label: 'Vinyl' },
-  { value: 'laminate', label: 'Laminate' },
-];
 
 const money = (n) =>
   'C$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -63,9 +61,18 @@ function newRoom(name = 'Living room', productId = null, extra = {}) {
     productId: isStairs ? null : productId,
     treads: '',
     kitOverride: {}, // { [lineKey]: boolean } — only keys the customer touched
-    pickerOpen: !isStairs && !productId,
+    pickerOpen: !isStairs && !productId, // part of the saved plan's shape; the picker itself opens from `picker` below
     ...extra,
   };
+}
+
+function readRecentIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
 }
 
 function getSessionId() {
@@ -141,94 +148,8 @@ function calcRoom(room, product, kitCache) {
   return { ...base, boxes, actualSqft, neededSqft, flooringTotal, kit, kitTotal, clamped, maxSqft, price, ready: true };
 }
 
-// ── Product picker ──────────────────────────────────────────────────────────
-function ProductPicker({ products, loading, error, onPick }) {
-  const [query, setQuery] = useState('');
-  const [cat, setCat] = useState('all');
-
-  const results = useMemo(() => {
-    const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return products.filter((p) => {
-      if (cat !== 'all' && p.category !== cat) return false;
-      if (!tokens.length) return true;
-      const hay = `${p.name} ${p.brand || ''} ${p.sku || ''} ${p.subcategory || ''}`.toLowerCase();
-      return tokens.every((t) => hay.includes(t));
-    });
-  }, [products, query, cat]);
-
-  const shown = results.slice(0, 40);
-
-  return (
-    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, brand or SKU"
-          aria-label="Search flooring products"
-          className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-base focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
-        />
-      </div>
-      <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
-        {CATEGORY_CHIPS.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            onClick={() => setCat(c.value)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              cat === c.value ? 'border-amber-500 bg-amber-600 text-slate-900' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-2 max-h-80 overflow-y-auto rounded-lg bg-white">
-        {loading && <p className="p-4 text-sm text-slate-500">Loading products…</p>}
-        {error && <p className="p-4 text-sm text-red-600">Couldn&apos;t load products. Please refresh and try again.</p>}
-        {!loading && !error && shown.length === 0 && <p className="p-4 text-sm text-slate-500">No products match. Try a different search.</p>}
-        <ul className="divide-y divide-slate-100">
-          {shown.map((p) => {
-            const price = unitPrice(p);
-            const onSale = Number(p.sale_price_per_sqft) > 0 && Number(p.sale_price_per_sqft) < Number(p.price_per_sqft);
-            const lot = Number(p.lot_boxes_left) || 0;
-            return (
-              <li key={p.id}>
-                <button type="button" onClick={() => onPick(p)} className="flex w-full items-center gap-3 p-2.5 text-left hover:bg-amber-50">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image_url ? p.image_url.split('?')[0] : '/images/product-placeholder.svg'} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-800">{p.name}</p>
-                    <p className="truncate text-xs text-slate-500">
-                      {p.brand ? `${p.brand} · ` : ''}
-                      {Number(p.sqft_per_box)} sqft/box
-                    </p>
-                    {lot > 0 && <p className="text-[11px] font-semibold text-red-600">Only {lot} {lot === 1 ? 'box' : 'boxes'} left</p>}
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className={`text-sm font-bold ${onSale ? 'text-red-600' : 'text-slate-900'}`}>{money(price)}</p>
-                    <p className="text-[11px] text-slate-500">/sqft{onSale ? ' · sale' : ''}</p>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {results.length > shown.length && (
-          <p className="border-t border-slate-100 p-2.5 text-center text-xs text-slate-500">Showing first {shown.length} of {results.length} — type to narrow</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ── One room ────────────────────────────────────────────────────────────────
-function RoomCard({ room, calc, index, canRemove, products, productsLoading, productsError, onChange, onRemove, onPick }) {
+function RoomCard({ room, calc, index, canRemove, colours, sameFloors, onChange, onRemove, onPick, onOpenPicker }) {
   const product = calc.product;
   const isStairs = room.kind === 'stairs';
 
@@ -328,25 +249,32 @@ function RoomCard({ room, calc, index, canRemove, products, productsLoading, pro
           {/* Product */}
           <div className="mt-4">
             <span className="mb-1.5 block text-sm font-bold text-slate-900">Flooring</span>
-            {product && !room.pickerOpen ? (
-              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={product.image_url ? product.image_url.split('?')[0] : '/images/product-placeholder.svg'} alt="" className="h-full w-full object-cover" />
+            {product ? (
+              <>
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.image_url ? product.image_url.split('?')[0] : '/images/product-placeholder.svg'} alt="" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 break-words text-sm font-semibold leading-snug text-slate-800">{product.name}</p>
+                    <p className="text-xs text-slate-500">{product.brand ? `${product.brand} · ` : ''}{money(unitPrice(product))}/sqft · {Number(product.sqft_per_box)} sqft/box</p>
+                  </div>
+                  <button id={`floor-${room.id}`} type="button" onClick={onOpenPicker} aria-haspopup="dialog" className="h-11 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-amber-400 print:hidden">Change</button>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-800">{product.name}</p>
-                  <p className="truncate text-xs text-slate-500">{product.brand ? `${product.brand} · ` : ''}{money(unitPrice(product))}/sqft · {Number(product.sqft_per_box)} sqft/box</p>
-                </div>
-                <button type="button" onClick={() => onChange({ pickerOpen: true })} className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-amber-400 print:hidden">Change</button>
-              </div>
+                <ColourStrip product={product} colours={colours} priceOf={unitPrice} onPick={(p) => onPick(p, 'colour_strip')} />
+              </>
             ) : (
-              <button type="button" onClick={() => onChange({ pickerOpen: !room.pickerOpen })} className="flex w-full items-center justify-between rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-                {room.pickerOpen ? 'Choose a floor for this room' : 'Pick a floor'}
-                <ChevronDown className={`h-4 w-4 transition-transform ${room.pickerOpen ? 'rotate-180' : ''}`} />
-              </button>
+              <div className="space-y-2 print:hidden">
+                <button id={`floor-${room.id}`} type="button" onClick={onOpenPicker} aria-haspopup="dialog" className="flex min-h-[48px] w-full items-center justify-between rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+                  Pick a floor
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                {sameFloors.map((s) => (
+                  <SameFloorButton key={s.product.id} product={s.product} rooms={s.rooms} priceOf={unitPrice} onPick={(p) => onPick(p, 'same_as_room')} />
+                ))}
+              </div>
             )}
-            {room.pickerOpen && <ProductPicker products={products} loading={productsLoading} error={productsError} onPick={onPick} />}
           </div>
 
           {/* Result */}
@@ -449,6 +377,8 @@ export default function PlannerClient() {
   const [rooms, setRooms] = useState(() => [newRoom('Living room')]);
   const [hydrated, setHydrated] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [picker, setPicker] = useState({ open: false, roomId: null, recentIds: [] });
+  const pickerHistoryRef = useRef(false); // true while the picker owns the top history entry
   const urlAppliedRef = useRef(false);
 
   const { data: rawProducts = [], isLoading, error } = useQuery({
@@ -472,6 +402,7 @@ export default function PlannerClient() {
     [rawProducts],
   );
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const coloursByCollection = useMemo(() => colourMap(products), [products]);
 
   // Restore saved project once.
   useEffect(() => {
@@ -605,8 +536,41 @@ export default function PlannerClient() {
     setRooms((prev) => (prev.length <= 1 ? prev : prev.filter((r) => r.id !== id)));
   }, []);
 
-  const pickProduct = useCallback((id, product) => {
-    setRooms((prev) => prev.map((r) => (r.id === id ? { ...r, productId: product.id, pickerOpen: false, kitOverride: {} } : r)));
+  // Full-screen picker. Opening adds one history entry so the phone's Back closes the picker and
+  // stays on /planner; closing it any other way takes that entry off again.
+  const openPicker = useCallback((roomId, hasFloor) => {
+    if (!pickerHistoryRef.current) {
+      window.history.pushState({}, '');
+      pickerHistoryRef.current = true;
+    }
+    setPicker({ open: true, roomId, recentIds: readRecentIds() });
+    track('planner_picker_open', { meta: { from: hasFloor ? 'change' : 'pick' } });
+  }, []);
+
+  const closePicker = useCallback(() => {
+    setPicker((prev) => ({ ...prev, open: false }));
+    if (pickerHistoryRef.current) {
+      pickerHistoryRef.current = false;
+      window.history.back();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (!pickerHistoryRef.current) return;
+      pickerHistoryRef.current = false;
+      setPicker((prev) => ({ ...prev, open: false }));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // `via` = how the floor was found. A colour switch keeps the underlay / trim ticks the shopper set.
+  const pickProduct = useCallback((id, product, via) => {
+    setRooms((prev) => prev.map((r) => (r.id === id
+      ? { ...r, productId: product.id, pickerOpen: false, kitOverride: via === 'colour_strip' ? r.kitOverride : {} }
+      : r)));
+    track('planner_pick', { product_id: product.id, product_slug: product.slug, product_name: product.name, meta: { via, category: product.category } });
   }, []);
 
   const reset = useCallback(() => {
@@ -708,12 +672,12 @@ export default function PlannerClient() {
               calc={calcs[i]}
               index={i}
               canRemove={rooms.length > 1}
-              products={products}
-              productsLoading={isLoading}
-              productsError={!!error}
+              colours={calcs[i].product ? coloursByCollection.get(collectionKey(calcs[i].product)) : null}
+              sameFloors={calcs[i].product ? [] : floorsInOtherRooms(rooms, room.id, productById)}
               onChange={(patch) => updateRoom(room.id, patch)}
               onRemove={() => removeRoom(room.id)}
-              onPick={(p) => pickProduct(room.id, p)}
+              onPick={(p, via) => pickProduct(room.id, p, via)}
+              onOpenPicker={() => openPicker(room.id, !!calcs[i].product)}
             />
           ))}
 
@@ -741,6 +705,21 @@ export default function PlannerClient() {
           </div>
         </aside>
       </div>
+
+      <ProductPicker
+        open={picker.open}
+        onClose={closePicker}
+        returnFocusId={picker.roomId ? `floor-${picker.roomId}` : null}
+        room={rooms.find((r) => r.id === picker.roomId) || null}
+        rooms={rooms}
+        products={products}
+        productById={productById}
+        recentIds={picker.recentIds}
+        loading={isLoading}
+        error={!!error}
+        priceOf={unitPrice}
+        onPick={(p, via) => { pickProduct(picker.roomId, p, via); closePicker(); }}
+      />
 
       {/* Mobile: totals inline (for print + review) + sticky bottom bar */}
       <div className="mt-6 lg:hidden">
