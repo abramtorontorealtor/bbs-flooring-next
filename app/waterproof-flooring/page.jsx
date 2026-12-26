@@ -20,9 +20,10 @@ export default async function WaterproofFlooringPage() {
   const filtered = typeof waterproofFlooringData.productFilter === 'function'
     ? allForStats.filter(waterproofFlooringData.productFilter)
     : allForStats;
-  // The first cards in the page's HTML (what a crawler reads) are waterproof floors too.
-  // It used to be the top 100 of the whole catalogue, hardwood included.
-  const serverGrid = <ProductGridServer products={filtered.slice(0, 100)} />;
+  // The grid gets EVERY waterproof floor. It used to get the top 100 floors of the whole
+  // catalogue (hardwood included) and never loaded the rest, so the page showed only the
+  // waterproof ones that happened to be in that 100: 38 colours of 622.
+  const serverGrid = <ProductGridServer products={filtered} />;
   const stats = deriveOfferStats(filtered);
   return (
     <>
@@ -50,7 +51,7 @@ export default async function WaterproofFlooringPage() {
       <BrandLandingServer
         {...waterproofFlooringData}
         brandKey="waterproof"
-        initialProducts={products}
+        initialProducts={filtered}
         serverGrid={serverGrid}
         guidedNav={
           <>
