@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef, Fragment } from 'react';
+import { useState, useEffect, useMemo, useRef, memo, Fragment } from 'react';
 import Link from 'next/link';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
 import { Calendar, Clock, MapPin, ArrowLeft, Share2, Phone, Ruler, Star, ChevronRight, Zap } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import BlogImage from '@/components/BlogImage';
 import { blogImageUrl, dropDeadImages } from '@/lib/blog-image';
+import { unwrapOuterDiv } from '@/lib/article-html';
 import { watchTableSwipe } from '@/lib/table-swipe';
 import { getBlogPostBreadcrumbs } from '@/lib/breadcrumbs';
 import MidArticleCTA from '@/components/MidArticleCTA';
@@ -33,7 +34,7 @@ function inferProductType(post) {
 function enhanceBodyHtml(html) {
   if (!html || typeof html !== 'string') return html || '';
   // 0) A stored picture whose address is known dead never reaches the page.
-  let out = dropDeadImages(html);
+  let out = dropDeadImages(unwrapOuterDiv(html));
   // 1) Wrap every <table> in a sideways-scrolling frame that says so on a phone (app/globals.css .table-swipe).
   out = out
     .replace(/<table/gi, '<div class="table-swipe"><p class="table-swipe-hint" aria-hidden="true">Swipe for more →</p><div class="table-swipe-box"><div class="blog-table-wrap"><table')
@@ -106,6 +107,32 @@ function detectTopic(post) {
   return 'Flooring Tips';
 }
 
+/**
+ * Article body: presentation-enhanced, split at natural <h2> breaks to inject 1-2 contextual CTAs.
+ * .blog-body CSS styles the raw HTML. memo on purpose: the page draws again when the related posts
+ * arrive, and React would then write the article HTML a second time (new table nodes, hints lost).
+ */
+const ArticleBody = memo(function ArticleBody({ content, productType }) {
+  const ref = useRef(null);
+  const segments = useMemo(() => splitContentForCTAs(enhanceBodyHtml(content)).map((html) => ({ __html: html })), [content]);
+  // Tables: show the "Swipe for more" line and the edge fade only while columns are hidden.
+  useEffect(() => {
+    const stops = [...ref.current.querySelectorAll('.table-swipe')]
+      .map((frame) => watchTableSwipe(frame, frame.querySelector('.blog-table-wrap')));
+    return () => stops.forEach((stop) => stop());
+  }, [segments]);
+  return (
+    <div ref={ref}>
+      {segments.map((seg, i) => (
+        <Fragment key={i}>
+          {i > 0 && <MidArticleCTA productType={productType} />}
+          <div className="blog-body" dangerouslySetInnerHTML={seg} />
+        </Fragment>
+      ))}
+    </div>
+  );
+});
+
 export default function BlogPostClient({ slug, initialPost = null }) {
   const [post, setPost] = useState(initialPost);
   const [relatedPosts, setRelatedPosts] = useState([]);
@@ -154,14 +181,6 @@ export default function BlogPostClient({ slug, initialPost = null }) {
     loadPost();
   }, [slug, initialPost]);
 
-  // Article tables: show the "Swipe for more" line and the edge fade only while columns are hidden.
-  const bodyRef = useRef(null);
-  useEffect(() => {
-    const stops = [...(bodyRef.current?.querySelectorAll('.table-swipe') || [])]
-      .map((frame) => watchTableSwipe(frame, frame.querySelector('.blog-table-wrap')));
-    return () => stops.forEach((stop) => stop());
-  }, [post?.content]);
-
   const handleShare = async () => {
     const shareData = { title: post?.title, text: post?.excerpt, url: window.location.href };
     if (navigator.share) {
@@ -205,7 +224,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
       <Breadcrumbs items={getBlogPostBreadcrumbs(post.title)} />
 
       {/* Article header — title FIRST, then image */}
-      <article ref={bodyRef}>
+      <article>
         {/* Meta badges */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">
@@ -277,19 +296,7 @@ export default function BlogPostClient({ slug, initialPost = null }) {
           </aside>
         )}
 
-        {/* Article body — presentation-enhanced, split at natural <h2> breaks to
-            inject 1-2 contextual CTAs. .blog-body CSS styles the raw HTML. */}
-        {(() => {
-          const enhanced = enhanceBodyHtml(post.content);
-          const segments = splitContentForCTAs(enhanced);
-          const pt = inferProductType(post);
-          return segments.map((seg, i) => (
-            <Fragment key={i}>
-              {i > 0 && <MidArticleCTA productType={pt} />}
-              <div className="blog-body" dangerouslySetInnerHTML={{ __html: seg }} />
-            </Fragment>
-          ));
-        })()}
+        <ArticleBody content={post.content} productType={inferProductType(post)} />
       </article>
 
       {/* Category-Contextual Internal Links */}
