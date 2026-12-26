@@ -25,7 +25,8 @@ import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
-import { CARD_FEE_LINE, CARD_FEE_NOTE, DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, isOutOfZone, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
+import { CARD_FEE_LINE, CHOOSE_PAYMENT_ERROR, CHOOSE_PAYMENT_LINE, DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, feeLabel, isOutOfZone, isPaymentMethod, paymentTotalText, paymentTotals, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
+import { orderRequest } from '@/lib/checkout-order';
 import { buildCapture, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
@@ -47,7 +48,9 @@ export default function CheckoutClient() {
     // total on page load, before the visitor had typed anything.
     delivery_preference: '',
     delivery_location: 'garage',
-    payment_method: 'credit_card',
+    // Nothing pre-selected here either (Dec 26 2026): 'credit_card' put its 2.9% fee in the total
+    // on arrival, so a cart that said C$2,446 opened at C$2,517.
+    payment_method: '',
     notes: '',
   });
 
@@ -59,6 +62,8 @@ export default function CheckoutClient() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   // Order button tapped with the terms box empty: ring the box until it is ticked.
   const [termsNudge, setTermsNudge] = useState(false);
+  // Order button tapped with no payment method: say so in the payment block until one is picked.
+  const [paymentNudge, setPaymentNudge] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
   const [resumeOrder, setResumeOrder] = useState(null);
   const [isResuming, setIsResuming] = useState(false);
@@ -369,15 +374,10 @@ export default function CheckoutClient() {
     const totalBoxes = cartItems.reduce((sum, item) => sum + (item.boxes_required || 0), 0);
     const totalSqft = cartItems.reduce((sum, item) => sum + (item.actual_sqft || 0), 0);
 
-    // Fees, HST and the freight rule: lib/checkout-totals.js, shared with the cart.
-    const isCustom = isOutOfZone(formData.shipping_postal_code);
-    const { deliveryFee, tax } = deliveredTotals({ subtotal, delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code });
-
-    // Out-of-zone = a freight quote request: no payment is taken, so no card fee
-    // (orders/create already bills it that way: paymentMethod is 'quote_request').
-    const processingFee = !isCustom && formData.payment_method === 'credit_card' ? (subtotal + tax + deliveryFee) * 0.029 : 0;
-    const total = subtotal + tax + deliveryFee + processingFee;
-    return { subtotal, tax, deliveryFee, processingFee, total, totalBoxes, totalSqft };
+    // Fees, HST, the freight rule and the card fee: lib/checkout-totals.js. The payment options
+    // below print their totals from the same function.
+    const figures = paymentTotals({ subtotal, delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code, method: formData.payment_method });
+    return { ...figures, totalBoxes, totalSqft };
   }, [cartItems, formData.delivery_preference, formData.payment_method, formData.shipping_postal_code]);
 
   // 'Pay monthly' (Financeit) is offered as a way to pay from PAY_MONTHLY_MIN, on the amount
@@ -385,11 +385,12 @@ export default function CheckoutClient() {
   const payMonthlyBase = totals.subtotal + totals.tax + totals.deliveryFee;
   const payMonthlyOffered = !isCustomZone && payMonthlyBase >= PAY_MONTHLY_MIN;
   const payMonthlyFigure = payMonthlyBase >= 1000 ? getMonthlyPayment(Math.round(payMonthlyBase)) : null;
-  // The cart dropped under the minimum (or the postal code left the zone) with it selected: back to card.
+  // The cart dropped under the minimum (or the postal code left the zone) with it selected: nothing
+  // is picked any more. Another method is never chosen for the shopper.
   useEffect(() => {
     if (orderComplete || isSubmitting) return;
     if (formData.payment_method === 'financing' && !payMonthlyOffered) {
-      setFormData(prev => ({ ...prev, payment_method: 'credit_card' }));
+      setFormData(prev => ({ ...prev, payment_method: '' }));
     }
   }, [payMonthlyOffered, formData.payment_method, orderComplete, isSubmitting]);
 
@@ -469,6 +470,15 @@ export default function CheckoutClient() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // No way to pay picked: no order. A freight quote takes no payment, so it has nothing to pick.
+    if (!isCustomZone && !isPaymentMethod(formData.payment_method)) {
+      trackStep('submit_blocked', { reason: 'no_payment_method' }, false);
+      toast.error(`${CHOOSE_PAYMENT_ERROR}.`);
+      setPaymentNudge(true);
+      document.getElementById('payment-options')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     // The order button is no longer dead until the box is ticked (a dead button gives
     // no hint why): say what is missing and bring the box into view.
     if (!termsAccepted) {
@@ -518,56 +528,14 @@ export default function CheckoutClient() {
     setSuppliesOnlyOrder(isSuppliesOnlyCart(cartItems));
 
     try {
-      const orderData = {
-        customer_name: formData.customer_name,
-        customer_email: formData.customer_email,
-        customer_phone: formData.customer_phone,
-        shipping_address: formData.shipping_address,
-        shipping_city: formData.shipping_city,
-        shipping_postal_code: formData.shipping_postal_code,
-        delivery_preference: isCustomZone ? 'custom_freight' : formData.delivery_preference,
-        shipping_zone: isCustomZone ? 'custom_zone' : 'safe_zone',
-        notes: formData.notes,
-        items: cartItems.map(item => ({
-          product_id: item.product_id,
-          product_name: item.product_name,
-          sku: item.sku,
-          variant_label: item.variant_label,
-          sqft_needed: item.sqft_needed,
-          sqft_per_box: item.sqft_per_box,
-          boxes_required: item.boxes_required,
-          actual_sqft: item.actual_sqft,
-          price_per_sqft: item.price_per_sqft,
-          line_total: item.line_total,
-          // Accessory/transition tag-through (fix Aug 25 2026): these fields let
-          // orders/create re-price add-ons from the trusted accessoryCatalog.
-          // Without them the server couldn't identify accessory/transition lines
-          // (item_type null), priced them via the product path (no product_id),
-          // and DROPPED them from subtotal/tax/total — the $25 still displayed
-          // but wasn't charged (BBS-10046 −$50, BBS-10044 −$300).
-          item_type: item.item_type,
-          transition_type: item.transition_type,
-          transition_quantity: item.transition_quantity,
-          quantity: item.quantity,
-        })),
-        subtotal: totals.subtotal,
-        tax: totals.tax,
-        delivery_fee: totals.deliveryFee,
-      };
+      const orderBody = orderRequest({ formData, cartItems, totals, isCustomZone, termsAcceptedAt: new Date().toISOString(), priceLinkCode: readPriceLinkCode() });
+      if (!orderBody) throw new Error(CHOOSE_PAYMENT_ERROR); // cannot happen: checked above
 
       // Create order via API route
       const orderResponse = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderData,
-          paymentMethod: isCustomZone ? 'quote_request' : formData.payment_method,
-          isCustomZone,
-          termsAcceptedAt: new Date().toISOString(),
-          // A price Abram set for this customer (app/q/[code]). The server bills the quoted lines
-          // from its own copy of the link; with no quoted line in the cart it ignores the code.
-          priceLinkCode: readPriceLinkCode() || undefined,
-        }),
+        body: JSON.stringify(orderBody),
       });
 
       const orderResult = await orderResponse.json();
@@ -974,6 +942,9 @@ export default function CheckoutClient() {
   }
 
   const totalName = totalLabel({ delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code });
+  const noPayment = !isCustomZone && !isPaymentMethod(formData.payment_method);
+  const paymentMissing = paymentNudge && noPayment;
+  const payTotal = (method) => paymentTotalText({ subtotal: totals.subtotal, delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code, method });
 
   if (cartItems.length === 0) {
     return (
@@ -1203,9 +1174,15 @@ export default function CheckoutClient() {
                     </p>
                   </div>
                 ) : (
+                  <div id="payment-options" className={paymentMissing ? 'rounded-xl ring-2 ring-red-200' : ''}>
+                  {paymentMissing && (
+                    <p id="payment-error" className="mb-3 rounded-lg border border-red-400 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" data-testid="payment-error">{CHOOSE_PAYMENT_ERROR}</p>
+                  )}
                   <RadioGroup
                     value={formData.payment_method}
-                    onValueChange={(value) => { setFormData(prev => ({ ...prev, payment_method: value })); trackStep('payment_changed', { choice: value }, false); }}
+                    aria-label="Payment Method"
+                    aria-describedby={paymentMissing ? 'payment-error' : undefined}
+                    onValueChange={(value) => { setFormData(prev => ({ ...prev, payment_method: value })); setPaymentNudge(false); trackStep('payment_changed', { choice: value }, false); }}
                     className="space-y-3"
                   >
                     <label 
@@ -1215,6 +1192,7 @@ export default function CheckoutClient() {
                       <RadioGroupItem value="etransfer" id="etransfer" className="mt-1 flex-shrink-0" />
                       <div className="flex-1 min-w-0 overflow-hidden">
                         <div className="font-semibold text-emerald-800">E-Transfer</div>
+                        <div className="text-sm font-semibold text-slate-800" data-testid="pay-total-etransfer">{payTotal('etransfer')}</div>
                         <div className="text-sm text-emerald-700 truncate">Send to: info@bbsflooring.ca</div>
                         <div className="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-xs font-bold inline-block mt-2">
                           SAVE 2.9%
@@ -1229,7 +1207,7 @@ export default function CheckoutClient() {
                       <RadioGroupItem value="credit_card" id="credit_card" />
                       <div className="flex-1">
                         <div className="font-semibold">Credit Card</div>
-                        <div className="text-sm text-slate-600">{CARD_FEE_NOTE}</div>
+                        <div className="text-sm font-semibold text-slate-800" data-testid="pay-total-credit_card">{payTotal('credit_card')}</div>
                       </div>
                     </label>
                     {payMonthlyOffered && (
@@ -1241,6 +1219,7 @@ export default function CheckoutClient() {
                         <RadioGroupItem value="financing" id="financing" className="mt-1 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <div className="font-semibold text-slate-800">Pay monthly</div>
+                          <div className="text-sm font-semibold text-slate-800" data-testid="pay-total-financing">{payTotal('financing')}</div>
                           <div className="text-sm text-slate-600">
                             {payMonthlyFigure ? `About C$${payMonthlyFigure}/mo with Financeit, on approved credit` : 'With Financeit, on approved credit'}
                           </div>
@@ -1251,6 +1230,7 @@ export default function CheckoutClient() {
                       </label>
                     )}
                   </RadioGroup>
+                  </div>
                 )}
 
                 {!isCustomZone && formData.payment_method === 'financing' && (
@@ -1406,8 +1386,9 @@ export default function CheckoutClient() {
 
                 <div className="flex justify-between text-lg">
                   <span className="font-semibold">{totalName}</span>
-                  <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
+                  <span className="font-bold text-xl" data-testid="checkout-total">C${totals.total.toFixed(2)}</span>
                 </div>
+                {noPayment && <p className="text-sm text-slate-600" data-testid="choose-payment-line">{CHOOSE_PAYMENT_LINE}</p>}
 
                 {!isCustomZone && formData.payment_method === 'etransfer' && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-700 text-center">
@@ -1440,6 +1421,7 @@ export default function CheckoutClient() {
                       className={cls}
                       onClick={() => {
                         setFormData(prev => ({ ...prev, payment_method: 'financing' }));
+                        setPaymentNudge(false);
                         trackStep('payment_changed', { choice: 'financing', from: 'summary' }, false);
                         try { document.getElementById('financing')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
                       }}
@@ -1505,7 +1487,8 @@ export default function CheckoutClient() {
                   )}
                 </Button>
 
-                <div className="flex items-start gap-2 text-xs text-slate-500">
+                {/* What happens after the button depends on the method, so nothing is said until one is picked. */}
+                {!noPayment && <div className="flex items-start gap-2 text-xs text-slate-500">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <span>
                     {isCustomZone
@@ -1516,7 +1499,7 @@ export default function CheckoutClient() {
                       ? 'You will be directed to secure payment after placing your order.'
                       : 'After placing your order, you\'ll receive e-Transfer instructions via email.'}
                   </span>
-                </div>
+                </div>}
 
                 {/* ── Order-by-phone fallback — many first-time buyers of a big-ticket item want a human ── */}
                 <div className="mt-2 flex flex-col sm:flex-row lg:flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4" data-checkout-phone-box>

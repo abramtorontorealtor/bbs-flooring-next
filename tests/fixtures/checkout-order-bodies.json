@@ -1,0 +1,441 @@
+{
+ "about": "Bodies the checkout page itself posted at af8515f (credit card pre-selected), captured in a browser with the clock fixed. Each 'body' is the raw string. tests/checkout-order.test.mjs rebuilds them.",
+ "carts": {
+  "small": [
+   {
+    "id": "t1",
+    "session_id": "S",
+    "product_name": "T-Moulding",
+    "item_type": "transition",
+    "transition_type": "t_moulding",
+    "transition_quantity": 2,
+    "line_total": 70
+   }
+  ],
+  "floor": [
+   {
+    "id": "f1",
+    "session_id": "S",
+    "product_id": "p1",
+    "product_name": "Creemore - 22mil Vinyl Flooring with Pad",
+    "sku": "BBSR-CREEMORE",
+    "variant_label": "7 in",
+    "item_type": "product",
+    "boxes_required": 26,
+    "sqft_per_box": 19.61,
+    "actual_sqft": 509.86,
+    "sqft_needed": 500,
+    "price_per_sqft": 1.89,
+    "line_total": 963.64
+   }
+  ],
+  "large": [
+   {
+    "id": "f1",
+    "session_id": "S",
+    "product_id": "p1",
+    "product_name": "Creemore - 22mil Vinyl Flooring with Pad",
+    "sku": "BBSR-CREEMORE",
+    "variant_label": "7 in",
+    "item_type": "product",
+    "boxes_required": 90,
+    "sqft_per_box": 19.61,
+    "actual_sqft": 1764.9,
+    "sqft_needed": 1760,
+    "price_per_sqft": 1.89,
+    "line_total": 3335.66
+   },
+   {
+    "id": "t1",
+    "session_id": "S",
+    "product_name": "T-Moulding",
+    "item_type": "transition",
+    "transition_type": "t_moulding",
+    "transition_quantity": 2,
+    "line_total": 70
+   },
+   {
+    "id": "a1",
+    "session_id": "S",
+    "product_name": "3mm Black Acoustic Underpad",
+    "sku": "underpad_3_black",
+    "item_type": "accessory",
+    "transition_type": "underpad_3_black",
+    "quantity": 1,
+    "transition_quantity": 1,
+    "price_per_sqft": 70,
+    "line_total": 70
+   }
+  ]
+ },
+ "cases": [
+  {
+   "cart": "small",
+   "method": "etransfer",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":27.3,\"delivery_fee\":140},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "small",
+   "method": "etransfer",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":35.1,\"delivery_fee\":200},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "small",
+   "method": "etransfer",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":9.1,\"delivery_fee\":0},\"paymentMethod\":\"etransfer\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "small",
+   "method": "credit_card",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":27.3,\"delivery_fee\":140},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "small",
+   "method": "credit_card",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":35.1,\"delivery_fee\":200},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "small",
+   "method": "credit_card",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2}],\"subtotal\":70,\"tax\":9.1,\"delivery_fee\":0},\"paymentMethod\":\"credit_card\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "etransfer",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":143.4732,\"delivery_fee\":140},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "etransfer",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":151.2732,\"delivery_fee\":200},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "etransfer",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":125.2732,\"delivery_fee\":0},\"paymentMethod\":\"etransfer\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "credit_card",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":143.4732,\"delivery_fee\":140},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "credit_card",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":151.2732,\"delivery_fee\":200},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": "credit_card",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":125.2732,\"delivery_fee\":0},\"paymentMethod\":\"credit_card\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "etransfer",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":470.0358,\"delivery_fee\":140},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "etransfer",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":477.8358,\"delivery_fee\":200},\"paymentMethod\":\"etransfer\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "etransfer",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":451.8358,\"delivery_fee\":0},\"paymentMethod\":\"etransfer\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "credit_card",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":470.0358,\"delivery_fee\":140},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "credit_card",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":477.8358,\"delivery_fee\":200},\"paymentMethod\":\"credit_card\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "credit_card",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":451.8358,\"delivery_fee\":0},\"paymentMethod\":\"credit_card\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "financing",
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"delivery\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":470.0358,\"delivery_fee\":140},\"paymentMethod\":\"financing\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "financing",
+   "delivery": "inside",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "M5V 2T6",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"M5V 2T6\",\"delivery_preference\":\"inside\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":477.8358,\"delivery_fee\":200},\"paymentMethod\":\"financing\",\"isCustomZone\":false,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "financing",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":451.8358,\"delivery_fee\":0},\"paymentMethod\":\"financing\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "floor",
+   "method": null,
+   "delivery": "delivery",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "1 A St",
+    "shipping_city": "Toronto",
+    "shipping_postal_code": "K1A 0B1",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": null,
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"1 A St\",\"shipping_city\":\"Toronto\",\"shipping_postal_code\":\"K1A 0B1\",\"delivery_preference\":\"custom_freight\",\"shipping_zone\":\"custom_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":500,\"sqft_per_box\":19.61,\"boxes_required\":26,\"actual_sqft\":509.86,\"price_per_sqft\":1.89,\"line_total\":963.64,\"item_type\":\"product\"}],\"subtotal\":963.64,\"tax\":125.2732,\"delivery_fee\":0},\"paymentMethod\":\"quote_request\",\"isCustomZone\":true,\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\"}"
+  },
+  {
+   "cart": "large",
+   "method": "credit_card",
+   "delivery": "pickup",
+   "form": {
+    "customer_name": "Ann Lee",
+    "customer_email": "ann@mail.com",
+    "customer_phone": "6475550000",
+    "shipping_address": "",
+    "shipping_city": "",
+    "shipping_postal_code": "",
+    "notes": "Side door \"B\""
+   },
+   "priceLinkCode": "ABC123",
+   "body": "{\"orderData\":{\"customer_name\":\"Ann Lee\",\"customer_email\":\"ann@mail.com\",\"customer_phone\":\"6475550000\",\"shipping_address\":\"\",\"shipping_city\":\"\",\"shipping_postal_code\":\"\",\"delivery_preference\":\"pickup\",\"shipping_zone\":\"safe_zone\",\"notes\":\"Side door \\\"B\\\"\",\"items\":[{\"product_id\":\"p1\",\"product_name\":\"Creemore - 22mil Vinyl Flooring with Pad\",\"sku\":\"BBSR-CREEMORE\",\"variant_label\":\"7 in\",\"sqft_needed\":1760,\"sqft_per_box\":19.61,\"boxes_required\":90,\"actual_sqft\":1764.9,\"price_per_sqft\":1.89,\"line_total\":3335.66,\"item_type\":\"product\"},{\"product_name\":\"T-Moulding\",\"line_total\":70,\"item_type\":\"transition\",\"transition_type\":\"t_moulding\",\"transition_quantity\":2},{\"product_name\":\"3mm Black Acoustic Underpad\",\"sku\":\"underpad_3_black\",\"price_per_sqft\":70,\"line_total\":70,\"item_type\":\"accessory\",\"transition_type\":\"underpad_3_black\",\"transition_quantity\":1,\"quantity\":1}],\"subtotal\":3475.66,\"tax\":451.8358,\"delivery_fee\":0},\"paymentMethod\":\"credit_card\",\"isCustomZone\":\"\",\"termsAcceptedAt\":\"2026-12-26T12:00:00.000Z\",\"priceLinkCode\":\"ABC123\"}"
+  }
+ ]
+}
