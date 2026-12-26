@@ -479,7 +479,7 @@ export default function AdvancedSearchBar({ onClose }) {
           }}
           onFocus={handleFocus}
           onKeyDown={handleKeyDown}
-          placeholder="Search products, brands, species\u2026"
+          placeholder="Search products, brands, species…"
           className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all"
           autoComplete="off"
           role="combobox"

@@ -144,7 +144,7 @@ export default function InstallKit({ product, floorSqft = null, onBrowseAll, cla
   }
 
   return (
-    <div ref={rootRef} className={`rounded-2xl border-2 ${justAddedFloor ? 'border-amber-400 bg-amber-50/40' : 'border-amber-200 bg-white'} p-4 scroll-mt-24 ${className}`}>
+    <div ref={rootRef} className={`rounded-2xl border-2 ${justAddedFloor ? 'border-amber-400 bg-amber-50/40' : 'border-amber-200 bg-white'} p-4 scroll-mt-[calc(var(--header-h)+1.5rem)] ${className}`}>
       <div className="flex items-start gap-2">
         <Wrench className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">

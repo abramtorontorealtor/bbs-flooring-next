@@ -116,7 +116,7 @@ export default function DocumentsDownloads({
 
   return (
     <section
-      className={`${className} max-w-3xl scroll-mt-24`}
+      className={`${className} max-w-3xl scroll-mt-[calc(var(--header-h)+1.5rem)]`}
       aria-labelledby={headingId}
       data-bbs-docs={docs.length}
     >

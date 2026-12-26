@@ -238,7 +238,7 @@ export default function FlooringInstallationCostClient() {
       />
 
       {/* ─── Table of Contents ─── */}
-      <nav className="bg-slate-50 border-b border-slate-200 sticky top-0 z-40">
+      <nav className="bg-slate-50 border-b border-slate-200 sticky top-[var(--header-h)] z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-1 overflow-x-auto scrollbar-none py-3">
             {TOC_ITEMS.map(item => (
@@ -255,7 +255,7 @@ export default function FlooringInstallationCostClient() {
       </nav>
 
       {/* ─── Installation Pricing ─── */}
-      <section id="pricing" className="pt-10 pb-12 md:pt-14 md:pb-16 bg-white scroll-mt-16">
+      <section id="pricing" className="pt-10 pb-12 md:pt-14 md:pb-16 bg-white scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">Flooring Installation Cost per Sq Ft: Laminate, Vinyl &amp; Hardwood</h2>
           <p className="text-slate-700 text-center mb-4 max-w-3xl mx-auto">
@@ -324,7 +324,7 @@ export default function FlooringInstallationCostClient() {
       </section>
 
       {/* ─── Removal Pricing ─── */}
-      <section id="removal-pricing" className="py-12 md:py-16 bg-slate-50 scroll-mt-16">
+      <section id="removal-pricing" className="py-12 md:py-16 bg-slate-50 scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">Removal &amp; Extras Pricing</h2>
           <p className="text-slate-500 text-center mb-10 max-w-xl mx-auto">
@@ -401,7 +401,7 @@ export default function FlooringInstallationCostClient() {
       </section>
 
       {/* ─── Cost Calculator ─── */}
-      <section id="calculator" className="py-12 md:py-16 bg-amber-50 scroll-mt-16">
+      <section id="calculator" className="py-12 md:py-16 bg-amber-50 scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">Quick Cost Calculator</h2>
           <p className="text-slate-500 text-center mb-8 max-w-xl mx-auto">
@@ -536,7 +536,7 @@ export default function FlooringInstallationCostClient() {
       </section>
 
       {/* ─── Cost Factors ─── */}
-      <section id="cost-factors" className="py-12 md:py-16 bg-white scroll-mt-16">
+      <section id="cost-factors" className="py-12 md:py-16 bg-white scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">What Affects Your Installation Cost</h2>
           <p className="text-slate-500 text-center mb-10 max-w-2xl mx-auto">
@@ -556,7 +556,7 @@ export default function FlooringInstallationCostClient() {
       </section>
 
       {/* ─── How to Save ─── */}
-      <section id="save-money" className="py-12 md:py-16 bg-slate-50 scroll-mt-16">
+      <section id="save-money" className="py-12 md:py-16 bg-slate-50 scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">How to Save on Flooring Installation</h2>
           <p className="text-slate-500 text-center mb-10 max-w-xl mx-auto">
@@ -591,7 +591,7 @@ export default function FlooringInstallationCostClient() {
       </section>
 
       {/* ─── DIY vs Professional ─── */}
-      <section id="diy-vs-pro" className="py-12 md:py-16 bg-white scroll-mt-16">
+      <section id="diy-vs-pro" className="py-12 md:py-16 bg-white scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 text-center">DIY vs. Professional Installation</h2>
           <p className="text-slate-500 text-center mb-10 max-w-xl mx-auto">
@@ -671,7 +671,7 @@ export default function FlooringInstallationCostClient() {
       />
 
       {/* ─── FAQ ─── */}
-      <div id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 md:pt-10 md:pb-16 scroll-mt-16">
+      <div id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 md:pt-10 md:pb-16 scroll-mt-[calc(var(--header-h)+3.25rem)]">
         <StaticFAQ
           faqItems={FAQ_ITEMS}
           title="Frequently Asked Questions"

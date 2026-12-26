@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Search, SlidersHorizontal, Grid3X3, LayoutList, X } from 'lucide-react';
 
@@ -46,8 +46,17 @@ export default function ProductToolbar({
     onFilterChange({ ...filters, search: '' });
   };
 
+  // "Show N results": a tick in the drawer can leave the page scrolled to its very top, where no
+  // floor is on screen. Closing with this button lands on the filter row with the results under it.
+  const gridTopRef = useRef(null);
+  const showResults = () => {
+    requestAnimationFrame(() => gridTopRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  };
+
   return (
-    <div className="sticky top-[140px] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
+    <>
+    <div ref={gridTopRef} aria-hidden="true" className="scroll-mt-[var(--header-h)]" />
+    <div className="sticky top-[var(--header-h)] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
       {/* Row 1: Search + View toggle + Filter button (mobile) */}
       <div className="flex gap-2 items-center px-1">
         {/* Search */}
@@ -111,13 +120,23 @@ export default function ProductToolbar({
               )}
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[320px] sm:w-[360px] overflow-auto p-0">
-            <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-800">Filters</h2>
-              <span className="text-xs text-slate-500 tabular-nums">{resultCount} results</span>
+          {/* Title row and "Show N results" stay put, only the filters between them scroll. */}
+          <SheetContent side="left" hideClose aria-describedby={undefined} className="w-[320px] sm:w-[360px] p-0 flex flex-col gap-0">
+            <div className="flex-shrink-0 h-14 border-b border-slate-100 pl-5 pr-1.5 flex items-center justify-between">
+              <SheetTitle className="text-lg font-bold text-slate-800">Filters</SheetTitle>
+              <SheetClose aria-label="Close filters" className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100">
+                <X className="w-5 h-5" />
+              </SheetClose>
             </div>
-            <div className="px-5 py-4">
-              {FilterSidebar && <FilterSidebar />}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
+              {/* Called, not rendered as a component: it is a new function on every render, so as a
+                  component React rebuilt it after each tick and the opened sections snapped shut. */}
+              {FilterSidebar && FilterSidebar()}
+            </div>
+            <div className="flex-shrink-0 border-t border-slate-200 bg-white px-5 pt-3 safe-bottom">
+              <SheetClose onClick={showResults} className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-base font-bold tabular-nums">
+                Show {resultCount} {resultCount === 1 ? 'result' : 'results'}
+              </SheetClose>
             </div>
           </SheetContent>
         </Sheet>
@@ -146,5 +165,6 @@ export default function ProductToolbar({
         </span>
       </div>
     </div>
+    </>
   );
 }

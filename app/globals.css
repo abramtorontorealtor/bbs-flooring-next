@@ -39,6 +39,12 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
     --color-primary: #f59e0b;
     --color-primary-dark: #d97706;
+    /* Height of the fixed site header (components/Header.jsx). Every sticky offset and anchor
+       offset is worked out from this one number: change the header, change it here. */
+    --header-h: 56px;
+  }
+  @media (min-width: 640px) {
+    :root { --header-h: 136px; }
   }
 
   .dark {
@@ -85,7 +91,18 @@
 
   body {
     @apply bg-background text-foreground;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turned the body into its own scroll box, and every
+       position: sticky inside it (filter row, sidebar, order summary) scrolled away. */
+    overflow-x: clip;
+  }
+  /* Browsers without clip (Safari before 16) keep the old rule: no sideways scroll there. */
+  @supports not (overflow-x: clip) {
+    body { overflow-x: hidden; }
+  }
+  /* An open drawer or dialog locks the page with overflow: hidden on the body, which would
+     drop every sticky element behind it. The lock itself blocks the wheel and touch. */
+  html body[data-scroll-locked] {
+    overflow: clip !important;
   }
 
   html {
@@ -175,7 +192,7 @@ html:has([data-cookie-consent]) :is(.checkout-total-bar, .cart-checkout-bar) {
   margin: 2.75rem 0 1rem;
   padding-top: 2rem;
   border-top: 1px solid #eef2f6;
-  scroll-margin-top: 90px;
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
 }
 .blog-body h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 1.5rem; }
 @media (min-width: 640px) { .blog-body h2 { font-size: 1.8rem; } }

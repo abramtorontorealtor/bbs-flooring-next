@@ -143,7 +143,7 @@ export default function ProjectDetailClient({ slug }) {
         <div className="space-y-6">
           {/* Shop the Look */}
           {product && !productLoading && (
-            <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border border-amber-200 shadow-sm p-6 sticky top-24">
+            <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border border-amber-200 shadow-sm p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Shop the Look</h3>
               <Link href={createPageUrl(`ProductDetail?slug=${product.slug || product.id}`)}>
                 <div className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all group">

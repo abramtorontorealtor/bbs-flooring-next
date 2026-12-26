@@ -146,7 +146,7 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
 
   return (
     <>
-      <div className="lg:sticky lg:top-32">
+      <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
         <div className="flex gap-3">
           {/* Vertical thumbnail rail — desktop only */}
           {gallery.length > 1 && (

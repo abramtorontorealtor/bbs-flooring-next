@@ -255,7 +255,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
         const shown = isExpanded ? section.items : visibleItems(section.items, cap, cheapest);
         const hidden = section.items.length - shown.length;
         return (
-          <section key={section.id} id={section.id} className="scroll-mt-24">
+          <section key={section.id} id={section.id} className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 className="text-2xl font-bold text-slate-900">{section.title}</h2>
               {section.seeAllHref && hidden > 0 && (

@@ -114,7 +114,7 @@ export default async function VinylPage() {
         <GuidedUseCaseChips category="vinyl" base="/products" />
 
         {/* ── Interactive Product Grid (client island) — moved up so shopping is immediate ── */}
-        <div id="shop" className="scroll-mt-24">
+        <div id="shop" className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
           <Suspense fallback={serverGrid}>
             <VinylClient initialProducts={products} serverGrid={serverGrid} priceStats={stats} />
           </Suspense>
