@@ -10,6 +10,11 @@ import StoreDetails from '@/components/home/StoreDetails';
 import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import { callUrl, PHONE_DISPLAY } from '@/lib/contact';
 
+// 1-hour ISR, like /bbs-reserve and the category pages: the BBS Reserve band reads its 'from' prices and
+// its colours from product rows, and a fully static page would hold them until the next deploy.
+// After a price reconcile, force-refresh with /api/revalidate for '/'.
+export const revalidate = 3600;
+
 export const metadata = {
   title: 'Flooring Store Markham, Toronto & Durham | 1,000+ Floors from $1.49/sqft',
   description: '1,000+ hardwood, vinyl, and laminate floors from $1.49/sqft. Free in-home measurements, expert installation. Visit our Markham showroom or call (647) 428-1111.',
