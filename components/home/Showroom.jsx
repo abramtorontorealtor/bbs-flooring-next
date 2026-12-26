@@ -23,7 +23,9 @@ export default function Showroom() {
     <>
       <section className="bg-stone-100">
         <div className="mx-auto max-w-[1680px] md:grid md:grid-cols-[46%_54%]">
-          <div className="relative h-[clamp(176px,52vw,min(340px,30svh))] sm:h-[clamp(210px,38svh,340px)] md:order-last md:h-auto md:min-h-[clamp(350px,31vw,520px)]">
+          {/* Set both grid positions explicitly. During streamed HTML the room
+              can paint before the text exists, so order alone can move it. */}
+          <div className="relative h-[clamp(176px,52vw,min(340px,30svh))] sm:h-[clamp(210px,38svh,340px)] md:col-start-2 md:row-start-1 md:h-auto md:min-h-[clamp(350px,31vw,520px)]">
             <Image
               src={`/images/naf/${featuredFloor}-0.webp`}
               alt="Halo laminate in a sunlit living room with a cream sofa and a red chair"
@@ -44,7 +46,7 @@ export default function Showroom() {
               </span>
             </HeroCtaLink>
           </div>
-          <div className="self-center px-4 py-4 sm:px-8 md:px-6 md:py-10 lg:pr-8 lg:pl-[clamp(2rem,calc((100vw-76rem)/2),232px)]">
+          <div className="self-center px-4 py-4 sm:px-8 md:col-start-1 md:row-start-1 md:px-6 md:py-10 lg:pr-8 lg:pl-[clamp(2rem,calc((100vw-76rem)/2),232px)]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(12px,3.55vw,13px)] font-medium text-slate-700 lg:text-sm">
               <span className="flex items-center gap-1.5 font-semibold text-slate-900">
                 <Star className="size-[17px] fill-amber-500 text-amber-500" aria-hidden />
