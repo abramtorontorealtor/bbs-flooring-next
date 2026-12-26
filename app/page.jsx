@@ -6,7 +6,7 @@ import ShowroomContact from '@/components/home/ShowroomContact';
 import ProductShowcase from '@/components/ProductShowcase';
 import GeneralFAQSection from '@/components/GeneralFAQSection';
 import HeroCtaLink from '@/components/HeroCtaLink';
-import AnswerBlock from '@/components/AnswerBlock';
+import StoreDetails from '@/components/home/StoreDetails';
 import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import { callUrl, PHONE_DISPLAY } from '@/lib/contact';
 
@@ -78,130 +78,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ GEO/AEO ANSWER BLOCK — quotable entity answer for AI engines. Nov 24 2026: moved from under the hero
-          (Abram: boilerplate above products on mobile) to sit with the FAQ; crawlers read the whole page, humans don't. ═══ */}
-      <AnswerBlock
-        compact
-        id="flooring-store-markham"
-        question="Which flooring store in Markham sells hardwood, laminate and vinyl with installation?"
-        answer="BBS Flooring — family-owned since 2012, showroom at 6061 Highway 7, Unit B, Markham. Hardwood, laminate and vinyl in stock, free in-home measurement across the GTA, installed by our own crews. 4.8★ on Google · Mon–Sat 10am–5pm · (647) 428-1111."
-      />
-
-      <GeneralFAQSection />
-
-      {/* ═══ SERVICE AREAS & BRANDS — Internal linking for SEO ═══ */}
-      {/* Every link is still in the HTML (crawlable, equity unchanged — structural freeze respected); the deep city/brand
-          lists are folded into a native <details> so the page stops reading like a link farm (D4). Top-level cities stay visible. */}
-      <section className="py-12 md:py-16 px-4 sm:px-6 bg-white border-t border-slate-100">
-        <div className="max-w-7xl mx-auto">
-          {/* Service Areas */}
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-3">Serving Markham, Toronto &amp; Durham Region</h2>
-            <p className="text-slate-600 mb-6 max-w-3xl">Pick your city for local flooring &amp; installation pricing, subfloor notes, and how to book a free in-home measure.</p>
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {[
-                { city: 'Markham', slug: 'markham' },
-                { city: 'Toronto', slug: 'toronto' },
-                { city: 'Scarborough', slug: 'scarborough' },
-                { city: 'Richmond Hill', slug: 'richmond-hill' },
-                { city: 'Vaughan', slug: 'vaughan' },
-                { city: 'Pickering', slug: 'pickering' },
-                { city: 'Ajax', slug: 'ajax' },
-                { city: 'Whitby', slug: 'whitby' },
-                { city: 'Woodbridge', slug: 'woodbridge' },
-                { city: 'Newmarket', slug: 'newmarket' },
-                { city: 'Aurora', slug: 'aurora' },
-                { city: 'Stouffville', slug: 'stouffville' },
-                { city: 'Oshawa', slug: 'oshawa' },
-                { city: 'Durham Region', slug: 'durham' },
-              ].map(area => (
-                <Link key={area.slug} href={`/flooring-in/${area.slug}`} className="text-slate-700 hover:text-amber-600 transition-colors font-medium">
-                  Flooring in {area.city} →
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <details className="group rounded-2xl border border-slate-200 bg-stone-50 open:bg-white transition-colors">
-            <summary className="flex items-center justify-between cursor-pointer list-none px-5 py-4 text-slate-800 font-semibold select-none">
-              <span>More: installation by city, popular flooring by city &amp; all brands</span>
-              <svg className="w-5 h-5 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </summary>
-            <div className="px-5 pb-6 pt-2">
-          {/* Professional Installation by City — install-intent anchors to the /flooring-in/<city> hubs (the city install pages are noindexed) */}
-          <div className="mb-10">
-            <h3 className="text-xl font-bold text-slate-800 mb-4">Professional Flooring Installation by City</h3>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {[
-                { label: 'Flooring Installation Markham', href: '/flooring-in/markham' },
-                { label: 'Flooring Installation Toronto', href: '/flooring-in/toronto' },
-                { label: 'Flooring Installation Scarborough', href: '/flooring-in/scarborough' },
-                { label: 'Flooring Installation Richmond Hill', href: '/flooring-in/richmond-hill' },
-                { label: 'Flooring Installation Vaughan', href: '/flooring-in/vaughan' },
-                { label: 'Flooring Installation Pickering', href: '/flooring-in/pickering' },
-                { label: 'Flooring Installation Ajax', href: '/flooring-in/ajax' },
-                { label: 'Flooring Installation Whitby', href: '/flooring-in/whitby' },
-                { label: 'Flooring Installation Newmarket', href: '/flooring-in/newmarket' },
-                { label: 'Flooring Installation Oshawa', href: '/flooring-in/oshawa' },
-              ].map(link => (
-                <Link key={link.href} href={link.href} className="text-slate-700 hover:text-amber-600 transition-colors font-medium">
-                  {link.label} →
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Popular Flooring by City — product anchors to the /flooring-in/<city> hubs (the product×city pages are noindexed) */}
-          <div className="mb-10">
-            <h3 className="text-xl font-bold text-slate-800 mb-4">Popular Flooring by City</h3>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {[
-                { label: 'Vinyl Flooring Markham', href: '/flooring-in/markham' },
-                { label: 'Hardwood Flooring Toronto', href: '/flooring-in/toronto' },
-                { label: 'Engineered Hardwood Markham', href: '/flooring-in/markham' },
-                { label: 'Laminate Flooring Scarborough', href: '/flooring-in/scarborough' },
-                { label: 'Vinyl Flooring Richmond Hill', href: '/flooring-in/richmond-hill' },
-                { label: 'Hardwood Flooring Vaughan', href: '/flooring-in/vaughan' },
-                { label: 'Vinyl Flooring Toronto', href: '/flooring-in/toronto' },
-                { label: 'Laminate Flooring Markham', href: '/flooring-in/markham' },
-                { label: 'Engineered Hardwood Toronto', href: '/flooring-in/toronto' },
-                { label: 'Hardwood Flooring Pickering', href: '/flooring-in/pickering' },
-                { label: 'Vinyl Flooring Scarborough', href: '/flooring-in/scarborough' },
-                { label: 'Laminate Flooring Vaughan', href: '/flooring-in/vaughan' },
-              ].map(link => (
-                <Link key={link.label} href={link.href} className="text-amber-700 underline underline-offset-2 decoration-amber-300 hover:text-amber-900 hover:decoration-amber-500 transition-colors">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Popular Brands */}
-          <div>
-            <h3 className="text-xl font-bold text-slate-800 mb-4">Shop by Brand</h3>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {[
-                { label: 'BBS Reserve — Our Own Label', href: '/bbs-reserve' },
-                { label: 'Vidar Flooring', href: '/vidar-flooring' },
-                { label: 'NAF Flooring', href: '/naf-flooring' },
-                { label: 'Wickham Flooring', href: '/wickham-flooring' },
-                { label: 'Appalachian Flooring', href: '/appalachian-flooring' },
-                { label: 'Triforest / Toucan Flooring', href: '/triforest-flooring' },
-                { label: 'Woden Flooring', href: '/woden-flooring' },
-                { label: 'Simba Flooring', href: '/simba-flooring' },
-                { label: 'Canadian Standard Flooring', href: '/canadian-standard-flooring' },
-                { label: 'Northernest Flooring', href: '/northernest-flooring' },
-              ].map(link => (
-                <Link key={link.href} href={link.href} className="text-amber-700 underline underline-offset-2 decoration-amber-300 hover:text-amber-900 hover:decoration-amber-500 transition-colors">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-            </div>
-          </details>
-        </div>
-      </section>
+      <div className="mx-auto max-w-4xl border-t border-stone-200 px-4 py-7 sm:px-8 md:py-12">
+        <GeneralFAQSection />
+        <StoreDetails />
+      </div>
 
       <section className="bg-stone-100">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-7 sm:px-8 md:py-12">

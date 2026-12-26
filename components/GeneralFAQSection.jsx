@@ -1,7 +1,4 @@
-'use client';
-
-import React from 'react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Plus } from 'lucide-react';
 
 function generateFAQSchema(faqs) {
   return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) };
@@ -22,19 +19,19 @@ const GENERAL_FAQS = [
 
 export default function GeneralFAQSection() {
   return (
-    <div className="mt-16">
+    <section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(GENERAL_FAQS)) }} />
-      <div className="max-w-3xl mx-auto">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-8 text-center">Frequently Asked Questions About Flooring</h2>
-        <Accordion type="single" collapsible className="bg-white rounded-2xl border border-slate-200 shadow-sm">
-          {GENERAL_FAQS.map((faq, index) => (
-            <AccordionItem key={index} value={`item-${index}`} className="border-b last:border-b-0">
-              <AccordionTrigger className="px-6 py-4 text-left font-semibold text-slate-800 hover:no-underline hover:text-amber-600">{faq.question}</AccordionTrigger>
-              <AccordionContent className="px-6 pb-4 text-slate-700 leading-relaxed">{faq.answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      <h2 className="mb-4 text-[23px] font-bold tracking-tight md:text-3xl">Flooring questions</h2>
+      <div className="border-t border-stone-200">
+        {GENERAL_FAQS.map(({ question, answer }) => (
+          <details key={question} className="group border-b border-stone-200">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-semibold leading-snug hover:underline sm:text-base [&::-webkit-details-marker]:hidden">
+              {question}<Plus size={18} aria-hidden className="shrink-0 group-open:rotate-45" />
+            </summary>
+            <p className="max-w-3xl pb-5 leading-relaxed text-slate-700">{answer}</p>
+          </details>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }
