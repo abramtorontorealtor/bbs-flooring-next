@@ -3724,7 +3724,7 @@ Free in-home estimates available across all Scarborough neighbourhoods — call 
     },
     {
       question: 'What styles work best in Scarborough\'s older Birch Cliff bungalows?',
-      answer: 'Warm-toned maple and hickory in 3–4" widths complement the original trim and millwork found in Birch Cliff\'s post-war homes. Our Mid-Range Oak tier ($3.59–$4.99/sqft) hits the sweet spot of character and stability. Call (647) 428-1111 to arrange a sample delivery.'
+      answer: 'Warm-toned maple and hickory in 3–4" widths complement the original trim and millwork found in Birch Cliff\'s post-war homes. Our Mid-Range Oak tier ($3.59–$4.99/sqft) hits the sweet spot of character and stability. Call (647) 428-1111 to book a free in-home measurement, and we will bring samples with us.'
     },
     {
       question: 'How far is your showroom from Scarborough?',
@@ -3790,7 +3790,7 @@ Richmond Hill is minutes from our Markham showroom at 6061 Highway 7 Unit B. Boo
     },
     {
       question: 'What wide-plank options do you carry for Bayview Hill custom homes?',
-      answer: 'Our Premium Wide-Plank tier ($4.99–$7.99/sqft) includes European oak in 5", 6", and 7" widths with matte, wire-brush, and hand-scraped finishes. Visit our showroom at 6061 Highway 7, Markham, or call (647) 428-1111 to arrange sample delivery to Bayview Hill.'
+      answer: 'Our Premium Wide-Plank tier ($4.99–$7.99/sqft) includes European oak in 5", 6", and 7" widths with matte, wire-brush, and hand-scraped finishes. Visit our showroom at 6061 Highway 7, Markham, or call (647) 428-1111 to book a free in-home measurement in Bayview Hill, and we will bring samples with us.'
     },
     {
       question: 'How soon can you deliver engineered hardwood to Richmond Hill?',
@@ -3848,7 +3848,7 @@ Call (647) 428-1111 to book a free in-home estimate anywhere in Vaughan. Install
   faqs: [
     {
       question: 'What engineered hardwood styles suit Kleinburg estate homes?',
-      answer: 'Kleinburg\'s custom builds typically call for our Premium Wide-Plank tier ($4.99–$7.99/sqft) — European oak in 5"–7" widths, wire-brushed or matte-lacquered. These are in stock at our Markham showroom. Call (647) 428-1111 to arrange sample delivery or a free in-home estimate.'
+      answer: 'Kleinburg\'s custom builds typically call for our Premium Wide-Plank tier ($4.99–$7.99/sqft) — European oak in 5"–7" widths, wire-brushed or matte-lacquered. These are in stock at our Markham showroom. Call (647) 428-1111 to book a free in-home estimate, and we will bring samples with us.'
     },
     {
       question: 'Is engineered hardwood appropriate for VMC condo units in Vaughan?',
