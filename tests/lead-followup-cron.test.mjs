@@ -73,3 +73,35 @@ test('backstop: when its own query fails the emails still go out', async () => {
   assert.equal(out.abandoned_first, 1);
   assert.equal(world.emails.length, 1);
 });
+
+test('1 h email: shows what was in the cart, boxes and sq ft for a floor, no line prices', async () => {
+  const rows = [lead(2 * HOUR, meta({ alerted: true, cart_items: [...CART, { product_name: 'One <box>', boxes_required: 1, actual_sqft: 22.1 }, { product_name: 'Underlay', boxes_required: null, actual_sqft: null, quantity: 3 }, { product_name: 'Trim' }] }))];
+  const out = await run(rows);
+  assert.equal(out.abandoned_first, 1);
+  const html = world.emails[0].htmlContent;
+  assert.match(html, /What You Were Looking At/);
+  const cells = [...html.matchAll(/<td style="padding:8px 12px;[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+  assert.deepEqual(cells, ['Oak 7in', '12 boxes, 268 sq ft', 'One &lt;box&gt;', '1 box, 22 sq ft', 'Underlay', '3', 'Trim', '1']);
+  assert.equal(rows[0].metadata.followup_stage, 1);
+  assert.equal(rows[0].metadata.cart_items.length, 4, 'the cart stays on the lead');
+});
+
+test('1 h email: a lead from before the cart was kept still goes out, without the table', async () => {
+  const out = await run([lead(2 * HOUR, { metadata: { followup_stage: 0, cart_value: 500 } })]);
+  assert.equal(out.abandoned_first, 1);
+  assert.doesNotMatch(world.emails[0].htmlContent, /What You Were Looking At/);
+});
+
+test('finished rows take no place: 30 old ones and the new shopper is still reached, at both stages', async () => {
+  const done = Array.from({ length: 30 }, (_, i) => lead(10 * 24 * HOUR, meta({ followup_stage: i % 2 ? 99 : 2 })));
+  const out = await run([...done, lead(2 * HOUR), lead(3 * HOUR, { metadata: null }), lead(3 * HOUR, { metadata: {} }), lead(49 * HOUR, meta({ followup_stage: 1 }))]);
+  assert.deepEqual(out.errors, []);
+  assert.deepEqual([out.abandoned_first, out.abandoned_second], [3, 1]);
+  assert.equal(world.emails.length, 4);
+});
+
+test('a lead query that fails is reported, not silent', async () => {
+  world.fail = (table, method, url) => url.searchParams.has('or') && table === 'contact_leads';
+  const out = await run([lead(2 * HOUR)]);
+  assert.deepEqual(out.errors.map((e) => e.step), ['abandoned_first', 'abandoned_second']);
+});

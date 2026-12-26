@@ -385,15 +385,22 @@ export async function GET(request) {
     for (const [stageWanted, delay, key] of [[0, ABANDON_FIRST_DELAY_MS, 'abandoned_first'], [1, ABANDON_SECOND_DELAY_MS, 'abandoned_second']]) {
       const cutoff = new Date(now - delay).toISOString();
       const since = new Date(now - MAX_START_AGE_MS).toISOString();
-      const { data: leads } = await supabase
+      // Only rows still owed this stage, so a finished one (2, or 99 = ordered / unsubscribed) never
+      // takes one of the BATCH places. No stage on the row counts as 0, same as stageOf().
+      const owed = stageWanted === 0
+        ? 'metadata->>followup_stage.is.null,metadata->>followup_stage.eq.0'
+        : `metadata->>followup_stage.eq.${stageWanted}`;
+      const { data: leads, error } = await supabase
         .from('contact_leads')
         .select('*')
+        .or(owed)
         .eq('source', 'abandoned_checkout')
         .gte('created_at', since)
         .lte('created_at', cutoff)
         .not('customer_email', 'is', null)
         .order('created_at', { ascending: true })
         .limit(BATCH);
+      if (error) { results.errors.push({ step: key, error: `query: ${error.message}` }); continue; }
 
       for (const lead of (leads || [])) {
         if (stageOf(lead) !== stageWanted) continue;
@@ -407,7 +414,7 @@ export async function GET(request) {
           await deliver({
             leadId: lead.id, leadSource: 'contact', template, email,
             send: () => stageWanted === 0
-              ? sendAbandonedCheckoutEmail({ customerName: lead.customer_name, customerEmail: email, cartItems: [], cartValue: lead.metadata?.cart_value || null, unsubscribeUrl: unsubscribeUrl(email) })
+              ? sendAbandonedCheckoutEmail({ customerName: lead.customer_name, customerEmail: email, cartItems: lead.metadata?.cart_items || [], cartValue: lead.metadata?.cart_value || null, unsubscribeUrl: unsubscribeUrl(email) })
               : sendFollowUpEmail({ to: email, template, vars: { name: firstName(lead.customer_name, email), quote_total: money(lead.metadata?.cart_value), unsubscribe_url: unsubscribeUrl(email) } }),
           });
           if (!dryRun) await setStage(supabase, lead, stageWanted + 1);
