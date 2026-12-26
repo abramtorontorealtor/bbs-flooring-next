@@ -33,7 +33,7 @@ export default function ColourTile({ product, colours, priceOf, showPrice, showS
       aria-pressed={selected}
       data-colour-tile={product.id}
       className={`flex min-w-0 flex-col rounded-lg p-1 text-left align-top transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-        selected ? 'bg-amber-100 ring-2 ring-amber-500' : 'hover:bg-amber-50'
+        selected ? 'bg-amber-100 ring-2 ring-amber-500' : '[@media(hover:hover)]:hover:bg-amber-50'
       } ${className}`}
     >
       <span className="relative block aspect-square w-full overflow-hidden rounded-md bg-slate-100 ring-1 ring-slate-200">

@@ -59,15 +59,18 @@ function CollectionRow({ row, open, currentId, priceOf, onToggle, onPick, search
         onClick={(e) => (single ? onPick(row.colours[0]) : onToggle(row.key, e.currentTarget.parentElement))}
         aria-expanded={single ? undefined : open}
         aria-controls={single || !open ? undefined : panelId}
-        className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
+        className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset [@media(hover:hover)]:hover:bg-amber-50 focus-visible:ring-amber-500"
       >
         <span className="relative block h-[76px] w-[76px] shrink-0 min-[390px]:h-[84px] min-[390px]:w-[84px] overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
           <FloorPhoto src={row.hero.image_url} />
         </span>
         <span className="min-w-0 flex-1">
-          <span data-collection-name className="block break-words text-sm font-bold leading-snug text-slate-900 min-[390px]:text-[15px]">{row.name}</span>
+          <span data-collection-name className="block break-words text-sm font-bold leading-snug tracking-tight text-slate-900 min-[390px]:text-[15px] min-[390px]:tracking-normal">{row.name}</span>
           <span className="block text-xs leading-snug text-slate-600">{[row.brand, CATEGORY_LABELS[row.category]].filter(Boolean).join(' · ')}</span>
-          {row.spec && <span className="mt-0.5 block text-xs leading-snug text-slate-700">{row.spec}</span>}
+          {row.spec && <span className="mt-0.5 block text-xs leading-snug text-slate-700">
+              {/* each part stays whole, so a size never breaks across two lines */}
+              {row.spec.split(' · ').map((part, i, all) => <span key={part} className="mr-1 inline-block">{part}{i < all.length - 1 ? ' ·' : ''}</span>)}
+            </span>}
           {(row.saleNote || row.veneer || row.click || picked) && (
             <span className="mt-1 flex flex-wrap gap-1 text-xs font-bold leading-4">
               {picked && <span className="rounded bg-amber-600 px-1.5 py-0.5 text-slate-900">Picked: {colourLabel(picked)}</span>}
