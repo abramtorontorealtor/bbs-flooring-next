@@ -26,7 +26,7 @@ import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLI
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
 import { DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, isOutOfZone, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
-import { buildCapture, captureKey, createCaptureQueue } from '@/lib/checkout-capture';
+import { buildCapture, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
 const FINANCING_DONE_KEY = 'bbs_financing_done';
@@ -104,10 +104,11 @@ export default function CheckoutClient() {
   }, []);
 
   // ─── Abandoned Cart Tracking ───
-  // Strategy: keep the latest email + cart waiting as the form changes, send it once the address is
-  // complete (a short pause in typing, or leaving the field), else when the shopper leaves. What is
-  // sent, and never sending the same email with the same cart twice, lives in
-  // lib/checkout-capture.js. Filled by the effect under `cartItems`.
+  // Strategy: hold the latest email, name, phone + cart as the form changes. A quiet 'save' goes out
+  // once the address is complete and again when the name or phone changes (a short pause in typing, or
+  // leaving the field). A 'left' goes out when the shopper really leaves: only that one alerts the
+  // owner. What is sent, and never sending the same data twice, lives in lib/checkout-capture.js.
+  // Filled by the effect under `cartItems`.
   const captureRef = useRef(null);
   const getCapture = () => {
     if (!captureRef.current) {
@@ -138,7 +139,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     const fireAbandoned = () => {
       if (isSubmittingRef.current) return;
-      getCapture().flush();
+      getCapture().left();
     };
 
     const handleVisibilityChange = () => {
@@ -297,16 +298,26 @@ export default function CheckoutClient() {
   // Runs on every change of the contact fields, so an email the browser filled in (no blur) counts.
   useEffect(() => {
     const payload = orderComplete ? null : buildCapture({ form: formData, cartItems, pageUrl: window.location.href });
-    getCapture().queue(payload, payload && captureKey(payload.customerEmail, cartItems));
+    getCapture().queue(payload, cartItems);
   }, [formData.customer_name, formData.customer_email, formData.customer_phone, cartItems, orderComplete]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Email first (Dec 26 2026): save it as soon as it is complete, not only when they leave. The pause
   // lets a longer address finish ('ann@mail.co' on the way to 'ann@mail.com').
-  const saveEmailNow = () => { if (!isSubmittingRef.current) getCapture().flush(); };
+  const saveContactNow = () => { if (!isSubmittingRef.current) getCapture().save(); };
   useEffect(() => {
-    const timer = setTimeout(saveEmailNow, 1200);
+    const timer = setTimeout(saveContactNow, 1200);
     return () => clearTimeout(timer);
   }, [formData.customer_email, cartItems]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The name and phone come after the email: the saved lead gets them too, same way. The email is in
+  // the list so this pause never runs out in the middle of typing the address.
+  useEffect(() => {
+    const timer = setTimeout(saveContactNow, 1500);
+    return () => clearTimeout(timer);
+  }, [formData.customer_name, formData.customer_phone, formData.customer_email]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // An order that was refused (sold out, a card session that did not open) is not being placed any
+  // more: saves and the leave count again. Until now the ref stayed on for the rest of the page.
+  useEffect(() => { if (!isSubmitting) isSubmittingRef.current = false; }, [isSubmitting]);
 
   // Pay monthly: Back from Financeit reloads /checkout on most browsers, and by then the cart is
   // empty and the confirmation lived only in React state, so the shopper saw 'Your cart is empty'
@@ -1002,7 +1013,7 @@ export default function CheckoutClient() {
                     value={formData.customer_email}
                     onChange={handleInputChange}
                     onFocus={() => trackStep('contact_start', { via: 'focus' })}
-                    onBlur={saveEmailNow}
+                    onBlur={saveContactNow}
                     required
                     className="mt-1"
                     aria-describedby="customer_email_note"
@@ -1019,6 +1030,7 @@ export default function CheckoutClient() {
                       value={formData.customer_name}
                       onChange={handleInputChange}
                       onFocus={() => trackStep('contact_start', { via: 'focus' })}
+                      onBlur={saveContactNow}
                       autoComplete="name"
                       required
                       className="mt-1"
@@ -1035,6 +1047,7 @@ export default function CheckoutClient() {
                       value={formData.customer_phone}
                       onChange={handleInputChange}
                       onFocus={() => trackStep('contact_start', { via: 'focus' })}
+                      onBlur={saveContactNow}
                       required
                       className="mt-1"
                       placeholder="647-XXX-XXXX"
