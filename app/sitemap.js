@@ -3,6 +3,7 @@ import { locationData } from '@/data/locationData';
 import { getIndexableCityProductSlugs } from '@/data/cityProductData';
 import { stairsImages, flooringImages, commercialImages } from '@/data/galleryImages';
 import { getSuppliesCatalog } from '@/lib/suppliesCatalog';
+import { blogImageUrl } from '@/lib/blog-image';
 
 // Force dynamic rendering so Supabase queries run at request time (not build time)
 export const dynamic = 'force-dynamic';
@@ -280,7 +281,7 @@ export default async function sitemap() {
             priority: 0.5,
           };
 
-          const featured = toAbsoluteImageUrl(post.featured_image);
+          const featured = toAbsoluteImageUrl(blogImageUrl(post.featured_image));
           if (featured) {
             entry.images = [featured];
           }

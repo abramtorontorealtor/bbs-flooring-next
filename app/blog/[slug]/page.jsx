@@ -4,6 +4,7 @@ import BlogPostClient from '@/components/BlogPostClient';
 import DeepPageCapture from '@/components/DeepPageCapture';
 import { JsonLd } from '@/lib/schemas';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import { blogImageUrl } from '@/lib/blog-image';
 
 // --- Server-side internal-link computation (Phase A: blog -> money pages) ---
 // Only cities with a live /flooring-in/{slug} page.
@@ -204,6 +205,8 @@ function buildFaqSchema(post, slug) {
   };
 }
 
+const SITE_SHARE_IMAGE = 'https://cdn.bbsflooring.ca/storage/v1/object/public/Base44/hero-optimized-v2.webp';
+
 function cleanTitle(t) { return t ? t.replace(/\s*\|\s*BBS\s*Flooring\s*$/i, '').trim() : t; }
 
 export async function generateMetadata({ params }) {
@@ -211,6 +214,8 @@ export async function generateMetadata({ params }) {
   const post = await getPost(slug);
   if (!post) return { title: 'Blog Post Not Found' };
   const title = cleanTitle(post.seo_title || post.title);
+  // A shared link never points at a dead picture: the post's own, else the site's share picture (app/layout.js).
+  const shareImage = blogImageUrl(post.featured_image) || SITE_SHARE_IMAGE;
   return {
     title,
     description: post.seo_description || post.excerpt,
@@ -220,7 +225,7 @@ export async function generateMetadata({ params }) {
       title,
       description: post.seo_description || post.excerpt,
       type: 'article',
-      images: post.featured_image ? [post.featured_image] : [],
+      images: [shareImage],
       publishedTime: post.created_at,
       modifiedTime: post.updated_at || post.created_at,
     },
@@ -228,7 +233,7 @@ export async function generateMetadata({ params }) {
       card: 'summary_large_image',
       title,
       description: post.seo_description || post.excerpt,
-      images: post.featured_image ? [post.featured_image] : [],
+      images: [shareImage],
     },
   };
 }
@@ -243,7 +248,7 @@ export default async function BlogPostPage({ params }) {
     '@type': 'BlogPosting',
     headline: post.seo_title || post.title,
     description: post.seo_description || post.excerpt,
-    image: post.featured_image || undefined,
+    image: blogImageUrl(post.featured_image) || undefined,
     datePublished: post.created_at,
     dateModified: post.updated_at || post.created_at,
     author: {

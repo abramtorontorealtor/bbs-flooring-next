@@ -2,10 +2,11 @@
 
 import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
 import { Calendar, Clock, MapPin, ArrowLeft, Share2, Phone, Ruler, Star, ChevronRight, Zap } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BlogImage from '@/components/BlogImage';
+import { blogImageUrl, dropDeadImages } from '@/lib/blog-image';
 import { getBlogPostBreadcrumbs } from '@/lib/breadcrumbs';
 import MidArticleCTA from '@/components/MidArticleCTA';
 import { GOOGLE_RATING } from '@/lib/service-constants';
@@ -30,7 +31,8 @@ function inferProductType(post) {
 // nothing and in-body headings/lists came through as flat body text.)
 function enhanceBodyHtml(html) {
   if (!html || typeof html !== 'string') return html || '';
-  let out = html;
+  // 0) A stored picture whose address is known dead never reaches the page.
+  let out = dropDeadImages(html);
   // 1) Wrap every <table> in a horizontally-scrollable, framed card (mobile-safe).
   out = out
     .replace(/<table/gi, '<div class="blog-table-wrap"><table')
@@ -239,19 +241,17 @@ export default function BlogPostClient({ slug, initialPost = null }) {
           </button>
         </div>
 
-        {/* Hero image — below title */}
-        {post.featured_image && (
-          <div className="relative rounded-2xl overflow-hidden mb-10 aspect-[16/9]">
-            <Image
-              src={post.featured_image}
-              alt={post.image_alt_text || post.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
-              priority
-            />
-          </div>
-        )}
+        {/* Hero image, below the title. A post with no picture gets a low plank band, so the
+            answer box is not pushed a screen down by a drawing. */}
+        <div className={`relative rounded-2xl overflow-hidden mb-10 ${blogImageUrl(post.featured_image) ? 'aspect-[16/9]' : 'h-24 sm:h-32'}`}>
+          <BlogImage
+            src={post.featured_image}
+            alt={post.image_alt_text || post.title}
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 768px"
+            priority
+          />
+        </div>
 
         {/* Quick-reference / "short answer" card — scannable TL;DR above the body.
             Serves the quick-reference ask, lifts CTR, and is AEO/AI-Overview bait.
@@ -371,17 +371,14 @@ export default function BlogPostClient({ slug, initialPost = null }) {
             {relatedPosts.map((rp) => (
               <Link key={rp.id} href={`/blog/${rp.slug}`} className="group">
                 <article className="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-lg hover:border-slate-300 transition-all h-full flex flex-col">
-                  {rp.featured_image && (
-                    <div className="relative aspect-[16/10] overflow-hidden">
-                      <Image
-                        src={rp.featured_image}
-                        alt={rp.image_alt_text || rp.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    </div>
-                  )}
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <BlogImage
+                      src={rp.featured_image}
+                      alt={rp.image_alt_text || rp.title}
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                  </div>
                   <div className="p-4 flex flex-col flex-1">
                     {rp.neighbourhood && (
                       <div className="flex items-center gap-1 text-amber-600 text-xs font-medium mb-1.5">

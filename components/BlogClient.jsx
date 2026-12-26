@@ -2,9 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Search, MapPin, Clock, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BlogImage from '@/components/BlogImage';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 
 // Derive topic from post title/content
@@ -38,18 +38,15 @@ function PostCard({ post, featured = false }) {
     return (
       <Link href={`/blog/${post.slug}`} className="group block mb-12">
         <div className="relative rounded-2xl overflow-hidden bg-slate-900">
-          {post.featured_image && (
-            <div className="relative aspect-[21/9] sm:aspect-[2.4/1]">
-              <Image
-                src={post.featured_image}
-                alt={post.image_alt_text || post.title}
-                fill
-                className="object-cover opacity-60 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500"
-                sizes="(max-width: 768px) 100vw, 1280px"
-                priority
-              />
-            </div>
-          )}
+          <div className="relative aspect-[21/9] sm:aspect-[2.4/1]">
+            <BlogImage
+              src={post.featured_image}
+              alt={post.image_alt_text || post.title}
+              className="object-cover opacity-60 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500"
+              sizes="(max-width: 768px) 100vw, 1280px"
+              priority
+            />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 md:p-10">
             <div className="flex items-center gap-2 mb-3">
@@ -92,23 +89,20 @@ function PostCard({ post, featured = false }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group">
       <article className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:border-slate-300 transition-all duration-200 h-full flex flex-col">
-        {post.featured_image && (
-          <div className="relative aspect-[16/10] overflow-hidden">
-            <Image
-              src={post.featured_image}
-              alt={post.image_alt_text || post.title}
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-            {/* Topic badge overlay */}
-            <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <span className="bg-white/90 backdrop-blur-sm text-slate-700 text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-sm">
-                {topic}
-              </span>
-            </div>
+        <div className="relative aspect-[16/10] overflow-hidden">
+          <BlogImage
+            src={post.featured_image}
+            alt={post.image_alt_text || post.title}
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
+          {/* Topic badge overlay */}
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            <span className="bg-white/90 backdrop-blur-sm text-slate-700 text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-sm">
+              {topic}
+            </span>
           </div>
-        )}
+        </div>
         <div className="p-4 sm:p-5 flex flex-col flex-1">
           {/* Neighbourhood */}
           {post.neighbourhood && (
