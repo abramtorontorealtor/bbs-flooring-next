@@ -714,7 +714,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     <div className="flex gap-6">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 flex-shrink-0">
-        <div className="sticky top-[152px] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
+        <div className="sticky top-[calc(var(--header-h)+1rem)] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
           <FilterSidebar />
         </div>
       </aside>

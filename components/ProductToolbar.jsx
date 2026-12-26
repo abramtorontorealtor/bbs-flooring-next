@@ -47,7 +47,7 @@ export default function ProductToolbar({
   };
 
   return (
-    <div className="sticky top-[140px] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
+    <div className="sticky top-[var(--header-h)] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
       {/* Row 1: Search + View toggle + Filter button (mobile) */}
       <div className="flex gap-2 items-center px-1">
         {/* Search */}

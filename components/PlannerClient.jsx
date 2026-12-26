@@ -736,7 +736,7 @@ export default function PlannerClient() {
 
         {/* Desktop: sticky totals */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-[calc(var(--header-h)+1rem)]">
             <TotalsPanel totals={totals} onAddAll={addAllToCart} adding={adding} installHref={installHref} onInstall={onInstall} onPrint={onPrint} onReset={reset} />
           </div>
         </aside>

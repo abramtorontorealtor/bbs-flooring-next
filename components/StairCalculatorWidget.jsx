@@ -348,7 +348,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
 
         {/* ── Right: Live Estimate ── */}
         <div>
-          <div className="sticky top-6">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
             <div className="bg-white border border-amber-300 rounded-2xl p-6 shadow-md">
               <p className="text-lg font-bold text-stone-800 mb-4">Your Stair Estimate</p>
               {breakdown.length === 0 ? (
