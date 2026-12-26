@@ -205,7 +205,7 @@ const data = {
         "heading": "Visiting the Showroom from Scarborough",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B, in Markham, near Highway 7 and Markham Road. From most of Scarborough it's about a 15-20 minute drive north via Markham Road, McCowan Road, or Highway 401, depending on which neighbourhood you're starting from. We're open Monday to Saturday, 10am to 5pm, closed Sunday.",
-          "Bring your room measurements and, if you can, a photo of the space — it helps us point you to the right products. You can take samples home to see them in your own light before deciding. If getting to Markham isn't convenient, we also do free in-home estimates across Scarborough. Warehouse pickup is free; delivery is $140 to your garage or $200 inside the house."
+          "Bring your room measurements and, if you can, a photo of the space — it helps us point you to the right products. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. If getting to Markham isn't convenient, we also do free in-home estimates across Scarborough. Warehouse pickup is free; delivery is $140 to your garage or $200 inside the house."
         ]
       },
       {

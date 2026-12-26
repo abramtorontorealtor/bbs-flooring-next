@@ -118,7 +118,7 @@ All prices include the flooring material. Professional installation is available
       },
       {
         question: 'Can I see vinyl flooring samples at your Markham showroom?',
-        answer: 'Yes — our showroom at 6061 Highway 7, Unit B in Markham has over 200 vinyl flooring samples on display. You can see and feel the textures, compare colours, and take samples home to match your space. We\'re open Monday to Saturday, 10am–5pm. No appointment needed.',
+        answer: 'Yes — our showroom at 6061 Highway 7, Unit B in Markham has over 200 vinyl flooring samples on display. You can see and feel the textures and compare colours. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. We\'re open Monday to Saturday, 10am–5pm. No appointment needed.',
       },
       {
         question: 'Do you install vinyl flooring in Unionville and Cornell?',
@@ -589,7 +589,7 @@ Vaughan is York Region's fastest-growing city, with housing ranging from VMC's m
 
       whyVinylHere: `Why do Vaughan homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Vaughan home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Vaughan home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -679,7 +679,7 @@ Scarborough is one of the most diverse housing markets in the GTA, from postwar 
 
       whyVinylHere: `Why do Scarborough homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Scarborough home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Scarborough home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -769,7 +769,7 @@ Newmarket is one of York Region's most established communities, blending histori
 
       whyVinylHere: `Why do Newmarket homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Newmarket home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Newmarket home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -859,7 +859,7 @@ Richmond Hill is one of the GTA's most desirable residential communities, known 
 
       whyVinylHere: `Why do Richmond Hill homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Richmond Hill home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Richmond Hill home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -949,7 +949,7 @@ Pickering is western Durham Region's gateway community, with waterfront living a
 
       whyVinylHere: `Why do Pickering homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Pickering home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Pickering home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -1039,7 +1039,7 @@ Ajax is a growing Durham Region community known for family-friendly neighbourhoo
 
       whyVinylHere: `Why do Ajax homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Ajax home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Ajax home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -1322,7 +1322,7 @@ Every vinyl plank we carry is 100% waterproof — not just water-resistant, perm
 • **Rosedale** — Historic mansions and estates requiring museum-quality hardwood and stair refinishing.
 • **Forest Hill** — Luxury homes with grand staircases and wide-plank European oak preferences.
 
-Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Take samples home to match your existing décor. Call (647) 428-1111 for a free in-home estimate anywhere in Toronto.`,
+Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Toronto.`,
 
       pricingSection: `BBS Flooring vinyl plank pricing for Toronto homeowners — wholesale-to-public, no middleman:
 
@@ -1497,7 +1497,7 @@ Every vinyl plank we carry is 100% waterproof — not just water-resistant, perm
 • **West Hill** — Bungalow renovations pairing hardwood on main floors with vinyl in finished basements.
 • **Highland Creek** — Family homes near the ravine system benefiting from waterproof flooring in lower levels.
 
-Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Take samples home to match your existing décor. Call (647) 428-1111 for a free in-home estimate anywhere in Scarborough.`,
+Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Scarborough.`,
 
       pricingSection: `BBS Flooring vinyl plank pricing for Scarborough homeowners — wholesale-to-public, no middleman:
 
@@ -1583,7 +1583,7 @@ Laminate is the smart choice for Newmarket homeowners who want a premium wood-lo
 • **Davis Drive** — Growing commercial corridor with residential townhomes and condos nearby.
 • **Stonehaven** — Newer subdivision with modern open-plan homes and contemporary finishes.
 
-Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Newmarket.`,
+Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Newmarket.`,
 
       pricingSection: `Laminate flooring at BBS is priced to compete:
 
@@ -1670,7 +1670,7 @@ Every vinyl plank we carry is 100% waterproof — not just water-resistant, perm
 • **Elgin Mills** — Growing area with newer builds and townhomes featuring open-concept layouts.
 • **Jefferson** — Family homes with good-sized rooms ideal for wide-plank flooring.
 
-Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Take samples home to match your existing décor. Call (647) 428-1111 for a free in-home estimate anywhere in Richmond Hill.`,
+Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Richmond Hill.`,
 
       pricingSection: `BBS Flooring vinyl plank pricing for Richmond Hill homeowners — wholesale-to-public, no middleman:
 
@@ -1828,7 +1828,7 @@ Oshawa is Durham Region's most affordable major city, making it a renovation hot
 
       whyVinylHere: `Why do Oshawa homeowners choose BBS Flooring for installation? Three reasons: selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Oshawa home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation — all in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor for your Oshawa home at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation, all in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. No middleman, no showroom markup games. Our vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, and there are no surprise add-ons.
 
@@ -2023,7 +2023,7 @@ Laminate is the smart choice for Scarborough homeowners who want a premium wood-
 • **West Hill** — Bungalow renovations pairing hardwood on main floors with vinyl in finished basements.
 • **Highland Creek** — Family homes near the ravine system benefiting from waterproof flooring in lower levels.
 
-Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Scarborough.`,
+Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Scarborough.`,
 
       pricingSection: `Laminate flooring at BBS is priced to compete:
 
@@ -2110,7 +2110,7 @@ Every vinyl plank we carry is 100% waterproof — not just water-resistant, perm
 • **Seaton** — Brand-new community with modern open-concept homes requiring fresh flooring.
 • **Duffin Heights** — Newer developments with contemporary finishes and builder-grade flooring upgrades.
 
-Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Take samples home to match your existing décor. Call (647) 428-1111 for a free in-home estimate anywhere in Pickering.`,
+Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Pickering.`,
 
       pricingSection: `BBS Flooring vinyl plank pricing for Pickering homeowners — wholesale-to-public, no middleman:
 
@@ -2195,7 +2195,7 @@ Every vinyl plank we carry is 100% waterproof — not just water-resistant, perm
 • **Richardson Point** — Growing community with contemporary homes and fresh aesthetics.
 • **Pickering Village** — Heritage-adjacent homes with character charm and renovation potential.
 
-Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Take samples home to match your existing décor. Call (647) 428-1111 for a free in-home estimate anywhere in Ajax.`,
+Visit our showroom at 6061 Highway 7, Unit B in Markham to browse all 200+ vinyl options in person. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Ajax.`,
 
       pricingSection: `BBS Flooring vinyl plank pricing for Ajax homeowners — wholesale-to-public, no middleman:
 
@@ -2281,7 +2281,7 @@ Laminate is the smart choice for Richmond Hill homeowners who want a premium woo
 • **Elgin Mills** — Growing area with newer builds and townhomes featuring open-concept layouts.
 • **Jefferson** — Family homes with good-sized rooms ideal for wide-plank flooring.
 
-Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Take samples home to test against your existing décor before committing. Call (647) 428-1111 for a free in-home estimate anywhere in Richmond Hill.`,
+Visit our Markham showroom at 6061 Highway 7, Unit B to see all 140+ laminate options. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Call (647) 428-1111 for a free in-home estimate anywhere in Richmond Hill.`,
 
       pricingSection: `Laminate flooring at BBS is priced to compete:
 
@@ -3462,7 +3462,7 @@ Toronto's housing stock is the most diverse in Canada — century homes in the B
 
       whyVinylHere: `Why do Toronto homeowners choose BBS Flooring for installation? Selection, honest pricing, and crews that know the city's housing.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor at our Highway 7 showroom. No special-ordering, no waiting weeks. See it, feel it, take a sample home, and schedule installation in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor at our Highway 7 showroom. No special-ordering, no waiting weeks. See it, feel it, and schedule installation in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing — no downtown-retailer markup. Vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Installation is quoted separately based on your specific project: subfloor condition, furniture moving, old floor removal, and trim work all factor in. For condos, we account for elevator booking, building hours, and noise rules in our scheduling.
 
@@ -3546,7 +3546,7 @@ Whitby is one of Durham's most desirable communities, with strong renovation ROI
 
       whyVinylHere: `Why do Whitby homeowners choose BBS Flooring for installation? Selection, pricing, and craftsmanship.
 
-**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, take a sample home, and schedule installation in one visit.
+**Selection:** With 1,000+ products in stock — over 200 vinyl options, 300+ hardwood styles, and 140+ laminate choices — you'll find exactly the right floor at our Highway 7 showroom. No ordering, no waiting weeks for delivery. See it, feel it, and schedule installation in one visit. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 
 **Pricing:** We sell direct at wholesale-to-public pricing. Vinyl starts from $1.79/sqft, laminate from $1.49/sqft, and engineered hardwood from $3.19/sqft. Professional installation is quoted separately based on your specific project — subfloor condition, furniture moving, old floor removal, and trim work all factor in. We quote honestly, with no surprise add-ons.
 

@@ -153,8 +153,8 @@ const data = {
       {
         "heading": "Visiting the showroom from Stouffville",
         "paragraphs": [
-          "Our showroom is at 6061 Highway 7, Unit B, Markham, near Highway 7 and Markham Road — about 12 to 15 minutes south of Stouffville via Highway 48 to Highway 7, depending on where in Whitchurch-Stouffville you're starting from. We're open Monday to Saturday, 10am to 5pm, and closed Sundays. It's an easy trip to make on a Saturday morning, and most Stouffville customers pair the visit with picking up samples to view at home in your own light.",
-          "Bring room measurements and a photo of your space if you can — our team will help you shortlist options in engineered hardwood, vinyl plank, and laminate on the spot, and you can take samples home to compare against your existing trim and cabinets. If a trip to Markham doesn't fit your schedule, we also offer free in-home estimates, and warehouse pickup is free, with delivery available for $140 to a garage or $200 inside the house."
+          "Our showroom is at 6061 Highway 7, Unit B, Markham, near Highway 7 and Markham Road — about 12 to 15 minutes south of Stouffville via Highway 48 to Highway 7, depending on where in Whitchurch-Stouffville you're starting from. We're open Monday to Saturday, 10am to 5pm, and closed Sundays. It's an easy trip to make on a Saturday morning.",
+          "Bring room measurements and a photo of your space if you can. Our team will help you shortlist options in engineered hardwood, vinyl plank, and laminate on the spot, and you can borrow a sample board to compare against your existing trim and cabinets: $20 deposit per board, refunded when you bring it back or taken off your invoice. If a trip to Markham doesn't fit your schedule, we also offer free in-home estimates, and warehouse pickup is free, with delivery available for $140 to a garage or $200 inside the house."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "Showroom details" }
       },

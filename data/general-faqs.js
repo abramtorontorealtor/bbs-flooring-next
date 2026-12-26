@@ -87,8 +87,8 @@ export const GENERAL_FAQ_SECTIONS = [
         answer: 'Yes — our minimum order is $500. This applies to material purchases and installation projects. For smaller needs, we recommend visiting the showroom to discuss options.',
       },
       {
-        question: 'Can I order samples before buying?',
-        answer: 'Yes — visit our showroom at 6061 Highway 7, Unit B, Markham to see and feel samples from all 15 brands and 1,000+ products. You can take samples home to see how they look in your space with your lighting. Call (647) 428-1111 to check availability of specific products.',
+        question: 'Can I take flooring samples home before buying?',
+        answer: 'Yes. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Visit our showroom at 6061 Highway 7, Unit B, Markham to see and feel samples from all 15 brands and 1,000+ products. Call (647) 428-1111 to check availability of specific products.',
       },
       {
         question: 'Do you offer financing or payment plans?',

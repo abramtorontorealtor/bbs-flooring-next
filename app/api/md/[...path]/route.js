@@ -346,7 +346,7 @@ The entire Greater Toronto Area: Markham, Toronto, Scarborough, Pickering, Ajax,
 > BBS Flooring supplies and installs hardwood, vinyl, laminate, and solid hardwood flooring for ${cityName} homeowners. 1,000+ products in stock. Direct-from-manufacturer pricing. Free in-home measurement in ${cityName}.
 
 ## Why ${cityName} Homeowners Choose BBS
-- **1,000+ products in stock** — see, touch, and take home samples the same day
+- **1,000+ products in stock:** see and touch them at our Markham showroom. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.
 - **Direct pricing:** Engineered hardwood from $3.19/sqft, vinyl from $1.79/sqft, laminate from $1.49/sqft
 - **Free in-home measurement** in ${cityName} — no obligation
 - **Professional installation** by our own WSIB-insured crew

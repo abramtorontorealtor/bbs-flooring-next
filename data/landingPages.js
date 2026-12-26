@@ -182,7 +182,7 @@ export const flooringShowroomMarkhamData = {
   content: [
     {
       heading: 'Your Local Flooring Experts on Highway 7',
-      body: `<p>BBS Flooring is Markham's local flooring store, trusted by GTA homeowners since 2012. Our Highway 7 showroom features over 1,000 flooring products — hardwood, engineered hardwood, luxury vinyl, laminate and stairs — that you can see, touch, and take home as samples. Prefer to compare in person before you buy? That's exactly what a real flooring store is for.</p>
+      body: `<p>BBS Flooring is Markham's local flooring store, trusted by GTA homeowners since 2012. Our Highway 7 showroom features over 1,000 flooring products you can see and touch: hardwood, engineered hardwood, luxury vinyl, laminate and stairs. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Prefer to compare in person before you buy? That's exactly what a real flooring store is for.</p>
 <p><strong>📍 Address:</strong> 6061 Highway 7, Unit B, Markham, ON L3P 3B2<br/>
 <strong>📞 Phone:</strong> <a href="tel:+16474281111">(647) 428-1111</a><br/>
 <strong>🕐 Hours:</strong> Monday–Saturday 10am–5pm | Sunday Closed</p>`
@@ -210,7 +210,7 @@ export const flooringShowroomMarkhamData = {
   faqItems: [
     { question: 'Where is BBS Flooring located?', answer: 'BBS Flooring is at 6061 Highway 7, Unit B, Markham, ON L3P 3B2 — on Highway 7 near Markville Mall, with free parking at the door. As Markham\'s local flooring store, we carry 1,000+ hardwood, vinyl and laminate options you can see and sample in person.' },
     { question: 'Do I need an appointment to visit the showroom?', answer: 'No appointment needed — walk-ins are welcome Monday through Saturday. If you\'d like dedicated time with a flooring specialist, you can call (647) 428-1111 to schedule a consultation.' },
-    { question: 'Can I take home flooring samples?', answer: 'Yes! We offer free samples of most products so you can see how they look in your home\'s lighting. Just visit the showroom and ask.' },
+    { question: 'Can I take home flooring samples?', answer: 'Yes. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Visit the showroom and ask us which floors have a board.' },
     { question: 'Do you offer free measurements?', answer: 'Yes. We provide free in-home measurements anywhere in the GTA. Call (647) 428-1111 or book online at our Free Measurement page. Our estimator will measure every room and provide a detailed, no-obligation quote.' },
     { question: 'What areas does BBS Flooring serve?', answer: 'We serve all of the GTA including Markham, Toronto, Scarborough, North York, Richmond Hill, Vaughan, Stouffville, Pickering, Ajax, Whitby, Oshawa, and Durham Region. Our showroom is in Markham and our installers cover the entire area.' },
   ],
@@ -332,7 +332,7 @@ export const whiteOakFlooringData = {
     { question: 'Engineered or solid white oak — which should I buy?', answer: 'Engineered white oak for condos, basements, concrete subfloors or radiant heat — it is dimensionally stable and can still be refinished once or twice with a 2 mm+ wear layer. Solid white oak only above grade over a plywood subfloor, where it can be refinished many times over its life.' },
     { question: 'What width of white oak plank is most popular?', answer: '7½" is the most popular width we sell, followed by 6½". Wider planks (9½") look great in large open rooms; 5"–6" suits smaller rooms and hallways. Most of our white oak comes in random lengths up to 7 feet.' },
     { question: 'Can white oak flooring be installed in a basement?', answer: 'Engineered white oak can be installed in basements over a proper moisture barrier. For below-grade spaces with any moisture history we usually recommend SPC vinyl instead. Our installer will check your subfloor and moisture readings before recommending either.' },
-    { question: 'Can I see white oak samples in person?', answer: 'Yes — our Markham showroom at 6061 Highway 7, Unit B has full-size white oak boards from every brand on this page. Bring a cabinet door or paint chip and we will match tones on the spot. Samples are available to take home.' },
+    { question: 'Can I see white oak samples in person?', answer: 'Yes — our Markham showroom at 6061 Highway 7, Unit B has full-size white oak boards from every brand on this page. Bring a cabinet door or paint chip and we will match tones on the spot. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.' },
   ],
   productFilter: isWhiteOakProduct,
   productSessionKey: 'white-oak',
@@ -380,7 +380,7 @@ export const walnutFlooringData = {
     { question: 'Engineered or solid walnut?', answer: 'Engineered for almost everyone: it costs less per square foot, is stable over concrete, in condos and over radiant heat, and a 1.5 mm+ wear layer can still be screened and recoated. Solid walnut only above grade over a plywood subfloor.' },
     { question: 'Does walnut flooring fade or change colour?', answer: 'Walnut lightens slightly in direct sunlight over the first year or two — the opposite of cherry or oak, which darken. The change is gentle and evens out across the room; rotating rugs and using UV-filtering window film in south-facing rooms minimises it.' },
     { question: 'What is the difference between American walnut and exotic walnut?', answer: 'American black walnut (Juglans nigra) is the classic chocolate-brown North American species with creamy sapwood and a softer surface. "Exotic walnut" is a trade name for South American species with a similar warm-brown colour but a noticeably harder, denser surface. We stock both — American walnut from Canadian Standard, Vidar, Simba and BBS Reserve; exotic walnut from NAF.' },
-    { question: 'Can I see walnut samples in person?', answer: 'Yes — our Markham showroom at 6061 Highway 7, Unit B has full-size walnut boards from every brand on this page, and samples are available to take home to check the colour in your own light.' },
+    { question: 'Can I see walnut samples in person?', answer: 'Yes. Our Markham showroom at 6061 Highway 7, Unit B has full-size walnut boards from every brand on this page. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board.' },
   ],
   productFilter: isWalnutProduct,
   productSessionKey: 'walnut',

@@ -177,7 +177,7 @@ const data = {
       {
         "heading": "Visiting the showroom from Richmond Hill",
         "paragraphs": [
-          "Our showroom is at 6061 Highway 7, Unit B in Markham, near Highway 7 and Markham Road, about 15-20 minutes from most of Richmond Hill via Highway 7 or 16th Avenue heading east. We're open Monday to Saturday, 10am-5pm, closed Sunday. Bring your room measurements and take home full-size samples to check them against your lighting before deciding.",
+          "Our showroom is at 6061 Highway 7, Unit B in Markham, near Highway 7 and Markham Road, about 15-20 minutes from most of Richmond Hill via Highway 7 or 16th Avenue heading east. We're open Monday to Saturday, 10am-5pm, closed Sunday. Bring your room measurements. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice.",
           "If the drive doesn't fit your schedule, we do free in-home estimates instead. Once you've picked a product, warehouse pickup is free, garage drop-off is $140, and delivery inside the house is $200."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "Showroom details and hours" }

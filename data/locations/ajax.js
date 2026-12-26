@@ -170,7 +170,7 @@ const data = {
         "heading": "Visiting the Showroom from Ajax",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B, in Markham, near Hwy 7 and Markham Rd/Hwy 48. Coming from Ajax, that's about 35 minutes heading west via the 401 or the 412/407, depending on traffic and time of day. We're open Monday to Saturday, 10am to 5pm, and closed Sunday.",
-          "Bring room measurements and, if you can, a photo of the space so we can talk through options against the samples on the floor. Most Ajax customers take a few boards home to see them in their own light before deciding. If a showroom trip doesn't fit your schedule, we also do free in-home estimates in Ajax — measurement, product recommendation, and a written quote in one visit."
+          "Bring room measurements and, if you can, a photo of the space so we can talk through options against the samples on the floor. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. If a showroom trip doesn't fit your schedule, we also do free in-home estimates in Ajax — measurement, product recommendation, and a written quote in one visit."
         ],
         "bullets": [
           "Warehouse pickup is free",

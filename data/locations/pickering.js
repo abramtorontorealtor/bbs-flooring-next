@@ -170,7 +170,7 @@ const data = {
         "heading": "Visiting the showroom from Pickering",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B, in Markham, near the corner of Highway 7 and Markham Road. From Pickering, it's about a 30-minute drive west via Highway 401, or via Highway 407/412 up to Highway 7, depending on where in the city you're starting from. We're open Monday to Saturday, 10am to 5pm, closed Sunday.",
-          "It's worth the trip if you can make it — you can pull actual samples and see them in your own light before ordering. If a showroom visit doesn't fit your schedule, we do free in-home estimates instead. Once you've ordered, warehouse pickup is free, and we deliver for $140 to a garage or $200 inside the house."
+          "It's worth the trip if you can make it. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. If a showroom visit doesn't fit your schedule, we do free in-home estimates instead. Once you've ordered, warehouse pickup is free, and we deliver for $140 to a garage or $200 inside the house."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "Plan your showroom visit" }
       },

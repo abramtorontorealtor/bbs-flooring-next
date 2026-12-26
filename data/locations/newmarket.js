@@ -175,7 +175,7 @@ const data = {
         "heading": "Visiting the showroom from Newmarket",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B in Markham, near the corner of Highway 7 and Markham Road. From Newmarket it's about 25-30 minutes south — take Highway 404 down to Highway 7, or come down Woodbine Avenue if 404 is backed up. We're open Monday to Saturday, 10am to 5pm, closed Sunday.",
-          "Bring your room measurements and take home samples of whatever you're considering — engineered hardwood, vinyl plank, or laminate all look different under your own lighting than they do on a showroom wall. If the drive isn't practical, we do free in-home estimates instead. Warehouse pickup is free; we deliver to your garage for $140 or inside the house for $200."
+          "Bring your room measurements. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Ask us which floors have a board. Engineered hardwood, vinyl plank and laminate all look different under your own lighting than they do on a showroom wall. If the drive isn't practical, we do free in-home estimates instead. Warehouse pickup is free; we deliver to your garage for $140 or inside the house for $200."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "Showroom details & hours" }
       },

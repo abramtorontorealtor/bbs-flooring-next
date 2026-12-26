@@ -188,7 +188,7 @@ const data = {
         "heading": "Visiting the Markham showroom from Oshawa",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B in Markham, near the corner of Highway 7 and Markham Road. From Oshawa, the most direct route is east on Highway 401, or Highway 407 to the 418 connector if you're coming from north Oshawa — either way it's roughly 45 minutes depending on traffic. We're open Monday to Saturday, 10am to 5pm, closed Sundays.",
-          "If the drive doesn't work for your schedule, we do free in-home estimates throughout Oshawa, so a member of our team can measure your space and show you samples on-site instead. If you do make the trip, bring a photo of the room and take a few sample boards home — flooring reads differently under your own lighting than it does on our showroom floor. Once you've picked a product, warehouse pickup is free, a garage drop-off is $140, and delivery inside the house is $200."
+          "If the drive doesn't work for your schedule, we do free in-home estimates throughout Oshawa, so a member of our team can measure your space and show you samples on-site instead. If you do make the trip, bring a photo of the room. Borrow a sample board and see it in your own light. $20 deposit per board, refunded when you bring it back or taken off your invoice. Flooring reads differently under your own lighting than it does on our showroom floor. Once you've picked a product, warehouse pickup is free, a garage drop-off is $140, and delivery inside the house is $200."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "Plan your showroom visit" }
       },

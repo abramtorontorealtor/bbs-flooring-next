@@ -169,7 +169,7 @@ const data = {
         "heading": "Visiting the Showroom from Vaughan",
         "paragraphs": [
           "Our showroom is at 6061 Highway 7, Unit B in Markham, near Highway 7 and Markham Road. From most of Vaughan, the drive is roughly 25 to 35 minutes east along Highway 7 or the 407, depending on your starting point and traffic. We're open Monday through Saturday, 10am to 5pm, closed Sunday.",
-          "A showroom visit lets you see and feel actual planks under real light, and take samples home to check against your walls and trim before committing. If a trip to Markham doesn't fit your schedule, we also do free in-home estimates — our estimator brings samples to you and measures the space on the spot."
+          "A showroom visit lets you see and feel actual planks under real light, and you can borrow a sample board to check against your walls and trim: $20 deposit per board, refunded when you bring it back or taken off your invoice. If a trip to Markham doesn't fit your schedule, we also do free in-home estimates — our estimator brings samples to you and measures the space on the spot."
         ],
         "link": { "href": "/flooring-showroom-markham", "label": "showroom details" }
       },
