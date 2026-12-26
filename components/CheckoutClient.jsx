@@ -1302,7 +1302,7 @@ export default function CheckoutClient() {
 
           {/* Order Summary */}
           <div className="w-full min-w-0">
-            <Card id="order-summary" className="sticky top-32 w-full scroll-mt-32">
+            <Card id="order-summary" className="sticky top-[calc(var(--header-h)+1rem)] w-full scroll-mt-[calc(var(--header-h)+1rem)]">
               <CardHeader>
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>

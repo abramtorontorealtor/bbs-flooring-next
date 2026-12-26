@@ -1002,7 +1002,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
           {/* The same request form the call-for-price floors use, opened by the sold-out button above. */}
           {soldOutAsk && isOutOfStock && product.has_variants && !quoteOnly && (
-            <div ref={soldOutAskRef} tabIndex={-1} className="mt-4 scroll-mt-32 outline-none" data-pdp-soldout-ask>
+            <div ref={soldOutAskRef} tabIndex={-1} className="mt-4 scroll-mt-[calc(var(--header-h)+1.5rem)] outline-none" data-pdp-soldout-ask>
               <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={null} soldOut />
             </div>
           )}

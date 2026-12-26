@@ -714,7 +714,7 @@ export default function CartClient() {
 
         {/* Order Summary */}
         <div className="min-w-0">
-          <Card className="sticky top-32">
+          <Card className="sticky top-[calc(var(--header-h)+1rem)]">
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
