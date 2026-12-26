@@ -136,7 +136,7 @@ export default function PriceMatchClient() {
             <tbody className="divide-y divide-slate-200">
               {[
                 ['Price', 'Wholesale-direct; send us a written local quote on the same product and we work hard to beat it', 'Retail shelf price, seasonal sales', 'Low sticker, then shipping + no local support'],
-                ['See it before you buy', '1,000+ floors in our Markham showroom, free samples', 'Limited aisle display, few in-stock colours', 'Screen colours only'],
+                ['See it before you buy', '1,000+ floors to see, touch and compare in our Markham showroom', 'Limited aisle display, few in-stock colours', 'Screen colours only'],
                 ['Who installs it', 'Our own crews — we measure, install and stand behind it', 'Third-party installers booked through the store', 'You find and manage your own installer'],
                 ['Who you talk to', 'A flooring specialist, same person start to finish', 'Whoever is in the aisle that day', 'Chat widget or ticket queue'],
                 ['Measurement & quantity', 'Free in-home measurement across the GTA', 'Usually a paid measure or DIY', 'DIY — over-order or come up short'],
