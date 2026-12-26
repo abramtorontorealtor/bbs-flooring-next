@@ -29,7 +29,7 @@ function priceText(row) {
 function Pill({ on, onClick, children }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} className="group/pill flex h-11 items-center focus:outline-none">
-      <span className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold leading-5 transition-colors group-focus-visible/pill:ring-2 group-focus-visible/pill:ring-amber-500 ${
+      <span className={`whitespace-nowrap rounded-full border px-2 py-1.5 text-[13px] font-semibold leading-5 tracking-tight transition-colors min-[390px]:px-2.5 sm:px-3.5 sm:tracking-normal group-focus-visible/pill:ring-2 group-focus-visible/pill:ring-amber-500 ${
         on ? 'border-amber-600 bg-amber-600 text-slate-900' : 'border-slate-300 bg-white text-slate-700 group-hover/pill:border-amber-400'
       }`}>
         {children}
@@ -41,7 +41,7 @@ function Pill({ on, onClick, children }) {
 function CollectionRow({ row, open, currentId, priceOf, onToggle, onPick, searching }) {
   const single = row.total === 1;
   const panelId = `colours-${row.colours[0].id}`;
-  const picked = [...row.colours, ...row.others].some((c) => c.id === currentId);
+  const picked = [...row.colours, ...row.others].find((c) => c.id === currentId);
   const all = open ? [...row.colours, ...row.others] : null;
   const mixedSale = !!all && all.some(onSale) && !all.every(onSale); // tag the sale colours only when some are not
   const tile = (c) => (
@@ -61,16 +61,16 @@ function CollectionRow({ row, open, currentId, priceOf, onToggle, onPick, search
         aria-controls={single || !open ? undefined : panelId}
         className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
       >
-        <span className="relative block h-[84px] w-[84px] shrink-0 overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
+        <span className="relative block h-[76px] w-[76px] shrink-0 min-[390px]:h-[84px] min-[390px]:w-[84px] overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
           <FloorPhoto src={row.hero.image_url} />
         </span>
         <span className="min-w-0 flex-1">
-          <span data-collection-name className="block break-words text-[15px] font-bold leading-snug text-slate-900">{row.name}</span>
+          <span data-collection-name className="block break-words text-sm font-bold leading-snug text-slate-900 min-[390px]:text-[15px]">{row.name}</span>
           <span className="block text-xs leading-snug text-slate-600">{[row.brand, CATEGORY_LABELS[row.category]].filter(Boolean).join(' · ')}</span>
           {row.spec && <span className="mt-0.5 block text-xs leading-snug text-slate-700">{row.spec}</span>}
           {(row.saleNote || row.veneer || row.click || picked) && (
             <span className="mt-1 flex flex-wrap gap-1 text-xs font-bold leading-4">
-              {picked && <span className="rounded bg-amber-600 px-1.5 py-0.5 text-slate-900">Picked</span>}
+              {picked && <span className="rounded bg-amber-600 px-1.5 py-0.5 text-slate-900">Picked: {colourLabel(picked)}</span>}
               {row.saleNote && <span className="rounded bg-red-600 px-1.5 py-0.5 text-white">{row.saleNote}</span>}
               {row.veneer && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900">{row.veneer}</span>}
               {row.click && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-900">{row.click}</span>}
@@ -246,7 +246,7 @@ export default function ProductPicker({ open, onClose, returnFocusId, room, room
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-x-1.5" role="group" aria-label="Floor type and filters">
+            <div className="flex flex-wrap gap-x-1 sm:gap-x-2" role="group" aria-label="Floor type and filters">
               {PICKER_CATEGORIES.map((c) => (
                 <Pill key={c.value} on={cat === c.value} onClick={() => narrowed(() => setCat(c.value))}>
                   {c.label} <span data-chip-count={c.value} className="font-normal">{counts[c.value]}</span>

@@ -257,7 +257,7 @@ function RoomCard({ room, calc, index, canRemove, colours, sameFloors, onChange,
                     <img src={product.image_url ? product.image_url.split('?')[0] : '/images/product-placeholder.svg'} alt="" className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 break-words text-sm font-semibold leading-snug text-slate-800">{product.name}</p>
+                    <p className="break-words text-sm font-semibold leading-snug text-slate-800">{product.name}</p>
                     <p className="text-xs text-slate-500">{product.brand ? `${product.brand} · ` : ''}{money(unitPrice(product))}/sqft · {Number(product.sqft_per_box)} sqft/box</p>
                   </div>
                   <button id={`floor-${room.id}`} type="button" onClick={onOpenPicker} aria-haspopup="dialog" className="h-11 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-amber-400 print:hidden">Change</button>
@@ -538,13 +538,13 @@ export default function PlannerClient() {
 
   // Full-screen picker. Opening adds one history entry so the phone's Back closes the picker and
   // stays on /planner; closing it any other way takes that entry off again.
-  const openPicker = useCallback((roomId, hasFloor) => {
+  const openPicker = useCallback((roomId, hasFloor, roomNumber) => {
     if (!pickerHistoryRef.current) {
-      window.history.pushState({}, '');
+      window.history.pushState({}, ''); // Next copies its own router state into the entry
       pickerHistoryRef.current = true;
     }
     setPicker({ open: true, roomId, recentIds: readRecentIds() });
-    track('planner_picker_open', { meta: { from: hasFloor ? 'change' : 'pick' } });
+    track('planner_picker_open', { meta: { from: hasFloor ? 'change' : 'pick', room: roomNumber } });
   }, []);
 
   const closePicker = useCallback(() => {
@@ -566,11 +566,11 @@ export default function PlannerClient() {
   }, []);
 
   // `via` = how the floor was found. A colour switch keeps the underlay / trim ticks the shopper set.
-  const pickProduct = useCallback((id, product, via) => {
+  const pickProduct = useCallback((id, product, via, roomNumber) => {
     setRooms((prev) => prev.map((r) => (r.id === id
       ? { ...r, productId: product.id, pickerOpen: false, kitOverride: via === 'colour_strip' ? r.kitOverride : {} }
       : r)));
-    track('planner_pick', { product_id: product.id, product_slug: product.slug, product_name: product.name, meta: { via, category: product.category } });
+    track('planner_pick', { product_id: product.id, product_slug: product.slug, product_name: product.name, meta: { via, category: product.category, room: roomNumber } });
   }, []);
 
   const reset = useCallback(() => {
@@ -676,8 +676,8 @@ export default function PlannerClient() {
               sameFloors={calcs[i].product ? [] : floorsInOtherRooms(rooms, room.id, productById)}
               onChange={(patch) => updateRoom(room.id, patch)}
               onRemove={() => removeRoom(room.id)}
-              onPick={(p, via) => pickProduct(room.id, p, via)}
-              onOpenPicker={() => openPicker(room.id, !!calcs[i].product)}
+              onPick={(p, via) => pickProduct(room.id, p, via, i + 1)}
+              onOpenPicker={() => openPicker(room.id, !!calcs[i].product, i + 1)}
             />
           ))}
 
@@ -718,7 +718,7 @@ export default function PlannerClient() {
         loading={isLoading}
         error={!!error}
         priceOf={unitPrice}
-        onPick={(p, via) => { pickProduct(picker.roomId, p, via); closePicker(); }}
+        onPick={(p, via) => { pickProduct(picker.roomId, p, via, rooms.findIndex((r) => r.id === picker.roomId) + 1); closePicker(); }}
       />
 
       {/* Mobile: totals inline (for print + review) + sticky bottom bar */}

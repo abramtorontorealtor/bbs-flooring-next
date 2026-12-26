@@ -117,7 +117,7 @@ test('plank width from every way the makers write it', () => {
 test('spec line says what the rows have and leaves out what they do not', () => {
   assert.equal(specLine([row('A - x')]), 'Waterproof · 10mm thick · 9" wide');
   assert.equal(specLine([wood('A - x'), wood('B - x', { dimensions: '5" x 3/4" x RL' })]), 'White Oak · 3/4" thick · 5" or 6 1/2" wide');
-  assert.equal(specLine([row('A - x', { is_waterproof: false, dimensions: null, thickness: '6.5mm (5+1.5mm IXPE underpad)' })]), '6.5mm thick');
+  assert.equal(specLine([row('A - x', { is_waterproof: false, dimensions: null, thickness: '6.5mm (5+1.5mm IXPE underpad)' })]), '6.5mm thick with underpad');
   assert.equal(specLine([row('A - x', { is_waterproof: false, dimensions: null, thickness: null })]), '');
 });
 
