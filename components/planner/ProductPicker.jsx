@@ -182,8 +182,8 @@ export default function ProductPicker({ open, onClose, returnFocusId, room, room
     }
   }, [openKey]);
 
-  // Focus lands in the search box without the phone keyboard covering half the list: the keyboard
-  // is held back (inputmode none) until the shopper taps the box.
+  // Desktop: focus lands in the search box. Touch screens: focus stays on the picker itself, so the
+  // keyboard does not cover half the list; a tap on the box opens the keyboard the phone's own way.
   const onOpenAutoFocus = (e) => {
     e.preventDefault();
     const box = scrollRef.current;
@@ -191,20 +191,12 @@ export default function ProductPicker({ open, onClose, returnFocusId, room, room
       const li = currentKey ? [...box.querySelectorAll('[data-collection-row]')].find((el) => el.dataset.collectionRow === currentKey) : null;
       box.scrollTop = li ? li.getBoundingClientRect().top - box.getBoundingClientRect().top : placeRef.current;
     }
-    const input = inputRef.current;
-    if (input && window.matchMedia('(pointer: coarse)').matches) input.setAttribute('inputmode', 'none');
-    input?.focus({ preventScroll: true });
-  };
-  const onInputTap = (e) => {
-    const input = e.currentTarget;
-    if (input.getAttribute('inputmode') !== 'none') return;
-    input.setAttribute('inputmode', 'search');
-    input.blur();
-    input.focus({ preventScroll: true });
+    if (window.matchMedia('(pointer: coarse)').matches) e.currentTarget?.focus?.({ preventScroll: true });
+    else inputRef.current?.focus({ preventScroll: true });
   };
   const onListTouch = () => { // scrolling the results puts the keyboard away
     const input = inputRef.current;
-    if (input && document.activeElement === input && input.getAttribute('inputmode') !== 'none') input.blur();
+    if (input && document.activeElement === input) input.blur();
   };
 
   const pick = (via) => (product) => onPick(product, via);
@@ -237,7 +229,6 @@ export default function ProductPicker({ open, onClose, returnFocusId, room, room
                 enterKeyHint="search"
                 autoComplete="off"
                 value={query}
-                onClick={onInputTap}
                 onChange={(e) => { const v = e.target.value; narrowed(() => setQuery(v)); }}
                 placeholder="Colour, brand or SKU"
                 aria-label="Search floors by colour, collection, brand or SKU"
