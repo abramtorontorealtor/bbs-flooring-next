@@ -20,6 +20,10 @@ const ALLOWED_EVENT_TYPES = new Set([
   'planner_room_add',
   'planner_add_all',
   'planner_install_cta',
+  // floor picker (Dec 26 2026): opened, and a floor picked (meta.via = collection / search / same_as_room /
+  // recent / colour_strip, meta.category)
+  'planner_picker_open',
+  'planner_pick',
   // /checkout step events (Dec 2026): meta.step names the step
   'checkout_step',
   // cart (PDP redraw screen b, Dec 2026): meta.addon names the one-tap add
