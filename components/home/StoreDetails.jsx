@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
+import GeneralFAQSection from '@/components/GeneralFAQSection';
 import AnswerBlock from '@/components/AnswerBlock';
 
 const directories = [
@@ -73,7 +74,8 @@ const directories = [
 
 export default function StoreDetails() {
   return (
-    <div className="mt-6 rounded-lg bg-stone-100 px-4 sm:px-6">
+    <div className="rounded-lg bg-stone-100 px-4 sm:px-6">
+      <GeneralFAQSection />
       <details className="group border-b border-stone-300">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
           About our Markham store <ChevronDown className="size-5 shrink-0 group-open:rotate-180" aria-hidden />

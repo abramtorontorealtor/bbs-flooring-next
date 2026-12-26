@@ -10,7 +10,7 @@ import HeroCtaLink from '@/components/HeroCtaLink';
 const projects = [
   { photo: stairsImages[42], caption: 'Matching stairs and hallway' },
   { photo: flooringImages[0], caption: 'Laminate kitchen floor' },
-  { photo: stairsImages[38], caption: 'Dark treads with white risers' },
+  { photo: stairsImages[38], caption: 'Dark treads, white risers' },
 ];
 const services = [
   ['Installation', '/installation'],
@@ -23,7 +23,7 @@ const review = GOOGLE_REVIEWS.find(item => item.id === 'melanie-2025');
 export default function Installation() {
   return (
     <section className="bg-stone-100">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-8 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 md:py-12">
         <div className="mb-4 flex items-center justify-between gap-4 md:mb-6">
           <div>
             <p className="mb-1 text-xs font-bold uppercase tracking-widest text-amber-800">2,000+ installs since 2012</p>
@@ -41,7 +41,7 @@ export default function Installation() {
             </Link>
           ))}
         </div>
-        <div className="mt-6 grid items-center gap-6 border-t border-stone-300 pt-6 md:mt-9 md:grid-cols-[1fr_auto] md:gap-12 md:pt-9">
+        <div className="mt-5 grid items-center gap-3 border-t border-stone-300 pt-5 md:mt-9 md:grid-cols-[1fr_auto] md:gap-12 md:pt-9">
           {review && (
             <figure className="max-w-2xl">
               <blockquote className="text-[17px] font-medium leading-snug tracking-tight md:text-xl">“{review.text}”</blockquote>
@@ -58,7 +58,7 @@ export default function Installation() {
             Book a free measurement <ArrowRight size={19} aria-hidden />
           </HeroCtaLink>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-x-4 md:grid-cols-4 md:gap-x-8">
+        <div className="mt-4 grid grid-cols-2 gap-x-4 md:grid-cols-4 md:gap-x-8">
           {services.map(([label, href]) => (
             <Link key={href} href={href} className="flex min-h-12 items-center justify-between gap-1 border-t border-stone-300 text-sm font-medium hover:underline md:text-base">
               {label}<ArrowUpRight size={16} aria-hidden />

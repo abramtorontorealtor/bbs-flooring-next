@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 
 function generateFAQSchema(faqs) {
   return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) };
@@ -19,19 +19,23 @@ const GENERAL_FAQS = [
 
 export default function GeneralFAQSection() {
   return (
-    <section>
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(GENERAL_FAQS)) }} />
-      <h2 className="mb-4 text-[23px] font-bold tracking-tight md:text-3xl">Flooring questions</h2>
-      <div className="border-t border-stone-200">
-        {GENERAL_FAQS.map(({ question, answer }) => (
-          <details key={question} className="group border-b border-stone-200">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-semibold leading-snug hover:underline sm:text-base [&::-webkit-details-marker]:hidden">
-              {question}<Plus size={18} aria-hidden className="shrink-0 group-open:rotate-45" />
-            </summary>
-            <p className="max-w-3xl pb-5 leading-relaxed text-slate-700">{answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
+      <details className="group/faq border-b border-stone-300">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+          Flooring questions <ChevronDown className="size-5 shrink-0 group-open/faq:rotate-180" aria-hidden />
+        </summary>
+        <div className="border-t border-stone-200">
+          {GENERAL_FAQS.map(({ question, answer }) => (
+            <details key={question} className="group border-b border-stone-200">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-semibold leading-snug hover:underline sm:text-base [&::-webkit-details-marker]:hidden">
+                {question}<Plus size={18} aria-hidden className="shrink-0 group-open:rotate-45" />
+              </summary>
+              <p className="max-w-3xl pb-5 leading-relaxed text-slate-700">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </details>
+    </>
   );
 }

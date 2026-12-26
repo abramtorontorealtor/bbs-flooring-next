@@ -90,17 +90,20 @@ function Shelf({ tab, title }) {
   function move(direction) {
     const list = rail.current;
     const gap = parseFloat(getComputedStyle(list).columnGap);
-    list.scrollBy({ left: direction * (list.clientWidth + gap) });
+    const end = list.scrollWidth - list.clientWidth;
+    // Wrap at the edges so neither arrow dead-ends on the first or last set.
+    if (direction > 0 && list.scrollLeft >= end - 1) list.scrollTo({ left: 0 });
+    else if (direction < 0 && list.scrollLeft <= 1) list.scrollTo({ left: end });
+    else list.scrollBy({ left: direction * (list.clientWidth + gap) });
   }
   const grid = clearance
     ? 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-5'
     : 'grid grid-flow-col auto-cols-[calc((100%-0.75rem)/2)] gap-3 overflow-x-auto snap-x snap-mandatory motion-safe:scroll-smooth sm:auto-cols-[calc((100%-1.5rem)/3)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
-  const placeholderCount = clearance ? 4 : 2;
   const destination = clearance ? '/clearance' : tab === 'new' ? '/products?sort=newest' : '/products';
   return (
     <>
-      <div ref={rail} className={grid} aria-label={title} aria-busy={isPending}>
-        {isPending ? Array.from({ length: placeholderCount }, (_, i) => (
+      <div ref={rail} role="group" className={grid} aria-label={title} aria-busy={isPending}>
+        {isPending ? Array.from({ length: 4 }, (_, i) => (
           <div key={i} aria-hidden className="snap-start pb-[84px]"><div className="aspect-[5/4] rounded-lg bg-stone-100" /></div>
         )) : products.map(product => <Floor key={product.id} product={product} user={user} />)}
       </div>
@@ -111,7 +114,7 @@ function Shelf({ tab, title }) {
         <div className="mt-3 flex items-center justify-between gap-3">
           <Link href={destination} className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All floors <ArrowUpRight size={17} aria-hidden /></Link>
           {products.length > 2 && (
-            <div className="flex gap-2">
+            <div className={`flex gap-2 ${products.length === 3 ? 'sm:hidden' : products.length === 4 ? 'lg:hidden' : ''}`}>
               {[-1, 1].map(direction => (
                 <button key={direction} type="button" onClick={() => move(direction)} aria-label={direction < 0 ? 'Previous floors' : 'Next floors'} className="grid size-11 place-content-center rounded-full border border-stone-300 hover:bg-stone-100">
                   {direction < 0 ? <ArrowLeft size={18} aria-hidden /> : <ArrowRight size={18} aria-hidden />}
@@ -129,13 +132,13 @@ export default function ProductShowcase({ clearance = false }) {
   const [tab, setTab] = useState('new');
   const title = clearance ? 'Clearance picks' : 'Explore more floors';
   return (
-    <section className="mx-auto max-w-7xl px-4 py-7 sm:px-8 md:py-12">
-      <div className="mb-3 flex items-center justify-between md:mb-5">
+    <section className="mx-auto max-w-7xl px-4 py-5 sm:px-8 md:py-12">
+      <div className="mb-2 flex items-center justify-between md:mb-5">
         <h2 className="text-[23px] font-bold tracking-tight md:text-3xl">{title}</h2>
         {clearance && <Link href="/clearance" className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All clearance <ArrowUpRight size={17} aria-hidden /></Link>}
       </div>
       {!clearance && (
-        <div className="mb-5 flex gap-5 border-b border-stone-200 sm:gap-8">
+        <div className="mb-4 flex gap-5 border-b border-stone-200 sm:gap-8">
           {tabs.map(({ key, label }) => (
             <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`min-h-11 border-b-[3px] text-sm font-semibold ${tab === key ? 'border-amber-500' : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
               {label}
