@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Trash2, ShoppingBag, ArrowRight, Package, AlertCircle, ArrowLeft, Wrench, Zap, Lock, Truck, Phone, Minus, Plus, CheckCircle } from 'lucide-react';
 import { getMonthlyPayment, FINANCEIT_LINKS } from '@/lib/financing';
 import { toast } from 'sonner';
@@ -19,7 +20,8 @@ import { cartQuoteHold } from '@/lib/cart-quote-hold';
 import { track } from '@/lib/track';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
-import { isSuppliesOnlyCart, hasNoFlooringLines } from '@/lib/fulfilment';
+import { isSuppliesOnlyCart, hasNoFlooringLines, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
+import { DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
 import { priceOrderLine } from '@/lib/order-line-price';
 import { usePriceLink } from '@/lib/price-link/use-price-link';
 import { useTradeCart } from '@/lib/trade/use-trade-cart';
@@ -35,6 +37,7 @@ export default function CartClient() {
   const [editId, setEditId] = useState(null);       // floor line whose sq ft stepper is open
   const [cutMap, setCutMap] = useState({});         // item.id -> sq ft before the '10% extra for cuts' tap
   const [ctaInView, setCtaInView] = useState(false);
+  const [delivery, setDelivery] = useState('');     // 'delivery' | 'inside' | 'pickup', '' until picked
   const ctaRef = useRef(null);
   const quoteRef = useRef(null); // wraps the price-in-writing box ($1,000+)
   const viewSent = useRef(false);
@@ -48,6 +51,7 @@ export default function CartClient() {
 
   useEffect(() => {
     setSessionId(localStorage.getItem('bbs_session_id'));
+    setDelivery(readDeliveryChoice()); // picked earlier in this tab, here or at checkout
     try {
       const a = JSON.parse(sessionStorage.getItem('bbs_cart_added'));
       sessionStorage.removeItem('bbs_cart_added');
@@ -253,14 +257,21 @@ export default function CartClient() {
 
   const totals = useMemo(() => {
     const subtotal = cartItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
-    const taxRate = 0.13; // Ontario HST
-    const tax = subtotal * taxRate;
-    const total = subtotal + tax;
+    const { tax, total } = deliveredTotals({ subtotal }); // goods + HST, no delivery
     const totalBoxes = productItems.reduce((sum, item) => sum + (item.boxes_required || 0), 0);
     const totalSqft = productItems.reduce((sum, item) => sum + (item.actual_sqft || 0), 0);
 
     return { subtotal, tax, total, totalBoxes, totalSqft };
   }, [cartItems, productItems]);
+
+  // What the summary and the Checkout button show: the same subtotal plus the picked delivery and
+  // HST on both. `totals` stays goods only (monthly figure, quote box, begin_checkout).
+  const delivered = deliveredTotals({ subtotal: totals.subtotal, delivery });
+  const pickDelivery = (value) => {
+    setDelivery(value);
+    saveDeliveryChoice(value);
+    track('cart_delivery_choice', { meta: { choice: value, subtotal: Math.round(totals.subtotal * 100) / 100 } });
+  };
 
   // Financeit estimate for the line under Checkout: null under $1,000.
   const financeMonthly = totals.total >= 1000 ? getMonthlyPayment(Math.round(totals.total)) : null;
@@ -381,7 +392,7 @@ export default function CartClient() {
                     }
                   }}
                 >
-                  Checkout · C${totals.total.toFixed(2)}
+                  Checkout · C${delivered.total.toFixed(2)}
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
@@ -731,35 +742,45 @@ export default function CartClient() {
                   <span className="text-slate-600">Subtotal</span>
                   <span className="font-medium">C${totals.subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">HST (13%)</span>
-                  <span className="font-medium">C${totals.tax.toFixed(2)}</span>
-                </div>
-                {/* A18: surface delivery fee here instead of hiding it until checkout */}
-                {suppliesOnly ? (
+                {/* A18: the delivery fee is shown here, not first at checkout. Dec 26 2026: picked here too, so the
+                    total below is the delivered one. Nothing is pre-selected; checkout starts from this choice. */}
+                {suppliesOnly && (
                   <div className="flex items-start gap-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-900">
                     <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-600" />
-                    <span>Free showroom pickup in Markham &mdash; we confirm your pickup date within 1 business day. Delivery $140 garage / $200 inside.</span>
+                    <span>Free showroom pickup in Markham. We confirm your pickup date within 1 business day.</span>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Warehouse pickup</span>
-                      <span className="font-medium text-emerald-700">Free</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">or delivery in the GTA</span>
-                      <span className="text-slate-600">from $140, picked next</span>
-                    </div>
-                  </>
                 )}
+                <div className="py-1" data-cart-delivery>
+                  <p id="cart-delivery-title" className="mb-2 text-sm font-semibold text-slate-800">Delivery or Pickup</p>
+                  <RadioGroup value={delivery} onValueChange={pickDelivery} aria-labelledby="cart-delivery-title" className="gap-2">
+                    {DELIVERY_OPTIONS.map((o) => (
+                      <label
+                        key={o.value}
+                        htmlFor={`cart-${o.value}`}
+                        className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 text-sm transition-colors ${delivery === o.value ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}
+                      >
+                        <RadioGroupItem value={o.value} id={`cart-${o.value}`} className="flex-shrink-0" data-testid={`cart-delivery-${o.testId}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-medium text-slate-800">{o.value === 'pickup' && suppliesOnly ? SUPPLIES_PICKUP_LABEL : o.label}</span>
+                          {o.note && <span className="block text-xs text-slate-500">{o.note}</span>}
+                        </span>
+                        <span className={`whitespace-nowrap font-semibold ${o.fee > 0 ? 'text-slate-800' : 'text-emerald-700'}`}>{feeLabel(o.value)}</span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                  <p className="mt-2 text-xs text-slate-500">If your postal code is {FREIGHT_ZONE_NAME}: {FREIGHT_LABEL}.</p>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">HST (13%)</span>
+                  <span className="font-medium">C${delivered.tax.toFixed(2)}</span>
+                </div>
               </div>
 
               <Separator />
 
               <div className="flex justify-between text-lg">
-                <span className="font-semibold">Total</span>
-                <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
+                <span className="font-semibold">{totalLabel({ delivery })}</span>
+                <span className="font-bold text-xl" data-testid={delivery ? 'cart-delivered-total' : undefined}>C${delivered.total.toFixed(2)}</span>
               </div>
 
               {/* A2: surface the 25% restocking policy upfront, not only at checkout */}

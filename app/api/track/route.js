@@ -25,6 +25,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   // cart (PDP redraw screen b, Dec 2026): meta.addon names the one-tap add
   'cart_view',
   'cart_addon_add',
+  // delivery or pickup picked in the cart (Dec 2026): meta.choice = delivery / inside / pickup, meta.subtotal
+  'cart_delivery_choice',
   // cart 'send me this price in writing' box (PDP redraw screen c): one per quote sent
   'cart_quote_send',
   // any link to Financeit (Dec 2026): meta.placement names the link, meta.amount the total beside it

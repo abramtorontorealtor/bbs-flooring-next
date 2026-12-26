@@ -25,6 +25,7 @@ import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
 import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
+import { DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, deliveredTotals, feeLabel, isOutOfZone, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
 import { buildCapture, captureKey, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
@@ -92,7 +93,7 @@ export default function CheckoutClient() {
     } catch { /* tracking must never break checkout */ }
   };
 
-  const isCustomZone = formData.shipping_postal_code && !['M', 'L'].includes(formData.shipping_postal_code.toUpperCase()[0]);
+  const isCustomZone = isOutOfZone(formData.shipping_postal_code);
 
   useEffect(() => {
     setSessionId(localStorage.getItem('bbs_session_id'));
@@ -339,38 +340,28 @@ export default function CheckoutClient() {
   // S4: supplies-only carts default to free showroom pickup. Applied exactly
   // once, the first time a non-empty cart loads — never re-applied, so a user
   // who switches to delivery/inside afterwards is not fought. Flooring carts
-  // start with nothing selected (Dec 2026): the visitor picks a row.
+  // start with nothing selected (Dec 2026): the visitor picks a row. A row already
+  // picked in the cart comes first (Dec 26 2026), and can still be changed here.
   useEffect(() => {
     if (appliedDefaultDeliveryRef.current) return;
     if (isLoading || cartItems.length === 0) return;
     appliedDefaultDeliveryRef.current = true;
-    if (isSuppliesOnlyCart(cartItems)) {
-      setFormData(prev => ({ ...prev, delivery_preference: 'pickup' }));
-    }
+    const start = readDeliveryChoice() || (isSuppliesOnlyCart(cartItems) ? 'pickup' : '');
+    if (start) setFormData(prev => ({ ...prev, delivery_preference: start }));
   }, [cartItems, isLoading]);
+  // The order is placed: the next cart starts with nothing picked.
+  useEffect(() => { if (orderComplete) saveDeliveryChoice(''); }, [orderComplete]);
 
   const totals = useMemo(() => {
     const subtotal = cartItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
 
-    const taxRate = 0.13;
     const totalBoxes = cartItems.reduce((sum, item) => sum + (item.boxes_required || 0), 0);
     const totalSqft = cartItems.reduce((sum, item) => sum + (item.actual_sqft || 0), 0);
 
-    let deliveryFee = 0;
-    const isCustom = formData.shipping_postal_code && !['M', 'L'].includes(formData.shipping_postal_code.toUpperCase()[0]);
-    
-    if (!isCustom) {
-      if (formData.delivery_preference === 'delivery') {
-        deliveryFee = 140;
-      } else if (formData.delivery_preference === 'inside') {
-        deliveryFee = 200;
-      }
-    }
+    // Fees, HST and the freight rule: lib/checkout-totals.js, shared with the cart.
+    const isCustom = isOutOfZone(formData.shipping_postal_code);
+    const { deliveryFee, tax } = deliveredTotals({ subtotal, delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code });
 
-    // HST applies to goods + delivery (delivery/freight is a taxable supply in
-    // Ontario). Must match orders/create server billing. (Fix Aug 14 2026.)
-    const tax = (subtotal + deliveryFee) * taxRate;
-    
     // Out-of-zone = a freight quote request: no payment is taken, so no card fee
     // (orders/create already bills it that way: paymentMethod is 'quote_request').
     const processingFee = !isCustom && formData.payment_method === 'credit_card' ? (subtotal + tax + deliveryFee) * 0.029 : 0;
@@ -394,7 +385,8 @@ export default function CheckoutClient() {
   // Step: checkout seen with a real cart (not the confirmation or resume screens).
   useEffect(() => {
     if (isLoading || cartItems.length === 0 || orderComplete || resumeOrder) return;
-    trackStep('view', { value: Math.round(totals.subtotal * 100) / 100, lines: cartItems.length });
+    const fromCart = readDeliveryChoice();
+    trackStep('view', { value: Math.round(totals.subtotal * 100) / 100, lines: cartItems.length, ...(fromCart && { delivery: fromCart }) });
   }, [isLoading, cartItems, orderComplete, resumeOrder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Steps: contact details complete; delivery address complete.
@@ -1038,8 +1030,8 @@ export default function CheckoutClient() {
                       <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-red-900">Long Distance Freight Required</h4>
-                        <p className="text-sm text-red-800 mt-2">Your postal code indicates an area outside our standard GTA delivery zone. For this order, we offer:</p>
-                        <p className="text-sm font-semibold text-red-900 mt-3">Long Distance Freight (Quote Required)</p>
+                        <p className="text-sm text-red-800 mt-2">Your postal code indicates an area {FREIGHT_ZONE_NAME}. For this order, we offer:</p>
+                        <p className="text-sm font-semibold text-red-900 mt-3">{FREIGHT_LABEL}</p>
                         <p className="text-xs text-red-700 mt-1">We will contact you with a custom freight quote based on your location and order details.</p>
                       </div>
                     </div>
@@ -1047,7 +1039,7 @@ export default function CheckoutClient() {
                 ) : (
                   <RadioGroup
                     value={formData.delivery_preference}
-                    onValueChange={(value) => { setFormData(prev => ({ ...prev, delivery_preference: value })); trackStep('delivery_selected', { choice: value }); }}
+                    onValueChange={(value) => { setFormData(prev => ({ ...prev, delivery_preference: value })); saveDeliveryChoice(value); trackStep('delivery_selected', { choice: value }); }}
                     className="space-y-4"
                   >
                     <div className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'delivery' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
@@ -1056,10 +1048,10 @@ export default function CheckoutClient() {
                        <div className="flex items-center gap-3">
                          <Truck className="w-5 h-5 text-amber-600" />
                          <div>
-                           <span className="font-medium">Delivery to GTA</span>
-                           <p className="text-sm text-slate-500">Flat rate, to your garage</p>
+                           <span className="font-medium">{DELIVERY_OPTIONS[0].label}</span>
+                           <p className="text-sm text-slate-500">{DELIVERY_OPTIONS[0].note}</p>
                          </div>
-                         <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">$140</span>
+                         <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">{feeLabel('delivery')}</span>
                        </div>
                      </Label>
                     </div>
@@ -1069,10 +1061,10 @@ export default function CheckoutClient() {
                         <div className="flex items-center gap-3">
                           <Truck className="w-5 h-5 text-amber-600" />
                           <div>
-                            <span className="font-medium">Inside House Delivery</span>
-                            <p className="text-sm text-slate-500">Delivery inside your home</p>
+                            <span className="font-medium">{DELIVERY_OPTIONS[1].label}</span>
+                            <p className="text-sm text-slate-500">{DELIVERY_OPTIONS[1].note}</p>
                           </div>
-                          <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">$200</span>
+                          <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">{feeLabel('inside')}</span>
                         </div>
                       </Label>
                     </div>
@@ -1082,7 +1074,7 @@ export default function CheckoutClient() {
                         <div className="flex items-start gap-3">
                           <Store className="w-5 h-5 text-amber-600 mt-0.5" />
                           <div className="flex-1">
-                            <span className="font-medium">{suppliesOnly ? SUPPLIES_PICKUP_LABEL : 'Warehouse Pickup'}</span>
+                            <span className="font-medium">{suppliesOnly ? SUPPLIES_PICKUP_LABEL : DELIVERY_OPTIONS[2].label}</span>
                             {suppliesOnly ? (
                               <>
                                 <p className="text-sm text-slate-500">{SHOWROOM_PICKUP_ADDRESS}</p>
@@ -1374,7 +1366,7 @@ export default function CheckoutClient() {
                 <Separator />
 
                 <div className="flex justify-between text-lg">
-                  <span className="font-semibold">{!isCustomZone && !formData.delivery_preference ? 'Total (before delivery)' : 'Total'}</span>
+                  <span className="font-semibold">{totalLabel({ delivery: formData.delivery_preference, postalCode: formData.shipping_postal_code })}</span>
                   <span className="font-bold text-xl">C${totals.total.toFixed(2)}</span>
                 </div>
 
