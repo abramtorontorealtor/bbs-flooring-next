@@ -96,7 +96,7 @@ export function ClientProviders({ children }) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {!isAdmin && <Header cartCount={cartCount} />}
-        <main className={`flex-1 ${isHomePage || isAdmin ? '' : 'pt-32'}`}>
+        <main className={`flex-1 ${isHomePage || isAdmin ? '' : 'pt-14 sm:pt-32'}`}>
           {children}
         </main>
         {overlaysReady && (

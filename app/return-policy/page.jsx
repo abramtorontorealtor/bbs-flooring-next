@@ -38,7 +38,7 @@ export default function ReturnPolicy() {
               data/flooringCostGuideFaq.js: change all three together. Those two sales answers do NOT
               carry the cancel / refund line, on purpose (Abram, Dec 24 2026: terms for cancelling live
               on this page only, never in a selling answer). */}
-          <section id="deposits" className="scroll-mt-40">
+          <section id="deposits" className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
             <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">Deposits and Order Holds</h2>
             <ul className="list-disc ml-6 space-y-2">
               <li>A 50% deposit holds your order until your installation, delivery or pickup date.</li>

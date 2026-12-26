@@ -118,7 +118,7 @@ export default async function SolidHardwoodPage() {
         <GuidedUseCaseChips category="solid_hardwood" base="/products" />
 
         {/* ── Interactive Product Grid (client island) — moved up so shopping is immediate ── */}
-        <div id="shop" className="scroll-mt-24">
+        <div id="shop" className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
           <Suspense fallback={serverGrid}>
             <SolidHardwoodClient initialProducts={products} serverGrid={serverGrid} priceStats={stats} />
           </Suspense>

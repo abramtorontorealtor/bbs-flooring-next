@@ -93,20 +93,11 @@ export default function Header({ cartCount = 0 }) {
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-slate-800'}`}>
 
-      {/* ── Top bar — prominent call bar on mobile ── */}
-      <div className="bg-amber-700 text-white">
-        {/* Mobile: full-width tappable call bar */}
-        <a
-          href="tel:+16474281111"
-          onClick={() => trackPdpTap('call', 'header_mobile')}
-          className="sm:hidden flex items-center justify-center gap-2 py-3 font-bold text-base active:bg-amber-800 transition-colors"
-          style={{ WebkitTapHighlightColor: 'rgba(255,255,255,0.3)', touchAction: 'manipulation', minHeight: '48px' }}
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 animate-pulse" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>Call or Text: (647) 428-1111</span>
-        </a>
-        {/* Desktop: standard top bar */}
-        <div className="hidden sm:block py-2 px-4">
+      {/* ── Top bar: tablets and computers only. On a phone the header is ONE 56 px row (Dec 26 2026):
+          the bottom bar carries Call and WhatsApp, and the phone menu carries the number and Login.
+          Header height lives in app/globals.css as --header-h. ── */}
+      <div className="hidden sm:block bg-amber-700 text-white">
+        <div className="py-2 px-4">
           <div className="max-w-7xl mx-auto flex justify-between items-center gap-4 text-sm">
             {/* Trust line, not a slogan: today's status + the reasons to call us.
                 One line high and wrapping: an item that does not fit drops to a second
@@ -146,13 +137,13 @@ export default function Header({ cartCount = 0 }) {
       </div>
 
       {/* ── Main header ── */}
-      <div className="max-w-7xl mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 h-14 sm:h-auto sm:py-3">
+        <div className="h-full flex items-center justify-between">
 
           {/* Logo */}
           <Link href="/" className="flex-shrink-0">
-            <div className="flex flex-col">
-              <span data-logo-mark className={`text-3xl font-black tracking-tight ${isScrolled ? 'text-amber-700' : 'text-amber-500'}`}>BBS</span>
+            <div className="flex items-baseline gap-1.5 sm:flex-col sm:items-stretch sm:gap-0">
+              <span data-logo-mark className={`text-2xl sm:text-3xl font-black tracking-tight ${isScrolled ? 'text-amber-700' : 'text-amber-500'}`}>BBS</span>
               <span className={`text-xs font-semibold tracking-widest ${isScrolled ? 'text-slate-600' : 'text-white'}`}>FLOORING</span>
             </div>
           </Link>
@@ -198,7 +189,7 @@ export default function Header({ cartCount = 0 }) {
           </nav>
 
           {/* ── Actions ── */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center -mr-2.5 sm:mr-0 sm:gap-3">
 
             {/* Free Measure CTA — desktop */}
             <Link
@@ -223,7 +214,7 @@ export default function Header({ cartCount = 0 }) {
 
             {/* Mobile search toggle */}
             <button
-              className={`md:hidden p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
+              className={`md:hidden w-11 h-11 sm:w-auto sm:h-auto flex items-center justify-center sm:p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
               onClick={searchOpen ? () => setSearchOpen(false) : openSearch}
               aria-label={searchOpen ? 'Close search' : 'Open search'}
             >
@@ -233,9 +224,9 @@ export default function Header({ cartCount = 0 }) {
               }
             </button>
 
-            {/* Account — pure CSS dropdown for user menu */}
+            {/* Account — pure CSS dropdown for user menu. Phone: in the slide-out menu. */}
             {user ? (
-              <div className="relative group">
+              <div className="hidden sm:block relative group">
                 <button
                   className={`flex items-center justify-center w-8 h-8 rounded-full bg-amber-500 text-slate-900 font-bold text-xs`}
                   aria-haspopup="true"
@@ -262,18 +253,18 @@ export default function Header({ cartCount = 0 }) {
             ) : (
               <button
                 onClick={() => navigateToLogin()}
-                className={`text-sm font-medium transition-colors ${hoverColor} ${textColor} px-2 py-1`}
+                className={`hidden sm:block text-sm font-medium transition-colors ${hoverColor} ${textColor} px-2 py-1`}
               >
                 Login
               </button>
             )}
 
             {/* Cart */}
-            <Link href="/cart" aria-label="Shopping cart" className={`relative p-2 transition-colors ${hoverColor} ${textColor}`}>
+            <Link href="/cart" aria-label="Shopping cart" className={`relative w-11 h-11 sm:w-auto sm:h-auto flex items-center justify-center sm:p-2 transition-colors ${hoverColor} ${textColor}`}>
               {/* ShoppingCart */}
               <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center bg-amber-700 text-white text-xs font-bold rounded-full">
+                <span className="absolute top-0.5 right-0.5 sm:-top-1 sm:-right-1 h-5 w-5 flex items-center justify-center bg-amber-700 text-white text-xs font-bold rounded-full">
                   {cartCount}
                 </span>
               )}
@@ -281,7 +272,7 @@ export default function Header({ cartCount = 0 }) {
 
             {/* Menu button (below xl: the desktop nav shows 3 items there) — lazy-loads Sheet on first tap */}
             <button
-              className={`xl:hidden p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
+              className={`xl:hidden w-11 h-11 sm:w-auto sm:h-auto flex items-center justify-center sm:p-2 rounded-lg transition-colors ${isScrolled ? `${textColor} ${hoverColor}` : 'text-white hover:text-amber-400'}`}
               onClick={openMobileMenu}
               aria-label="Open menu"
             >
@@ -308,6 +299,9 @@ export default function Header({ cartCount = 0 }) {
             open={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
             navItems={NAV_ITEMS}
+            user={user}
+            onLogin={navigateToLogin}
+            onLogout={logout}
           />
         </Suspense>
       )}

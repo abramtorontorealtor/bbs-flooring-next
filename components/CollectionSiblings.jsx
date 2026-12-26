@@ -196,9 +196,9 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
   };
 
   return (
-    <section aria-labelledby="collection-siblings-heading" className="mb-5 min-w-0 max-w-full scroll-mt-28">
+    <section aria-labelledby="collection-siblings-heading" className="mb-5 min-w-0 max-w-full scroll-mt-[calc(var(--header-h)+1.5rem)]">
       <div className="flex items-baseline justify-between gap-3 mb-2">
-        <h2 id="collection-siblings-heading" className="text-sm font-semibold text-slate-800 scroll-mt-40">
+        <h2 id="collection-siblings-heading" className="text-sm font-semibold text-slate-800 scroll-mt-[calc(var(--header-h)+1.5rem)]">
           {collection && collection !== brand ? (
             <>
               <span className="text-slate-500 font-medium">{brand}</span> {collection}

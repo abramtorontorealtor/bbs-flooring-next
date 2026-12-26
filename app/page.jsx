@@ -160,7 +160,7 @@ export default function HomePage() {
             style={{ background: 'linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.7) 40%, rgba(15,23,42,0.3) 70%, transparent 100%)' }}
           />
         </div>
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 w-full pb-24 pt-32 md:py-20 md:pb-20 lg:grid lg:grid-cols-2 lg:gap-10 lg:items-center">
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 w-full pb-24 pt-[4.5rem] sm:pt-32 md:py-20 md:pb-20 lg:grid lg:grid-cols-2 lg:gap-10 lg:items-center">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-500/30 rounded-full px-3 py-1.5 md:px-4 md:py-2 mb-4 md:mb-6">
               <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />

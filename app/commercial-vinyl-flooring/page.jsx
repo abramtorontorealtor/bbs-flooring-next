@@ -255,7 +255,7 @@ export default async function CommercialVinylPage() {
 
         {/* ── Product grid ── */}
         <h2 className="text-2xl font-bold text-slate-800 mb-5">Shop All Commercial Vinyl ({count})</h2>
-        <div id="shop" className="scroll-mt-24 mb-14">
+        <div id="shop" className="scroll-mt-[calc(var(--header-h)+1.5rem)] mb-14">
           <Suspense fallback={serverGrid}>{serverGrid}</Suspense>
         </div>
 

@@ -41,7 +41,7 @@
     --color-primary-dark: #d97706;
     /* Height of the fixed site header (components/Header.jsx). Every sticky offset and anchor
        offset is worked out from this one number: change the header, change it here. */
-    --header-h: 124px;
+    --header-h: 56px;
   }
   @media (min-width: 640px) {
     :root { --header-h: 136px; }
