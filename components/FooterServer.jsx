@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import HolidayHoursNote from '@/components/HolidayHoursNote';
+import PdpContactLink from '@/components/PdpContactLink';
 import NewsletterForm from './NewsletterForm';
 
 const SERVICE_AREAS = [
@@ -129,18 +130,18 @@ export default function FooterServer() {
                   </span>
                 </li>
                 <li>
-                  <a href="tel:6474281111" className="flex items-center gap-3 text-slate-400 hover:text-amber-500 transition-colors text-sm">
+                  <PdpContactLink channel="call" placement="footer" href="tel:6474281111" className="flex items-center gap-3 text-slate-400 hover:text-amber-500 transition-colors text-sm">
                     {/* Phone */}
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                     (647) 428-1111
-                  </a>
+                  </PdpContactLink>
                 </li>
                 <li>
-                  <a href="https://wa.me/message/CQQRGZKI3U2VH1" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-slate-400 hover:text-green-500 transition-colors text-sm">
+                  <PdpContactLink channel="whatsapp" placement="footer" href="https://wa.me/message/CQQRGZKI3U2VH1" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-slate-400 hover:text-green-500 transition-colors text-sm">
                     {/* MessageCircle */}
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
                     WhatsApp Us
-                  </a>
+                  </PdpContactLink>
                 </li>
                 <li>
                   <a href="https://www.facebook.com/bbsflooring" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-slate-400 hover:text-blue-500 transition-colors text-sm">

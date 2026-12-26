@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { showroomNotice, shortDateLabel, weekdayLabel } from '@/lib/business-hours';
 import { track } from '@/lib/track';
+import { pdpProductFields } from '@/lib/pdp-contact';
 
 /**
  * Standing showroom notice (floating modal, does NOT affect page layout).
@@ -27,7 +28,8 @@ import { track } from '@/lib/track';
  *
  * Every tap writes a cta_click row: meta.cta = notice_call / notice_text / notice_quote /
  * notice_measure / notice_dismiss, meta.notice = the variant. Visitors that day with none
- * of those rows and no later page_view are the ones the notice lost.
+ * of those rows and no later page_view are the ones the notice lost. On a product page the row also
+ * carries that product (lib/pdp-contact.js).
  *
  * Rendered as a fixed-position overlay, so unlike the old top banner it never
  * reserves space in the document flow and cannot push/break the header layout.
@@ -95,7 +97,7 @@ export default function ClosurePopup() {
     } catch (_) {}
     setNotice(null);
   };
-  const log = (cta) => track('cta_click', { meta: { cta: `notice_${cta}`, notice: notice.kind } });
+  const log = (cta) => track('cta_click', { ...pdpProductFields(), meta: { cta: `notice_${cta}`, notice: notice.kind } });
   const dismiss = () => {
     log('dismiss');
     close();

@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Phone, MessageSquare } from 'lucide-react';
 import { callUrl, smsUrl, whatsappUrl, PHONE_DISPLAY } from '@/lib/contact';
+import { trackPdpTap } from '@/lib/pdp-contact';
 
 export default function StickyAddToCart({
   visible,
@@ -55,6 +56,7 @@ export default function StickyAddToCart({
             {/* 📞 Call */}
             <a
               href={callUrl()}
+              onClick={() => trackPdpTap('call', 'sticky_bar')}
               aria-label={`Call BBS Flooring at ${PHONE_DISPLAY}`}
               className={`flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl transition-colors font-semibold
                 ${ onScrollToQuote
@@ -69,6 +71,7 @@ export default function StickyAddToCart({
             {/* 💬 Text */}
             <a
               href={smsUrl(msgLabel)}
+              onClick={() => trackPdpTap('text', 'sticky_bar')}
               aria-label="Text BBS Flooring"
               className={`flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl transition-colors font-semibold
                 ${ onScrollToQuote
@@ -83,6 +86,7 @@ export default function StickyAddToCart({
             {/* 🟢 WhatsApp */}
             <a
               href={whatsappUrl(msgLabel)}
+              onClick={() => trackPdpTap('whatsapp', 'sticky_bar')}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
