@@ -396,6 +396,9 @@ export default function CheckoutClient() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    // Autofill started from another field (the address, say) fills the contact fields without ever
+    // focusing them, so focus alone missed it. via: 'input' = filled before any contact field had focus.
+    if (name.startsWith('customer_')) trackStep('contact_start', { via: 'input' });
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -964,7 +967,7 @@ export default function CheckoutClient() {
                       name="customer_name"
                       value={formData.customer_name}
                       onChange={handleInputChange}
-                      onFocus={() => trackStep('contact_start')}
+                      onFocus={() => trackStep('contact_start', { via: 'focus' })}
                       autoComplete="name"
                       required
                       className="mt-1"
@@ -980,7 +983,7 @@ export default function CheckoutClient() {
                       autoComplete="tel"
                       value={formData.customer_phone}
                       onChange={handleInputChange}
-                      onFocus={() => trackStep('contact_start')}
+                      onFocus={() => trackStep('contact_start', { via: 'focus' })}
                       required
                       className="mt-1"
                       placeholder="647-XXX-XXXX"
@@ -997,7 +1000,7 @@ export default function CheckoutClient() {
                     autoComplete="email"
                     value={formData.customer_email}
                     onChange={handleInputChange}
-                    onFocus={() => trackStep('contact_start')}
+                    onFocus={() => trackStep('contact_start', { via: 'focus' })}
                     onBlur={handleEmailBlur}
                     required
                     className="mt-1"

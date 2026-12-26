@@ -1,0 +1,56 @@
+// checkout_step rows, from lib/track.js in the browser to the row /api/track saves. Run: npm test.
+// The real client helper and the real route; only the browser globals and the network are stand-ins.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+Object.assign(process.env, {
+  NEXT_PUBLIC_SUPABASE_URL: 'https://db.test', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service',
+});
+register('./fixtures/jsx-hooks.mjs', import.meta.url); // extensionless imports, next/*
+
+const beacons = [];
+const rows = [];
+globalThis.location = { pathname: '/checkout', search: '', protocol: 'https:' };
+globalThis.sessionStorage = { getItem: () => null, setItem: () => {} };
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { sendBeacon: (url, blob) => beacons.push({ url, blob }) > 0 } });
+globalThis.fetch = async (input, init = {}) => {
+  const url = String(typeof input === 'string' ? input : input.url || input);
+  assert.match(url, /^https:\/\/db\.test\/rest\/v1\/site_events/, `unexpected network call: ${url}`);
+  rows.push(JSON.parse(init.body));
+  return new Response(null, { status: 201 });
+};
+
+const client = await import('../lib/track.js');
+// window and document exist only while the browser helper runs: left in place, the Supabase client in
+// the route takes the test for a browser and its refresh timer keeps the process open.
+const track = (...args) => {
+  globalThis.window = globalThis;
+  globalThis.document = { cookie: '', referrer: '' };
+  try { client.track(...args); } finally { delete globalThis.window; delete globalThis.document; }
+};
+const { POST } = await import('../app/api/track/route.js');
+
+const deliver = async () => {
+  for (const { url, blob } of beacons.splice(0)) {
+    const res = await POST(new Request(`https://bbsflooring.ca${url}`, { method: 'POST', body: await blob.text(), headers: { 'user-agent': 'Mozilla/5.0 (iPhone)' } }));
+    assert.equal(res.status, 204);
+  }
+  return rows.splice(0);
+};
+
+test('contact_start is saved, and is not swallowed by the steps fired in the same moment', async () => {
+  track('checkout_step', { meta: { step: 'view', value: 100, lines: 1 } });
+  track('checkout_step', { meta: { step: 'contact_start', via: 'input' } });
+  track('checkout_step', { meta: { step: 'contact_done' } });
+  track('checkout_step', { meta: { step: 'address_done' } });
+  const saved = await deliver();
+  assert.deepEqual(saved.map((r) => r.event_type), Array(4).fill('checkout_step'));
+  assert.deepEqual(saved.map((r) => r.meta.step), ['view', 'contact_start', 'contact_done', 'address_done']);
+  assert.equal(saved[1].meta.via, 'input');
+});
+
+test('an event name the route does not know is dropped', async () => {
+  track('not_a_real_event');
+  assert.deepEqual(await deliver(), []);
+});
