@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import ProductShowcase from '@/components/ProductShowcase';
 import Showroom from '@/components/home/Showroom';
 import { FINANCEIT_LINKS, getMonthlyPayment } from '@/lib/financing';
 import { recentProjectsShowcase } from '@/data/galleryImages';
@@ -53,7 +54,7 @@ const SERVICES = [
 ];
 
 /* ─── Lazy-load the ONLY client components needed ─── */
-const ProductShowcase = lazy(() => import('@/components/ProductShowcase'));
+
 const GoogleReviewsBanner = lazy(() => import('@/components/GoogleReviewsBanner'));
 const GeneralFAQSection = lazy(() => import('@/components/GeneralFAQSection'));
 
@@ -72,17 +73,16 @@ export default function HomePage() {
     <div className="bg-white pt-[var(--header-h)] text-slate-900">
       <Showroom />
 
-      {/* ═══ BBS RESERVE — HOUSE BRAND STRIP (Oct 15, 2026: was a "Clearance" strip; Reserve is our own label, not a closeout) ═══ */}
-      <div className="bg-amber-500 text-slate-900">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-          <span className="text-lg">★</span>
-          <p className="text-sm font-semibold">
-            <span className="font-bold">BBS Reserve — our own label.</span>{' '}
-            6½&quot; engineered oak from $3.59/sqft &amp; 7mm vinyl from $1.89 — sourced direct, no distributor markup.{' '}
-            <Link href="/bbs-reserve" className="underline underline-offset-2 hover:no-underline font-bold">Shop BBS Reserve →</Link>
-          </p>
+      <Link href="/bbs-reserve" className="group block bg-slate-900 text-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8 md:py-6">
+          <div className="md:flex md:items-center md:gap-8">
+            <h2 className="text-lg font-bold tracking-tight md:text-2xl">BBS Reserve <span className="ml-1 text-sm font-medium text-amber-400">Our own label</span></h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-100 md:mt-0 md:text-base">6½&quot; engineered oak from $3.59/sq ft<br className="md:hidden" /><span className="hidden md:inline"> · </span>7mm vinyl from $1.89/sq ft</p>
+          </div>
+          <ArrowIcon className="size-6 shrink-0 text-amber-400 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
         </div>
-      </div>
+      </Link>
+      <ProductShowcase clearance />
 
       {/* ═══ GOOGLE REVIEWS — Client (carousel). Social proof sits right after the catalogue, not 6 screens down (D5). ═══ */}
       <Suspense fallback={<div className="min-h-[200px]" />}>
@@ -144,10 +144,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ PRODUCT SHOWCASE + CLEARANCE — Client (interactive tabs) ═══ */}
-      <Suspense fallback={<div className="min-h-[400px]" />}>
-        <ProductShowcase />
-      </Suspense>
+      <ProductShowcase />
 
       {/* ═══ WHY CHOOSE US — Stats-driven, not adjective-driven ═══ */}
       <section className="py-14 md:py-28 px-4 sm:px-6 bg-slate-900">

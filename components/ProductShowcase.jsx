@@ -1,147 +1,149 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
-import ProductCard from '@/components/ProductCard';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
 import { createPageUrl } from '@/lib/routes';
 import { hasRealImage } from '@/lib/imagePlaceholder';
+import SaveButton from '@/components/SaveButton';
+import TradeCardPrice from '@/components/TradeCardPrice';
 
-function ArrowRightIcon({ className = 'w-4 h-4' }) {
-  return <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>;
-}
-
-const TABS = [
-  { key: 'new', label: 'New Arrivals', icon: '✨' },
-  { key: 'popular', label: 'Best Sellers', icon: '🔥' },
-  { key: 'sale', label: 'On Sale', icon: '💰' },
+const tabs = [
+  { key: 'new', label: 'New arrivals' },
+  { key: 'popular', label: 'Best sellers' },
+  { key: 'sale', label: 'On sale' },
 ];
 
-export default function ProductShowcase() {
-  const [showcaseTab, setShowcaseTab] = useState('new');
+const material = {
+  engineered_hardwood: 'Engineered hardwood',
+  solid_hardwood: 'Solid hardwood',
+  vinyl: 'Vinyl',
+  laminate: 'Laminate',
+};
 
-  // Each tab fetches from the curated showcase API (brand + category diverse, prices visible)
-  const { data: newProducts = [] } = useQuery({
-    queryKey: ['showcase', 'new'],
-    queryFn: () => fetch('/api/products/showcase?tab=new').then(r => r.ok ? r.json() : []),
+async function getFloors(tab) {
+  const clearance = tab === 'clearance';
+  const res = await fetch(clearance ? '/api/products/grid?clearance=true&limit=4' : `/api/products/showcase?tab=${tab}`);
+  if (!res.ok) throw new Error('No floors available');
+  const rows = await res.json();
+  return rows.filter(p => !p.hide_price && hasRealImage(p)).slice(0, clearance ? 4 : 8);
+}
+
+// Same order as ProductCard: cheapest variant, sale, regular. Never substitute
+// a regular price for a hidden price. The feeds above exclude hidden rows.
+function FloorPrice({ product }) {
+  const from = product.has_variants && product.starting_price;
+  const sale = !from && product.sale_price_per_sqft && product.sale_price_per_sqft < product.price_per_sqft;
+  const price = from || (sale ? product.sale_price_per_sqft : product.price_per_sqft);
+  return (
+    <div className="mt-1 min-h-7 text-xs text-slate-600 [&_[data-trade-price]_span]:!text-sm [&_[data-trade-price]_span]:!text-slate-700">
+      <TradeCardPrice product={product}>
+        {price ? (
+          <div className="flex flex-wrap items-baseline gap-x-1 tabular-nums">
+            {from ? 'From ' : null}
+            <strong className={`text-lg tracking-tight ${sale ? 'text-red-700' : 'text-slate-900'}`}>${Number(price).toFixed(2)}</strong>
+            <span>/sq ft</span>
+            {sale ? <s>${Number(product.price_per_sqft).toFixed(2)}</s> : null}
+          </div>
+        ) : 'Call for pricing'}
+      </TradeCardPrice>
+    </div>
+  );
+}
+
+function rememberPosition() {
+  try {
+    sessionStorage.setItem('products_scroll', window.scrollY.toString());
+    sessionStorage.setItem('product_referrer', window.location.pathname + window.location.search);
+  } catch { /* Private browsing may block storage. */ }
+}
+
+function Floor({ product, user }) {
+  const category = material[product.category?.replaceAll('-', '_')] || product.brand;
+  const label = product.colour || product.name.split(' - ')[0];
+  return (
+    <article className="relative min-w-0 snap-start">
+      <Link className="group block" onClick={rememberPosition} href={createPageUrl(`ProductDetail?slug=${product.slug || product.sku || product.id}`)}>
+        <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-stone-100">
+          <Image src={product.image_url.split('?')[0]} alt={product.name} fill sizes="(max-width: 639px) 48vw, (max-width: 1023px) 33vw, 290px" className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+        </div>
+        <h3 className="mt-2 truncate font-semibold tracking-tight group-hover:underline">{label}</h3>
+        <p className="truncate text-[13px] leading-5 text-slate-600">{category}</p>
+        <FloorPrice product={product} />
+      </Link>
+      <SaveButton product={product} user={user} className="absolute right-2 top-2 size-11 justify-center rounded-full bg-white/95 shadow-sm hover:bg-white [&.text-slate-400]:text-slate-700" />
+    </article>
+  );
+}
+
+function Shelf({ tab, title }) {
+  const rail = useRef(null);
+  const { user } = useAuth();
+  const clearance = tab === 'clearance';
+  const { data: products = [], isPending } = useQuery({
+    queryKey: clearance ? ['clearanceProductsHome'] : ['showcase', tab],
+    queryFn: () => getFloors(tab),
   });
-
-  const { data: popularProducts = [] } = useQuery({
-    queryKey: ['showcase', 'popular'],
-    queryFn: () => fetch('/api/products/showcase?tab=popular').then(r => r.ok ? r.json() : []),
-  });
-
-  const { data: saleProducts = [] } = useQuery({
-    queryKey: ['showcase', 'sale'],
-    queryFn: () => fetch('/api/products/showcase?tab=sale').then(r => r.ok ? r.json() : []),
-  });
-
-  const { data: clearanceProducts = [] } = useQuery({
-    queryKey: ['clearanceProductsHome'],
-    queryFn: async () => {
-      const res = await fetch('/api/products/grid?clearance=true&limit=4');
-      if (!res.ok) return [];
-      return (await res.json()).filter(p => hasRealImage(p) && !p.hide_price).slice(0, 4);
-    },
-  });
-
-  const tabProducts = showcaseTab === 'popular' ? popularProducts
-    : showcaseTab === 'sale' ? saleProducts
-    : newProducts;
-  const emptyMsg = showcaseTab === 'sale' && tabProducts.length === 0 ? 'No sale items right now — check back soon!' : null;
-
-  if (newProducts.length === 0 && clearanceProducts.length === 0) return null;
-
+  function move(direction) {
+    const list = rail.current;
+    const gap = parseFloat(getComputedStyle(list).columnGap);
+    list.scrollBy({ left: direction * (list.clientWidth + gap) });
+  }
+  const grid = clearance
+    ? 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-5'
+    : 'grid grid-flow-col auto-cols-[calc((100%-0.75rem)/2)] gap-3 overflow-x-auto snap-x snap-mandatory motion-safe:scroll-smooth sm:auto-cols-[calc((100%-1.5rem)/3)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  const placeholderCount = clearance ? 4 : 2;
+  const destination = clearance ? '/clearance' : tab === 'new' ? '/products?sort=newest' : '/products';
   return (
     <>
-      {/* Product Showcase — Multi-Tab */}
-      {newProducts.length > 0 && (
-        <section className="py-20 px-4 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12">
-              <div>
-                <h2 className="text-4xl font-bold text-slate-800 mb-2">Shop Our Flooring</h2>
-                <p className="text-slate-600">Handpicked selections from our 1,000+ product showroom</p>
-              </div>
-              <Link href={createPageUrl('Products')} className="hidden sm:flex items-center gap-2 border border-slate-200 bg-white shadow-sm hover:bg-slate-50 hover:text-amber-600 rounded-md text-sm font-medium h-9 px-4 py-2 transition-colors">
-                View All Products <ArrowRightIcon className="ml-2 w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="flex gap-1 mb-8 bg-slate-100 rounded-xl p-1 w-fit">
-              {TABS.map(tab => (
-                <button
-                  key={tab.key}
-                  onClick={() => setShowcaseTab(tab.key)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                    showcaseTab === tab.key
-                      ? 'bg-white text-slate-800 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  <span className="mr-1.5">{tab.icon}</span>
-                  {tab.label}
+      <div ref={rail} className={grid} aria-label={title} aria-busy={isPending}>
+        {isPending ? Array.from({ length: placeholderCount }, (_, i) => (
+          <div key={i} aria-hidden className="snap-start pb-[84px]"><div className="aspect-[5/4] rounded-lg bg-stone-100" /></div>
+        )) : products.map(product => <Floor key={product.id} product={product} user={user} />)}
+      </div>
+      {!isPending && products.length === 0 && (
+        <p className="flex min-h-44 items-center text-sm text-slate-600">No featured floors to show right now.</p>
+      )}
+      {!clearance && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <Link href={destination} className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All floors <ArrowUpRight size={17} aria-hidden /></Link>
+          {products.length > 2 && (
+            <div className="flex gap-2">
+              {[-1, 1].map(direction => (
+                <button key={direction} type="button" onClick={() => move(direction)} aria-label={direction < 0 ? 'Previous floors' : 'Next floors'} className="grid size-11 place-content-center rounded-full border border-stone-300 hover:bg-stone-100">
+                  {direction < 0 ? <ArrowLeft size={18} aria-hidden /> : <ArrowRight size={18} aria-hidden />}
                 </button>
               ))}
             </div>
-
-            {emptyMsg ? (
-              <p className="text-slate-500 text-center py-8">{emptyMsg}</p>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 md:hidden gap-4">
-                  {tabProducts.slice(0, 4).map(product => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-                <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {tabProducts.slice(0, 8).map(product => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-              </>
-            )}
-
-            <div className="mt-8 text-center md:hidden">
-              <Link href={createPageUrl('Products') + (showcaseTab === 'new' ? '?sort=newest' : '')} className="flex items-center justify-center gap-2 w-full border border-slate-200 bg-white shadow-sm hover:bg-slate-50 hover:text-amber-600 rounded-md text-sm font-medium h-10 px-8 transition-colors">
-                View All Products <ArrowRightIcon className="ml-2 w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Clearance Deals */}
-      {clearanceProducts.length > 0 && (
-        <section className="py-20 px-4 bg-red-50">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex justify-between items-end mb-12">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-red-100 border border-red-200 rounded-full px-4 py-1.5 mb-4">
-                  <span className="text-red-700 text-sm font-bold uppercase tracking-wider">Clearance</span>
-                </div>
-                <h2 className="text-4xl font-bold text-slate-800 mb-2">Clearance Deals</h2>
-                <p className="text-slate-600">Premium flooring at closeout prices. When it's gone, it's gone.</p>
-              </div>
-              <Link href={createPageUrl('Clearance')} className="hidden sm:flex items-center gap-2 border border-red-300 text-red-700 hover:bg-red-100 bg-white shadow-sm rounded-md text-sm font-medium h-9 px-4 py-2 transition-colors">
-                Shop All Clearance <ArrowRightIcon className="ml-2 w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {clearanceProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            <div className="mt-8 text-center sm:hidden">
-              <Link href={createPageUrl('Clearance')} className="flex items-center justify-center gap-2 w-full border border-red-300 text-red-700 hover:bg-red-100 bg-white shadow-sm rounded-md text-sm font-medium h-10 px-8 transition-colors">
-                Shop All Clearance <ArrowRightIcon className="ml-2 w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </section>
+          )}
+        </div>
       )}
     </>
+  );
+}
+
+export default function ProductShowcase({ clearance = false }) {
+  const [tab, setTab] = useState('new');
+  const title = clearance ? 'Clearance picks' : 'Explore more floors';
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-7 sm:px-8 md:py-12">
+      <div className="mb-3 flex items-center justify-between md:mb-5">
+        <h2 className="text-[23px] font-bold tracking-tight md:text-3xl">{title}</h2>
+        {clearance && <Link href="/clearance" className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All clearance <ArrowUpRight size={17} aria-hidden /></Link>}
+      </div>
+      {!clearance && (
+        <div className="mb-5 flex gap-5 border-b border-stone-200 sm:gap-8">
+          {tabs.map(({ key, label }) => (
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`min-h-11 border-b-[3px] text-sm font-semibold ${tab === key ? 'border-amber-500' : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <Shelf key={tab} tab={clearance ? 'clearance' : tab} title={title} />
+    </section>
   );
 }
