@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, Check, Star, ChevronRight, MessageSquare } from 'lucide-react';
+import { ShoppingCart, Check, Star, ChevronRight, MessageSquare, Store } from 'lucide-react';
 import VariantSelector from '@/components/VariantSelector';
 import SaveButton from '@/components/SaveButton';
 import { toast } from 'sonner';
@@ -93,6 +93,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   // Dec 19 2026 redraw: Specifications / About fold on a phone, open on a wide screen.
   const specsFoldRef = useRef(null);
   const aboutFoldRef = useRef(null);
+
+  // 'See it in person': the row under the folds, and the button under the photo on a computer.
+  const openSeeInPerson = (placement) => {
+    track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_see_in_person', placement } });
+    setSampleModalOpen(true);
+  };
 
   const scrollToAccessories = () => {
     setShowAllAccessories(true);
@@ -714,6 +720,17 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
               product.is_canadian && <Badge key="canada" className="bg-red-600 text-white border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
             ].filter(Boolean)}
+            footer={
+              <button
+                type="button"
+                data-see-in-person="gallery"
+                onClick={() => openSeeInPerson('gallery')}
+                className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
+              >
+                <Store className="w-4 h-4" aria-hidden="true" />
+                See it in person
+              </button>
+            }
           />
         </div>
 
@@ -1135,10 +1152,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
         <button
           type="button"
-          onClick={() => setSampleModalOpen(true)}
+          data-see-in-person="row"
+          onClick={() => openSeeInPerson('fold_row')}
           className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left text-[15px] font-bold text-slate-900 hover:bg-slate-50 transition-colors"
         >
-          See a sample in person
+          See it in person
           <ChevronRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
         </button>
 
@@ -1284,7 +1302,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         onScrollToQuote={quoteOnly ? scrollToQuoteBox : null}
       />
 
-      {/* ── Sample-in-person trap modal ── */}
+      {/* ── 'See it in person' dialog ── */}
       <SampleTrapModal open={sampleModalOpen} onOpenChange={setSampleModalOpen} product={product} />
     </div>
   );

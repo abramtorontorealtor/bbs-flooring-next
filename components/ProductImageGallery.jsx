@@ -21,8 +21,9 @@ import { X, ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
  * Props:
  *   images: Array<{ url: string, alt: string }>
  *   badges: Array<React.ReactNode> (optional — sale/new badges)
+ *   footer: React.ReactNode (optional, computer only: sits under the photo and moves with it when it sticks)
  */
-export default function ProductImageGallery({ images = [], badges = [], activeIdx: controlledIdx, onActiveIdxChange }) {
+export default function ProductImageGallery({ images = [], badges = [], footer = null, activeIdx: controlledIdx, onActiveIdxChange }) {
   const [internalIdx, setInternalIdx] = useState(0);
   const activeIdx = controlledIdx !== undefined ? controlledIdx : internalIdx;
   const setActiveIdx = onActiveIdxChange || setInternalIdx;
@@ -277,6 +278,7 @@ export default function ProductImageGallery({ images = [], badges = [], activeId
             )}
           </div>
         </div>
+        {footer && <div className="hidden md:flex justify-center mt-3">{footer}</div>}
       </div>
 
       {/* Fullscreen Lightbox — rendered via portal to bypass ancestor transforms
