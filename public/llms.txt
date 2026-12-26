@@ -207,7 +207,6 @@ BBS Flooring stocks the full install-kit lineup for hardwood, vinyl, and laminat
 
 - [Quote Calculator](https://bbsflooring.ca/quote-calculator) — Instant cost estimates for any flooring project (material + installation + add-ons)
 - [Product Comparison Tool](https://bbsflooring.ca/compare) — Side-by-side comparison of any products in our catalog
-- [Room Visualizer](https://bbsflooring.ca/room-visualizer) — See how different flooring looks in your space
 - [Project Gallery](https://bbsflooring.ca/gallery) — 72+ completed flooring and staircase project photos
 - [Financing Options](https://bbsflooring.ca/financing) — Financing through Financeit from $68/month
 - [Grade Guide](https://bbsflooring.ca/grade-guide) — Understanding hardwood grades (Select, Character, Select & Better, etc.)
