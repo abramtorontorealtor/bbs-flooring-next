@@ -35,5 +35,8 @@ export async function load(url, context, nextLoad) {
     const { code } = transform(readFileSync(fileURLToPath(url), 'utf8'), { transforms: ['jsx'], jsxRuntime: 'automatic', production: true });
     return { format: 'module', source: code, shortCircuit: true };
   }
+  if (url.startsWith('file:') && url.endsWith('.json') && context.importAttributes?.type !== 'json') { // the bundler needs no 'type: json'
+    return { format: 'module', source: `export default ${readFileSync(fileURLToPath(url), 'utf8')};`, shortCircuit: true };
+  }
   return nextLoad(url, context);
 }

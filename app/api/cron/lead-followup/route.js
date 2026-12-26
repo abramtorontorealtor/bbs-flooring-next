@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
+import { sendTelegramAlert, formatAbandonedCartAlert } from '@/lib/telegram';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
 import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
@@ -19,6 +20,10 @@ export const maxDuration = 60;
 //     The last one goes out on the hold's last day when it can. Only a shopper's NEWEST cart quote
 //     is followed up.
 //   • Abandoned checkout (contact_leads) → ~1h, ~48h (2 touches max)
+//
+// One thing here is not an email and runs at any hour, before the send window is looked at:
+// alertMissedLeaves(), the owner's 'Abandoned Cart' Telegram alert for a checkout whose browser
+// never told us the shopper left (Dec 26 2026).
 //
 // Stage tracking: every automated send is a `lead_follow_ups` row with sent_by='auto', so the CRM
 // shows the history and the count IS the stage (no schema change). contact_leads additionally keep
@@ -50,6 +55,9 @@ const QUOTE_STAGES = [
 const CART_TEMPLATES = ['cart_day1', 'cart_day3', 'cart_day7'];
 const ABANDON_FIRST_DELAY_MS = 1 * HOUR;
 const ABANDON_SECOND_DELAY_MS = 48 * HOUR;
+// Alert backstop: younger than this they may still be filling in the form, older is no news.
+const ALERT_MIN_AGE_MS = 15 * 60 * 1000;
+const ALERT_MAX_AGE_MS = 24 * HOUR;
 
 function hourInToronto(d = new Date()) {
   const h = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', hour12: false }).format(d);
@@ -180,6 +188,47 @@ async function setStage(supabase, lead, stage) {
   await supabase.from('contact_leads').update({ metadata }).eq('id', lead.id);
 }
 
+// ── Alert backstop ───────────────────────────────────────────────────────────
+
+// /api/tracking/abandoned writes alerted: false and turns it true once the owner has the alert. Rows
+// without the key are older than that rule and were alerted when they were written: left alone.
+async function alertMissedLeaves(supabase, { now, dryRun, results }) {
+  const { data: leads, error } = await supabase
+    .from('contact_leads')
+    .select('id, customer_name, customer_email, customer_phone, metadata')
+    .eq('source', 'abandoned_checkout')
+    .eq('metadata->>alerted', 'false')
+    .gte('created_at', new Date(now - ALERT_MAX_AGE_MS).toISOString())
+    .lte('created_at', new Date(now - ALERT_MIN_AGE_MS).toISOString())
+    .not('customer_email', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw new Error(`alert query: ${error.message}`);
+
+  for (const lead of (leads || [])) {
+    if (results.abandoned_alerts >= BATCH) break;
+    if (lead.metadata?.alerted !== false) continue;
+    try {
+      if (await hasOrdered(supabase, normalizeEmail(lead.customer_email))) continue;
+      if (!dryRun) {
+        const sent = await sendTelegramAlert(formatAbandonedCartAlert({
+          customerName: lead.customer_name,
+          customerEmail: lead.customer_email,
+          customerPhone: lead.customer_phone,
+          cartValue: lead.metadata.cart_value,
+          cartItems: lead.metadata.cart_items,
+        }));
+        if (!sent?.success) throw new Error('Telegram did not take the alert'); // still owed: next hour
+        const { error: markError } = await supabase.from('contact_leads').update({ metadata: { ...lead.metadata, alerted: true } }).eq('id', lead.id);
+        if (markError) throw new Error(`alerted not saved: ${markError.message}`);
+      }
+      results.abandoned_alerts++;
+    } catch (err) {
+      results.errors.push({ id: lead.id, step: 'abandoned_alert', error: err.message });
+    }
+  }
+}
+
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 export async function GET(request) {
@@ -198,16 +247,24 @@ export async function GET(request) {
     ok: true, dry_run: dryRun, hour_et: hour,
     quote_day1: 0, quote_day3: 0, quote_day7: 0,
     cart_day1: 0, cart_day3: 0, cart_day7: 0,
-    abandoned_first: 0, abandoned_second: 0,
+    abandoned_first: 0, abandoned_second: 0, abandoned_alerts: 0,
     suppressed: 0, skipped: [], would_send: [], errors: [],
   };
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return NextResponse.json({ error: 'no supabase' }, { status: 503 });
+
+  // Before the send window on purpose: it is a Telegram to the owner, not an email to a shopper.
+  // It never stops the emails below. On a dry run it only counts.
+  try {
+    await alertMissedLeaves(supabase, { now, dryRun, results });
+  } catch (err) {
+    results.errors.push({ step: 'abandoned_alert', error: err.message });
+  }
 
   if (!dryRun && (hour < SEND_WINDOW_ET.start || hour >= SEND_WINDOW_ET.end)) {
     return NextResponse.json({ ...results, note: 'outside send window', timestamp: new Date().toISOString() });
   }
-
-  const supabase = getSupabaseAdminClient();
-  if (!supabase) return NextResponse.json({ error: 'no supabase' }, { status: 503 });
 
   bookingCache = null;
   const sentThisRun = new Set();
