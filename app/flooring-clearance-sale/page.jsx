@@ -13,9 +13,7 @@ export const metadata = {
 };
 
 export default async function FlooringClearanceSalePage() {
-  // Every floor on sale. This used to be the top 100 floors of the whole catalogue, and the
-  // grid never loaded the rest, so most sale floors were missing from the page.
-  const products = (await getProductsForGrid({ sale: true })).filter(flooringClearanceSaleData.productFilter);
+  const products = await getProductsForGrid({ limit: 100 });
   const serverGrid = <ProductGridServer products={products} />;
   return (
     <>
