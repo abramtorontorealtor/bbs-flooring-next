@@ -16,14 +16,13 @@ export const metadata = {
 };
 
 export default async function WaterproofFlooringPage() {
-  const [products, allForStats] = await Promise.all([
-    getProductsForGrid({ limit: 100 }),
-    getProductsForGrid(), // all rows (paged past the 1000-row cap) for accurate stats
-  ]);
-  const serverGrid = <ProductGridServer products={products} />;
+  const allForStats = await getProductsForGrid(); // all rows (paged past the 1000-row cap) for accurate stats
   const filtered = typeof waterproofFlooringData.productFilter === 'function'
     ? allForStats.filter(waterproofFlooringData.productFilter)
     : allForStats;
+  // The first cards in the page's HTML (what a crawler reads) are waterproof floors too.
+  // It used to be the top 100 of the whole catalogue, hardwood included.
+  const serverGrid = <ProductGridServer products={filtered.slice(0, 100)} />;
   const stats = deriveOfferStats(filtered);
   return (
     <>

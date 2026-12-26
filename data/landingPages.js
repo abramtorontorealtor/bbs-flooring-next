@@ -13,6 +13,14 @@
 const lc = (s) => (s || '').toLowerCase();
 const has = (str, sub) => lc(str).includes(lc(sub));
 
+// One rule for 'is this a waterproof floor' on the landing pages. It reads only fields the
+// product grid really sends (CARD_COLUMNS): the Waterproof tick, the name, the category.
+export const isWaterproofProduct = (p) => {
+  if (!p) return false;
+  const name = lc(p.name);
+  return p.is_waterproof === true || name.includes('waterproof') || name.includes('spc') || lc(p.category).includes('vinyl');
+};
+
 // ══════════════════════════════════════════════════════════
 // PRIORITY 1 — Highest Impact (QS 1-3 keywords)
 // ══════════════════════════════════════════════════════════
@@ -538,11 +546,11 @@ export const waterproofFlooringData = {
     { question: 'Is waterproof laminate really waterproof?', answer: 'Most of our laminate collection is rated to handle splashes and spills for up to 72 hours — a big upgrade over older laminate, which was only water-resistant for a few hours. But even 72-hour laminate is NOT fully submersible like SPC vinyl. For basements or bathrooms where standing water is possible, we recommend SPC vinyl instead. Ask us which laminates carry the full 72-hour rating.' },
     { question: 'How much does waterproof flooring cost?', answer: 'SPC vinyl: $2.49–$6.00/sqft. Water-resistant laminate: $2.39–$5.00/sqft. Installation adds $1.25–$3.00/sqft depending on type. Call (647) 428-1111 or use our Quote Calculator for your exact price.' },
   ],
-  productFilter: (p) => {
-    const text = lc(p.name || '') + ' ' + lc(p.product_description || '') + ' ' + lc(p.tags || '');
-    const cat = lc(p.category || '');
-    return (text.includes('waterproof') || text.includes('spc') || cat === 'vinyl');
-  },
+  // The Waterproof tick on the product is the rule. The grid's rows carry no description
+  // or tags (lib/products-server.js CARD_COLUMNS), so reading those found nothing and 76
+  // ticked laminates were left off this page. The name and the vinyl category stay as a
+  // net for floors whose tick is missing.
+  productFilter: isWaterproofProduct,
   productSessionKey: 'waterproof',
   productQueryKey: 'products-waterproof',
 };
