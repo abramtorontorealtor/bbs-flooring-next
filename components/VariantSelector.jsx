@@ -6,7 +6,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Check, ChevronDown } from 'lucide-react';
 import WidthComparisonBars from '@/components/WidthComparisonBars';
 import CompareGradesTable from '@/components/CompareGradesTable';
-import { activePromo, variantPromoPrice, promoVariants, formatPromoUntil, variantOptionLabel } from '@/lib/promo-price';
+import { activePromo, variantPromoPrice, promoVariants, formatPromoUntil, variantOptionLabel, inStockOpening } from '@/lib/promo-price';
 
 function displayPattern(pattern) {
   return pattern === 'Standard' ? 'Standard Plank' : pattern;
@@ -50,6 +50,11 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
   }, [promoList]);
   // An option the shopper tapped in the promo list; the reset effects below honour it once.
   const pendingRef = useRef(null);
+  // Set only when the usual opening option is out of stock and another one is not (lib/promo-price.js),
+  // and the URL names no option. Null on every other floor: the defaults below run as they always did.
+  const [openOn] = useState(() => (
+    ['pattern', 'width', 'grade', 'veneer'].some((k) => searchParams.get(k)) ? null : inStockOpening(product)
+  ));
 
   // All unique patterns
   const patternOptions = useMemo(() =>
@@ -62,17 +67,18 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     const urlPattern = searchParams.get('pattern');
     if (urlPattern && patternOptions.includes(urlPattern)) return urlPattern;
     if (!patternOptions.length) return '';
+    if (openOn?.pattern && patternOptions.includes(openOn.pattern)) return openOn.pattern;
     const promoFirst = cheapestPromo();
     if (promoFirst?.pattern && patternOptions.includes(promoFirst.pattern)) return promoFirst.pattern;
     const counts = {};
     variants.forEach(v => { if (v.pattern) counts[v.pattern] = (counts[v.pattern] || 0) + 1; });
     return patternOptions.reduce((a, b) => (counts[a] >= counts[b] ? a : b));
-  }, [patternOptions, variants, searchParams, cheapestPromo]);
+  }, [patternOptions, variants, searchParams, cheapestPromo, openOn]);
 
-  const [selectedPattern, setSelectedPattern] = useState('');
-  const [selectedWidth, setSelectedWidth] = useState('');
-  const [selectedGrade, setSelectedGrade] = useState('');
-  const [selectedVeneer, setSelectedVeneer] = useState('');
+  const [selectedPattern, setSelectedPattern] = useState(openOn?.pattern || '');
+  const [selectedWidth, setSelectedWidth] = useState(openOn?.width || '');
+  const [selectedGrade, setSelectedGrade] = useState(openOn?.grade || '');
+  const [selectedVeneer, setSelectedVeneer] = useState(openOn?.veneer || '');
   const [showGradeTooltip, setShowGradeTooltip] = useState(null);
   // Mobile stepper: which step is expanded (0=pattern, 1=width, 2=grade)
   const [mobileStep, setMobileStep] = useState(0);
@@ -109,6 +115,10 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     return [...new Set(filtered.map(v => v.veneer).filter(Boolean))];
   }, [variants, selectedPattern, selectedWidth, selectedGrade]);
 
+  // True while the choices made so far are the ones openOn was picked for.
+  const opens = (pattern, width = openOn?.width, grade = openOn?.grade) => !!openOn &&
+    (openOn.pattern || '') === pattern && (openOn.width || '') === (width || '') && (openOn.grade || '') === (grade || '');
+
   // Reset width/grade when pattern changes (but respect URL params on first load)
   useEffect(() => {
     const urlWidth = searchParams.get('width');
@@ -118,6 +128,8 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
       setSelectedWidth(pend.width);
     } else if (urlWidth && widthOptions.includes(urlWidth)) {
       setSelectedWidth(urlWidth);
+    } else if (opens(selectedPattern) && widthOptions.includes(openOn.width)) {
+      setSelectedWidth(openOn.width);
     } else if (promoWidth && widthOptions.includes(promoWidth)) {
       setSelectedWidth(promoWidth);
     } else {
@@ -133,6 +145,8 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
       setSelectedGrade(pend.grade);
     } else if (urlGrade && gradeOptions.includes(urlGrade)) {
       setSelectedGrade(urlGrade);
+    } else if (opens(selectedPattern, selectedWidth) && gradeOptions.includes(openOn.grade)) {
+      setSelectedGrade(openOn.grade);
     } else if (promoGrade && gradeOptions.includes(promoGrade)) {
       setSelectedGrade(promoGrade);
     } else {
@@ -144,6 +158,8 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     const urlVeneer = searchParams.get('veneer');
     if (urlVeneer && veneerOptions.includes(urlVeneer)) {
       setSelectedVeneer(urlVeneer);
+    } else if (opens(selectedPattern, selectedWidth, selectedGrade) && veneerOptions.includes(openOn.veneer)) {
+      setSelectedVeneer(openOn.veneer);
     } else {
       setSelectedVeneer(veneerOptions[0] || '');
     }
