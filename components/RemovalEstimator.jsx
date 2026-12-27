@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import { useState } from 'react';
 import { setEnhancedUserData, splitName } from '@/components/analytics';
 
@@ -15,6 +17,7 @@ import { setEnhancedUserData, splitName } from '@/components/analytics';
  * @param {string}   creditLabel   - CTA label for the credit/incentive
  */
 export default function RemovalEstimator({
+  storefront = false,
   ratePerSqft = 1.5,
   haulAwayFee = 75,
   removalType = 'Floor Removal',
@@ -22,6 +25,7 @@ export default function RemovalEstimator({
   maxSqft = 3000,
   creditLabel = '$100 Floor Replacement Credit',
 }) {
+  const Action = storefront ? Button : 'button';
   const [sqft, setSqft] = useState(500);
   const [hauling, setHauling] = useState(false);
   const [name, setName] = useState('');
@@ -102,7 +106,7 @@ export default function RemovalEstimator({
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+    <div data-estimator={storefront ? 'removal' : undefined} className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
       <div className="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-5 md:px-8">
         <p className="text-amber-400 text-xs font-bold uppercase tracking-widest mb-1">Instant Price Calculator</p>
         <h2 className="text-white text-xl md:text-2xl font-bold">Get Your {removalType} Estimate</h2>
@@ -207,12 +211,12 @@ export default function RemovalEstimator({
               style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, width: 0 }}
             />
             {error && <p className="text-red-500 text-sm">{error}</p>}
-            <button
+            <Action {...(storefront ? { kind: 'purchase' } : {})}
               type="submit" disabled={loading}
-              className="w-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-900 font-bold py-4 rounded-xl text-base transition-colors disabled:opacity-60 shadow-lg shadow-amber-200"
+              className={storefront ? 'w-full !whitespace-normal !h-auto min-h-action py-2' : "w-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-900 font-bold py-4 rounded-xl text-base transition-colors disabled:opacity-60 shadow-lg shadow-amber-200"}
             >
-              {loading ? 'Submitting...' : `🔒 Lock In My ${creditLabel} →`}
-            </button>
+              {loading ? 'Submitting...' : `${storefront ? '' : '🔒 '}Lock In My ${creditLabel} →`}
+            </Action>
             <p className="text-xs text-center text-slate-400">No spam. No obligation. We&apos;ll call you to confirm.</p>
           </form>
         </div>

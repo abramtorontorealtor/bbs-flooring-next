@@ -1,7 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
+import { Calculator, Lightbulb, Lock, TriangleAlert, CheckCircle, CreditCard } from 'lucide-react';
 import { validatePhone } from '@/lib/validations';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT } from '@/lib/service-constants';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
@@ -142,7 +145,8 @@ function Toggle({ checked, onChange }) {
 }
 
 // ─── Main exported widget ──────────────────────────────────────────────────────
-export default function StairCalculatorWidget({ embedded = false, onTotalChange = null }) {
+export default function StairCalculatorWidget({ storefront = false, embedded = false, onTotalChange = null }) {
+  const Action = storefront ? Button : 'button';
   const [s, setS] = useState(DEFAULT_STATE);
   const [gate, setGate] = useState('locked'); // 'locked' | 'unlocked'
   const [form, setForm] = useState({ name: '', phone: '', email: '' });
@@ -189,10 +193,10 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
   }
 
   return (
-    <div ref={calcRef} id="calculator" className="bg-gradient-to-br from-stone-50 to-amber-50 border border-amber-200 rounded-2xl p-6 md:p-8 shadow-sm">
+    <div ref={calcRef} id="calculator" data-estimator={storefront ? 'stairs' : undefined} className="bg-gradient-to-br from-stone-50 to-amber-50 border border-amber-200 rounded-2xl p-6 md:p-8 shadow-sm">
       {!embedded && (
         <div className="flex items-center gap-3 mb-6">
-          <span className="text-3xl">🧮</span>
+          <span className="text-3xl">{storefront ? <Calculator className="inline size-5 shrink-0" aria-hidden /> : '🧮'}</span>
           <div>
             <h2 className="text-2xl font-bold text-stone-900">Stair Renovation Cost Calculator</h2>
             <p className="text-stone-500 text-sm">Configure your staircase below, then add your contact details to see your quote. We'll email you the full itemized breakdown.</p>
@@ -212,7 +216,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
             </div>
             {s.treadMode === 'refinish' && (
               <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-                💡 Refinishing requires solid hardwood treads in good structural condition.
+                {storefront ? <Lightbulb className="inline size-5 shrink-0" aria-hidden /> : '💡'} Refinishing requires solid hardwood treads in good structural condition.
               </div>
             )}
             <div className="space-y-3">
@@ -242,7 +246,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-sm text-stone-600">Pickets (iron or wood)</span>
-                  <p className="text-xs text-stone-400 mt-0.5">💡 Typical: 2 pickets/step. 13 steps = ~26 pickets</p>
+                  <p className="text-xs text-stone-400 mt-0.5">{storefront ? <Lightbulb className="inline size-5 shrink-0" aria-hidden /> : '💡'} Typical: 2 pickets/step. 13 steps = ~26 pickets</p>
                 </div>
                 <NumInput value={s.pickets} onChange={v => set('pickets', v)} />
               </div>
@@ -270,7 +274,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                 </div>
               )}
               {s.stringerCount > 0 && s.treadMode === 'refinish' && (
-                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">⚠️ Stained stringers require new treads. Refinishing mode locks stringers to white.</p>
+                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">{storefront ? <TriangleAlert className="inline size-5 shrink-0" aria-hidden /> : '⚠️'} Stained stringers require new treads. Refinishing mode locks stringers to white.</p>
               )}
             </div>
           </div>
@@ -288,7 +292,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
             </div>
             {s.species !== 'red_oak' && (
               <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
-                💡 White oak and maple pricing confirmed during your free in-home measurement.
+                {storefront ? <Lightbulb className="inline size-5 shrink-0" aria-hidden /> : '💡'} White oak and maple pricing confirmed during your free in-home measurement.
               </p>
             )}
           </div>
@@ -328,7 +332,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                   <RadioPill checked={s.railingType === 'new'} onChange={() => set('railingType', 'new')}>New</RadioPill>
                 </div>
               </div>
-              <p className="text-xs text-stone-400">💡 Most homeowners sand &amp; restain the existing handrail. Choose “New” to replace it.</p>
+              <p className="text-xs text-stone-400">{storefront ? <Lightbulb className="inline size-5 shrink-0" aria-hidden /> : '💡'} Most homeowners sand &amp; restain the existing handrail. Choose “New” to replace it.</p>
             </div>
           </div>
 
@@ -369,7 +373,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                     )}
                   </div>
                   <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800">
-                    ✅ Full itemized quote sent to {form.email}. A team member will call to confirm and book your free measurement.
+                    {storefront ? <CheckCircle className="inline size-5 shrink-0" aria-hidden /> : '✅'} Full itemized quote sent to {form.email}. A team member will call to confirm and book your free measurement.
                   </div>
                   <a href="/free-measurement" className="block w-full text-center bg-stone-900 hover:bg-stone-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors">
                     Book Measurement Online →
@@ -377,13 +381,13 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                 </div>
               ) : null}
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-xs text-amber-800">
-                ⚠️ Estimate only — final price confirmed at free in-home measurement. Carpet removal included with new treads.
+                {storefront ? <TriangleAlert className="inline size-5 shrink-0" aria-hidden /> : '⚠️'} Estimate only — final price confirmed at free in-home measurement. Carpet removal included with new treads.
               </div>
 
               {/* Financing nudge — only after unlock (the monthly figure would back-calc the total) */}
               {gate === 'unlocked' && total >= 1000 && getMonthlyPayment && (() => { const mo = getMonthlyPayment(total); return mo ? (
                 <div data-fin-box="stair_calculator" className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 text-center">
-                  <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Pay monthly instead</p>
+                  <p className="text-xs font-semibold text-blue-600 mb-0.5">{storefront ? <CreditCard className="inline size-5 shrink-0" aria-hidden /> : '💳'} Pay monthly instead</p>
                   <p className="text-xl font-extrabold text-blue-700">About ${mo}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
                   <p className="text-xs text-blue-500 mb-3">With Financeit, on approved credit</p>
                   <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="stair_calculator" data-fin-amount={Number(total).toFixed(2)} target="_blank" rel="noopener noreferrer"
@@ -414,7 +418,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                         <div className="flex justify-between text-sm font-bold border-t pt-2"><span>Your Total</span><span className="text-amber-600 text-lg">C$██████</span></div>
                       </div>
                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/75 backdrop-blur-[2px]">
-                        <span className="text-2xl mb-1">🔒</span>
+                        <span className="text-2xl mb-1">{storefront ? <Lock className="inline size-5 shrink-0" aria-hidden /> : '🔒'}</span>
                         <p className="text-sm font-semibold text-stone-800">Unlock your estimate</p>
                         <p className="text-xs text-stone-500">Takes 10 seconds</p>
                       </div>
@@ -433,7 +437,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                       {formErrors.email && <p className="text-xs text-red-500 mt-1">{formErrors.email}</p>}
                     </div>
                     {submitError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{submitError}</p>}
-                    <button type="button" onClick={async (e) => { // eslint-disable-line no-unused-vars
+                    <Action {...(storefront ? { kind: 'purchase' } : {})} type="button" onClick={async (e) => { // eslint-disable-line no-unused-vars
                       if (!validateForm()) return;
                       setSubmitting(true);
                       setSubmitError('');
@@ -461,9 +465,9 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                       } catch (err) {
                         setSubmitError('Something went wrong — please try again or call (647) 428-1111.');
                       } finally { setSubmitting(false); }
-                    }} disabled={submitting} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-900 font-bold py-3 rounded-xl transition-colors text-sm">
-                      {submitting ? 'Sending…' : '🔓 Unlock My Stair Quote →'}
-                    </button>
+                    }} disabled={submitting} className={storefront ? 'w-full !whitespace-normal !h-auto min-h-action py-2' : "w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-900 font-bold py-3 rounded-xl transition-colors text-sm"}>
+                      {submitting ? 'Sending…' : storefront ? 'Unlock My Stair Quote →' : '🔓 Unlock My Stair Quote →'}
+                    </Action>
                     {/* Social proof */}
                     <div className="flex items-center justify-center gap-1.5">
                       <div className="flex">{[...Array(5)].map((_, i) => <svg key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>)}</div>
@@ -490,7 +494,7 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                       </div>
                     )}
                     <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800">
-                      ✅ Quote sent to {form.email}. A team member will call you.
+                      {storefront ? <CheckCircle className="inline size-5 shrink-0" aria-hidden /> : '✅'} Quote sent to {form.email}. A team member will call you.
                     </div>
                     <a href="/free-measurement" className="block w-full text-center bg-stone-900 hover:bg-stone-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors">
                       Book Measurement Online →

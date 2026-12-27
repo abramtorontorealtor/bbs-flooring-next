@@ -1,0 +1,25 @@
+/* The separate service pages use the same widgets. Only the calculator opts in. */
+[data-estimator] {
+  @apply rounded-info border-line shadow-none;
+}
+[data-estimator="stairs"] {
+  @apply bg-none bg-band p-2;
+}
+[data-estimator] h2 {
+  @apply font-display text-xl leading-tight;
+}
+[data-estimator] .rounded-xl, [data-estimator] .rounded-2xl {
+  @apply rounded-info border-line shadow-none;
+}
+[data-estimator] :is(.p-5, .p-6) { @apply p-3; }
+[data-estimator] :is(.text-stone-400, .text-stone-500, .text-stone-600, .text-slate-400, .text-slate-500) { @apply text-second; }
+[data-estimator] :is(.text-stone-800, .text-stone-900, .text-amber-600, .text-slate-800) { @apply text-ink; }
+[data-estimator] :is(.bg-amber-50, .bg-slate-50) { @apply border-line bg-band; }
+[data-estimator] .flex.justify-between { @apply flex-wrap gap-2; }
+[data-estimator] input:not([name="company"]):not([type="range"]) { @apply h-action rounded-button border-second text-base focus:ring-ink; }
+[data-estimator] input[type="range"] { @apply min-h-tap accent-ink; }
+[data-estimator] button.rounded-full:not(.relative) { @apply min-h-tap min-w-tap rounded-button px-2; }
+[data-estimator] button.bg-amber-500 { @apply border-ink bg-ink text-page; }
+[data-estimator] button.relative::after { content: ''; @apply absolute -inset-y-2.5 inset-x-0; }
+[data-estimator] a[href="/free-measurement"] { @apply min-h-action rounded-button bg-action text-ink; }
+[data-estimator="removal"] > div:first-child { @apply bg-ink bg-none; }

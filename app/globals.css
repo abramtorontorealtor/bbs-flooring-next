@@ -177,6 +177,17 @@
   }
 }
 
+/* The quote / appointment decision owns amber. Leave every global bar link in place. */
+main:has([data-install-path]) ~ [data-sticky-bar] a[href^="tel:"] {
+  @apply bg-page text-ink ring-1 ring-inset ring-ink;
+}
+/* Keep the generic introduction in static HTML. Floor arrivals get the wizard first. */
+[data-install-path]:has([data-floor-arrival]) [data-intro],
+[data-floor-arrival] > [data-intents] {
+  order: 1;
+  margin-top: 1rem;
+}
+
 /* Bottom padding for sticky mobile CTA bar */
 @media (max-width: 1023px) {
   body {

@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import Image from 'next/image';
+import StepBar from '@/components/install/StepBar';
+import { FloorSummary, getQuotePrice } from '@/components/install/FloorSummary';
 import { entities } from '@/lib/base44-compat';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CheckCircle2, Info, Lock, ArrowRight, ArrowLeft, BookmarkCheck, Footprints, Layers, Trash2 } from 'lucide-react';
+import { CheckCircle2, Info, Lock, ArrowRight, ArrowLeft, BookmarkCheck, ClipboardList, Phone, Mail, Tag, Calculator, CreditCard, Footprints, Layers, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/lib/routes';
 import { quoteBookingHref } from '@/lib/quote-handoff';
@@ -31,6 +32,8 @@ import { isPatternFloor, hardwoodMethodFor } from '@/lib/installMethods';
 import { TRIM, money } from '@/data/flooringCostFigures';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
 import RemovalEstimator from '@/components/RemovalEstimator';
+
+export { getQuotePrice };
 
 // ─── Intent modes (site-wide "Instant Quote" can land on any of these) ───
 const INTENT_OPTIONS = [
@@ -51,20 +54,20 @@ const REMOVAL_INTENT_TYPES = [
 // ─── Intent Chooser Bar ───
 function IntentChooser({ intent, onChange }) {
   return (
-    <div className="mb-8">
-      <p className="text-center text-sm font-semibold text-slate-500 mb-3">What can we quote for you?</p>
+    <div data-intents className="mb-4">
+      <p className="text-center text-note font-semibold text-second mb-3">What can we quote for you?</p>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl mx-auto">
         {INTENT_OPTIONS.map(({ key, label, icon: Icon }) => {
           const active = intent === key;
           return (
             <button key={key} type="button" onClick={() => onChange(key)}
               aria-pressed={active}
-              className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3.5 text-sm font-semibold transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-button border-2 px-1 min-h-action py-2 sm:flex-row sm:gap-2 text-note font-semibold transition-all ${
                 active
-                  ? 'border-amber-500 bg-amber-50 text-amber-700 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50/40'
+                  ? 'border-ink bg-band text-ink'
+                  : 'border-line bg-page text-second hover:border-ink hover:bg-band'
               }`}>
-              <Icon className={`w-5 h-5 ${active ? 'text-amber-600' : 'text-slate-400'}`} />
+              <Icon className={`w-5 h-5 ${active ? 'text-ink' : 'text-second'}`} />
               <span className="leading-tight text-center">{label}</span>
             </button>
           );
@@ -81,17 +84,17 @@ function RemovalIntentPanel() {
   return (
     <div className="space-y-5">
       <div>
-        <Label className="mb-2 block text-xs font-semibold text-slate-500 uppercase tracking-wider">What are we removing?</Label>
+        <Label className="mb-2 block text-label font-semibold text-second uppercase tracking-wider">What are we removing?</Label>
         <div className="flex flex-wrap gap-2">
           {REMOVAL_INTENT_TYPES.map(({ key, removalType }) => (
             <button key={key} type="button" onClick={() => setRemovalKey(key)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                removalKey === key ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              className={`min-h-tap px-3 py-2 rounded-button text-note font-semibold transition-colors ${
+                removalKey === key ? 'bg-ink text-page' : 'bg-band text-ink hover:ring-1 hover:ring-ink'
               }`}>{removalType.replace(' Removal', '')}</button>
           ))}
         </div>
       </div>
-      <RemovalEstimator
+      <RemovalEstimator storefront
         key={removalKey}
         ratePerSqft={cfg.ratePerSqft}
         haulAwayFee={75}
@@ -145,23 +148,6 @@ function isVinylOrLaminate(product) {
   return cat.includes('vinyl') || cat.includes('laminate');
 }
 
-// The price the product page shows and checkout charges: the sale price when there is
-// one below the regular price. (Until Dec 19 2026 both helpers read
-// `price_per_sqft || sale_price_per_sqft`, so a floor on sale was listed and quoted at
-// its regular price: 126 in-stock rows, e.g. C$4.29 here against C$3.59 on its page.)
-function getEffectivePrice(product) {
-  const regular = Number(product?.price_per_sqft) || 0;
-  const sale = Number(product?.sale_price_per_sqft) || 0;
-  return sale > 0 && (regular === 0 || sale < regular) ? sale : regular;
-}
-
-// What this visitor is quoted: { unit, regular }. `regular` is set only when `unit` is a trade
-// price (signed-in trade account, lib/trade/shown-price.js); everyone else gets the price above.
-export function getQuotePrice(product, tradeAt) {
-  const shown = getEffectivePrice(product);
-  return tradeAt(product, shown) || { unit: shown, regular: null };
-}
-
 function getImageUrl(url) {
   if (!url) return '/images/product-placeholder.svg';
   return url.split('?')[0];
@@ -186,64 +172,6 @@ function matchesCategory(product, categoryKey) {
     case 'solid_hardwood': return cat.includes('solid') || (cat.includes('hardwood') && !cat.includes('engineered'));
     default: return true;
   }
-}
-
-// ─── Step Indicator ───
-function StepIndicator({ currentStep, steps }) {
-  return (
-    <div className="flex items-center justify-between mb-8 max-w-2xl mx-auto">
-      {steps.map((step, i) => {
-        const isActive = step.id === currentStep;
-        const isCompleted = step.id < currentStep;
-        return (
-          <React.Fragment key={step.id}>
-            <div className="flex flex-col items-center gap-1.5">
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
-                isCompleted ? 'bg-green-500 text-white' :
-                isActive ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-200' :
-                'bg-slate-200 text-slate-500'
-              }`}>
-                {isCompleted ? <Check className="w-4 h-4" /> : step.id}
-              </div>
-              <span className={`text-xs font-medium hidden sm:block ${
-                isActive ? 'text-amber-700' : isCompleted ? 'text-green-600' : 'text-slate-400'
-              }`}>{step.label}</span>
-            </div>
-            {i < steps.length - 1 && (
-              <div className={`flex-1 h-0.5 mx-2 transition-all duration-300 ${
-                step.id < currentStep ? 'bg-green-400' : 'bg-slate-200'
-              }`} />
-            )}
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
-
-// ─── Product Selection Card (with image) ───
-function SelectedProductCard({ product, tradeAt }) {
-  if (!product) return null;
-  const price = getQuotePrice(product, tradeAt);
-  return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-3 animate-fade-in-up">
-      <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
-        <Image
-          src={getImageUrl(product.image_url)}
-          alt={product.name}
-          width={64}
-          height={64}
-          className="w-full h-full object-cover"
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-800 truncate">{product.name}</p>
-        <p className="text-xs text-slate-500">{product.brand} · C${price.unit.toFixed(2)}/sqft</p>
-        {price.regular != null && <TradePriceNote regular={price.regular} />}
-      </div>
-      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
-    </div>
-  );
 }
 
 // ─── Main Component ───
@@ -632,16 +560,17 @@ export default function QuoteCalculatorClient() {
 
   // ─── Render ───
   return (
-    <div ref={topRef}>
+    <div ref={topRef} data-floor-arrival={intent === 'flooring' && ((selectedProduct && step > 1) || (preselectedProductId && productsLoading)) ? '' : undefined}
+      className="flex min-w-0 scroll-mt-[calc(var(--header-h)+12px)] flex-col text-ink">
 
       {/* Resumed quote banner */}
       {resumedQuote && (
-        <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex items-start gap-3">
-          <span className="text-blue-500 text-lg flex-shrink-0">📋</span>
-          <div className="text-sm text-blue-900">
+        <div className="mb-6 bg-band border border-line rounded-info px-4 py-3 flex items-start gap-3">
+          <ClipboardList className="shrink-0 text-ink" aria-hidden />
+          <div className="text-note text-link">
             <span className="font-semibold">Welcome back!</span> Your saved quote for <strong>{resumedQuote.product_name}</strong> ({resumedQuote.square_footage} sq ft) has been loaded.
             {' '}Adjust the details and recalculate, or{' '}
-            <a href="/free-measurement" className="font-semibold underline underline-offset-2 hover:text-blue-700">book your free measurement →</a>
+            <a href="/free-measurement" className="font-semibold underline underline-offset-2 hover:text-link">book your free measurement →</a>
           </div>
         </div>
       )}
@@ -651,24 +580,24 @@ export default function QuoteCalculatorClient() {
 
       {/* ═══════════ STAIRS INTENT ═══════════ */}
       {intent === 'stairs' && (
-        <Card className="border-2 border-slate-200">
-          <CardContent className="p-5 md:p-8">
+        <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
+          <CardContent className="p-0 sm:p-4">
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-slate-800 mb-1 flex items-center gap-2"><Footprints className="w-5 h-5 text-amber-600" /> Stair Renovation Quote</h2>
-              <p className="text-sm text-slate-500">Configure your staircase, then add your contact details to see the estimate. No flooring purchase required.</p>
+              <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1 flex items-center gap-2"><Footprints className="w-5 h-5 text-link" /> Stair Renovation Quote</h2>
+              <p className="text-note text-second">Configure your staircase, then add your contact details to see the estimate. No flooring purchase required.</p>
             </div>
-            <StairCalculatorWidget />
+            <StairCalculatorWidget storefront />
           </CardContent>
         </Card>
       )}
 
       {/* ═══════════ REMOVAL INTENT ═══════════ */}
       {intent === 'removal' && (
-        <Card className="border-2 border-slate-200">
-          <CardContent className="p-5 md:p-8">
+        <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
+          <CardContent className="p-0 sm:p-4">
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-slate-800 mb-1 flex items-center gap-2"><Trash2 className="w-5 h-5 text-amber-600" /> Floor Removal Quote</h2>
-              <p className="text-sm text-slate-500">Get an instant removal estimate — no flooring purchase required.</p>
+              <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1 flex items-center gap-2"><Trash2 className="w-5 h-5 text-link" /> Floor Removal Quote</h2>
+              <p className="text-note text-second">Get an instant removal estimate — no flooring purchase required.</p>
             </div>
             <RemovalIntentPanel />
           </CardContent>
@@ -678,20 +607,29 @@ export default function QuoteCalculatorClient() {
       {/* ═══════════ FLOORING INTENT (original 4-step flow, untouched) ═══════════ */}
       {intent === 'flooring' && (<>
       {/* Step indicator */}
-      <StepIndicator currentStep={step} steps={STEPS} />
+      {productsLoading && preselectedProductId ? (
+        <div role="status" className="min-h-32 animate-pulse rounded-info bg-band p-4 text-second">Loading products…</div>
+      ) : (<>
+      <StepBar current={step} labels={STEPS.map(s => s.label)} />
+      {selectedProduct && (
+        <div className="mb-3">
+          <FloorSummary product={selectedProduct} sqft={formData.square_footage}
+            price={step === 4 && quote ? { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } : getQuotePrice(selectedProduct, tradeAt)} />
+        </div>
+      )}
 
       {/* ═══════════ STEP 1: Choose Product ═══════════ */}
       {step === 1 && (
-        <Card className="border-2 border-slate-200">
-          <CardContent className="p-5 md:p-8 space-y-6">
+        <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
+          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-800 mb-1">Choose Your Flooring</h2>
-              <p className="text-sm text-slate-500">Select the product you&apos;re interested in. Not sure? Browse our categories first.</p>
+              <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Choose Your Flooring</h2>
+              <p className="text-note text-second">Select the product you&apos;re interested in. Not sure? Browse our categories first.</p>
             </div>
 
             {/* Category Filter Pills */}
             <div>
-              <Label className="mb-2 block text-xs font-semibold text-slate-500 uppercase tracking-wider">Flooring Type</Label>
+              <Label className="mb-2 block text-label font-semibold text-second uppercase tracking-wider">Flooring Type</Label>
               <div className="flex flex-wrap gap-2">
                 {CATEGORY_FILTERS.map((cat) => (
                   <button key={cat.key} type="button"
@@ -701,10 +639,10 @@ export default function QuoteCalculatorClient() {
                         setFormData(f => ({ ...f, product_id: '' }));
                       }
                     }}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    className={`min-h-tap px-3 py-2 rounded-button text-note font-semibold transition-colors ${
                       selectedCategory === cat.key
-                        ? 'bg-amber-500 text-slate-900 shadow-sm'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-ink text-page'
+                        : 'bg-band text-ink hover:ring-1 hover:ring-ink'
                     }`}
                   >{cat.label}</button>
                 ))}
@@ -716,8 +654,8 @@ export default function QuoteCalculatorClient() {
               <Label className="mb-1.5 block">Select Flooring Product *</Label>
               <Popover open={productSearchOpen} onOpenChange={setProductSearchOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" aria-expanded={productSearchOpen} className="w-full justify-between max-w-full px-3 h-12">
-                    <span className="block text-left truncate">
+                  <Button kind="second" role="combobox" aria-expanded={productSearchOpen} className="w-full !justify-between !whitespace-normal !h-auto min-h-action py-2">
+                    <span className="block min-w-0 text-left">
                       {formData.product_id
                         ? products.find(p => p.id === formData.product_id)?.name
                         : productsLoading ? 'Loading products…' : productsError ? 'Error loading products' : 'Search or browse products…'}
@@ -725,9 +663,9 @@ export default function QuoteCalculatorClient() {
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-full p-0" align="start" style={{ maxHeight: '60vh' }}>
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-32px)] p-0" align="start" style={{ maxHeight: '60vh' }}>
                   <Command className="flex flex-col max-h-[60vh]">
-                    <CommandInput placeholder="Search products…" />
+                    <CommandInput className="min-h-action text-base" placeholder="Search products…" />
                     <CommandEmpty>{productsLoading ? 'Loading…' : productsError ? 'Failed to load products.' : 'No product found.'}</CommandEmpty>
                     <div className="overflow-auto flex-1">
                       {groupedProducts.map(([groupName, groupProducts]) => (
@@ -740,13 +678,13 @@ export default function QuoteCalculatorClient() {
                               <Check className={`mr-2 h-4 w-4 ${formData.product_id === product.id ? 'opacity-100' : 'opacity-0'}`} />
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 {product.image_url && (
-                                  <div className="w-8 h-8 rounded overflow-hidden flex-shrink-0 bg-slate-100">
+                                  <div className="w-8 h-8 rounded overflow-hidden flex-shrink-0 bg-band">
                                     <img src={getImageUrl(product.image_url)} alt="" className="w-full h-full object-cover" loading="lazy" />
                                   </div>
                                 )}
                                 <div className="min-w-0">
-                                  <div className="font-medium truncate">{product.name}</div>
-                                  <div className="text-xs text-slate-500">C${price.unit.toFixed(2)}/sqft{product.brand && ` · ${product.brand}`}</div>
+                                  <div className="font-medium break-words">{product.name}</div>
+                                  <div className="text-label text-second">C${price.unit.toFixed(2)}/sqft{product.brand && ` · ${product.brand}`}</div>
                                   {price.regular != null && <TradePriceNote regular={price.regular} />}
                                 </div>
                               </div>
@@ -761,12 +699,9 @@ export default function QuoteCalculatorClient() {
               </Popover>
             </div>
 
-            {/* Selected product preview with image */}
-            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
-
             {/* Next button */}
-            <Button onClick={goNext} disabled={!selectedProduct} className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900" size="lg">
-              Continue to Room Details <ArrowRight className="w-4 h-4 ml-2" />
+            <Button kind="purchase" onClick={goNext} disabled={!selectedProduct} className="w-full max-sm:!px-2 !whitespace-normal !h-auto min-h-action py-2">
+              Continue to Room Details <ArrowRight className="w-4 h-4" />
             </Button>
           </CardContent>
         </Card>
@@ -774,22 +709,19 @@ export default function QuoteCalculatorClient() {
 
       {/* ═══════════ STEP 2: Room Details ═══════════ */}
       {step === 2 && (
-        <Card className="border-2 border-slate-200">
-          <CardContent className="p-5 md:p-8 space-y-6">
+        <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
+          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-800 mb-1">Room Details</h2>
-              <p className="text-sm text-slate-500">Tell us the size and how you&apos;d like it installed.</p>
+              <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Room Details</h2>
+              <p className="text-note text-second">Tell us the size and how you&apos;d like it installed.</p>
             </div>
-
-            {/* Selected product reminder */}
-            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
 
             {/* Square Footage */}
             <div>
-              <Label className="mb-1.5 block">Square Footage *</Label>
+              <Label htmlFor="quote-sqft" className="mb-1.5 block">Square Footage *</Label>
               {/* Quick-estimate presets — most flooring jobs cluster around these common room/home sizes.
                   Reduces the #1 friction point (guessing sqft); a tap prefills, then they can fine-tune. */}
-              <div className="flex flex-wrap gap-2 mb-2.5">
+              <div className="grid grid-cols-5 gap-1 mb-2 sm:gap-2">
                 {[250, 500, 750, 1000, 1500].map((sf) => {
                   const active = String(formData.square_footage) === String(sf);
                   return (
@@ -801,21 +733,21 @@ export default function QuoteCalculatorClient() {
                         }
                       }}
                       aria-pressed={active}
-                      className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-all ${
+                      className={`min-h-tap rounded-button px-1 text-label font-semibold transition-colors sm:text-note ${
                         active
-                          ? 'bg-amber-500 text-slate-900 shadow-sm'
-                          : 'bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 border border-transparent hover:border-amber-200'
+                          ? 'bg-ink text-page'
+                          : 'bg-band text-ink hover:ring-1 hover:ring-ink'
                       }`}>
                       {sf.toLocaleString()} sqft
                     </button>
                   );
                 })}
               </div>
-              <Input type="number" placeholder="or enter exact — e.g. 500" className="h-12 text-base"
+              <Input type="number" placeholder="or enter exact — e.g. 500" id="quote-sqft" className="h-action rounded-button border-second text-base md:text-base"
                 value={formData.square_footage} min="1" max="50000"
                 onChange={(e) => setFormData(f => ({ ...f, square_footage: e.target.value }))} />
-              <p className="text-xs text-slate-500 mt-1.5"><Link href="/planner" className="font-semibold text-amber-700 hover:underline">Several rooms? Use the Project Planner →</Link></p>
-              <p className="text-xs text-slate-400 mt-1.5">Not sure? Tap a size above, or multiply room length × width in feet. We&apos;ll measure for free!</p>
+              <p className="text-label text-second mt-1.5"><Link href="/planner" className="font-semibold text-link hover:underline">Several rooms? Use the Project Planner →</Link></p>
+              <p className="text-label text-second mt-1.5">Not sure? Tap a size above, or multiply room length × width in feet. We&apos;ll measure for free!</p>
             </div>
 
             {/* Installation Type — Vinyl/Laminate */}
@@ -823,10 +755,10 @@ export default function QuoteCalculatorClient() {
               <div>
                 <Label className="mb-1.5 block">Installation Location</Label>
                 <Select value={formData.installation_type} onValueChange={(v) => setFormData(f => ({ ...f, installation_type: v }))}>
-                  <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="house">House (C$2.00/sqft)</SelectItem>
-                    <SelectItem value="condo">Condo (C$2.25/sqft)</SelectItem>
+                  <SelectTrigger className="min-h-action h-auto rounded-button border-second whitespace-normal text-left text-base [&>span]:line-clamp-none"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-w-[calc(100vw-32px)]">
+                    <SelectItem className="min-h-tap" value="house">House (C$2.00/sqft)</SelectItem>
+                    <SelectItem className="min-h-tap" value="condo">Condo (C$2.25/sqft)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -837,32 +769,32 @@ export default function QuoteCalculatorClient() {
               <div>
                 <Label className="mb-1.5 block">Installation Method</Label>
                 <Select value={hardwoodMethodFor(selectedProduct, formData.hardwood_install_method)} onValueChange={(v) => setFormData(f => ({ ...f, hardwood_install_method: v }))}>
-                  <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className="min-h-action h-auto rounded-button border-second whitespace-normal text-left text-base [&>span]:line-clamp-none"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-w-[calc(100vw-32px)]">
                     {isPatternFloor(selectedProduct) ? (
                       <>
-                        <SelectItem value="naildown_herringbone">Herringbone — Nail Only (C$3.25/sqft — 6½″ & under)</SelectItem>
-                        <SelectItem value="glue_nail_herringbone">Glue + Nail — Herringbone (C$4.25/sqft)</SelectItem>
+                        <SelectItem className="min-h-tap" value="naildown_herringbone">Herringbone — Nail Only (C$3.25/sqft — 6½″ & under)</SelectItem>
+                        <SelectItem className="min-h-tap" value="glue_nail_herringbone">Glue + Nail — Herringbone (C$4.25/sqft)</SelectItem>
                       </>
                     ) : (
                       <>
-                        <SelectItem value="naildown">Nail Down (C$2.25/sqft — 6½″ & under)</SelectItem>
-                        <SelectItem value="glue_nail">Glue + Nail (C$3.25/sqft)</SelectItem>
+                        <SelectItem className="min-h-tap" value="naildown">Nail Down (C$2.25/sqft — 6½″ & under)</SelectItem>
+                        <SelectItem className="min-h-tap" value="glue_nail">Glue + Nail (C$3.25/sqft)</SelectItem>
                       </>
                     )}
                   </SelectContent>
                 </Select>
                 {selectedProduct.name?.toLowerCase().includes('engineered') && (
-                  <p className="text-xs text-amber-600 mt-2"><strong>Note:</strong> Nail-down for planks 6½″ and under. Wider planks require Glue + Nail.</p>
+                  <p className="text-label text-link mt-2"><strong>Note:</strong> Nail-down for planks 6½″ and under. Wider planks require Glue + Nail.</p>
                 )}
               </div>
             )}
 
             {/* Nav buttons */}
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={goBack} className="flex-1"><ArrowLeft className="w-4 h-4 mr-2" /> Back</Button>
-              <Button onClick={goNext} disabled={!formData.square_footage} className="flex-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-900">
-                Continue to Add-Ons <ArrowRight className="w-4 h-4 ml-2" />
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button kind="second" onClick={goBack} className="max-sm:!px-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
+              <Button kind="purchase" onClick={goNext} disabled={!formData.square_footage} className="flex-1 max-sm:!px-2 !whitespace-normal !h-auto min-h-action py-2">
+                Continue to Add-Ons <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
           </CardContent>
@@ -871,24 +803,21 @@ export default function QuoteCalculatorClient() {
 
       {/* ═══════════ STEP 3: Add-Ons ═══════════ */}
       {step === 3 && (
-        <Card className="border-2 border-slate-200">
-          <CardContent className="p-5 md:p-8 space-y-6">
+        <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
+          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-800 mb-1">Add-Ons & Extras</h2>
-              <p className="text-sm text-slate-500">Customize your project — removal, baseboards, and more.</p>
+              <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Add-Ons & Extras</h2>
+              <p className="text-note text-second">Customize your project — removal, baseboards, and more.</p>
             </div>
-
-            {/* Selected product reminder */}
-            <SelectedProductCard product={selectedProduct} tradeAt={tradeAt} />
 
             {/* Removal Type */}
             <div>
               <Label className="mb-1.5 block">Existing Flooring Removal</Label>
               <Select value={formData.removal_type} onValueChange={(v) => setFormData(f => ({ ...f, removal_type: v }))}>
-                <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectTrigger className="min-h-action h-auto rounded-button border-second whitespace-normal text-left text-base [&>span]:line-clamp-none"><SelectValue /></SelectTrigger>
+                <SelectContent className="max-w-[calc(100vw-32px)]">
                   {Object.entries(REMOVAL_PRICING).map(([key, { label, price }]) => (
-                    <SelectItem key={key} value={key}>{label}{price > 0 && ` (+C$${price.toFixed(2)}/sqft)`}</SelectItem>
+                    <SelectItem className="min-h-tap" key={key} value={key}>{label}{price > 0 && ` (+C$${price.toFixed(2)}/sqft)`}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -896,65 +825,65 @@ export default function QuoteCalculatorClient() {
 
             {/* Baseboards */}
             <div className="flex items-start space-x-3">
-              <Checkbox id="baseboards" checked={formData.needs_baseboards}
+              <Checkbox className="mt-1 size-6 rounded-card border-ink data-[state=checked]:bg-ink" id="baseboards" checked={formData.needs_baseboards}
                 onCheckedChange={(checked) => setFormData(f => ({ ...f, needs_baseboards: checked }))} />
-              <div className="grid gap-1 leading-none">
-                <label htmlFor="baseboards" className="text-sm font-medium cursor-pointer">Add Baseboards</label>
-                <p className="text-xs text-slate-500">5&quot; standard baseboard — C{money(TRIM.baseboard)}/linear foot (material + install)</p>
-                <p className="text-xs text-slate-400 italic">Style upgrades available upon consultation</p>
+              <div className="relative grid min-h-tap gap-1 leading-none">
+                <label htmlFor="baseboards" className="text-note font-semibold cursor-pointer after:absolute after:inset-0">Add Baseboards</label>
+                <p className="text-label text-second">5&quot; standard baseboard — C{money(TRIM.baseboard)}/linear foot (material + install)</p>
+                <p className="text-label text-second italic">Style upgrades available upon consultation</p>
               </div>
             </div>
 
             {/* Shoe Moulding */}
             <div className="flex items-start space-x-3">
-              <Checkbox id="moulding" checked={formData.needs_shoe_moulding}
+              <Checkbox className="mt-1 size-6 rounded-card border-ink data-[state=checked]:bg-ink" id="moulding" checked={formData.needs_shoe_moulding}
                 onCheckedChange={(checked) => setFormData(f => ({ ...f, needs_shoe_moulding: checked }))} />
-              <div className="grid gap-1 leading-none">
-                <label htmlFor="moulding" className="text-sm font-medium cursor-pointer">Add Shoe Moulding</label>
-                <p className="text-xs text-slate-500">Standard shoe moulding — C{money(TRIM.shoe)}/linear foot (material + install)</p>
+              <div className="relative grid min-h-tap gap-1 leading-none">
+                <label htmlFor="moulding" className="text-note font-semibold cursor-pointer after:absolute after:inset-0">Add Shoe Moulding</label>
+                <p className="text-label text-second">Standard shoe moulding — C{money(TRIM.shoe)}/linear foot (material + install)</p>
               </div>
             </div>
 
             {/* Stairs checkbox */}
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
-                <Checkbox id="stairs" checked={formData.includes_stairs}
+                <Checkbox className="mt-1 size-6 rounded-card border-ink data-[state=checked]:bg-ink" id="stairs" checked={formData.includes_stairs}
                   onCheckedChange={(checked) => setFormData(f => ({ ...f, includes_stairs: checked }))} />
-                <div className="grid gap-1 leading-none">
-                  <label htmlFor="stairs" className="text-sm font-medium cursor-pointer flex items-center gap-1.5">
-                    <Footprints className="w-4 h-4 text-slate-500" /> My project includes stairs
+                <div className="relative grid min-h-tap gap-1 leading-none">
+                  <label htmlFor="stairs" className="text-note font-semibold cursor-pointer after:absolute after:inset-0 flex items-center gap-1.5">
+                    <Footprints className="w-4 h-4 text-second" /> My project includes stairs
                   </label>
-                  <p className="text-xs text-slate-500">Configure your staircase below</p>
+                  <p className="text-label text-second">Configure your staircase below</p>
                 </div>
               </div>
               {formData.includes_stairs && (
-                <div className="border border-amber-200 rounded-xl overflow-hidden">
-                  <div className="bg-amber-50 px-4 py-2 border-b border-amber-200">
-                    <p className="text-xs font-semibold text-amber-800">🧮 Stair Cost Estimator — configure your staircase below</p>
+                <div className="border border-line rounded-info overflow-hidden">
+                  <div className="bg-band px-4 py-2 border-b border-line">
+                    <p className="text-label font-semibold text-link"><Calculator className="inline size-4" aria-hidden /> Stair Cost Estimator — configure your staircase below</p>
                   </div>
-                  <div className="p-4">
-                    <StairCalculatorWidget embedded={true} onTotalChange={setStairTotal} />
+                  <div className="p-1 sm:p-4">
+                    <StairCalculatorWidget storefront embedded={true} onTotalChange={setStairTotal} />
                   </div>
                 </div>
               )}
             </div>
 
             {/* Delivery Note */}
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div className="bg-band border border-line rounded-card p-4">
               <div className="flex items-start gap-2">
-                <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-slate-700">
+                <Info className="w-5 h-5 text-link flex-shrink-0 mt-0.5" />
+                <div className="text-note text-ink">
                   <p className="font-medium mb-0.5">Delivery: C$200</p>
-                  <p className="text-xs text-slate-600">Materials delivered inside your home 48 hours prior to installation.</p>
+                  <p className="text-label text-second">Materials delivered inside your home 48 hours prior to installation.</p>
                 </div>
               </div>
             </div>
 
             {/* Nav buttons */}
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={goBack} className="flex-1"><ArrowLeft className="w-4 h-4 mr-2" /> Back</Button>
-              <Button onClick={goNext} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900">
-                {leadCaptured ? '🔄 Recalculate' : 'Get My Free Quote'} <ArrowRight className="w-4 h-4 ml-2" />
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button kind="second" onClick={goBack} className="max-sm:!px-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
+              <Button kind="purchase" onClick={goNext} className="flex-1 max-sm:!px-2 !whitespace-normal !h-auto min-h-action py-2">
+                {leadCaptured ? 'Recalculate' : 'Get My Free Quote'} <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
           </CardContent>
@@ -966,44 +895,43 @@ export default function QuoteCalculatorClient() {
         <div className="space-y-6">
           {/* ─── Locked state: lead capture ─── */}
           {quoteState === 'locked' && (
-            <Card className="border-2 border-slate-200 overflow-hidden">
-              <CardContent className="p-5 md:p-8 space-y-5">
-                <div className="flex items-center gap-3 mb-1">
-                  <CheckCircle2 className="w-6 h-6 text-green-500" />
+            <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink overflow-hidden">
+              <CardContent className="p-0 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-6 h-6 text-good" />
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800">Your Quote is Ready!</h2>
-                    <p className="text-sm text-slate-500 truncate">{selectedProduct?.name} · {formData.square_footage} sq ft</p>
+                    <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Your Quote is Ready!</h2>
                   </div>
                 </div>
 
                 {/* Blurred price preview */}
-                <div className="relative rounded-lg border border-slate-200 overflow-hidden">
-                  <div className="p-4 space-y-3 blur-sm select-none pointer-events-none">
-                    <div className="flex justify-between text-sm"><span className="text-slate-600">Flooring Material</span><span className="font-medium">C$████</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-slate-600">Installation</span><span className="font-medium">C$████</span></div>
-                    <div className="flex justify-between text-sm font-semibold border-t pt-3"><span>Total (incl. HST)</span><span className="text-amber-600 text-xl">C$██████</span></div>
+                <div className="relative rounded-card border border-line overflow-hidden">
+                  <div className="p-2 space-y-1 blur-sm select-none pointer-events-none">
+                    <div className="flex justify-between text-note"><span className="text-second">Flooring Material</span><span className="font-medium">C$████</span></div>
+                    <div className="flex justify-between text-note"><span className="text-second">Installation</span><span className="font-medium">C$████</span></div>
+                    <div className="flex justify-between text-note font-semibold border-t pt-1"><span>Total (incl. HST)</span><span className="text-link text-xl">C$██████</span></div>
                   </div>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 backdrop-blur-[2px]">
-                    <Lock className="w-7 h-7 text-slate-600 mb-2" />
-                    <p className="text-sm font-semibold text-slate-800">Enter your info to unlock</p>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-page/70 backdrop-blur-[2px]">
+                    <Lock className="w-5 h-5 text-ink mb-1" />
+                    <p className="text-note font-semibold text-ink">Enter your info to unlock</p>
                   </div>
                 </div>
 
                 {/* Unlock form */}
                 <div className="space-y-3">
-                  <p className="text-sm font-medium text-slate-700">We&apos;ll email you the full breakdown:</p>
-                  <Input placeholder="Your Name *" value={formData.customer_name} onChange={(e) => setFormData(f => ({ ...f, customer_name: e.target.value }))} />
-                  <Input type="tel" placeholder="Phone Number *" value={formData.customer_phone} onChange={(e) => setFormData(f => ({ ...f, customer_phone: e.target.value }))} />
-                  <Input type="email" placeholder="Email Address *" value={formData.customer_email} onChange={(e) => setFormData(f => ({ ...f, customer_email: e.target.value }))} />
-                  <Button onClick={saveQuote}
+                  <p className="text-note font-medium text-ink">We&apos;ll email you the full breakdown:</p>
+                  <Input aria-label="Your Name *" className="h-action rounded-button border-second md:text-base" placeholder="Your Name *" value={formData.customer_name} onChange={(e) => setFormData(f => ({ ...f, customer_name: e.target.value }))} />
+                  <Input type="tel" aria-label="Phone Number *" className="h-action rounded-button border-second md:text-base" placeholder="Phone Number *" value={formData.customer_phone} onChange={(e) => setFormData(f => ({ ...f, customer_phone: e.target.value }))} />
+                  <Input type="email" aria-label="Email Address *" className="h-action rounded-button border-second md:text-base" placeholder="Email Address *" value={formData.customer_email} onChange={(e) => setFormData(f => ({ ...f, customer_email: e.target.value }))} />
+                  <Button kind="purchase" onClick={saveQuote}
                     disabled={!formData.customer_name || !formData.customer_phone || !formData.customer_email}
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
+                    className="w-full">
                     <Lock className="w-4 h-4 mr-2" /> Unlock My Quote
                   </Button>
-                  <p className="text-xs text-slate-400 text-center">No spam. We&apos;ll only contact you about your quote.</p>
+                  <p className="text-label text-second text-center">No spam. We&apos;ll only contact you about your quote.</p>
                 </div>
 
-                <Button variant="outline" onClick={() => setStep(3)} className="w-full">
+                <Button kind="second" onClick={() => setStep(3)} className="w-full">
                   <ArrowLeft className="w-4 h-4 mr-2" /> Adjust Details
                 </Button>
               </CardContent>
@@ -1012,108 +940,48 @@ export default function QuoteCalculatorClient() {
 
           {/* ─── Unlocked state: full quote ─── */}
           {quoteState === 'unlocked' && (
-            <Card className="border-2 border-amber-200 overflow-hidden">
-              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-100 p-5 md:px-8 md:py-6">
+            <Card className="rounded-info border-line shadow-none text-ink overflow-hidden">
+              <div className="bg-band border-b border-line p-5 md:px-8 md:py-6">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-good flex-shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <h2 className="text-xl font-bold text-slate-800">Your Estimated Quote</h2>
-                    {selectedProduct && (
-                      <div className="flex items-center gap-3 mt-2">
-                        {selectedProduct.image_url && (
-                          <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 border border-amber-200">
-                            <Image src={getImageUrl(selectedProduct.image_url)} alt={selectedProduct.name} width={48} height={48} className="w-full h-full object-cover" />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="font-semibold text-sm text-slate-700 truncate">{selectedProduct.name}</p>
-                          <p className="text-xs text-slate-500">{formData.square_footage} sq ft · C${quote.pricePerSqft.toFixed(2)}/sqft</p>
-                          {quote.regularPricePerSqft != null && <TradePriceNote regular={quote.regularPricePerSqft} />}
-                        </div>
-                      </div>
-                    )}
+                    <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Your Estimated Quote</h2>
                   </div>
                 </div>
               </div>
-              <CardContent className="p-5 md:px-8 md:pb-8 space-y-4">
+              <CardContent className="p-3 sm:p-5 space-y-4 tabular-nums">
                 {/* Cost breakdown */}
                 <div className="space-y-2">
-                  <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Material Cost</span><span className="font-medium">C${quote.flooringCost.toFixed(2)}</span></div>
-                  <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Installation</span><span className="font-medium">C${quote.installationCost.toFixed(2)}</span></div>
-                  {quote.removalCost > 0 && <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Flooring Removal</span><span className="font-medium">C${quote.removalCost.toFixed(2)}</span></div>}
-                  {quote.baseboardCost > 0 && <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Baseboards ({quote.linearFeet.toFixed(0)} lin ft)</span><span className="font-medium">C${quote.baseboardCost.toFixed(2)}</span></div>}
-                  {quote.shoeMouldingCost > 0 && <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Shoe Moulding ({quote.linearFeet.toFixed(0)} lin ft)</span><span className="font-medium">C${quote.shoeMouldingCost.toFixed(2)}</span></div>}
-                  <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600">Delivery</span><span className="font-medium">C${quote.deliveryCost.toFixed(2)}</span></div>
+                  <div className="flex justify-between gap-2 text-note"><span className="text-second">Material Cost</span><span className="font-medium">C${quote.flooringCost.toFixed(2)}</span></div>
+                  <div className="flex justify-between gap-2 text-note"><span className="text-second">Installation</span><span className="font-medium">C${quote.installationCost.toFixed(2)}</span></div>
+                  {quote.removalCost > 0 && <div className="flex justify-between gap-2 text-note"><span className="text-second">Flooring Removal</span><span className="font-medium">C${quote.removalCost.toFixed(2)}</span></div>}
+                  {quote.baseboardCost > 0 && <div className="flex justify-between gap-2 text-note"><span className="text-second">Baseboards ({quote.linearFeet.toFixed(0)} lin ft)</span><span className="font-medium">C${quote.baseboardCost.toFixed(2)}</span></div>}
+                  {quote.shoeMouldingCost > 0 && <div className="flex justify-between gap-2 text-note"><span className="text-second">Shoe Moulding ({quote.linearFeet.toFixed(0)} lin ft)</span><span className="font-medium">C${quote.shoeMouldingCost.toFixed(2)}</span></div>}
+                  <div className="flex justify-between gap-2 text-note"><span className="text-second">Delivery</span><span className="font-medium">C${quote.deliveryCost.toFixed(2)}</span></div>
                   {formData.includes_stairs && stairTotal > 0 && (
-                    <div className="flex justify-between gap-2 text-sm"><span className="text-slate-600 flex items-center gap-1"><Footprints className="w-3.5 h-3.5" /> Stair Renovation (est.)</span><span className="font-medium">~C${stairTotal.toLocaleString()}</span></div>
+                    <div className="flex justify-between gap-2 text-note"><span className="text-second flex items-center gap-1"><Footprints className="w-3.5 h-3.5" /> Stair Renovation (est.)</span><span className="font-medium">~C${stairTotal.toLocaleString()}</span></div>
                   )}
-                  <div className="flex justify-between gap-2 text-sm text-slate-500"><span>HST (13%)</span><span>C${quote.tax.toFixed(2)}</span></div>
+                  <div className="flex justify-between gap-2 text-note text-second"><span>HST (13%)</span><span>C${quote.tax.toFixed(2)}</span></div>
                 </div>
 
                 {/* Total */}
-                <div className="border-t-2 border-slate-200 pt-3">
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="text-base font-bold text-slate-800">Estimated Total</span>
-                    <span className="text-2xl font-bold text-amber-600">C${shownTotal.toLocaleString('en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                <div className="border-t-2 border-line pt-3">
+                  <div className="flex flex-wrap justify-between items-center gap-2">
+                    <span className="text-base font-bold text-ink">Estimated Total</span>
+                    <span className="text-2xl font-bold text-ink">C${shownTotal.toLocaleString('en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                   </div>
                   {monthlyFigure && (
-                    <p data-fin-line="quote_total" className="text-right text-sm text-slate-600 mt-0.5">
-                      or about <span className="font-bold text-blue-700">C${monthlyFigure} a month</span> with financing
+                    <p data-fin-line="quote_total" className="text-right text-note text-second mt-0.5">
+                      or about <span className="font-bold text-link">C${monthlyFigure} a month</span> with financing
                     </p>
                   )}
                   {quote.minimumApplied && (
-                    <p className="text-xs text-slate-500 mt-1">* $500 minimum project charge applies</p>
+                    <p className="text-label text-second mt-1">* $500 minimum project charge applies</p>
                   )}
-                  {/* Negotiation closer — push the call before they book */}
-                  <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
-                    <p className="text-sm font-semibold text-slate-800 leading-snug">
-                      🏷️ This is our everyday price. Have a written quote on a job this size? Call us. We work hard to beat it.
-                    </p>
-                    <a href="tel:6474281111" className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-amber-800 transition-colors">
-                      📞 Call (647) 428-1111 for your rate
-                    </a>
-                  </div>
-                </div>
-
-                {/* Stairs note */}
-                {formData.includes_stairs && stairTotal > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 flex items-start gap-2">
-                    <Footprints className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                    <span><strong>Stair estimate:</strong> ~C${stairTotal.toLocaleString()} added from your stair calculator configuration. Final price confirmed at free in-home measurement.</span>
-                  </div>
-                )}
-
-                {/* Financing */}
-                {monthlyFigure && (
-                  <div data-fin-box="quote_calculator" className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold text-blue-600 mb-0.5">💳 Pay monthly instead</p>
-                        <p className="text-2xl font-extrabold text-blue-700">About C${monthlyFigure}<span className="text-sm font-semibold text-blue-400">/mo</span></p>
-                        <p className="text-xs text-blue-500 mt-0.5">With Financeit, on approved credit</p>
-                      </div>
-                      <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="quote_calculator" data-fin-amount={shownTotal.toFixed(2)} target="_blank" rel="noopener noreferrer"
-                        onClick={() => onApplyMonthly(shownTotal)}
-                        className="shrink-0 text-center bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition-colors whitespace-nowrap">
-                        Apply to pay monthly →
-                      </a>
-                    </div>
-                    {financingAsked ? (
-                      <p data-fin-asked="1" className="text-xs font-medium text-blue-700 mt-3">
-                        The Financeit application opened in a new tab. Stuck on it? Call or text (647) 428-1111 and we&apos;ll walk you through it.
-                      </p>
-                    ) : (
-                      <p className="text-[11px] leading-snug text-blue-500 mt-3">
-                        The monthly figure uses {(FINANCEIT_RATE * 100).toFixed(2)}% over the longest amortization Financeit offers, admin fee included. Financeit sets your rate when you apply. Open loan: pay it off any time with no penalty.
-                      </p>
-                    )}
-                  </div>
-                )}
-
                 {/* CTAs */}
-                <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                  <Button variant="outline" className="flex-1 border-slate-300" onClick={() => setStep(1)}>✏️ Start Over</Button>
-                  <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold"
+                <div className="flex flex-col-reverse sm:flex-row gap-2 pt-3">
+                  <Button kind="second" className="sm:flex-1" onClick={() => setStep(1)}>Start Over</Button>
+                  <Button kind="purchase" className="!whitespace-normal min-h-action !h-auto py-2 sm:flex-1"
                     onClick={() => {
                       // The trade price is already in this total: the booking page posts the quote on to
                       // /api/quotes/send, which checks it and tells the shop. No is_member: that check
@@ -1122,33 +990,79 @@ export default function QuoteCalculatorClient() {
                         quote: { ...buildQuoteData(), is_member: undefined }, quoteId: savedQuoteIdRef.current, estimate: quote.displayTotal,
                       });
                     }}>
-                    📅 Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
+                    Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
                 </div>
+
+                  {/* Negotiation closer — push the call before they book */}
+                  <div className="mt-3 rounded-card border border-line bg-band px-3 py-2.5">
+                    <p className="text-note font-semibold text-ink leading-snug">
+                      <Tag className="inline size-4" aria-hidden /> This is our everyday price. Have a written quote on a job this size? Call us. We work hard to beat it.
+                    </p>
+                    <a href="tel:6474281111" className="mt-2 inline-flex min-h-action items-center gap-1.5 rounded-button border-button border-ink bg-page px-2 text-note font-bold text-ink hover:bg-band">
+                      <Phone className="inline size-4" aria-hidden /> Call (647) 428-1111 for your rate
+                    </a>
+                  </div>
+                </div>
+
+                {/* Stairs note */}
+                {formData.includes_stairs && stairTotal > 0 && (
+                  <div className="bg-band border border-line rounded-card px-4 py-3 text-note text-link flex items-start gap-2">
+                    <Footprints className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <span><strong>Stair estimate:</strong> ~C${stairTotal.toLocaleString()} added from your stair calculator configuration. Final price confirmed at free in-home measurement.</span>
+                  </div>
+                )}
+
+                {/* Financing */}
+                {monthlyFigure && (
+                  <div data-fin-box="quote_calculator" className="bg-band border border-line rounded-info p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div>
+                        <p className="text-label font-semibold text-link mb-0.5"><CreditCard className="inline size-4" aria-hidden /> Pay monthly instead</p>
+                        <p className="text-2xl font-extrabold text-link">About C${monthlyFigure}<span className="text-note font-semibold text-second">/mo</span></p>
+                        <p className="text-label text-link mt-0.5">With Financeit, on approved credit</p>
+                      </div>
+                      <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="quote_calculator" data-fin-amount={shownTotal.toFixed(2)} target="_blank" rel="noopener noreferrer"
+                        onClick={() => onApplyMonthly(shownTotal)}
+                        className="shrink-0 text-center bg-ink hover:bg-ink text-page text-note font-bold px-4 py-3 rounded-card transition-colors whitespace-nowrap">
+                        Apply to pay monthly →
+                      </a>
+                    </div>
+                    {financingAsked ? (
+                      <p data-fin-asked="1" className="text-label font-medium text-link mt-3">
+                        The Financeit application opened in a new tab. Stuck on it? Call or text (647) 428-1111 and we&apos;ll walk you through it.
+                      </p>
+                    ) : (
+                      <p className="text-label leading-snug text-link mt-3">
+                        The monthly figure uses {(FINANCEIT_RATE * 100).toFixed(2)}% over the longest amortization Financeit offers, admin fee included. Financeit sets your rate when you apply. Open loan: pay it off any time with no penalty.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Browse category */}
                 {getCategoryRoute(selectedProduct) && (
                   <Link href={buildCategoryUrl(selectedProduct)}
                     onClick={() => { if (typeof window !== 'undefined' && window.gtag) { window.gtag('event', 'browse_category', { event_category: 'engagement', event_label: getCategoryRoute(selectedProduct).label, quote_total: quote.displayTotal.toFixed(2), square_footage: formData.square_footage }); } }}
                     className="block">
-                    <Button variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-50 font-semibold" size="lg">
-                      Browse {getCategoryRoute(selectedProduct).label} Flooring <ArrowRight className="w-4 h-4 ml-2" />
+                    <Button kind="second" className="w-full !h-auto min-h-action !whitespace-normal py-2">
+                      Browse {getCategoryRoute(selectedProduct).label} Flooring <ArrowRight className="w-4 h-4" />
                     </Button>
                   </Link>
                 )}
 
                 {/* Saved to account */}
                 {currentUser && quoteSavedToAccount && (
-                  <div className="flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-sm">
+                  <div className="flex items-center gap-2 text-good bg-band border border-line rounded-card px-3 py-2 text-note">
                     <BookmarkCheck className="w-4 h-4 flex-shrink-0" />
-                    <span>Quote saved to your <Link href="/account" className="font-semibold underline underline-offset-2 hover:text-emerald-900">account</Link>.</span>
+                    <span>Quote saved to your <Link href="/account" className="font-semibold underline underline-offset-2 hover:text-good">account</Link>.</span>
                   </div>
                 )}
 
                 {/* Guest sign-up */}
                 {!currentUser && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                    <div className="flex-1 text-sm text-slate-600"><span className="font-semibold text-slate-800">Create a free account</span> to save this quote and pick up right where you left off.</div>
+                  <div className="bg-band border border-line rounded-card px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className="flex-1 text-note text-second"><span className="font-semibold text-ink">Create a free account</span> to save this quote and pick up right where you left off.</div>
                     <a href="/verify-email"
                       onClick={(e) => {
                         e.preventDefault();
@@ -1163,7 +1077,7 @@ export default function QuoteCalculatorClient() {
                         }));
                         window.location.href = '/verify-email';
                       }}
-                      className="flex-shrink-0 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+                      className="min-h-tap flex-shrink-0 bg-ink hover:bg-ink text-page text-note font-semibold px-4 py-2 rounded-card transition-colors">
                       Sign Up Free
                     </a>
                   </div>
@@ -1171,8 +1085,8 @@ export default function QuoteCalculatorClient() {
 
                 {/* Email confirmation */}
                 {!currentUser && formData.customer_email && (
-                  <div className="flex items-center text-xs text-slate-500 pt-1">
-                    <span>📧 A copy has been sent to <strong>{formData.customer_email}</strong></span>
+                  <div className="flex items-center text-label text-second pt-1">
+                    <span><Mail className="inline size-4" aria-hidden /> A copy has been sent to <strong>{formData.customer_email}</strong></span>
                   </div>
                 )}
               </CardContent>
@@ -1181,12 +1095,13 @@ export default function QuoteCalculatorClient() {
 
           {/* Adjust Details button (always visible on step 4) */}
           {quoteState === 'unlocked' && (
-            <Button variant="outline" onClick={() => setStep(3)} className="w-full">
+            <Button kind="second" onClick={() => setStep(3)} className="w-full">
               <ArrowLeft className="w-4 h-4 mr-2" /> Adjust Details & Recalculate
             </Button>
           )}
         </div>
       )}
+      </>)}
       </>)}
 
     </div>
