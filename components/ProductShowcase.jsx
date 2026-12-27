@@ -1,5 +1,7 @@
 'use client';
 
+import { Band, Heading } from '@/components/ui/storefront';
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -39,12 +41,12 @@ function FloorPrice({ product }) {
   const sale = !from && product.sale_price_per_sqft && product.sale_price_per_sqft < product.price_per_sqft;
   const price = from || (sale ? product.sale_price_per_sqft : product.price_per_sqft);
   return (
-    <div className="mt-1 min-h-7 text-xs text-slate-600 [&_[data-trade-price]_span]:!text-sm [&_[data-trade-price]_span]:!text-slate-700">
+    <div className="mt-1 min-h-7 text-label text-second [&_[data-trade-price]_span]:!text-note [&_[data-trade-price]_span]:!text-second">
       <TradeCardPrice product={product}>
         {price ? (
           <div className="flex flex-wrap items-baseline gap-x-1 tabular-nums">
             {from ? 'From ' : null}
-            <strong className={`text-lg tracking-tight ${sale ? 'text-red-700' : 'text-slate-900'}`}>${Number(price).toFixed(2)}</strong>
+            <strong className={`text-price tracking-tight ${sale ? 'text-sale' : 'text-ink'}`}>${Number(price).toFixed(2)}</strong>
             <span>/sq ft</span>
             {sale ? <s>${Number(product.price_per_sqft).toFixed(2)}</s> : null}
           </div>
@@ -67,14 +69,14 @@ function Floor({ product, user }) {
   return (
     <article className="relative min-w-0 snap-start">
       <Link className="group block" onClick={rememberPosition} href={createPageUrl(`ProductDetail?slug=${product.slug || product.sku || product.id}`)}>
-        <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-stone-100">
+        <div className="relative aspect-[5/4] overflow-hidden rounded-photo bg-band">
           <Image src={product.image_url.split('?')[0]} alt={product.name} fill sizes="(max-width: 639px) 48vw, (max-width: 1023px) 33vw, 290px" className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
         </div>
-        <h3 className="mt-2 truncate font-semibold tracking-tight group-hover:underline">{label}</h3>
-        <p className="truncate text-[13px] leading-5 text-slate-600">{category}</p>
+        <h3 className="mt-2 truncate text-card-title tracking-tight group-hover:underline">{label}</h3>
+        <p className="truncate text-note text-second">{category}</p>
         <FloorPrice product={product} />
       </Link>
-      <SaveButton product={product} user={user} className="absolute right-2 top-2 size-11 justify-center rounded-full bg-white/95 shadow-sm hover:bg-white [&.text-slate-400]:text-slate-700" />
+      <SaveButton product={product} user={user} className="absolute right-2 top-2 size-tap justify-center rounded-full bg-page/95 shadow-control hover:bg-page [&.text-slate-400]:text-second" />
     </article>
   );
 }
@@ -104,19 +106,19 @@ function Shelf({ tab, title }) {
     <>
       <div ref={rail} role="group" className={grid} aria-label={title} aria-busy={isPending}>
         {isPending ? Array.from({ length: 4 }, (_, i) => (
-          <div key={i} aria-hidden className="snap-start pb-[84px]"><div className="aspect-[5/4] rounded-lg bg-stone-100" /></div>
+          <div key={i} aria-hidden className="snap-start pb-[82px]"><div className="aspect-[5/4] rounded-photo bg-band" /></div>
         )) : products.map(product => <Floor key={product.id} product={product} user={user} />)}
       </div>
       {!isPending && products.length === 0 && (
-        <p className="flex min-h-44 items-center text-sm text-slate-600">No featured floors to show right now.</p>
+        <p className="flex min-h-44 items-center text-note text-second">No featured floors to show right now.</p>
       )}
       {!clearance && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <Link href={destination} className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All floors <ArrowUpRight size={17} aria-hidden /></Link>
+          <Button kind="text" asChild><Link href={destination}>All floors <ArrowUpRight size={17} aria-hidden /></Link></Button>
           {products.length > 2 && (
             <div className={`flex gap-2 ${products.length === 3 ? 'sm:hidden' : products.length === 4 ? 'lg:hidden' : ''}`}>
               {[-1, 1].map(direction => (
-                <button key={direction} type="button" onClick={() => move(direction)} aria-label={direction < 0 ? 'Previous floors' : 'Next floors'} className="grid size-11 place-content-center rounded-full border border-stone-300 hover:bg-stone-100">
+                <button key={direction} type="button" onClick={() => move(direction)} aria-label={direction < 0 ? 'Previous floors' : 'Next floors'} className="grid size-tap place-content-center rounded-full border border-line hover:bg-band">
                   {direction < 0 ? <ArrowLeft size={18} aria-hidden /> : <ArrowRight size={18} aria-hidden />}
                 </button>
               ))}
@@ -132,21 +134,21 @@ export default function ProductShowcase({ clearance = false }) {
   const [tab, setTab] = useState('new');
   const title = clearance ? 'Clearance picks' : 'Explore more floors';
   return (
-    <section className="mx-auto max-w-7xl px-4 py-5 sm:px-8 md:py-12">
+    <Band>
       <div className="mb-2 flex items-center justify-between md:mb-5">
-        <h2 className="text-[23px] font-bold tracking-tight md:text-3xl">{title}</h2>
-        {clearance && <Link href="/clearance" className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline">All clearance <ArrowUpRight size={17} aria-hidden /></Link>}
+        <Heading>{title}</Heading>
+        {clearance && <Button kind="text" asChild><Link href="/clearance">All clearance <ArrowUpRight size={17} aria-hidden /></Link></Button>}
       </div>
       {!clearance && (
-        <div className="mb-4 flex gap-5 border-b border-stone-200 sm:gap-8">
+        <div className="mb-4 flex gap-5 border-b border-line sm:gap-8">
           {tabs.map(({ key, label }) => (
-            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`min-h-11 border-b-[3px] text-sm font-semibold ${tab === key ? 'border-amber-500' : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`min-h-tap border-b-[3px] text-note font-semibold ${tab === key ? 'border-link' : 'border-transparent text-second hover:text-ink'}`}>
               {label}
             </button>
           ))}
         </div>
       )}
       <Shelf key={tab} tab={clearance ? 'clearance' : tab} title={title} />
-    </section>
+    </Band>
   );
 }

@@ -1,3 +1,5 @@
+import { Band, Heading } from '@/components/ui/storefront';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Compass, Layers, Phone } from 'lucide-react';
 import Showroom from '@/components/home/Showroom';
@@ -38,7 +40,7 @@ export const metadata = {
 export default function HomePage() {
   return (
     // <main> (app/providers.jsx) already pads 3.5rem, 8rem from sm up. This adds only what the taller header still needs.
-    <div className="bg-white sm:pt-[calc(var(--header-h)-8rem)] text-slate-900">
+    <div className="bg-page sm:pt-[calc(var(--header-h)-8rem)] text-body text-ink">
       <Showroom />
 
       <ReserveBand />
@@ -47,51 +49,53 @@ export default function HomePage() {
       <Installation />
       <ProductShowcase />
 
-      <section className="bg-slate-900 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-3 px-4 py-6 sm:px-8 md:grid-cols-2 md:gap-12 md:py-12">
-          <div>
-            <h2 className="text-[23px] font-bold tracking-tight md:text-3xl">Which floor fits your room?</h2>
-            <p className="mb-2 mt-2 max-w-md text-[15px] text-slate-200">Send us a room photo for help choosing.</p>
-            <ShowroomContact />
-          </div>
-          <div>
-            <Link href="/floor-finder" className="flex min-h-14 items-center gap-3 border-y border-slate-600 font-semibold hover:underline">
-              <Compass size={20} className="text-amber-400" aria-hidden />Find my floor in 60 seconds<ArrowRight className="ml-auto" size={18} aria-hidden />
-            </Link>
-            <Link href="/planner" className="flex min-h-14 items-center gap-3 border-b border-slate-600 font-semibold hover:underline">
-              <Layers size={20} className="text-amber-400" aria-hidden />Plan several rooms<ArrowRight className="ml-auto" size={18} aria-hidden />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-5 sm:px-8 md:py-10">
+      <Band tone="ink" className="grid items-center gap-3 md:grid-cols-2 md:gap-12">
         <div>
-          <h2 className="text-xl font-bold tracking-tight md:text-2xl">Finance $5,000 from ${getMonthlyPayment(5000)}/mo</h2>
-          <p className="mt-1 text-sm text-slate-600">Through Financeit, on approved credit.</p>
+          <Heading>Which floor fits your room?</Heading>
+          <p className="mb-2 mt-2 max-w-md text-page/90">Send us a room photo for help choosing.</p>
+          <ShowroomContact />
         </div>
-        <div className="flex items-center gap-6 text-sm font-semibold">
-          <Link href="/financing" className="flex min-h-11 items-center gap-1 hover:underline">Financing options <ArrowRight size={16} aria-hidden /></Link>
-          <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="home" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-1 hover:underline">Apply <ArrowUpRight size={16} aria-hidden /></a>
+        <div>
+          <Link href="/floor-finder" className="flex min-h-14 items-center gap-3 border-y border-page/30 font-semibold hover:underline">
+            <Compass size={20} aria-hidden />Find my floor in 60 seconds<ArrowRight className="ml-auto" size={18} aria-hidden />
+          </Link>
+          <Link href="/planner" className="flex min-h-14 items-center gap-3 border-b border-page/30 font-semibold hover:underline">
+            <Layers size={20} aria-hidden />Plan several rooms<ArrowRight className="ml-auto" size={18} aria-hidden />
+          </Link>
         </div>
-      </section>
+      </Band>
 
-      <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-8 md:pb-12">
+      <Band className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div>
+          <Heading>Finance $5,000 from ${getMonthlyPayment(5000)}/mo</Heading>
+          <p className="mt-1 text-note text-second">Through Financeit, on approved credit.</p>
+        </div>
+        <div className="flex items-center gap-6">
+          <Button kind="text" asChild>
+            <Link href="/financing">Financing options <ArrowRight size={16} aria-hidden /></Link>
+          </Button>
+          <Button kind="text" asChild>
+            <a href={FINANCEIT_LINKS.freeProgram} data-fin-placement="home" target="_blank" rel="noopener noreferrer">Apply <ArrowUpRight size={16} aria-hidden /></a>
+          </Button>
+        </div>
+      </Band>
+
+      <div className="mx-auto max-w-7xl px-gutter pb-section">
         <StoreDetails />
       </div>
 
-      <section className="bg-stone-100">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-6 sm:px-8 md:py-12">
-          <div>
-            <h2 className="text-[23px] font-bold tracking-tight md:text-3xl">Visit our Markham showroom</h2>
-            <p className="mt-1 text-slate-700">6061 Highway 7, Unit B, Markham</p>
-            <a href={callUrl()} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"><Phone size={17} aria-hidden /> {PHONE_DISPLAY}</a>
-          </div>
-          <HeroCtaLink href="/free-measurement" cta="home_visit_measure" className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg bg-amber-500 px-5 font-bold hover:bg-amber-400 sm:w-auto md:min-h-14">
+      <Band tone="band" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+        <div>
+          <Heading>Visit our Markham showroom</Heading>
+          <p className="mt-1 text-second">6061 Highway 7, Unit B, Markham</p>
+          <a href={callUrl()} className="inline-flex min-h-tap items-center gap-2 font-semibold text-link hover:underline"><Phone size={17} aria-hidden /> {PHONE_DISPLAY}</a>
+        </div>
+        <Button kind="main" className="w-full sm:w-auto" asChild>
+          <HeroCtaLink href="/free-measurement" cta="home_visit_measure">
             Get a free in-home quote <ArrowRight size={18} aria-hidden />
           </HeroCtaLink>
-        </div>
-      </section>
+        </Button>
+      </Band>
     </div>
   );
 }

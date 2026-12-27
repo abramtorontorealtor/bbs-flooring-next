@@ -1,6 +1,6 @@
 import './globals.css';
 import { Suspense } from 'react';
-import { Inter } from 'next/font/google';
+import { Bricolage_Grotesque, Inter } from 'next/font/google';
 import { LocalBusinessJsonLd } from '@/components/LocalBusinessJsonLd';
 import { ClientProviders } from './providers';
 import FooterServer from '@/components/FooterServer';
@@ -9,6 +9,13 @@ import AfterHoursConcierge from '@/components/AfterHoursConcierge';
 import ClosurePopup from '@/components/ClosurePopup';
 import { DeferredAnalytics } from '@/components/DeferredAnalytics';
 import { VisitorTracker } from '@/components/VisitorTracker';
+
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: '700',
+  display: 'swap',
+  variable: '--font-display',
+});
 
 const inter = Inter({
   subsets: ['latin'],
@@ -51,7 +58,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={`${inter.variable} ${display.variable}`} data-scroll-behavior="smooth">
       <head>
         {/* CDN preconnect removed — images route through /_next/image proxy, not direct browser fetch */}
         <LocalBusinessJsonLd />

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import GeneralFAQSection from '@/components/GeneralFAQSection';
-import AnswerBlock from '@/components/AnswerBlock';
+import { Heading, InfoCard } from '@/components/ui/storefront';
 
 const directories = [
   {
@@ -74,36 +74,34 @@ const directories = [
 
 export default function StoreDetails() {
   return (
-    <div className="rounded-lg bg-stone-100 px-4 sm:px-6">
+    <InfoCard>
       <GeneralFAQSection />
-      <details className="group border-b border-stone-300">
+      <details className="group border-b border-line">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
           About our Markham store <ChevronDown className="size-5 shrink-0 group-open:rotate-180" aria-hidden />
         </summary>
-        <AnswerBlock
-          compact
-          id="flooring-store-markham"
-          question="Which flooring store in Markham sells hardwood, laminate and vinyl with installation?"
-          answer="BBS Flooring has been family owned since 2012. Visit our showroom at 6061 Highway 7, Unit B, Markham. Hardwood, laminate and vinyl in stock, free in-home measurement across the GTA, installed by our own crews. 4.8★ on Google · Mon to Sat 10am to 5pm · (647) 428-1111."
-        />
-        <p className="py-4 leading-relaxed text-slate-700">A dozen brands, 1,000+ products in stock. We install hardwood, vinyl and laminate. We also remove carpet, refinish hardwood and renovate stairs.</p>
+        <section id="flooring-store-markham" aria-label="Which flooring store in Markham sells hardwood, laminate and vinyl with installation?" className="border-y border-line py-section">
+          <Heading className="mb-2">Which flooring store in Markham sells hardwood, laminate and vinyl with installation?</Heading>
+          <p className="text-second">BBS Flooring has been family owned since 2012. Visit our showroom at 6061 Highway 7, Unit B, Markham. Hardwood, laminate and vinyl in stock, free in-home measurement across the GTA, installed by our own crews. 4.8★ on Google · Mon to Sat 10am to 5pm · (647) 428-1111.</p>
+        </section>
+        <p className="py-4 text-second">A dozen brands, 1,000+ products in stock. We install hardwood, vinyl and laminate. We also remove carpet, refinish hardwood and renovate stairs.</p>
       </details>
       <details className="group">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
           Service areas and brands <ChevronDown className="size-5 shrink-0 group-open:rotate-180" aria-hidden />
         </summary>
-        <p className="text-slate-700">Pick your city for local flooring and installation pricing, subfloor notes and how to book a free in-home measure.</p>
+        <p className="text-second">Pick your city for local flooring and installation pricing, subfloor notes and how to book a free in-home measure.</p>
         {directories.map(({ title, links }) => (
           <div key={title} className="py-4">
-            <h3 className="mb-2 text-lg font-bold">{title}</h3>
+            <h3 className="mb-2 text-card-title">{title}</h3>
             <div className="flex flex-wrap gap-x-6">
               {links.map(({ label, href }) => (
-                <Link key={label} href={href} className="flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900">{label}</Link>
+                <Link key={label} href={href} className="flex min-h-tap items-center text-note font-medium text-link underline underline-offset-4 hover:text-ink">{label}</Link>
               ))}
             </div>
           </div>
         ))}
       </details>
-    </div>
+    </InfoCard>
   );
 }
