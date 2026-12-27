@@ -87,6 +87,7 @@ export default function FooterServer() {
                 { name: 'Free Measurement', path: '/free-measurement' },
                 { name: 'Project Gallery', path: '/gallery' },
                 { name: 'About Us', path: '/about' },
+                { name: 'FAQ', path: '/faq' },
               ].map(({ name, path }) => (
                 <li key={name}>
                   <Link href={path} className="flex min-h-tap items-center text-page/80 hover:text-page hover:underline underline-offset-4 text-note">
