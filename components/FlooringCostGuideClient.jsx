@@ -1,7 +1,5 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { MATERIAL as M, LABOUR as L, INSTALLED as I, REMOVAL as R, TRIM, DELIVERY as D, PICKS, FIGURES_UPDATED, IN_STOCK_LABEL, money, dollars, total, priceRange, span } from '@/data/flooringCostFigures';
 import { COST_GUIDE_FAQ } from '@/data/flooringCostGuideFaq';
@@ -13,8 +11,6 @@ const optionsLabel = (n) => Math.floor(n / 10) * 10 + '+';
 export default function FlooringCostGuideClient() {
   return (
     <div className="min-h-screen bg-white">
-      <Header />
-
       {/* Hero */}
       <section className="bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 text-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -400,8 +396,6 @@ export default function FlooringCostGuideClient() {
         </section>
 
       </main>
-
-      <Footer />
     </div>
   );
 }
