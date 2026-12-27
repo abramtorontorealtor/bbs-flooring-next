@@ -35,6 +35,11 @@ const ALLOWED_EVENT_TYPES = new Set([
   'cart_quote_send',
   // any link to Financeit (Dec 2026): meta.placement names the link, meta.amount the total beside it
   'financing_click',
+  // /floor-finder (Dec 27 2026): one per question answered (meta.step, meta.answer), one per result list
+  // (the five answers, meta.products = the ids in order, meta.relaxed), one per floor tapped (meta.position)
+  'finder_step',
+  'finder_results',
+  'finder_pick',
   // PDP monthly line shown under the buy-box total (Dec 2026): meta.amount = total with HST, meta.monthly
   'financing_line',
 ]);

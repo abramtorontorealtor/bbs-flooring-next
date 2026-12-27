@@ -1,16 +1,21 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { ArrowRight, ArrowLeft, Loader, Home, Droplets, Palette, DollarSign, Dog, CheckCircle, Phone, Star, ShoppingCart, MessageCircle, FileText, Ruler } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
 import { track } from '@/lib/track';
+import { readAnswers, relaxedNote, writeAnswers } from '@/lib/floor-finder-answers';
 import TradeCardPrice from '@/components/TradeCardPrice';
 
 // The site promises '3 real matches' (homepage, finder CTA, meta description). The API
 // returns up to 6: show the best 3, keep the rest behind one tap.
 const FIRST_MATCHES = 3;
+
+// Result lists already fetched in this visit, by answers: Back from a product page shows the same
+// floors at once (and at the same scroll position) instead of an empty page while it asks again.
+const seenResults = new Map();
 
 // ── Quiz Steps ──────────────────────────────────────────────────
 const STEPS = [
@@ -71,7 +76,7 @@ const STEPS = [
     subtitle: 'This affects our scratch & spill resistance recommendations.',
     icon: Dog,
     options: [
-      { value: 'pets_kids', label: 'Yes — Pets and/or Kids', emoji: '🐾', desc: 'Need scratch & water protection' },
+      { value: 'pets_kids', label: 'Yes — Pets and/or Kids', emoji: '🐾', desc: 'Need tougher, easy-clean floors' },
       { value: 'no', label: 'No', emoji: '✅', desc: 'Standard wear is fine' },
     ],
   },
@@ -97,17 +102,83 @@ export default function FloorFinderQuiz() {
   const progress = ((step) / STEPS.length) * 100;
   const isComplete = step >= STEPS.length;
 
-  const selectOption = useCallback(async (value) => {
+  const wanted = useRef(null); // the answers whose results the screen is waiting for
+
+  // Leave the current question with its answers in the address, then open the next one as a new
+  // history entry, so the phone's Back button walks the quiz. `finder` counts our own entries.
+  const goTo = useCallback((nextAnswers, fromStep, nextStep) => {
+    const base = window.location.pathname + window.location.search;
+    const depth = window.history.state?.finder || 0;
+    window.history.replaceState({ finder: depth }, '', base + writeAnswers(nextAnswers, fromStep));
+    window.history.pushState({ finder: depth + 1 }, '', base + writeAnswers(nextAnswers, nextStep));
+  }, []);
+
+  // `fresh` = the shopper just answered the last question. Back, refresh and a shared address show
+  // the results too, but they are not a new finish: no finder_results row.
+  const loadResults = useCallback(async (forAnswers, fresh) => {
+    const key = writeAnswers(forAnswers, STEPS.length);
+    wanted.current = key;
+    if (!fresh && seenResults.has(key)) {
+      setResults(seenResults.get(key));
+      setLoading(false);
+      return;
+    }
+    setResults(null);
+    setLoading(true);
+    let data;
+    try {
+      const res = await fetch('/api/floor-finder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(forAnswers),
+      });
+      data = await res.json();
+      if (!data.error) seenResults.set(key, data);
+    } catch (err) {
+      console.error('Floor finder error:', err);
+      data = { products: [], error: true };
+    }
+    if (wanted.current !== key) return; // went Back, or changed an answer, while it was loading
+    setResults(data);
+    setLoading(false);
+    if (fresh && !data.error) {
+      track('finder_results', {
+        meta: { ...forAnswers, products: data.products.map((p) => p.id), relaxed: data.relaxed || [], exact: data.exact ?? null },
+      });
+    }
+  }, []);
+
+  // The address is the memory: read it on arrival (refresh, Back from a product page) and on every
+  // Back / Forward. A layout effect, so a restored screen is there before the first paint.
+  useLayoutEffect(() => {
+    const path = window.location.pathname;
+    const sync = () => {
+      if (window.location.pathname !== path) return; // Back left the quiz
+      const saved = readAnswers(window.location.hash);
+      const blank = Object.keys(saved.answers).length === 0;
+      setAnswers((known) => (blank ? {} : { ...known, ...saved.answers }));
+      setStep(saved.step);
+      setShowAll(saved.more);
+      if (saved.step === STEPS.length) loadResults(saved.answers, false);
+      else wanted.current = null;
+    };
+    if (window.location.hash) sync();
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      wanted.current = null;
+    };
+  }, [loadResults]);
+
+  const selectOption = useCallback((value) => {
     const newAnswers = { ...answers, [currentStep.id]: value };
     setAnswers(newAnswers);
+    track('finder_step', { meta: { step: currentStep.id, n: step + 1, answer: value } });
+    goTo(newAnswers, step, step + 1);
+    setStep(step + 1); // the step after the last question is the results screen
 
-    if (step < STEPS.length - 1) {
-      // Advance to next question
-      setStep(step + 1);
-    } else {
-      // Final question answered — fetch results
-      setStep(STEPS.length); // Show results screen
-      setLoading(true);
+    if (step === STEPS.length - 1) {
+      setShowAll(false);
 
       // Track quiz completion
       if (typeof window.gtag === 'function') {
@@ -119,40 +190,36 @@ export default function FloorFinderQuiz() {
       if (typeof window.fbq === 'function') {
         window.fbq('trackCustom', 'FloorFinderComplete', newAnswers);
       }
-
-      try {
-        const res = await fetch('/api/floor-finder', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newAnswers),
-        });
-        const data = await res.json();
-        setResults(data);
-      } catch (err) {
-        console.error('Floor finder error:', err);
-        setResults({ products: [], error: true });
-      } finally {
-        setLoading(false);
-      }
+      loadResults(newAnswers, true);
     }
-  }, [answers, step, currentStep]);
+  }, [answers, step, currentStep, goTo, loadResults]);
 
   const goBack = () => {
-    if (step > 0 && !isComplete) {
-      setStep(step - 1);
-    } else if (isComplete) {
-      // Go back to last question
-      setStep(STEPS.length - 1);
-      setResults(null);
-      setShowAll(false);
+    if (window.history.state?.finder > 0) {
+      window.history.back(); // same as the phone's Back: the popstate handler above does the rest
+      return;
     }
+    // Opened part-way (a shared address): there is no earlier entry of ours to go back to.
+    window.history.replaceState({ finder: 0 }, '', window.location.pathname + window.location.search + writeAnswers(answers, step - 1));
+    setStep(step - 1);
   };
 
   const restart = () => {
+    window.history.pushState({ finder: (window.history.state?.finder || 0) + 1 }, '', window.location.pathname + window.location.search);
+    wanted.current = null;
     setStep(0);
     setAnswers({});
     setResults(null);
     setShowAll(false);
+  };
+
+  const trackPick = (product, position) => {
+    track('finder_pick', {
+      product_id: product.id,
+      product_slug: product.slug,
+      product_name: product.name,
+      meta: { ...answers, position, category: product.category },
+    });
   };
 
   // Time-aware escalation click tracking (replaces the old dead-end email capture).
@@ -168,6 +235,7 @@ export default function FloorFinderQuiz() {
 
   const showMore = () => {
     setShowAll(true);
+    window.history.replaceState({ finder: window.history.state?.finder || 0 }, '', window.location.pathname + window.location.search + writeAnswers(answers, STEPS.length, true));
     if (typeof window.gtag === 'function') window.gtag('event', 'finder_show_more');
     track('cta_click', { meta: { cta: 'finder_show_more' } });
   };
@@ -178,6 +246,8 @@ export default function FloorFinderQuiz() {
 
   // ── Results Screen ──
   if (isComplete) {
+    const labels = Object.fromEntries(STEPS.map((q) => [q.id, q.options.find((o) => o.value === answers[q.id])?.label]));
+    const note = results?.products?.length > 0 ? relaxedNote(results, labels) : null;
     return (
       <div className="max-w-4xl mx-auto">
         {/* Header */}
@@ -189,7 +259,7 @@ export default function FloorFinderQuiz() {
             Your Personalized Recommendations
           </h2>
           <p className="text-slate-600 max-w-md mx-auto">
-            Based on your answers, here are the best flooring options for you.
+            {note || 'Based on your answers, here are the best flooring options for you.'}
           </p>
         </div>
 
@@ -206,6 +276,7 @@ export default function FloorFinderQuiz() {
                 <Link
                   key={product.id}
                   href={`/products/${product.slug}`}
+                  onClick={() => trackPick(product, idx + 1)}
                   className="group bg-white rounded-2xl border border-slate-200 hover:border-amber-300 hover:shadow-lg transition-all duration-200 overflow-hidden"
                 >
                   {/* Image */}

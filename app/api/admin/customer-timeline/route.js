@@ -187,6 +187,9 @@ export async function GET(request) {
         case 'search': title = `Searched "${meta.query || ''}"`; break;
         case 'quote_saved': title = `Saved quote (site) — ${s.product_name || ''}`; break;
         case 'cta_click': title = ctaClickEvent(s).title; break;
+        case 'finder_step': title = `Floor finder: ${meta.step || ''} = ${String(meta.answer || '').replace(/_/g, ' ')}`; break;
+        case 'finder_results': title = 'Floor finder: saw the results'; break;
+        case 'finder_pick': title = `Floor finder: opened ${s.product_name || s.product_slug || ''}`; break;
         case 'compare': title = 'Compared products'; break;
         default: title = `Visited ${s.path || '/'}`;
       }
