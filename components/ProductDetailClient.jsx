@@ -53,7 +53,21 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const { user: currentUser, isLoadingAuth } = useAuth();
   const authResolved = !isLoadingAuth;
 
-  const [sqftNeeded, setSqftNeeded] = useState('');
+  // Restore after hydration only. Never share a room size across floors or visits.
+  const sqftKey = `bbs_pdp_sqft:${slug}`;
+  const [sqftNeeded, setSqft] = useState('');
+  const [readySlug, setReadySlug] = useState(null);
+  useEffect(() => {
+    try { setSqft(sessionStorage.getItem(sqftKey) || ''); } catch { setSqft(''); }
+    setReadySlug(slug);
+  }, [slug, sqftKey]);
+  const setSqftNeeded = useCallback((value) => {
+    setSqft(value);
+    try {
+      if (value) sessionStorage.setItem(sqftKey, value);
+      else sessionStorage.removeItem(sqftKey);
+    } catch { /* Storage blocked: the field still works. */ }
+  }, [sqftKey]);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [sampleModalOpen, setSampleModalOpen] = useState(false);
@@ -517,6 +531,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
     } catch {}
     return `/quote-calculator?${params.toString()}`;
   };
+
+  // This context is display-only on the measurement page. Keep static links unchanged.
+  const measureContext = readySlug === slug && product?.id
+    ? `&product_id=${encodeURIComponent(product.id)}${sqftNeeded ? `&sqft=${encodeURIComponent(sqftNeeded)}` : ''}`
+    : '';
 
   /* ── Derived display values ── */
   const hidePrice = product?.hide_price === true;
@@ -1080,17 +1099,18 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             <div className="flex flex-wrap gap-2 mt-3">
               {!hidePrice && (
                 <Button kind="second" asChild className="flex-auto max-sm:!text-sm max-sm:!px-2"><Link
-                  href={`/quote-calculator?product_id=${encodeURIComponent(product.id)}`}
+                  href={readySlug === slug ? buildInstallQuoteUrl() : `/quote-calculator?product_id=${encodeURIComponent(product.id)}`}
                   onClick={(e) => {
                     track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_quote' } });
-                    // The full link carries the sq ft typed above and the saved project choices (read at tap time, not at render).
+                    // Modified clicks use the real href. An ordinary tap still reads the latest project.
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
                     router.push(buildInstallQuoteUrl());
                   }}
                 >Installed price</Link></Button>
               )}
               <Button kind="second" asChild className="flex-auto max-sm:!text-sm max-sm:!px-2"><Link
-                href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'}
+                href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}${measureContext}` : '/free-measurement'}
                 onClick={() => track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_measure' } })}
               >Free measurement</Link></Button>
             </div>
