@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { customerTimingText, TIMING_EMAIL_LABEL } from '@/lib/delivery-timing';
 import { describeItemQty } from '@/lib/orderItemQty';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -557,6 +558,13 @@ export default function AccountDashboardClient() {
                               <p className="text-xs text-amber-700 font-medium">🔖 Pickup Reference</p>
                               <p className="text-lg font-bold text-slate-800 tracking-wide">{order.pickup_reference}</p>
                               <p className="text-xs text-slate-500 mt-0.5">Show this to warehouse staff on arrival</p>
+                            </div>
+                          )}
+                          {/* What they asked for, until we confirm the day. */}
+                          {!order.scheduled_date && customerTimingText(order) && (
+                            <div className="flex items-center gap-2 text-sm text-slate-500">
+                              <CalendarCheck className="w-4 h-4" />
+                              <span>{TIMING_EMAIL_LABEL}: {customerTimingText(order)}</span>
                             </div>
                           )}
                           {order.scheduled_date && (

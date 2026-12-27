@@ -2,6 +2,7 @@
 
 import React, { Fragment, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { describeItemQty, formatItemQty } from '@/lib/orderItemQty';
+import { adminTimingText, TIMING_EMAIL_LABEL } from '@/lib/delivery-timing';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
@@ -1610,6 +1611,9 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                                 {/* Pickup Date + Note (merged into one card for pickup orders) */}
                                 <div className="border-t border-amber-200 pt-3 mt-1">
                                   <Label className="text-xs text-slate-500 font-semibold">Pickup Date</Label>
+                                  {adminTimingText(o) && (
+                                    <p className="text-sm text-slate-700 my-2">🗓 {TIMING_EMAIL_LABEL}: <strong>{adminTimingText(o)}</strong></p>
+                                  )}
                                   {o.scheduled_date && (
                                     <p className="text-sm text-green-700 my-2">
                                       ✅ Scheduled: <strong>{format(new Date(o.scheduled_date + 'T12:00:00'), 'EEEE, MMMM d, yyyy')}</strong>
@@ -1674,6 +1678,9 @@ export default function AdminCRMClient({ bookingStoreMode = 'auto' } = {}) {
                                 </CardTitle>
                               </CardHeader>
                               <CardContent>
+                                {adminTimingText(o) && (
+                                  <p className="text-sm text-slate-700 mb-3">🗓 {TIMING_EMAIL_LABEL}: <strong>{adminTimingText(o)}</strong></p>
+                                )}
                                 {o.scheduled_date && (
                                   <p className="text-sm text-green-700 mb-3">
                                     ✅ Scheduled: <strong>{format(new Date(o.scheduled_date + 'T12:00:00'), 'EEEE, MMMM d, yyyy')}</strong>
