@@ -37,14 +37,72 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-    --color-primary: #f59e0b;
+    /* Storefront roles. RGB channels allow translucent rules on ink. */
+    --ink: 15 23 42;
+    --action: 245 158 11;
+    --page: 255 255 255;
+    --band: 247 244 238;
+    --line: 229 223 213;
+    --second: 87 83 78;
+    --link: 146 64 14;
+    --sale: 185 28 28;
+    --good: 4 120 87;
+    --color-primary: rgb(var(--action));
+    --title-tracking: -0.035em;
+    --lead-tracking: -0.02em;
+    --lead-size: 18px;
+    --lead-line: 24px;
+    --medium: 500;
+    --title-size: 30px;
+    --title-line: 34px;
+    --section-size: 24px;
+    --section-line: 30px;
+    --card-size: 16px;
+    --card-line: 22px;
+    --body-size: 16px;
+    --body-line: 26px;
+    --note-size: 14px;
+    --note-line: 20px;
+    --label-size: 12px;
+    --label-line: 16px;
+    --price-size: 18px;
+    --price-line: 26px;
+    --regular: 400;
+    --bold: 700;
+    --heavy: 800;
+    --button-h: 48px;
+    --button-border: 1.5px;
+    --tap: 44px;
+    --button-radius: 10px;
+    --card-radius: 8px;
+    --photo-radius: 8px;
+    --info-radius: 12px;
+    --gutter: 16px;
+    --section-pad: 20px;
+    --shadow-control: 0 1px 4px rgb(var(--ink) / 0.12);
+    --shadow-panel: 0 6px 24px rgb(var(--ink) / 0.12);
     --color-primary-dark: #d97706;
     /* Height of the fixed site header (components/Header.jsx). Every sticky offset and anchor
        offset is worked out from this one number: change the header, change it here. */
     --header-h: 56px;
   }
+  @media (max-width: 374px) {
+    :root { --title-tracking: -0.055em; }
+  }
+  @media (min-width: 1024px) {
+    :root { --lead-size: 22px; --lead-line: 30px; }
+  }
   @media (min-width: 640px) {
-    :root { --header-h: 136px; }
+    :root { --header-h: 128px; --gutter: 32px; }
+  }
+  @media (min-width: 768px) {
+    :root {
+      --title-size: 56px;
+      --title-line: 60px;
+      --section-size: 34px;
+      --section-line: 40px;
+      --section-pad: 40px;
+    }
   }
 
   .dark {

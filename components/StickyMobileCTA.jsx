@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Phone, MessageCircle, FileText, Compass } from 'lucide-react';
+import { Phone, MessageCircle, FileText, Compass, MapPin } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
+import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
 import { track } from '@/lib/track';
 import { usePageBarActive } from '@/lib/page-bar';
 
@@ -81,48 +82,29 @@ export default function StickyMobileCTA() {
   // Not on the finder itself: 'Find my floor' there is a link to the page you are on.
   const showFinder = open === false && pathname !== '/floor-finder';
 
+  const cell = 'flex min-h-14 flex-col items-center justify-center gap-1 text-label font-semibold whitespace-nowrap active:brightness-95 sm:flex-row sm:gap-2 sm:text-note sm:font-semibold';
+  const DestinationIcon = showFinder ? Compass : FileText;
+
   return (
-    <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
-      <div className="flex items-stretch divide-x divide-slate-200">
-        <a
-          href="tel:6474281111"
-          onClick={handleCallClick}
-          className="flex-1 flex items-center justify-center gap-2 py-3.5 text-slate-800 active:bg-slate-50 transition-colors"
-        >
-          <Phone className="w-4 h-4 text-amber-500" />
-          <span className="text-sm font-semibold whitespace-nowrap truncate">Call Now</span>
+    <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] text-ink shadow-panel lg:hidden">
+      <div className="grid grid-cols-4 divide-x divide-line">
+        <a href="tel:6474281111" onClick={handleCallClick} className={`${cell} bg-action`}>
+          <Phone size={18} aria-hidden />
+          <strong>Call Now</strong>
         </a>
-
-        <a
-          href="https://wa.me/message/CQQRGZKI3U2VH1"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={handleWhatsAppClick}
-          className="flex-1 flex items-center justify-center gap-2 py-3.5 text-slate-800 active:bg-slate-50 transition-colors"
-        >
-          <MessageCircle className="w-4 h-4 text-green-500" />
-          <span className="text-sm font-semibold whitespace-nowrap truncate">WhatsApp</span>
+        <a href="https://wa.me/message/CQQRGZKI3U2VH1" target="_blank" rel="noopener noreferrer" onClick={handleWhatsAppClick} className={cell}>
+          <MessageCircle size={18} aria-hidden />
+          WhatsApp
         </a>
-
-        {showFinder ? (
-          <Link
-            href="/floor-finder"
-            onClick={handleFinderClick}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-slate-900 active:bg-amber-600 transition-colors"
-          >
-            <Compass className="w-4 h-4" />
-            <span className="text-sm font-bold whitespace-nowrap truncate">Find my floor</span>
-          </Link>
-        ) : (
-          <Link
-            href={quoteHref}
-            onClick={handleQuoteClick}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-amber-500 text-slate-900 active:bg-amber-600 transition-colors"
-          >
-            <FileText className="w-4 h-4" />
-            <span className="text-sm font-bold whitespace-nowrap truncate">Free Quote</span>
-          </Link>
-        )}
+        <Link href={showFinder ? '/floor-finder' : quoteHref} onClick={showFinder ? handleFinderClick : handleQuoteClick} className={cell}>
+          <DestinationIcon size={18} aria-hidden />
+          {showFinder ? 'Find my floor' : 'Free Quote'}
+        </Link>
+        <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className={cell}
+          onClick={() => track('cta_click', { meta: { cta: 'directions', placement: 'bottom_bar' } })}>
+          <MapPin size={18} aria-hidden />
+          Directions
+        </a>
       </div>
     </div>
   );

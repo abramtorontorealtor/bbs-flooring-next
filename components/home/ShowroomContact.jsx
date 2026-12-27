@@ -16,7 +16,7 @@ export default function ShowroomContact() {
       {channels.map(({ cta, icon: Icon, href, label }) => (
         <a key={cta} href={href} target={cta === 'whatsapp' ? '_blank' : undefined} rel="noopener noreferrer"
           onClick={() => track('cta_click', { meta: { cta, placement: 'home_showroom' } })}
-          className="flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline sm:gap-2 sm:text-base">
+          className="flex min-h-tap items-center gap-1 text-note font-semibold hover:underline sm:gap-2 sm:text-body sm:font-semibold">
           <Icon size={16} aria-hidden />{label}
         </a>
       ))}
