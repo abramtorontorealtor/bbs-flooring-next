@@ -63,8 +63,8 @@ export default function FreeMeasurementPage() {
             {/* SSR: Benefits column — Google sees all of this */}
             <div className="order-2 lg:order-1">
               <p className="text-body text-second mb-5">
-              Dedicated time for your flooring project. Get professional measurements, discuss installation, and understand your flooring options. Serving Markham, Durham &amp; Toronto (GTA).
-            </p>
+                Dedicated time for your flooring project. Get professional measurements, discuss installation, and understand your flooring options. Serving Markham, Durham &amp; Toronto (GTA).
+              </p>
               <h2 className="font-display text-section tracking-tight text-ink mb-5">Why Book With BBS Flooring?</h2>
               <div className="space-y-5">
                 <div className="flex gap-4">

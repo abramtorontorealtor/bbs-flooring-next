@@ -19,6 +19,7 @@
 [data-estimator] input:not([name="company"]):not([type="range"]) { @apply h-action rounded-button border-second text-base focus:ring-ink; }
 [data-estimator] input[type="range"] { @apply min-h-tap accent-ink; }
 [data-estimator] button.rounded-full:not(.relative) { @apply min-h-tap min-w-tap rounded-button px-2; }
+[data-estimator] button.bg-stone-200:hover { @apply bg-line; }
 [data-estimator] button.bg-amber-500 { @apply border-ink bg-ink text-page; }
 [data-estimator] button.relative::after { content: ''; @apply absolute -inset-y-2.5 inset-x-0; }
 [data-estimator] a[href="/free-measurement"] { @apply min-h-action rounded-button bg-action text-ink; }

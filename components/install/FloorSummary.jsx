@@ -52,7 +52,7 @@ export function FloorSummary({ product, price, sqft, children }) {
 
 // Never feed this display query into booking state. A name-only link may be free text:
 // match locally, and don't guess a destination for ambiguous names.
-export function BookingFloor({ id, name, sqft, children, quote }) {
+export function BookingFloor({ id, name, sqft, children, quote, quoteUnit, quoteRegular }) {
   const { at } = useTradePrices();
   const { data } = useQuery({
     queryKey: ['booking-floor', id, name],
@@ -75,6 +75,8 @@ export function BookingFloor({ id, name, sqft, children, quote }) {
     },
   });
   // An estimate is historical: never substitute today's catalogue price for a quote.
-  const price = data?.hide_price === false && !quote ? getQuotePrice(data, at) : null;
-  return <FloorSummary product={data || { name }} sqft={sqft} price={price?.unit > 0 ? price : null}>{children}</FloorSummary>;
+  const price = data?.hide_price !== false ? null : quote
+    ? { unit: Number(quoteUnit), regular: quoteRegular }
+    : getQuotePrice(data, at);
+  return <FloorSummary product={data || { name }} sqft={sqft} price={Number.isFinite(price?.unit) && price.unit > 0 ? price : null}>{children}</FloorSummary>;
 }

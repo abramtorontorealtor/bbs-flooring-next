@@ -312,7 +312,7 @@ export default function QuoteBookingClient() {
           <div className="order-1 min-w-0 lg:order-2 scroll-mt-[calc(var(--header-h)+12px)]" ref={formRef}>
             {(productName || sqft || estimate) && (
               <div className="mb-3">
-                <BookingFloor name={productName} id={quoteData.product_id} quote>
+                <BookingFloor name={productName} id={quoteData.product_id} quoteUnit={quoteData.price_per_sqft} quoteRegular={quoteData.trade_price?.regular} quote>
                   <div className="text-note text-ink">
                     <span className="font-semibold">Your quote:</span>{' '}
                     {productName && <span className="font-bold">{productName}</span>}

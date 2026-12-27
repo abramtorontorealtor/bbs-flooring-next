@@ -258,8 +258,8 @@ export default function FreeMeasurementClient() {
 
       {/* Step 1 */}
       {step === 1 && (
-        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel">
-          <h2 className="text-xl md:text-2xl font-bold text-ink mb-1">Check Availability in Your Area</h2>
+        <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control">
+          <h2 className="font-display text-[21px] font-bold leading-tight text-ink sm:text-2xl mb-1">Check Availability in Your Area</h2>
           <p className="text-second text-note mb-3">Takes 30 seconds. No commitment required.</p>
           <div className="space-y-3">
             <div>
@@ -288,7 +288,7 @@ export default function FreeMeasurementClient() {
 
       {/* Out of Area */}
       {step === 'out-of-area' && (
-        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel text-center">
+        <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control text-center">
           <MapPin className="w-12 h-12 text-second mx-auto mb-4" />
           <h3 className="text-xl font-bold text-ink mb-2">We don&apos;t currently serve that area</h3>
           <p className="text-second mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
@@ -306,12 +306,12 @@ export default function FreeMeasurementClient() {
 
       {/* Step 2 */}
       {step === 2 && (
-        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel">
+        <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control">
           <div className="flex items-center gap-3 bg-band border border-line rounded-info px-4 py-3 mb-5">
             <CheckCircle className="w-5 h-5 text-good flex-shrink-0" />
             <p className="text-good font-semibold text-note">We have installers near <span className="font-bold">{postalCode}</span>!</p>
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-ink mb-1">Choose your consultation time</h2>
+          <h2 className="font-display text-[21px] font-bold leading-tight text-ink sm:text-2xl mb-1">Choose your consultation time</h2>
           <p className="text-second text-note mb-1">{BOOKING_COPY.support}</p>
           <p className="text-ink text-note font-semibold mb-5">{BOOKING_COPY.reassurance}</p>
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -621,7 +621,7 @@ export default function QuoteCalculatorClient() {
       {/* ═══════════ STEP 1: Choose Product ═══════════ */}
       {step === 1 && (
         <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
-          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
+          <CardContent className="p-0 sm:p-5 space-y-2.5 sm:space-y-4">
             <div>
               <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Choose Your Flooring</h2>
               <p className="text-note text-second">Select the product you&apos;re interested in. Not sure? Browse our categories first.</p>
@@ -710,7 +710,7 @@ export default function QuoteCalculatorClient() {
       {/* ═══════════ STEP 2: Room Details ═══════════ */}
       {step === 2 && (
         <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
-          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
+          <CardContent className="p-0 sm:p-5 space-y-2.5 sm:space-y-4">
             <div>
               <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Room Details</h2>
               <p className="text-note text-second">Tell us the size and how you&apos;d like it installed.</p>
@@ -746,8 +746,6 @@ export default function QuoteCalculatorClient() {
               <Input type="number" placeholder="or enter exact — e.g. 500" id="quote-sqft" className="h-action rounded-button border-second text-base md:text-base"
                 value={formData.square_footage} min="1" max="50000"
                 onChange={(e) => setFormData(f => ({ ...f, square_footage: e.target.value }))} />
-              <p className="text-label text-second mt-1.5"><Link href="/planner" className="font-semibold text-link hover:underline">Several rooms? Use the Project Planner →</Link></p>
-              <p className="text-label text-second mt-1.5">Not sure? Tap a size above, or multiply room length × width in feet. We&apos;ll measure for free!</p>
             </div>
 
             {/* Installation Type — Vinyl/Laminate */}
@@ -791,11 +789,15 @@ export default function QuoteCalculatorClient() {
             )}
 
             {/* Nav buttons */}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 sm:pt-1">
               <Button kind="second" onClick={goBack} className="max-sm:!px-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
               <Button kind="purchase" onClick={goNext} disabled={!formData.square_footage} className="flex-1 max-sm:!px-2 !whitespace-normal !h-auto min-h-action py-2">
                 Continue to Add-Ons <ArrowRight className="w-4 h-4" />
               </Button>
+            </div>
+            <div>
+              <p className="text-label text-second"><Link href="/planner" className="inline-flex min-h-tap items-center font-semibold text-link hover:underline">Several rooms? Use the Project Planner →</Link></p>
+              <p className="text-label text-second">Not sure? Tap a size above, or multiply room length × width in feet. We&apos;ll measure for free!</p>
             </div>
           </CardContent>
         </Card>
@@ -804,10 +806,10 @@ export default function QuoteCalculatorClient() {
       {/* ═══════════ STEP 3: Add-Ons ═══════════ */}
       {step === 3 && (
         <Card className="rounded-info border-line shadow-none max-sm:border-0 text-ink">
-          <CardContent className="p-0 sm:p-5 space-y-3 sm:space-y-4">
+          <CardContent className="p-0 sm:p-5 space-y-2.5 sm:space-y-4">
             <div>
               <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">Add-Ons & Extras</h2>
-              <p className="text-note text-second">Customize your project — removal, baseboards, and more.</p>
+              <p className="text-label sm:text-note text-second">Customize your project — removal, baseboards, and more.</p>
             </div>
 
             {/* Removal Type */}
@@ -869,7 +871,7 @@ export default function QuoteCalculatorClient() {
             </div>
 
             {/* Delivery Note */}
-            <div className="bg-band border border-line rounded-card p-4">
+            <div className="bg-band border border-line rounded-card p-2 sm:p-4">
               <div className="flex items-start gap-2">
                 <Info className="w-5 h-5 text-link flex-shrink-0 mt-0.5" />
                 <div className="text-note text-ink">
@@ -880,7 +882,7 @@ export default function QuoteCalculatorClient() {
             </div>
 
             {/* Nav buttons */}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 sm:pt-1">
               <Button kind="second" onClick={goBack} className="max-sm:!px-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
               <Button kind="purchase" onClick={goNext} className="flex-1 max-sm:!px-2 !whitespace-normal !h-auto min-h-action py-2">
                 {leadCaptured ? 'Recalculate' : 'Get My Free Quote'} <ArrowRight className="w-4 h-4" />
@@ -994,7 +996,7 @@ export default function QuoteCalculatorClient() {
                   </Button>
                 </div>
 
-                  {/* Negotiation closer — push the call before they book */}
+                  {/* Negotiation closer */}
                   <div className="mt-3 rounded-card border border-line bg-band px-3 py-2.5">
                     <p className="text-note font-semibold text-ink leading-snug">
                       <Tag className="inline size-4" aria-hidden /> This is our everyday price. Have a written quote on a job this size? Call us. We work hard to beat it.
