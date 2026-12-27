@@ -166,8 +166,41 @@ test('the relaxed line names the answer, and says nothing when nothing was relax
   assert.equal(relaxedNote({ relaxed: [], exact: 6 }), null);
   assert.equal(relaxedNote(undefined), null);
   assert.equal(relaxedNote({ relaxed: ['budget'], exact: 0 }, { budget: '$5+/sqft' }), 'No floor fits every answer, so these are the closest matches. We relaxed your budget ($5+/sqft).');
-  assert.equal(relaxedNote({ relaxed: ['lifestyle', 'budget'], exact: 2 }, { budget: '$5+/sqft' }),
-    'Only the first 2 floors fit every answer. The rest are the closest matches. We relaxed pets and kids (not every floor here is waterproof) and your budget ($5+/sqft).');
+  const [wet, dry] = [{ is_waterproof: true }, { is_waterproof: false }];
+  assert.equal(relaxedNote({ relaxed: ['lifestyle', 'budget'], exact: 2, products: [wet, wet, dry] }, { budget: '$5+/sqft' }),
+    'Only the first 2 floors here fit every answer. The rest are the closest matches. We relaxed pets and kids (not every floor here is waterproof) and your budget ($5+/sqft).');
+  assert.equal(relaxedNote({ relaxed: ['budget'], exact: 1, products: [wet, wet, wet] }, { budget: '$5+/sqft' }),
+    'Only the first floor here fits every answer. The rest are the closest matches. We relaxed your budget ($5+/sqft).');
+  // None is waterproof: the line must not read as if some were.
+  assert.equal(relaxedNote({ relaxed: ['lifestyle'], exact: 0, products: [dry, dry, dry] }),
+    'No floor fits every answer, so these are the closest matches. We relaxed pets and kids (not waterproof).');
+});
+
+test('only an answer that a shown floor breaks is named', () => {
+  const at6 = ask({ room: 'living_room', priority: 'waterproof', budget: 'premium' });
+  // Only dry floors at $6: pets = No and the $5+ are both kept, so only 'Waterproof' was set aside.
+  const dry = Array.from({ length: 4 }, () => wood({ price_per_sqft: 6 }));
+  const r = findFloors(dry, at6);
+  assert.deepEqual(r.relaxed, ['priority']);
+  assert.equal(relaxedNote(r, { priority: 'Waterproof', budget: '$5+/sqft' }), 'No floor fits every answer, so these are the closest matches. We relaxed what matters most (Waterproof).');
+  // The same floors with pets = Yes break that answer too.
+  assert.deepEqual(findFloors(dry, { ...at6, lifestyle: 'pets_kids' }).relaxed, ['lifestyle', 'priority']);
+  // One of the added floors is under $5: now the budget is named as well.
+  assert.deepEqual(findFloors([...dry, wood({ price_per_sqft: 4 })], at6).relaxed, ['budget', 'priority']);
+});
+
+test('every answer named as relaxed is broken by a shown floor, and every broken one is named', () => {
+  const pool = [];
+  for (let i = 0; i < 24; i += 1) pool.push(floor({ price_per_sqft: 1.5 + (i % 12) / 4, category: i % 3 ? 'vinyl' : 'laminate', is_waterproof: i % 6 === 0, sort_score_all: i }), wood({ price_per_sqft: 3.2 + (i % 10) / 2, sort_score_all: i }));
+  const relaxable = ['lifestyle', 'budget', 'priority'];
+  let seen = 0;
+  for (const answers of everyAnswer()) {
+    const { products, relaxed } = findFloors(pool, answers);
+    const broken = relaxable.filter((key) => products.some((p) => !fits(p, requirements(answers, relaxable.filter((k) => k !== key)))));
+    assert.deepEqual(relaxed, broken, JSON.stringify(answers));
+    seen += relaxed.length > 0;
+  }
+  assert.ok(seen > 0);
 });
 
 // ── site_events rows: the real client helper and the real route, network stubbed ─────────────

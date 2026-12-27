@@ -76,7 +76,7 @@ const STEPS = [
     subtitle: 'This affects our scratch & spill resistance recommendations.',
     icon: Dog,
     options: [
-      { value: 'pets_kids', label: 'Yes — Pets and/or Kids', emoji: '🐾', desc: 'Need scratch & water protection' },
+      { value: 'pets_kids', label: 'Yes — Pets and/or Kids', emoji: '🐾', desc: 'Need tougher, easy-clean floors' },
       { value: 'no', label: 'No', emoji: '✅', desc: 'Standard wear is fine' },
     ],
   },
