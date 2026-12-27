@@ -14,6 +14,8 @@ import { decideLinkForOrder, priceLinkedLine, orderAlertLine } from '@/lib/price
 import { loadPriceLink, attachOrder, detachOrder } from '@/lib/price-link/handlers';
 import { getTradeSession } from '@/lib/trade/session';
 import { tradeAlertLine } from '@/lib/trade-price';
+import { normalizeTiming, saveTiming } from '@/lib/delivery-timing';
+import { hasNoFlooringLines } from '@/lib/fulfilment';
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -37,7 +39,7 @@ async function generateOrderNumber(supabase) {
 
 export async function POST(request) {
   try {
-    const { orderData, paymentMethod, isCustomZone, termsAcceptedAt, priceLinkCode } = await request.json();
+    const { orderData, paymentMethod, isCustomZone, termsAcceptedAt, priceLinkCode, deliveryTiming } = await request.json();
 
     if (!orderData || !orderData.customer_email || !orderData.items?.length) {
       return NextResponse.json(
@@ -362,6 +364,11 @@ export async function POST(request) {
       throw error;
     }
 
+    // Preferred timing (Dec 27 2026): written AFTER the order exists, on its own, so a missing
+    // column or a slow database can never cost an order. saveTiming never throws.
+    const timing = normalizeTiming(deliveryTiming, new Date(), !hasNoFlooringLines(normalizedItems));
+    const timingSaved = await saveTiming(supabase, orderId, timing);
+
     await identifyVisitor(supabase, {
       visitorId,
       email: orderData.customer_email,
@@ -372,7 +379,7 @@ export async function POST(request) {
 
     // Only send emails for non-credit-card orders.
     // CC orders: emails sent by Stripe webhook after successful authorization.
-    const emailOrder = { ...order, order_number: orderNumber };
+    const emailOrder = { ...order, order_number: orderNumber, ...timing };
     if (!isCreditCard) {
       try {
         await Promise.all([
@@ -397,7 +404,7 @@ export async function POST(request) {
 
     // Telegram alert fires for ALL orders — AWAIT so it isn't dropped on Vercel.
     try {
-      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved) + orderAlertLine(priceLink, [...linkPairs.values()]) + tradeAlertLine(normalizedItems));
+      await sendTelegramAlert(formatOrderAlert({ order: emailOrder }) + lotAlertLine(lotRes.reserved) + orderAlertLine(priceLink, [...linkPairs.values()]) + tradeAlertLine(normalizedItems) + (timing && !timingSaved ? '\n⚠️ Preferred timing was NOT saved on the order. Keep this message.' : ''));
     } catch (e) {
       console.error('[Order] Telegram alert failed:', e?.message);
     }

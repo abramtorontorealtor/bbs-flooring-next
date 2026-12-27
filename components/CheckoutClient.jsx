@@ -20,6 +20,7 @@ import { useTradeCart } from '@/lib/trade/use-trade-cart';
 import { toast } from 'sonner';
 import { Analytics, setEnhancedUserData, splitName } from '@/components/analytics';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import CheckoutTiming from '@/components/CheckoutTiming';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
 import TrustStrip from '@/components/TrustStrip';
 import { isSuppliesOnlyCart, hasNoFlooringLines, SHOWROOM_PICKUP_ADDRESS, SUPPLIES_PICKUP_LEAD_COPY, SUPPLIES_PICKUP_LABEL } from '@/lib/fulfilment';
@@ -27,6 +28,7 @@ import { formatItemQty } from '@/lib/orderItemQty';
 import { track } from '@/lib/track';
 import { CARD_FEE_LINE, CHOOSE_PAYMENT_ERROR, CHOOSE_PAYMENT_LINE, DELIVERY_OPTIONS, FREIGHT_LABEL, FREIGHT_ZONE_NAME, feeLabel, isOutOfZone, isPaymentMethod, paymentTotalText, paymentTotals, readDeliveryChoice, saveDeliveryChoice, totalLabel } from '@/lib/checkout-totals';
 import { orderRequest } from '@/lib/checkout-order';
+import { emptyTiming } from '@/lib/delivery-timing';
 import { buildCapture, createCaptureQueue } from '@/lib/checkout-capture';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
@@ -53,6 +55,9 @@ export default function CheckoutClient() {
     payment_method: '',
     notes: '',
   });
+
+  // Preferred timing + install date. Kept out of formData: optional, never checked before an order.
+  const [timing, setTiming] = useState(emptyTiming);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
@@ -351,7 +356,7 @@ export default function CheckoutClient() {
 
   // S4: supplies-only cart (every line is accessory/transition, no flooring).
   const suppliesOnly = useMemo(() => isSuppliesOnlyCart(cartItems), [cartItems]);
-  const noFlooring = useMemo(() => hasNoFlooringLines(cartItems), [cartItems]); // cosmetic only
+  const noFlooring = useMemo(() => hasNoFlooringLines(cartItems), [cartItems]); // cosmetic, and whether to ask about installation
 
   // S4: supplies-only carts default to free showroom pickup. Applied exactly
   // once, the first time a non-empty cart loads — never re-applied, so a user
@@ -528,7 +533,7 @@ export default function CheckoutClient() {
     setSuppliesOnlyOrder(isSuppliesOnlyCart(cartItems));
 
     try {
-      const orderBody = orderRequest({ formData, cartItems, totals, isCustomZone, termsAcceptedAt: new Date().toISOString(), priceLinkCode: readPriceLinkCode() });
+      const orderBody = orderRequest({ formData, cartItems, totals, isCustomZone, termsAcceptedAt: new Date().toISOString(), priceLinkCode: readPriceLinkCode(), timing });
       if (!orderBody) throw new Error(CHOOSE_PAYMENT_ERROR); // cannot happen: checked above
 
       // Create order via API route
@@ -1104,6 +1109,9 @@ export default function CheckoutClient() {
                       </Label>
                     </div>
                   </RadioGroup>
+                )}
+                {(isCustomZone || formData.delivery_preference) && (
+                  <CheckoutTiming pickup={!isCustomZone && formData.delivery_preference === 'pickup'} askInstall={!noFlooring} value={timing} onChange={setTiming} />
                 )}
               </CardContent>
             </Card>

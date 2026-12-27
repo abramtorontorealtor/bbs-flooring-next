@@ -20,12 +20,16 @@ export async function GET() {
     // Admin client: orders has no customer-facing read rule, the email filter below is the rule.
     const admin = getSupabaseAdminClient();
 
-    const { data: orders, error } = await admin
+    const orderList = (columns) => admin
       .from('orders')
-      .select('id, order_number, status, payment_status, payment_method, items, subtotal, tax, delivery_fee, processing_fee, total, delivery_preference, shipping_city, pickup_address, pickup_reference, scheduled_date, scheduled_note, created_at, updated_at')
+      .select(columns)
       .eq('customer_email', email)
       .order('created_at', { ascending: false })
       .limit(50);
+    const COLUMNS = 'id, order_number, status, payment_status, payment_method, items, subtotal, tax, delivery_fee, processing_fee, total, delivery_preference, shipping_city, pickup_address, pickup_reference, scheduled_date, scheduled_note, created_at, updated_at';
+    let { data: orders, error } = await orderList(`${COLUMNS}, requested_timing, requested_from, install_date`);
+    // The timing columns are not in the database yet: the page must still list the orders.
+    if (error) ({ data: orders, error } = await orderList(COLUMNS));
 
     if (error) throw error;
 
