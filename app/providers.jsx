@@ -21,7 +21,6 @@ export function ClientProviders({ children }) {
   const pathname = usePathname();
   const [cartCount, setCartCount] = useState(0);
   const [overlaysReady, setOverlaysReady] = useState(false);
-  const isHomePage = pathname === '/';
   // /admin/* is a back-office, not a storefront: no store header (it sat on top of the admin's own mobile nav at
   // z-50 and pushed content 128px down), no marketing overlays (sticky CTAs / exit-intent covered the ops board's
   // action buttons on phones). Footer is hidden in app/layout.js via HideOnAdmin. Toaster stays; the cookie banner sat over the phone FAB and staff aren't visitors.
@@ -96,7 +95,8 @@ export function ClientProviders({ children }) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {!isAdmin && <Header cartCount={cartCount} />}
-        <main className={`flex-1 ${isHomePage || isAdmin ? '' : 'pt-14 sm:pt-32'}`}>
+        {/* No home page test here: when Vercel re-renders '/' after its hour, usePathname() says '/index'. */}
+        <main className={`flex-1 ${isAdmin ? '' : 'pt-14 sm:pt-32'}`}>
           {children}
         </main>
         {overlaysReady && (

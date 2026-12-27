@@ -37,7 +37,8 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <div className="bg-white pt-[var(--header-h)] text-slate-900">
+    // <main> (app/providers.jsx) already pads 3.5rem, 8rem from sm up. This adds only what the taller header still needs.
+    <div className="bg-white sm:pt-[calc(var(--header-h)-8rem)] text-slate-900">
       <Showroom />
 
       <ReserveBand />
