@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { entities } from '@/lib/base44-compat';
 
 export default function NewsletterForm() {
@@ -47,7 +48,7 @@ export default function NewsletterForm() {
 
   if (submitted) {
     return (
-      <div className="flex items-center gap-2 text-green-400 text-sm">
+      <div className="flex items-center gap-2 text-page text-note">
         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
         <span>You&apos;re subscribed!</span>
       </div>
@@ -56,28 +57,29 @@ export default function NewsletterForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <label className="text-sm font-medium text-slate-300 mb-2 block">
+      <label htmlFor="footer-email" className="text-note font-medium text-page mb-2 block">
         Get Exclusive Deals
       </label>
       <div className="flex gap-2">
         <input
+          id="footer-email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Your email"
-          className="flex-1 min-w-0 px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+          className="flex-1 min-w-0 px-3 py-2.5 bg-page/10 border border-page/30 rounded-button text-body text-page placeholder-page/70 focus:outline-none focus:ring-2 focus:ring-page"
         />
-        <button
+        <Button kind="second"
           type="submit"
           disabled={submitting}
-          className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+          className="w-action shrink-0 [&_svg]:shrink-0"
           aria-label="Subscribe"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
+        </Button>
       </div>
-      <p className="text-xs text-slate-500 mt-1.5">No spam. Unsubscribe anytime.</p>
+      <p className="text-label text-page/80 mt-1.5">No spam. Unsubscribe anytime.</p>
     </form>
   );
 }

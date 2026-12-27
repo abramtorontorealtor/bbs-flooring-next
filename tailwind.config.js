@@ -1,15 +1,33 @@
+// Token utilities are opt-in: keep existing shadcn and non-storefront defaults intact.
+const type = (role, weight = 'regular') => [
+  `var(--${role}-size)`, { lineHeight: `var(--${role}-line)`, fontWeight: `var(--${weight})` },
+];
+const roles = ['ink', 'action', 'page', 'band', 'line', 'second', 'link', 'sale', 'good'];
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
     content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}", "./lib/**/*.{js,jsx}"],
   theme: {
   	extend: {
-  		borderRadius: {
+      fontFamily: { display: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'] },
+      fontSize: {
+        title: type('title', 'bold'), section: type('section', 'bold'),
+        'card-title': type('card', 'bold'), body: type('body'), note: type('note'),
+        label: type('label'), price: type('price', 'heavy'),
+      },
+      spacing: { section: 'var(--section-pad)', gutter: 'var(--gutter)', action: 'var(--button-h)', tap: 'var(--tap)' },
+      borderWidth: { button: 'var(--button-border)' },
+      boxShadow: { control: 'var(--shadow-control)', panel: 'var(--shadow-panel)' },
+      borderRadius: {
+        button: 'var(--button-radius)', card: 'var(--card-radius)',
+        photo: 'var(--photo-radius)', info: 'var(--info-radius)',
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
-  		colors: {
+      colors: {
+        ...Object.fromEntries(roles.map(role => [role, `rgb(var(--${role}) / <alpha-value>)`])),
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
