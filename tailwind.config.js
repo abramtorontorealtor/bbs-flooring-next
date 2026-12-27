@@ -11,7 +11,9 @@ module.exports = {
   theme: {
   	extend: {
       fontFamily: { display: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'] },
+      letterSpacing: { title: 'var(--title-tracking)', lead: 'var(--lead-tracking)' },
       fontSize: {
+        lead: type('lead', 'medium'),
         title: type('title', 'bold'), section: type('section', 'bold'),
         'card-title': type('card', 'bold'), body: type('body'), note: type('note'),
         label: type('label'), price: type('price', 'heavy'),

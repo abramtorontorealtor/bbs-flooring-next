@@ -47,7 +47,7 @@ const storefrontButton = cva(
       },
     },
     compoundVariants: [
-      { kind: ["main", "second"], className: "h-action rounded-button px-3 sm:px-5 text-body font-bold" },
+      { kind: ["main", "second"], className: "h-action rounded-button px-3 lg:px-5 text-body font-bold" },
     ],
   }
 )

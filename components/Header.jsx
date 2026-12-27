@@ -7,7 +7,8 @@ import useBusinessHours from '@/components/useBusinessHours';
 import { CLOSE_HOUR } from '@/lib/business-hours';
 import { Button } from '@/components/ui/button';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
-import { trackPdpTap } from '@/lib/pdp-contact';
+import { pdpProductFields, trackPdpTap } from '@/lib/pdp-contact';
+import { track } from '@/lib/track';
 
 // Heavy components lazy-loaded — not in the critical JS path
 const MobileMenu = lazy(() => import('./MobileMenu'));
@@ -77,6 +78,12 @@ export default function Header({ cartCount = 0 }) {
     setSearchOpen(true);
   };
 
+  function trackHeaderCall() {
+    // The existing PDP tracker intentionally does nothing off product pages.
+    if (pdpProductFields().product_id) trackPdpTap('call', 'header_desktop');
+    else track('cta_click', { meta: { cta: 'call', placement: 'header_desktop' } });
+  }
+
   const hoverColor = 'hover:underline underline-offset-4';
 
   return (
@@ -85,15 +92,15 @@ export default function Header({ cartCount = 0 }) {
       <div className="hidden bg-band text-ink sm:block">
         <div className="mx-auto flex h-tap max-w-7xl items-center justify-between gap-2 px-4 lg:px-gutter">
           <div data-topbar-trust className="flex items-center gap-3 text-label md:text-note">
+            <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
             <span className="inline-flex items-center gap-2 font-semibold">
               <span className={`size-2 shrink-0 rounded-full ${showroomOpen ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
               Showroom{statusLabel && `: ${statusLabel}`}
             </span>
-            <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
           </div>
           <a
             href="tel:+16474281111"
-            onClick={() => trackPdpTap('call', 'header_desktop')}
+            onClick={trackHeaderCall}
             className="flex min-h-tap shrink-0 touch-manipulation items-center gap-2 text-note font-bold tabular-nums hover:underline md:text-body md:font-bold"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>

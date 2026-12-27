@@ -14,6 +14,8 @@ Use the role utilities mapped in `tailwind.config.js` from `app/globals.css`. Op
 | `sale` · sale price/badge only | #B91C1C | same |
 | `good` · available, free pickup | #047857 | same |
 | `text-title` / `text-section` · Bricolage Grotesque 700 | 30/34, 24/30 | 56/60, 34/40 |
+| `tracking-title` | −0.035em (−0.055em below 375) | −0.035em |
+| `text-lead tracking-lead` · Inter 500, −0.02em | 18/24 | 22/30 from 1024 |
 | `text-card-title` · Inter 700 | 16/22 | same |
 | `text-body`, `text-note`, `text-label` · Inter 400 | 16/26, 14/20, 12/16 | same |
 | `text-price tabular-nums` · Inter 800 | 18/26 | same |

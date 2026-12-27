@@ -24,7 +24,7 @@ export default function Showroom() {
   return (
     <>
       <section className="bg-band">
-        <div className="mx-auto max-w-[1680px] md:grid md:grid-cols-[46%_54%]">
+        <div className="mx-auto max-w-[1680px] md:grid md:grid-cols-2 lg:grid-cols-[46%_54%]">
           {/* Explicit positions keep the streamed room in place. The whole
               photograph and its separate caption share one tracked link. */}
           <HeroCtaLink href={`/products/${featuredFloor}`} cta="hero_featured_floor"
@@ -42,7 +42,7 @@ export default function Showroom() {
               Shop Halo laminate <ArrowUpRight size={16} aria-hidden />
             </span>
           </HeroCtaLink>
-          <div className="self-center px-gutter pb-section md:col-start-1 md:row-start-1 md:py-section lg:pl-[clamp(2rem,calc((100vw-76rem)/2),232px)]">
+          <div className="self-center px-gutter pb-section md:col-start-1 md:row-start-1 md:px-5 md:py-section lg:pr-gutter lg:pl-[clamp(2rem,calc((100vw-76rem)/2),232px)]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-label font-medium text-second sm:text-note md:border-0 md:pt-0">
               <span className="flex items-center gap-1.5 font-semibold text-ink">
                 <Star className="size-4 fill-current text-link" aria-hidden />
@@ -52,7 +52,7 @@ export default function Showroom() {
             </div>
             <Heading page className="mt-2 md:mt-4">
               Markham Flooring Store.{' '}
-              <span className="mt-1 block text-body font-medium tracking-normal md:mt-3">1,000+ Floors. Wholesale Prices.</span>
+              <span className="mt-1 block text-lead tracking-lead md:mt-3">1,000+ Floors. Wholesale Prices.</span>
             </Heading>
             <p className="mt-1 hidden text-body text-second md:block">Installed by our own crew across the GTA.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-6 lg:gap-4">

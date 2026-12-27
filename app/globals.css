@@ -48,6 +48,11 @@
     --sale: 185 28 28;
     --good: 4 120 87;
     --color-primary: rgb(var(--action));
+    --title-tracking: -0.035em;
+    --lead-tracking: -0.02em;
+    --lead-size: 18px;
+    --lead-line: 24px;
+    --medium: 500;
     --title-size: 30px;
     --title-line: 34px;
     --section-size: 24px;
@@ -80,6 +85,12 @@
     /* Height of the fixed site header (components/Header.jsx). Every sticky offset and anchor
        offset is worked out from this one number: change the header, change it here. */
     --header-h: 56px;
+  }
+  @media (max-width: 374px) {
+    :root { --title-tracking: -0.055em; }
+  }
+  @media (min-width: 1024px) {
+    :root { --lead-size: 22px; --lead-line: 30px; }
   }
   @media (min-width: 640px) {
     :root { --header-h: 128px; --gutter: 32px; }
