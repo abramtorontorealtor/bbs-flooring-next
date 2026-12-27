@@ -125,6 +125,12 @@ test('durability, value and pets answers each move the order by a fact on the pr
   assert.equal(wearOf(floor({ wear_layer: '0.5mm' })).toFixed(1), wearOf(floor({ wear_layer: '20 mil' })).toFixed(1));
 });
 
+test('tile-look vinyl leads a bathroom, and trails planks in a living room', () => {
+  const pool = [floor({ name: 'Stone - Test Vinyl Tile', sort_score_all: 104 }), ...[103, 102, 101, 100].map((s) => floor({ sort_score_all: s }))];
+  assert.equal(findFloors(pool, ask({ room: 'bathroom' })).products[0].id, pool[0].id);
+  assert.equal(findFloors(pool, ask({ room: 'living_room' })).products.at(-1).id, pool[0].id);
+});
+
 test('shade: from the colour name, not the species; the description only when the name is silent', () => {
   const tone = (more) => [...tonesOf(wood(more))].sort();
   assert.deepEqual(tone({ name: 'Bristol - NAF 6 1/2" White Oak Engineered', species: 'White Oak' }), []);
