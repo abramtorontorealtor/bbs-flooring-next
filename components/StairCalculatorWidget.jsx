@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { validatePhone } from '@/lib/validations';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT } from '@/lib/service-constants';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
+import { STAIR_TOTAL_LABEL, STAIR_HST_NOTE } from '@/lib/stair-quote';
 
 // ─── Pricing constants (single source of truth) ───────────────────────────────
 const P = {
@@ -355,11 +356,12 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                 <p className="text-stone-400 text-sm italic">Configure your staircase on the left to see pricing.</p>
               ) : gate === 'unlocked' ? (
                 <div className="space-y-3 mb-4">
-                  <div className="border border-stone-200 rounded-lg p-4">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-stone-900">Your Estimated Total</span>
+                  <div data-stair-totals className="border border-stone-200 rounded-lg p-4">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="font-bold text-stone-900">{STAIR_TOTAL_LABEL}</span>
                       <span className="font-bold text-2xl text-amber-600">${total.toLocaleString()}</span>
                     </div>
+                    <p className="text-sm text-stone-600 mt-0.5">{STAIR_HST_NOTE}</p>
                     {getMonthlyPayment(total) && (
                       <p data-fin-line="stair_total" className="text-right text-sm text-stone-600 mt-0.5">
                         or about <span className="font-bold text-blue-700">${getMonthlyPayment(total)} a month</span> with financing
@@ -481,9 +483,10 @@ export default function StairCalculatorWidget({ embedded = false, onTotalChange 
                           </div>
                         ))}
                         <div className="border-t border-stone-200 pt-3 flex justify-between">
-                          <span className="font-bold text-stone-900">Estimated Total</span>
+                          <span className="font-bold text-stone-900">{STAIR_TOTAL_LABEL}</span>
                           <span className="font-bold text-2xl text-amber-600">${total.toLocaleString()}</span>
                         </div>
+                        <p className="text-sm text-stone-600">{STAIR_HST_NOTE}</p>
                       </div>
                     )}
                     <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800">

@@ -1,8 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
 import DeepPageCapture from '@/components/DeepPageCapture';
 import TableScroll from '@/components/TableScroll';
@@ -11,8 +9,6 @@ import TableScroll from '@/components/TableScroll';
 export default function StairRenovationGuideClient() {
   return (
     <div className="min-h-screen bg-white">
-      <Header />
-
       {/* Hero */}
       <section className="bg-gradient-to-br from-stone-900 via-stone-800 to-stone-700 text-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -553,8 +549,6 @@ export default function StairRenovationGuideClient() {
         </section>
 
       </main>
-
-      <Footer />
     </div>
   );
 }

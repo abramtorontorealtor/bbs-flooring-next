@@ -1,15 +1,11 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import Link from 'next/link';
 import TableScroll from '@/components/TableScroll';
 
 export default function FlooringComparisonGuideClient() {
   return (
     <div className="min-h-screen bg-white">
-      <Header />
-
       {/* Hero */}
       <section className="bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 text-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -607,8 +603,6 @@ export default function FlooringComparisonGuideClient() {
         </section>
 
       </main>
-
-      <Footer />
     </div>
   );
 }

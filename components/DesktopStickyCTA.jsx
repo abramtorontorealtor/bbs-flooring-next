@@ -2,34 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { FileText, Compass } from 'lucide-react';
 import useBusinessHours from '@/components/useBusinessHours';
-
-// Desktop-only persistent conversion cluster (bottom-right).
-// Mobile already has StickyMobileCTA (Call / WhatsApp / Instant Quote bar).
-// Desktop previously had ONLY the floating WhatsApp bubble + header phone bar —
-// no persistent path to the highest-intent action (Instant Quote). This adds an
-// "Instant Quote" pill stacked above the WhatsApp bubble so desktop visitors
-// (much of homepage + guide traffic) get the same quote + chat access mobile has.
-//
-// Replaces the standalone WhatsAppButton (that bubble is folded in here so we
-// don't render two floating clusters).
-//
-// Design: subtle, bottom-right, hidden below lg, hidden on flows where a
-// floating CTA would fight the page's own primary action (cart/checkout/booking)
-// and on PDPs (they have StickyAddToCart / their own buy box).
 
 const HIDDEN_PATHS = ['/cart', '/checkout', '/view-booking', '/quote-booking', '/quote-calculator', '/planner'];
 const WHATSAPP_URL = 'https://wa.me/message/CQQRGZKI3U2VH1';
-
-// Deep-link Instant Quote to the matching intent branch based on the current page,
-// so stairs/removal visitors skip the flooring product gate.
-function quoteHrefForPath(pathname) {
-  if (/stair/.test(pathname)) return '/quote-calculator?intent=stairs';
-  if (/removal/.test(pathname)) return '/quote-calculator?intent=removal';
-  return '/quote-calculator';
-}
 
 export default function DesktopStickyCTA() {
   const [visible, setVisible] = useState(false);
@@ -51,26 +27,6 @@ export default function DesktopStickyCTA() {
 
   if (!visible || isHiddenPage) return null;
 
-  const quoteHref = quoteHrefForPath(pathname);
-
-  const handleQuoteClick = () => {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'click', {
-        event_category: 'Contact',
-        event_label: 'instant_quote_desktop_sticky',
-        event_action: 'quote_click',
-      });
-      window.gtag('event', 'sticky_cta_click', {
-        button: 'quote',
-        surface: 'desktop_cluster',
-        hours,
-      });
-    }
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'Lead', { content_name: 'instant_quote_desktop_sticky' });
-    }
-  };
-
   const handleWhatsAppClick = () => {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'click', {
@@ -89,43 +45,8 @@ export default function DesktopStickyCTA() {
     }
   };
 
-  const handleFinderClick = () => {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'sticky_cta_click', {
-        button: 'finder',
-        surface: 'desktop_cluster',
-        hours,
-      });
-    }
-  };
-
   return (
-    <div className="hidden lg:flex flex-col items-end gap-3 fixed right-6 bottom-6 z-50">
-      {/* Instant Quote pill — highest-intent action */}
-      <Link
-        href={quoteHref}
-        onClick={handleQuoteClick}
-        aria-label="Get a free flooring quote"
-        className="group flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-900 font-bold px-5 py-3 shadow-lg transition-all duration-200"
-      >
-        <FileText className="w-5 h-5" />
-        <span className="text-sm">Free Quote</span>
-      </Link>
-
-      {/* Find my floor — secondary action, never visually outranks Instant Quote/Call */}
-      {pathname !== '/floor-finder' && (
-        <Link
-          href="/floor-finder"
-          onClick={handleFinderClick}
-          aria-label="Find my floor with our 5-question wizard"
-          className="group flex items-center gap-2 rounded-full bg-white hover:bg-amber-50 active:scale-95 text-amber-700 border border-amber-300 font-semibold px-4 py-2 shadow-md transition-all duration-200 text-sm"
-        >
-          <Compass className="w-4 h-4" />
-          <span>Find my floor</span>
-        </Link>
-      )}
-
-      {/* WhatsApp bubble (folded in from the old WhatsAppButton) */}
+    <div className="hidden lg:flex fixed right-6 bottom-6 z-50">
       <a
         href={WHATSAPP_URL}
         target="_blank"
