@@ -181,6 +181,10 @@
 main:has([data-install-path]) ~ [data-sticky-bar] a[href^="tel:"] {
   @apply bg-page text-ink ring-1 ring-inset ring-ink;
 }
+/* The shared shadcn controls also emit rounded-md. Resolve that tie only here. */
+[data-install-path] :is(input:not([type="range"]), button[role="combobox"]) {
+  border-radius: var(--button-radius);
+}
 /* Keep the generic introduction in static HTML. Floor arrivals get the wizard first. */
 [data-install-path]:has([data-floor-arrival]) [data-intro],
 [data-floor-arrival] > [data-intents] {
