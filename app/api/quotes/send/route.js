@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { sendQuoteToCustomer, sendQuoteAdminNotification } from '@/lib/email';
-import { sendTelegramAlert, formatQuoteAlert } from '@/lib/telegram';
+import { sendTelegramAlert, formatQuoteAlert, formatTradeCheckAlert } from '@/lib/telegram';
 import { getVisitorIdFromRequest, identifyVisitor } from '@/lib/identify';
 import { buildLeadContext } from '@/lib/leadContext';
 import { normalizeInstallMethod } from '@/lib/installMethods';
 import { getTradeSession } from '@/lib/trade/session';
 import { confirmQuoteTrade } from '@/lib/trade/quote-price';
+import { attachBooking, findSavedQuote, hasCostLines } from '@/lib/quote-booking-step';
 
 // Who is trade, and is a trade price in this quote real? (Dec 25 2026)
 // The body says so twice: is_member, and trade_price when the calculator worked the quote out at a
@@ -38,7 +39,7 @@ async function checkTrade(supabase, quote, claimsMember) {
 
 export async function POST(request) {
   try {
-    const { quote, is_member } = await request.json();
+    const { quote, is_member, quote_id: quoteId } = await request.json();
 
     if (!quote?.customer_email) {
       return NextResponse.json(
@@ -46,6 +47,11 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+
+    // The booking step after a finished quote (QuoteBookingClient) is the only sender of a preferred
+    // date. The customer already has the quote email and gets the booking's own one, so this step
+    // never emails them; the shop's email and alert still go, with the cost lines (Dec 27 2026).
+    const bookingStep = !!quote.preferred_date;
 
     // Generate a resume token so the customer can view/resume this quote via email link
     const resumeToken = randomUUID();
@@ -56,7 +62,15 @@ export async function POST(request) {
     const supabase = getSupabaseAdminClient();
     // From here on `isMember` is the server's answer; the posted is_member is not used again.
     const { trade: isMember, tradeNote } = await checkTrade(supabase, quote, !!is_member);
-    const { data: savedQuote, error: dbError } = await supabase
+    // Booking step: the quote is already saved, so its row takes the date, address and notes.
+    const unlocked = bookingStep ? await findSavedQuote(supabase, quoteId, quote) : null;
+    if (bookingStep && !unlocked && !hasCostLines(quote)) {
+      // An old ?quote= address whose quote is not on file. A row or an alert from it could only show
+      // zeros, and the booking's own email and alert already carry floor, sq ft and total.
+      if (tradeNote) await sendTelegramAlert(formatTradeCheckAlert(quote, tradeNote)).catch(() => {});
+      return NextResponse.json({ success: true, emailSent: false, quoteId: null });
+    }
+    const { data: savedQuote, error: dbError } = unlocked ? await attachBooking(supabase, unlocked, quote) : await supabase
       .from('quotes')
       .insert({
         customer_name: quote.customer_name || quote.name,
@@ -102,7 +116,7 @@ export async function POST(request) {
       .single();
 
     if (dbError) {
-      console.error('[Quote] DB insert failed:', dbError);
+      console.error('[Quote] DB save failed:', dbError);
       // Don't fail — still send emails
     }
 
@@ -131,14 +145,14 @@ export async function POST(request) {
 
     // Send emails in parallel (non-blocking)
     const results = await Promise.allSettled([
-      sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote }),
+      bookingStep ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote }),
       sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote }),
     ]);
 
     const customerResult = results[0];
     const customerSent = customerResult.status === 'fulfilled' && customerResult.value?.success;
 
-    if (!customerSent) {
+    if (!customerSent && !bookingStep) {
       console.warn('[Quote] Customer email failed:', customerResult.reason || customerResult.value);
     }
 
@@ -152,8 +166,8 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      emailSent: customerSent,
-      quoteId: savedQuote?.id || null,
+      emailSent: !bookingStep && customerSent,
+      quoteId: (!bookingStep && savedQuote?.id) || null,
     });
   } catch (error) {
     console.error('Quote email error:', error);

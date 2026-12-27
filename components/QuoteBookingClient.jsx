@@ -11,6 +11,7 @@ import { CheckCircle, Clock, ArrowRight, Loader2, MapPin, Phone, Star, CalendarC
 import { validatePhone, validateEmail } from '@/lib/validations';
 import { Analytics, toE164, splitName } from '@/components/analytics';
 import { getLeadMeta } from '@/lib/leadMeta';
+import { readQuoteHandoff, cleanQuoteAddress } from '@/lib/quote-handoff';
 import GoogleReviewsBanner from '@/components/GoogleReviewsBanner';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
@@ -35,13 +36,15 @@ function formatPostalCode(value) {
 export default function QuoteBookingClient() {
   const searchParams = useSearchParams();
 
-  // Parse quote context from URL (passed from quote calculator)
-  const quoteRaw = searchParams.get('quote');
-  const quoteData = quoteRaw ? (() => { try { return JSON.parse(decodeURIComponent(quoteRaw)); } catch { return {}; } })() : {};
+  // Quote context: handed over by the calculator (lib/quote-handoff.js), or ?product&sqft&estimate from
+  // the planner and the account page. Read once: the address of an old link is cleaned right after.
+  const [handoff] = useState(() => readQuoteHandoff(searchParams));
+  useEffect(() => { cleanQuoteAddress(handoff); }, [handoff]);
+  const quoteData = handoff.quote;
 
-  const productName = searchParams.get('product') || quoteData.product_name || null;
-  const sqft = searchParams.get('sqft') || quoteData.square_footage || null;
-  const estimate = searchParams.get('estimate') || quoteData.total || null;
+  const productName = quoteData.product_name || searchParams.get('product') || null;
+  const sqft = quoteData.square_footage || searchParams.get('sqft') || null;
+  const estimate = handoff.estimate || searchParams.get('estimate') || null;
   const serviceInterest = (() => {
     const s = searchParams.get('service');
     if (!s) return '';
@@ -191,8 +194,9 @@ export default function QuoteBookingClient() {
         });
       }
 
-      // 2. If we have quote data, also persist the quote for the admin quotes panel
-      if (quoteData && quoteData.total) {
+      // 2. Came from a finished quote: put this booking on the saved quote and tell the shop. The date in
+      // the body marks this step for the server, which never emails the customer from it.
+      if (quoteData.total) {
         try {
           await fetch('/api/quotes/send', {
             method: 'POST',
@@ -213,6 +217,7 @@ export default function QuoteBookingClient() {
                   formData.notes,
                 ].filter(Boolean).join(' · '),
               },
+              quote_id: handoff.quoteId || undefined,
               is_member: !!quoteData.is_member,
             }),
           });

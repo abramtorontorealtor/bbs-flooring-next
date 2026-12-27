@@ -180,6 +180,7 @@ test("customer email: the price row says 'trade price' only when the server conf
 test('wiring: both ways out of the calculator send the claim, and the booking page passes on no note of its own', () => {
   const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   const sent = src('components/QuoteCalculatorClient.jsx').match(/trade_price: \{ unit: quote\.pricePerSqft, regular: quote\.regularPricePerSqft \}/g);
-  assert.equal(sent?.length, 2);
+  assert.equal(sent?.length, 1, 'built once');
+  assert.equal(src('components/QuoteCalculatorClient.jsx').match(/buildQuoteData\(\)/g)?.length, 2, 'and used at unlock and at Book');
   assert.doesNotMatch(src('components/QuoteBookingClient.jsx'), /trade_note/);
 });

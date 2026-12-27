@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CheckCircle2, Info, Lock, ArrowRight, ArrowLeft, BookmarkCheck, Footprints, Layers, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/lib/routes';
+import { quoteBookingHref } from '@/lib/quote-handoff';
 import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { TradePriceNote } from '@/components/TradeCardPrice';
@@ -532,6 +533,22 @@ export default function QuoteCalculatorClient() {
     }
   };
 
+  // The quote as /api/quotes/send takes it: sent at unlock, and handed to the booking page.
+  const buildQuoteData = () => ({
+    product_id: selectedProduct.id, product_name: selectedProduct.name,
+    square_footage: parseFloat(formData.square_footage), price_per_sqft: quote.pricePerSqft,
+    is_member: quote.isMember, removal_type: formData.removal_type, removal_cost: quote.removalCost,
+    needs_baseboards: formData.needs_baseboards, baseboard_cost: quote.baseboardCost,
+    needs_shoe_moulding: formData.needs_shoe_moulding, shoe_moulding_cost: quote.shoeMouldingCost,
+    flooring_cost: quote.flooringCost, installation_cost: quote.installationCost,
+    install_method: isHardwood(selectedProduct) ? hardwoodMethodFor(selectedProduct, formData.hardwood_install_method)
+      : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
+    delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
+    customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
+    // Worked out at a trade price: say so. /api/quotes/send checks it before anyone calls it one.
+    ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }),
+  });
+
   // ─── Save quote (lead capture) ───
   const saveQuote = async () => {
     if (!quote || !formData.customer_name || !formData.customer_phone || !formData.customer_email) {
@@ -543,20 +560,7 @@ export default function QuoteCalculatorClient() {
       return;
     }
 
-    const quoteData = {
-      product_id: selectedProduct.id, product_name: selectedProduct.name,
-      square_footage: parseFloat(formData.square_footage), price_per_sqft: quote.pricePerSqft,
-      is_member: quote.isMember, removal_type: formData.removal_type, removal_cost: quote.removalCost,
-      needs_baseboards: formData.needs_baseboards, baseboard_cost: quote.baseboardCost,
-      needs_shoe_moulding: formData.needs_shoe_moulding, shoe_moulding_cost: quote.shoeMouldingCost,
-      flooring_cost: quote.flooringCost, installation_cost: quote.installationCost,
-      install_method: isHardwood(selectedProduct) ? hardwoodMethodFor(selectedProduct, formData.hardwood_install_method)
-        : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
-      delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
-      customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
-      // Worked out at a trade price: say so. /api/quotes/send checks it before anyone calls it one.
-      ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }),
-    };
+    const quoteData = buildQuoteData();
 
     // Show the quote instantly (UX), but DO NOT fire conversions yet.
     setLeadCaptured(true);
@@ -1111,13 +1115,12 @@ export default function QuoteCalculatorClient() {
                   <Button variant="outline" className="flex-1 border-slate-300" onClick={() => setStep(1)}>✏️ Start Over</Button>
                   <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold"
                     onClick={() => {
-                      const quoteData = { product_id: selectedProduct?.id, product_name: selectedProduct?.name,
-                        square_footage: parseFloat(formData.square_footage), customer_name: formData.customer_name,
-                        customer_email: formData.customer_email, customer_phone: formData.customer_phone, total: quote.displayTotal,
-                        // The trade price is already in this total: the booking page posts this on to
-                        // /api/quotes/send, which checks it and tells the shop.
-                        ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }) };
-                      window.location.href = `${createPageUrl('QuoteBooking')}?quote=${encodeURIComponent(JSON.stringify(quoteData))}`;
+                      // The trade price is already in this total: the booking page posts the quote on to
+                      // /api/quotes/send, which checks it and tells the shop. No is_member: that check
+                      // reads the session. Contact details never go in the address (lib/quote-handoff.js).
+                      window.location.href = quoteBookingHref(createPageUrl('QuoteBooking'), {
+                        quote: { ...buildQuoteData(), is_member: undefined }, quoteId: savedQuoteIdRef.current, estimate: quote.displayTotal,
+                      });
                     }}>
                     📅 Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
