@@ -49,7 +49,7 @@ export default function Installation() {
             <figcaption className="flex flex-wrap items-center gap-x-2 text-note">
               <span className="font-semibold">{review.name}</span>
               <span className="flex" aria-label={`${review.rating} stars`}>
-                {Array.from({ length: review.rating }, (_, i) => <Star key={i} size={15} className="fill-current text-link" aria-hidden />)}
+                {Array.from({ length: review.rating }, (_, i) => <Star key={i} size={15} className="fill-current text-action" aria-hidden />)}
               </span>
               <a className="flex min-h-tap items-center gap-1 text-link underline underline-offset-4" href={GOOGLE_REVIEW_STATS.googleMapsUrl} target="_blank" rel="noopener noreferrer">Google reviews <ArrowUpRight size={15} aria-hidden /></a>
             </figcaption>

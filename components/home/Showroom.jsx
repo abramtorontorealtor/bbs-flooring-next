@@ -45,7 +45,7 @@ export default function Showroom() {
           <div className="self-center px-gutter pb-section md:col-start-1 md:row-start-1 md:px-5 md:py-section lg:pr-gutter lg:pl-[clamp(2rem,calc((100vw-76rem)/2),232px)]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-label font-medium text-second sm:text-note md:border-0 md:pt-0">
               <span className="flex items-center gap-1.5 font-semibold text-ink">
-                <Star className="size-4 fill-current text-link" aria-hidden />
+                <Star className="size-4 fill-current text-action" aria-hidden />
                 {GOOGLE_REVIEW_STATS.averageRating} on Google
               </span>
               <span className="border-l border-line pl-3">Family owned since 2012</span>
