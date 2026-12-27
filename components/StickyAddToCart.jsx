@@ -18,7 +18,7 @@ export default function StickyAddToCart({
   isOutOfStock,
   isAddingToCart,
   onAddToCart,
-  onFocusSqft,
+  sqftField,
   hidePrice = false,
   productName = '',         // pre-populates SMS/WhatsApp message
   selectionSummary = '',    // e.g. "Standard Plank · 7 1/2\" · Character (ABCD)"
@@ -36,7 +36,7 @@ export default function StickyAddToCart({
 
     return (
       <div data-sticky-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-page border-t border-line shadow-panel">
-        <div className="px-3 py-2.5 safe-bottom">
+        <div className="px-3 py-2.5 safe-bottom flex flex-col justify-end min-h-[92px]">
           {/* Selected variant summary strip */}
           {selectionSummary && (
             <p className="text-xs text-second text-center mb-1.5 leading-tight">{selectionSummary}</p>
@@ -121,7 +121,7 @@ export default function StickyAddToCart({
       {/* Variant label strip */}
       {variantLabel && (
         <div className="px-4 pt-2 pb-0">
-          <span className="text-xs text-second truncate">{variantLabel}</span>
+          <span className="text-xs text-second">{variantLabel}</span>
         </div>
       )}
 
@@ -156,15 +156,18 @@ export default function StickyAddToCart({
                 onChange={(e) => setSqftNeeded(e.target.value)}
                 autoFocus={false}
                 onClick={() => inputRef.current?.focus()}
-                className="w-full h-action px-3 text-base border border-second rounded-button focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink"
+                className="w-full h-action px-3 text-base placeholder:text-second border border-second rounded-button focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                 min="1"
               />
             </div>
             <Button
               kind="purchase"
               className="shrink-0 min-w-[88px]"
-              onClick={sqftNeeded ? onAddToCart : onFocusSqft}
-              disabled={isAddingToCart || !price}
+              onClick={sqftNeeded ? onAddToCart : () => {
+                sqftField?.scrollIntoView({ block: 'center', behavior: 'instant' });
+                sqftField?.focus({ preventScroll: true });
+              }}
+              disabled={isAddingToCart || !price || (!sqftNeeded && !sqftField)}
             >
               <ShoppingCart className="w-4 h-4" />
               {isAddingToCart ? '…' : 'Add'}

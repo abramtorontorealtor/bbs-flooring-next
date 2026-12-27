@@ -80,6 +80,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
   const PLACEHOLDER = '/images/product-placeholder.svg';
   const buyBoxRef = useRef(null);
+  // Empty sticky Add is a jump to the mounted calculator, not a purchase.
+  // A callback ref follows the direct / measure-by-room input swap.
+  const [sqftField, setSqftField] = useState(null);
   const quoteBoxRef = useRef(null);
   // Sold-out floor with options: the button in the buy box opens the page's own request form under it.
   const [soldOutAsk, setSoldOutAsk] = useState(false);
@@ -622,7 +625,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   // are the useful next step, before the (disabled) calculator.
   const earlyContact = isOutOfStock && !product.has_variants;
   const contactActions = (
-    <div className="grid gap-3 rounded-info bg-band p-4 lg:col-span-2 lg:grid-cols-[auto_1fr] lg:gap-6">
+    <div className={`grid gap-3 rounded-info bg-band p-4 ${earlyContact ? '' : 'lg:col-span-2 lg:grid-cols-[auto_1fr] lg:gap-6'}`}>
         <Button kind="second"
           type="button"
           data-see-in-person="row"
@@ -635,7 +638,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-card-title text-ink">Questions? {PHONE_DISPLAY}</span>
-          <span className="flex gap-2 flex-none">
+          <span className={`flex gap-2 max-lg:w-full [&>a]:flex-1 ${earlyContact ? 'w-full' : ''}`}>
             <Button kind="second" asChild><a href={callUrl()} onClick={() => trackPdpTap('call', 'questions_row')}>Call</a></Button>
             <Button kind="second" asChild><a href={smsUrl(product?.name)} onClick={() => trackPdpTap('text', 'questions_row')}>Text</a></Button>
           </span>
@@ -681,20 +684,23 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             )}
           </h1>
 
-          {/* 3mm+ veneer chip: follows the chosen option (currentPricing.wear_layer), engineered only */}
-          {/* Click chip (Dec 22 2026): the colour is a click floor, or the chosen option is (Vidar Click System). lib/clickFloor.js */}
-          {product.category === 'engineered_hardwood' && (is3mmPlus(currentPricing.wear_layer) || isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {is3mmPlus(currentPricing.wear_layer) && (
-                <span className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
-              )}
-              {(isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
-                <span data-click-chip className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{CLICK_CHIP}</span>
-              )}
-            </div>
-          )}
+          {/* Hold a row on option floors while the selector resolves the current tags. */}
+          <div className={product.has_variants && product.category === 'engineered_hardwood' ? 'flow-root min-h-[30px]' : 'contents'}>
+            {/* 3mm+ veneer chip: follows the chosen option (currentPricing.wear_layer), engineered only */}
+            {/* Click chip (Dec 22 2026): the colour is a click floor, or the chosen option is (Vidar Click System). lib/clickFloor.js */}
+            {product.category === 'engineered_hardwood' && (is3mmPlus(currentPricing.wear_layer) || isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {is3mmPlus(currentPricing.wear_layer) && (
+                  <span className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
+                )}
+                {(isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
+                  <span data-click-chip className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{CLICK_CHIP}</span>
+                )}
+              </div>
+            )}
+          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1 [&>[data-pdp-stock]]:text-xs sm:[&>[data-pdp-stock]]:text-sm max-sm:[&>[data-pdp-stock]]:leading-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-1 mb-1 [&>[data-pdp-stock]]:text-xs sm:[&>[data-pdp-stock]]:text-sm max-sm:[&>[data-pdp-stock]]:leading-6">
           {/* Reviews: product-level if present, otherwise the store-level Google
               rating (A5/A13 — every PDP now carries the GOOGLE_RATING★ Google trust badge
               instead of showing nothing on the ~all products with no product reviews). */}
@@ -713,7 +719,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               href={GOOGLE_REVIEW_STATS.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-tap gap-1 group [&>span]:text-xs sm:[&>span]:text-sm max-sm:[&_svg]:size-3.5"
+              className="inline-flex items-center min-h-tap gap-1.5 group [&>span]:text-xs sm:[&>span]:text-sm max-sm:[&_svg]:size-3 max-sm:[&>div]:gap-px"
             >
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
@@ -729,7 +735,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                 <span className="w-2 h-2 rounded-full bg-second" />Out of Stock
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 text-sm text-good font-semibold" data-pdp-stock>
+              <span className="flex items-center gap-1 text-sm text-good font-semibold" data-pdp-stock>
                 <span className="w-2 h-2 rounded-full bg-good" />{isFastPickup ? 'Fast Pickup · In Stock' : 'In Stock'}
               </span>
             )}
@@ -739,6 +745,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         {/* ── Left: Image Gallery ── */}
         <div className="min-w-0 mb-3 lg:mb-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
           <ProductImageGallery
+            reserveRail={product.is_parent_product}
             images={imageGallery}
             activeIdx={activeImageIdx}
             onActiveIdxChange={setActiveImageIdx}
@@ -764,6 +771,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         {/* ── Price, facts, colours, buy box, install ── */}
         <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col">
 
+          {/* On desktop keep the current price (including a selected promo) and
+              calculator together before long swatch grids. Phone order stays natural. */}
           {/* ── Price Block (Dec 19 2026 redraw): price, was-price, ONE save tag, the box price ── */}
           {!product.has_variants && !hidePrice && (
             <div className="mb-3 lg:order-first" data-pdp-price>
@@ -794,7 +803,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             </div>
           )}
 
-          {earlyContact && <div className="mb-4 lg:order-first lg:[&>div]:grid-cols-1">{contactActions}</div>}
+          {earlyContact && <div className="mb-4 lg:order-first">{contactActions}</div>}
 
           {/* ── Collection siblings — other colours in this brand+collection (SSR, real links).
               Dec 19 2026 redraw: under the price on phones. Swatch links navigate with scroll={false} so
@@ -816,8 +825,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   drops everything inside the nearest Suspense from the server HTML, and the
                   nearest one used to be the page-level boundary, so all 118 variant parents
                   shipped only the shell. Its own boundary keeps the loss to the chips. */}
-              <Suspense fallback={<div className="min-h-[13rem]" aria-hidden="true" />}>
-                <VariantSelector product={product} onVariantChange={setSelectedJsonVariant} hidePrice={hidePrice} onSelectionSummary={setSelectionSummary} />
+              <Suspense fallback={<div className={canBuyPromo ? "min-h-[20rem] lg:order-first lg:min-h-[204px]" : "min-h-[18rem]"} aria-hidden="true" />}>
+                <VariantSelector reservePrice={canBuyPromo} product={product} onVariantChange={setSelectedJsonVariant} hidePrice={hidePrice} onSelectionSummary={setSelectionSummary} />
               </Suspense>
             </div>
           )}
@@ -955,11 +964,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} secondary={isOutOfStock} />
             </div>
           ) : (
-          <div ref={buyBoxRef} className="lg:order-first lg:mb-4 rounded-info border border-line bg-page px-4 pb-4 pt-1 space-y-3" data-pdp-buy>
+          <div ref={buyBoxRef} className={`rounded-info border border-line bg-page px-4 pb-4 pt-1 space-y-3 ${!product.has_variants || canBuyPromo ? 'lg:order-first lg:mb-4' : ''}`} data-pdp-buy>
             {/* Promo options: the planner does not carry call-for-price colours, so no planner link there. */}
             <SqftCalculator
               variants={product.has_variants ? ((() => { try { const s = JSON.parse(product.specifications); return s.variants || []; } catch { return []; } })()) : []}
               currentVariant={selectedJsonVariant}
+              fieldRef={setSqftField}
               onSqftChange={setSqftNeeded}
               currentSqft={sqftNeeded}
               plannerHref={canBuyPromo ? null : `/planner?product=${encodeURIComponent(product.slug || slug || '')}${parseFloat(sqftNeeded) > 0 ? `&sqft=${encodeURIComponent(sqftNeeded)}` : ''}`}
@@ -1066,10 +1076,10 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               Each tap writes a cta_click row (meta.cta pdp_install_quote / pdp_install_measure). ── */}
           <div className="mt-3 rounded-info bg-band p-4" data-pdp-install>
             <p className="text-card-title text-ink">Want it installed?</p>
-            <p className="text-xs text-second mt-0.5">Materials + labour in one price. Free measurement at your home.</p>
+            <p className="text-sm text-second mt-0.5">Materials + labour in one price. Free measurement at your home.</p>
             <div className="flex flex-wrap gap-2 mt-3">
               {!hidePrice && (
-                <Button kind="second" asChild className="flex-auto"><Link
+                <Button kind="second" asChild className="flex-auto max-sm:!text-sm max-sm:!px-2"><Link
                   href={`/quote-calculator?product_id=${encodeURIComponent(product.id)}`}
                   onClick={(e) => {
                     track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_quote' } });
@@ -1079,7 +1089,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   }}
                 >Installed price</Link></Button>
               )}
-              <Button kind="second" asChild className="flex-auto"><Link
+              <Button kind="second" asChild className="flex-auto max-sm:!text-sm max-sm:!px-2"><Link
                 href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'}
                 onClick={() => track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_measure' } })}
               >Free measurement</Link></Button>
@@ -1134,7 +1144,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         )}
 
         {(description || productDetails) && (
-        <details ref={aboutFoldRef} className="group min-w-0">
+        <details ref={aboutFoldRef} className="group min-w-0 [&_a]:inline-flex [&_a]:min-h-tap [&_a]:items-center [&_a]:max-w-full [&_a]:break-words">
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <h2 className="text-card-title text-ink">About this floor</h2>
             <span aria-hidden="true" className="text-second text-xl leading-none transition-transform group-open:rotate-45">+</span>
@@ -1163,7 +1173,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             <h2 className="text-card-title text-ink">Warranty and care</h2>
             <span aria-hidden="true" className="text-second text-xl leading-none transition-transform group-open:rotate-45">+</span>
           </summary>
-          <div className="px-4 pb-4 [&>section]:!mt-0">
+          <div className="px-4 pb-4 [&>section]:!mt-0 [&_li>span:first-child]:!text-xs [&_a]:min-h-tap [&_a]:min-w-11 [&_a]:!inline-flex [&_a]:items-center [&_a]:!whitespace-normal [&_a[download]]:justify-center [&_summary]:min-h-tap [&_summary]:flex [&_summary]:items-center">
             <DocumentsDownloads
               documents={documents}
               brand={product.brand}
@@ -1305,11 +1315,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         isOutOfStock={isOutOfStock}
         isAddingToCart={isAddingToCart}
         onAddToCart={handleAddToCart}
-        onFocusSqft={() => {
-          const field = buyBoxRef.current?.querySelector('input[type="number"]');
-          field?.scrollIntoView({ block: 'center', behavior: 'instant' });
-          field?.focus({ preventScroll: true });
-        }}
+        sqftField={sqftField}
         hidePrice={quoteOnly}
         productName={product?.name || ''}
         selectionSummary={selectionSummary}

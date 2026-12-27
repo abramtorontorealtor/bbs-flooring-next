@@ -25,7 +25,7 @@ const VENEER_DESCRIPTIONS = {
   '4mm Veneer': 'Thick sawn-face wear layer — can be fully sanded and refinished, like solid hardwood. Longest life.',
 };
 
-export default function VariantSelector({ product, onVariantChange, hidePrice = false, onSelectionSummary = null }) {
+export default function VariantSelector({ product, onVariantChange, hidePrice = false, onSelectionSummary = null, reservePrice = false }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -350,7 +350,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                         <button
                           key={opt}
                           onClick={() => handleMobileSelect('pattern', opt, setSelectedPattern)}
-                          className={`min-h-tap px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
+                          className={`min-h-tap min-w-11 px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
                             selectedPattern === opt
                               ? 'border-ink bg-band text-ink'
                               : 'border-line bg-page text-second'
@@ -365,7 +365,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                         <button
                           key={opt}
                           onClick={() => handleMobileSelect('width', opt, setSelectedWidth)}
-                          className={`min-h-tap px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
+                          className={`min-h-tap min-w-11 px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
                             selectedWidth === opt
                               ? 'border-ink bg-band text-ink'
                               : 'border-line bg-page text-second'
@@ -497,7 +497,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
   );
 
   return (
-    <div className={promoPrice != null ? "mt-2 lg:contents" : "mt-2"}>
+    <div className={reservePrice ? "mt-2 lg:contents" : "mt-2"}>
       {/* Mobile: compact stepper (hidden on lg+) */}
       <div className="lg:hidden">
         {renderMobileStepper()}
@@ -507,6 +507,8 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
         {renderDesktop()}
       </div>
 
+      {/* Hold the promo slot while the initial chips settle. No duplicate price. */}
+      {reservePrice && !selectedVariant && <div aria-hidden="true" className="hidden lg:block lg:order-first lg:h-[204px]" />}
       {/* Selected variant summary — shared between mobile and desktop */}
       {selectedVariant && (
         <div className="bg-band rounded-info p-4 mt-4 lg:order-first lg:my-3">

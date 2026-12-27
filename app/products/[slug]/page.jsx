@@ -230,9 +230,9 @@ export default async function ProductDetailPage({ params }) {
       */}
       <Suspense fallback={
         product ? (
-          <div className="bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
+          <div className="min-h-screen bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
             <div className="mx-auto max-w-[1216px] grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,480px)] lg:grid-rows-[auto_1fr] gap-x-10">
-              <div className="aspect-[4/3] md:aspect-square rounded-photo overflow-hidden bg-band row-start-2 lg:row-start-1 lg:row-span-2">
+              <div className={`aspect-[4/3] md:aspect-square rounded-photo overflow-hidden bg-band row-start-2 lg:row-start-1 lg:row-span-2 ${product.is_parent_product || product.additional_images?.length ? 'md:ml-[88px]' : ''}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={product.image_url || '/images/product-placeholder.svg'}
@@ -247,18 +247,18 @@ export default async function ProductDetailPage({ params }) {
                   <h1 className="font-display text-product-name tracking-title text-ink mb-1">{product.name}</h1>
                 </div>
                 <div className="mt-3 lg:mt-0 lg:col-start-2">
-                {!hidePrice && product.price_per_sqft > 0 && (
-                  <div className="text-product-price tabular-nums text-ink">
-                    C${product.price_per_sqft.toFixed(2)}/sqft
-                  </div>
-                )}
-                <div className="h-8 bg-band rounded w-1/2 animate-pulse" />
+                  {!hidePrice && product.price_per_sqft > 0 && (
+                    <div className="text-product-price tabular-nums text-ink">
+                      C${product.price_per_sqft.toFixed(2)}/sqft
+                    </div>
+                  )}
+                  <div className="h-8 bg-band rounded w-1/2 animate-pulse" />
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          <div className="bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
+          <div className="min-h-screen bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
             <div className="mx-auto max-w-[1216px] grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,480px)] lg:grid-rows-[auto_1fr] gap-x-10">
               <div className="aspect-[4/3] md:aspect-square bg-band rounded-photo row-start-2 lg:row-start-1 lg:row-span-2 animate-pulse" />
               <div className="contents">

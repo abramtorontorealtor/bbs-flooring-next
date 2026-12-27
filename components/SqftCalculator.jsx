@@ -11,10 +11,10 @@ const WASTE_OPTIONS = [
 ];
 
 // Oct 15 2026 (Abram: "the input bar should be THE primary target — it blends
-// in"): the sqft field is now the hero of the buy box — big, bold, amber, with a
+// in"): the sqft field is now the hero of the buy box — big, bold, with a
 // question as its label. The L×W helper is tucked behind a text link instead of
 // a competing tab row, so there is exactly one obvious thing to do.
-export default function SqftCalculator({ variants = [], currentVariant = null, onSqftChange, currentSqft = '', inputId = 'pdp-sqft', plannerHref = null }) {
+export default function SqftCalculator({ variants = [], currentVariant = null, onSqftChange, currentSqft = '', fieldRef = null, inputId = 'pdp-sqft', plannerHref = null }) {
   const [mode, setMode] = useState('direct'); // 'direct' | 'dimensions'
   const [length, setLength] = useState('');
   const [width, setWidth] = useState('');
@@ -91,6 +91,7 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
               <input
                 type="number"
                 inputMode="decimal"
+                ref={fieldRef}
                 placeholder="e.g. 20"
                 value={length}
                 onChange={(e) => setLength(e.target.value)}
@@ -172,6 +173,7 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
           </div>
           <div className="relative">
             <input
+              ref={fieldRef}
               id={inputId}
               type="number"
               inputMode="decimal"

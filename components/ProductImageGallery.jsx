@@ -23,7 +23,7 @@ import { X, ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
  *   badges: Array<React.ReactNode> (optional — sale/new badges)
  *   footer: React.ReactNode (optional, computer only: sits under the photo and moves with it when it sticks)
  */
-export default function ProductImageGallery({ images = [], badges = [], footer = null, activeIdx: controlledIdx, onActiveIdxChange }) {
+export default function ProductImageGallery({ images = [], reserveRail = false, badges = [], footer = null, activeIdx: controlledIdx, onActiveIdxChange }) {
   const [internalIdx, setInternalIdx] = useState(0);
   const activeIdx = controlledIdx !== undefined ? controlledIdx : internalIdx;
   const setActiveIdx = onActiveIdxChange || setInternalIdx;
@@ -149,6 +149,9 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
     <>
       <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
         <div className="flex gap-3">
+          {/* Parent floors fetch variant photos after hydration. Keep the photo
+              aligned while the thumbnail rail fills in. */}
+          {reserveRail && gallery.length === 1 && <div aria-hidden="true" className="hidden md:block w-[76px] shrink-0" />}
           {/* Vertical thumbnail rail — desktop only */}
           {gallery.length > 1 && (
             <div className="hidden md:flex flex-col gap-2 max-h-[600px] overflow-y-auto scrollbar-thin pr-1">
@@ -226,14 +229,14 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
 
               {/* Badges (sale, new arrival, etc.) */}
               {badges.length > 0 && (
-                <div className="absolute top-3 left-3 right-3 flex flex-col items-start gap-1.5 z-10">
+                <div className="absolute top-3 left-3 right-16 flex flex-col items-start gap-1.5 z-10">
                   {badges}
                 </div>
               )}
 
               {/* Fullscreen button */}
               <button
-                className="absolute bottom-3 right-3 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control md:opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                className="absolute top-3 md:top-auto md:bottom-3 right-3 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control md:opacity-0 group-hover:opacity-100 transition-opacity z-10"
                 onClick={(e) => { e.stopPropagation(); setLightboxOpen(true); }}
                 aria-label="View fullscreen"
               >
@@ -291,7 +294,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
         >
           {/* Close button */}
           <button
-            className="absolute top-4 right-4 text-page/80 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-2 transition-colors z-50"
+            className="absolute top-4 right-4 text-page/80 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-2.5 transition-colors z-50"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close"
           >
