@@ -11,7 +11,9 @@ import { getVisitorId, track } from '@/lib/track';
  */
 export function VisitorTracker() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  // The text, not the object: Next hands out a new object when only the part after '#' changes, and
+  // the floor finder keeps its answers there (lib/floor-finder-answers.js). That is not a page view.
+  const query = useSearchParams()?.toString() || '';
 
   useEffect(() => {
     getVisitorId();
@@ -20,9 +22,9 @@ export function VisitorTracker() {
   useEffect(() => {
     if (!pathname || pathname.startsWith('/admin')) return;
     track('page_view');
-    // searchParams is included so UTM-bearing query strings on the same
+    // The query is included so UTM-bearing query strings on the same
     // pathname (e.g. ad landing redirects) still trigger a fresh page_view.
-  }, [pathname, searchParams]);
+  }, [pathname, query]);
 
   // One row per click on any link to Financeit, site-wide (Dec 2026). The link names itself with
   // data-fin-placement and, where a total sits beside it, data-fin-amount.
