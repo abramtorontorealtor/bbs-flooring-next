@@ -614,6 +614,7 @@ export default function QuoteCalculatorClient() {
       {selectedProduct && (
         <div className="mb-3">
           <FloorSummary product={selectedProduct} sqft={formData.square_footage}
+            showPrice={step < 4 || quoteState === 'unlocked'}
             price={step === 4 && quote ? { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } : getQuotePrice(selectedProduct, tradeAt)} />
         </div>
       )}
@@ -980,23 +981,7 @@ export default function QuoteCalculatorClient() {
                   {quote.minimumApplied && (
                     <p className="text-label text-second mt-1">* $500 minimum project charge applies</p>
                   )}
-                {/* CTAs */}
-                <div className="flex flex-col-reverse sm:flex-row gap-2 pt-3">
-                  <Button kind="second" className="sm:flex-1" onClick={() => setStep(1)}>Start Over</Button>
-                  <Button kind="purchase" className="!whitespace-normal min-h-action !h-auto py-2 sm:flex-1"
-                    onClick={() => {
-                      // The trade price is already in this total: the booking page posts the quote on to
-                      // /api/quotes/send, which checks it and tells the shop. No is_member: that check
-                      // reads the session. Contact details never go in the address (lib/quote-handoff.js).
-                      window.location.href = quoteBookingHref(createPageUrl('QuoteBooking'), {
-                        quote: { ...buildQuoteData(), is_member: undefined }, quoteId: savedQuoteIdRef.current, estimate: quote.displayTotal,
-                      });
-                    }}>
-                    Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </div>
-
-                  {/* Negotiation closer */}
+                  {/* Negotiation closer: push the call before they book, so it stays above the CTAs */}
                   <div className="mt-3 rounded-card border border-line bg-band px-3 py-2.5">
                     <p className="text-note font-semibold text-ink leading-snug">
                       <Tag className="inline size-4" aria-hidden /> This is our everyday price. Have a written quote on a job this size? Call us. We work hard to beat it.
@@ -1004,6 +989,22 @@ export default function QuoteCalculatorClient() {
                     <a href="tel:6474281111" className="mt-2 inline-flex min-h-action items-center gap-1.5 rounded-button border-button border-ink bg-page px-2 text-note font-bold text-ink hover:bg-band">
                       <Phone className="inline size-4" aria-hidden /> Call (647) 428-1111 for your rate
                     </a>
+                  </div>
+
+                  {/* CTAs */}
+                  <div className="flex flex-col-reverse sm:flex-row gap-2 pt-3">
+                    <Button kind="second" className="sm:flex-1" onClick={() => setStep(1)}>Start Over</Button>
+                    <Button kind="purchase" className="!whitespace-normal min-h-action !h-auto py-2 sm:flex-1"
+                      onClick={() => {
+                        // The trade price is already in this total: the booking page posts the quote on to
+                        // /api/quotes/send, which checks it and tells the shop. No is_member: that check
+                        // reads the session. Contact details never go in the address (lib/quote-handoff.js).
+                        window.location.href = quoteBookingHref(createPageUrl('QuoteBooking'), {
+                          quote: { ...buildQuoteData(), is_member: undefined }, quoteId: savedQuoteIdRef.current, estimate: quote.displayTotal,
+                        });
+                      }}>
+                      Book Free Measurement <ArrowRight className="w-4 h-4 ml-1" />
+                    </Button>
                   </div>
                 </div>
 
