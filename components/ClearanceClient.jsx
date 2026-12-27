@@ -161,7 +161,8 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
           />
           <div className="flex justify-between text-sm text-slate-600">
             <span>${(filters.priceMin || 0).toFixed(2)}/sqft</span>
-            <span>${(filters.priceMax || maxPriceInStock || 20).toFixed(2)}/sqft</span>
+            {/* Label only: priceMax starts at 20, above the dearest row, so cap what is shown (the filter is untouched). */}
+            <span>${Math.min(filters.priceMax || Infinity, maxPriceInStock || 20).toFixed(2)}/sqft</span>
           </div>
         </div>
       </div>
@@ -274,10 +275,10 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
 
     // Category
     if (filters.category && filters.category !== 'All') {
-      const catLower = filters.category.toLowerCase();
-      results = results.filter(
-        (p) => (p.category || '').toLowerCase().includes(catLower)
-      );
+      // Labels have spaces ('Engineered Hardwood'), database values underscores ('engineered_hardwood').
+      const toKey = (s) => (s || '').toLowerCase().replace(/\s+/g, '_');
+      const catKey = toKey(filters.category);
+      results = results.filter((p) => toKey(p.category).includes(catKey));
     }
 
     // Brands
@@ -302,8 +303,8 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
       case 'newest':
         results.sort(
           (a, b) =>
-            new Date(b.created_date || 0).getTime() -
-            new Date(a.created_date || 0).getTime()
+            new Date(b.created_at || 0).getTime() -
+            new Date(a.created_at || 0).getTime()
         );
         break;
       case 'name':
