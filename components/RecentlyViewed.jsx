@@ -58,9 +58,9 @@ export default function RecentlyViewed({ excludeProductId, limit = 4 }) {
   if (products.length === 0) return null;
 
   return (
-    <div className="mt-20 pt-12 border-t border-slate-200">
-      <h2 className="text-2xl font-bold text-slate-800 mb-2">Recently Viewed</h2>
-      <p className="text-slate-600 mb-8">Pick up where you left off</p>
+    <div className="mt-10 lg:mt-16">
+      <h2 className="font-display text-section tracking-tight text-ink mb-2">Recently Viewed</h2>
+      <p className="text-sm text-second mb-5">Pick up where you left off</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         {products.map(p => <ProductCard key={p.id} product={p} />)}
       </div>

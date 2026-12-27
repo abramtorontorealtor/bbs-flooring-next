@@ -17,6 +17,7 @@ module.exports = {
         title: type('title', 'bold'), section: type('section', 'bold'),
         'card-title': type('card', 'bold'), body: type('body'), note: type('note'),
         label: type('label'), price: type('price', 'heavy'),
+        'product-name': type('product-name', 'bold'), 'product-price': type('product-price', 'heavy'),
       },
       spacing: { section: 'var(--section-pad)', gutter: 'var(--gutter)', action: 'var(--button-h)', tap: 'var(--tap)' },
       borderWidth: { button: 'var(--button-border)' },

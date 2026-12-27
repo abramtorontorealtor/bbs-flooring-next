@@ -67,6 +67,10 @@
     --label-line: 16px;
     --price-size: 18px;
     --price-line: 26px;
+    --product-name-size: 24px;
+    --product-name-line: 27px;
+    --product-price-size: 34px;
+    --product-price-line: 38px;
     --regular: 400;
     --bold: 700;
     --heavy: 800;
@@ -97,6 +101,10 @@
   }
   @media (min-width: 768px) {
     :root {
+      --product-name-size: 32px;
+      --product-name-line: 35px;
+      --product-price-size: 38px;
+      --product-price-line: 42px;
       --title-size: 56px;
       --title-line: 60px;
       --section-size: 34px;
@@ -173,6 +181,10 @@
 @media (max-width: 1023px) {
   body {
     padding-bottom: 72px;
+  }
+  /* The product bar can grow a second line for the selected option or lot. */
+  body:has([data-product-page] [data-sticky-bar]) {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
   }
 }
 

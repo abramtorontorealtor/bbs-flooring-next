@@ -51,12 +51,12 @@ export default function TrustStrip({ variant = 'compact', className = '' }) {
   if (variant === 'compact') {
     return (
       <div
-        className={`grid grid-cols-2 gap-x-3 gap-y-2 pt-3 border-t border-slate-100 ${className}`}
+        className={`grid grid-cols-2 lg:grid-cols-4 gap-x-3 pt-3 border-t border-line [&>*]:flex [&>*]:min-h-tap [&>*]:items-center ${className}`}
       >
-        {items.map(({ icon: Icon, color, label, href }) => {
+        {items.map(({ icon: Icon, label, href }) => {
           const inner = (
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-              <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${color}`} />
+            <span className="flex items-center gap-1.5 text-xs font-medium text-second">
+              <Icon className="size-4 shrink-0 text-ink" />
               {label}
             </span>
           );
@@ -65,7 +65,7 @@ export default function TrustStrip({ variant = 'compact', className = '' }) {
               key={label}
               href={href}
               onClick={href.startsWith('tel:') ? () => trackPdpTap('call', 'trust_strip') : undefined}
-              className="hover:text-amber-700 transition-colors"
+              className="hover:underline transition-colors"
             >
               {inner}
             </Link>

@@ -230,9 +230,9 @@ export default async function ProductDetailPage({ params }) {
       */}
       <Suspense fallback={
         product ? (
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="grid lg:grid-cols-2 gap-12">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-slate-50 shadow-lg">
+          <div className="bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
+            <div className="mx-auto max-w-[1216px] grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,480px)] lg:grid-rows-[auto_1fr] gap-x-10">
+              <div className="aspect-[4/3] md:aspect-square rounded-photo overflow-hidden bg-band row-start-2 lg:row-start-1 lg:row-span-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={product.image_url || '/images/product-placeholder.svg'}
@@ -241,26 +241,30 @@ export default async function ProductDetailPage({ params }) {
                   fetchPriority="high"
                 />
               </div>
-              <div className="space-y-4">
-                <div className="text-sm text-slate-500">{product.brand}</div>
-                <h1 className="text-3xl font-bold text-slate-900">{product.name}</h1>
+              <div className="contents">
+                <div className="pb-12 lg:col-start-2">
+                  <div className="min-h-6 mb-1 flex items-center text-xs font-bold uppercase tracking-widest text-second">{product.brand}</div>
+                  <h1 className="font-display text-product-name tracking-title text-ink mb-1">{product.name}</h1>
+                </div>
+                <div className="mt-3 lg:mt-0 lg:col-start-2">
                 {!hidePrice && product.price_per_sqft > 0 && (
-                  <div className="text-xl font-semibold text-slate-800">
+                  <div className="text-product-price tabular-nums text-ink">
                     C${product.price_per_sqft.toFixed(2)}/sqft
                   </div>
                 )}
-                <div className="h-8 bg-slate-100 rounded w-1/2 animate-pulse" />
+                <div className="h-8 bg-band rounded w-1/2 animate-pulse" />
+                </div>
               </div>
             </div>
           </div>
         ) : (
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="grid lg:grid-cols-2 gap-12">
-              <div className="aspect-square bg-slate-100 rounded-3xl animate-pulse" />
-              <div className="space-y-4">
-                <div className="h-8 bg-slate-100 rounded w-1/4 animate-pulse" />
-                <div className="h-12 bg-slate-100 rounded w-3/4 animate-pulse" />
-                <div className="h-6 bg-slate-100 rounded w-1/2 animate-pulse" />
+          <div className="bg-page text-ink px-gutter pt-11 lg:pt-14 pb-8">
+            <div className="mx-auto max-w-[1216px] grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,480px)] lg:grid-rows-[auto_1fr] gap-x-10">
+              <div className="aspect-[4/3] md:aspect-square bg-band rounded-photo row-start-2 lg:row-start-1 lg:row-span-2 animate-pulse" />
+              <div className="contents">
+                <div className="h-8 bg-band rounded w-1/4 animate-pulse" />
+                <div className="h-12 bg-band rounded w-3/4 animate-pulse" />
+                <div className="h-6 bg-band rounded w-1/2 animate-pulse" />
               </div>
             </div>
           </div>

@@ -43,9 +43,8 @@ function DotRating({ value, max = 3, color = 'amber' }) {
         <div
           key={i}
           className={`w-2 h-2 rounded-full ${
-            i < value ? `bg-${color}-400` : 'bg-slate-200'
+            i < value ? (color === 'emerald' ? 'bg-good' : color === 'amber' ? 'bg-link' : 'bg-ink') : 'bg-line'
           }`}
-          style={i < value ? { backgroundColor: color === 'amber' ? '#fbbf24' : color === 'emerald' ? '#34d399' : '#94a3b8' } : {}}
         />
       ))}
     </div>
@@ -72,9 +71,9 @@ export default function CompareGradesTable({ grades, variants, selectedGrade, on
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Compare Grades</label>
-        <span className="text-[10px] text-slate-400">Tap to select</span>
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <label className="text-xs font-semibold text-second uppercase tracking-wider">Compare Grades</label>
+        <span className="text-xs text-second">Tap to select</span>
       </div>
 
       <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ '--grade-count': gradeInfo.length }}>
@@ -84,46 +83,46 @@ export default function CompareGradesTable({ grades, variants, selectedGrade, on
             <button
               key={info.grade}
               onClick={() => onSelect(info.grade)}
-              className={`text-left p-3 rounded-xl border-2 transition-all ${
+              className={`min-w-0 text-left p-2 rounded-button border-2 transition-all ${
                 isSelected
-                  ? 'border-amber-400 bg-amber-50 shadow-sm'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
+                  ? 'border-ink bg-band'
+                  : 'border-line bg-page hover:border-second'
               }`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between mb-2">
-                <span className={`text-sm font-bold ${isSelected ? 'text-amber-800' : 'text-slate-800'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+                <span className={`text-sm font-bold ${isSelected ? 'text-link' : 'text-ink'}`}>
                   {info.shortName}
                 </span>
                 {isSelected && (
-                  <span className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center">
-                    <Check className="w-3 h-3 text-slate-900" />
+                  <span className="w-5 h-5 bg-ink rounded-full flex items-center justify-center">
+                    <Check className="w-3 h-3 text-page" />
                   </span>
                 )}
               </div>
 
               {/* Look descriptor */}
-              <p className="text-xs text-slate-500 mb-3">{info.appearance}</p>
+              <p className="text-xs text-second mb-3">{info.appearance}</p>
 
               {/* Ratings */}
               <div className="space-y-1.5 mb-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400">Character</span>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="text-xs text-second">Character</span>
                   <DotRating value={info.character} color="amber" />
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400">Uniformity</span>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="text-xs text-second">Uniformity</span>
                   <DotRating value={info.uniformity} color="amber" />
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400">Value</span>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="text-xs text-second">Value</span>
                   <DotRating value={info.value} color="emerald" />
                 </div>
               </div>
 
               {/* Price */}
               {!hidePrice && info.minPrice && (
-                <div className={`text-sm font-bold mt-auto ${isSelected ? 'text-amber-700' : 'text-slate-800'}`}>
+                <div className={`text-sm font-bold mt-auto ${isSelected ? 'text-link' : 'text-ink'}`}>
                   {info.minPrice === info.maxPrice
                     ? `C$${info.minPrice.toFixed(2)}/sqft`
                     : `C$${info.minPrice.toFixed(2)}–${info.maxPrice.toFixed(2)}/sqft`
@@ -133,13 +132,13 @@ export default function CompareGradesTable({ grades, variants, selectedGrade, on
 
               {/* Promo price (hide_price brands): only grades on the current promo show one */}
               {hidePrice && promoByGrade && promoByGrade[info.grade] != null && (
-                <div className="text-sm font-bold mt-auto text-red-600">
+                <div className="text-sm font-bold mt-auto text-sale">
                   Promo C${promoByGrade[info.grade].toFixed(2)}/sqft
                 </div>
               )}
 
               {/* Best for */}
-              <p className="text-[10px] text-slate-400 mt-2">Best for: {info.bestFor}</p>
+              <p className="text-xs text-second mt-2">Best for: {info.bestFor}</p>
             </button>
           );
         })}

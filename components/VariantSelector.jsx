@@ -270,7 +270,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
   const ChipGroup = ({ label, options, selected, onSelect, displayFn, descriptions }) => (
     <div>
-      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</label>
+      <label className="text-xs font-semibold text-second uppercase tracking-wider">{label}</label>
       <div className="flex flex-wrap gap-2 mt-2">
         {options.map(opt => (
           <div key={opt} className="relative">
@@ -278,20 +278,20 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
               onClick={() => onSelect(opt)}
               onMouseEnter={() => descriptions?.[opt] && setShowGradeTooltip(opt)}
               onMouseLeave={() => setShowGradeTooltip(null)}
-              className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
+              className={`min-h-tap px-4 py-2 rounded-button border-2 text-sm font-medium transition-all ${
                 selected === opt
-                  ? 'border-amber-500 bg-amber-50 text-amber-800 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  ? 'border-ink bg-band text-ink shadow-control'
+                  : 'border-line bg-page text-second hover:border-second hover:bg-band'
               }`}
             >
               {displayFn ? displayFn(opt) : opt}
             </button>
             {/* Grade tooltip */}
             {descriptions?.[opt] && showGradeTooltip === opt && (
-              <div className="absolute z-10 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-lg pointer-events-none">
+              <div className="absolute z-10 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-ink text-page text-xs rounded-card shadow-panel pointer-events-none">
                 <div className="font-semibold mb-1">{opt}</div>
-                <div className="text-slate-300">{descriptions[opt]}</div>
-                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2 h-2 bg-slate-800 rotate-45" />
+                <div className="text-page">{descriptions[opt]}</div>
+                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2 h-2 bg-ink rotate-45" />
               </div>
             )}
           </div>
@@ -311,32 +311,32 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
           const isCompleted = !!step.value;
 
           return (
-            <div key={step.key} className={`rounded-xl border-2 transition-all overflow-hidden ${
-              isActive ? 'border-amber-300 bg-amber-50/50' : isCompleted ? 'border-slate-200 bg-slate-50' : 'border-slate-100 bg-white'
+            <div key={step.key} className={`rounded-info border-2 transition-all overflow-hidden ${
+              isActive ? 'border-ink bg-page' : isCompleted ? 'border-line bg-band' : 'border-line bg-page'
             }`}>
               {/* Step header — always visible, tappable */}
               <button
                 onClick={() => setMobileStep(isActive ? -1 : idx)}
-                className="w-full flex items-center justify-between px-3 py-2.5"
+                className="w-full flex items-center justify-between min-h-tap px-3 py-2.5"
               >
                 <div className="flex items-center gap-2">
                   {isCompleted && !isActive ? (
-                    <span className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center flex-shrink-0">
-                      <Check className="w-3 h-3 text-slate-900" />
+                    <span className="w-5 h-5 rounded-full bg-ink flex items-center justify-center flex-shrink-0">
+                      <Check className="w-3 h-3 text-page" />
                     </span>
                   ) : (
-                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
-                      isActive ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500'
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                      isActive ? 'bg-ink text-page' : 'bg-line text-second'
                     }`}>{idx + 1}</span>
                   )}
                   <span className={`text-sm font-semibold ${
-                    isActive ? 'text-amber-800' : 'text-slate-700'
+                    isActive ? 'text-ink' : 'text-ink'
                   }`}>{step.label}</span>
                   {isCompleted && !isActive && (
-                    <span className="text-sm text-slate-600 font-medium ml-1">— {step.value}</span>
+                    <span className="text-sm text-second font-medium ml-1">— {step.value}</span>
                   )}
                 </div>
-                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${
+                <ChevronDown className={`w-4 h-4 text-second transition-transform ${
                   isActive ? 'rotate-180' : ''
                 }`} />
               </button>
@@ -350,10 +350,10 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                         <button
                           key={opt}
                           onClick={() => handleMobileSelect('pattern', opt, setSelectedPattern)}
-                          className={`px-3 py-1.5 rounded-lg border-2 text-sm font-medium transition-all ${
+                          className={`min-h-tap px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
                             selectedPattern === opt
-                              ? 'border-amber-500 bg-amber-50 text-amber-800'
-                              : 'border-slate-200 bg-white text-slate-600'
+                              ? 'border-ink bg-band text-ink'
+                              : 'border-line bg-page text-second'
                           }`}
                         >{displayPattern(opt)}</button>
                       ))}
@@ -365,10 +365,10 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                         <button
                           key={opt}
                           onClick={() => handleMobileSelect('width', opt, setSelectedWidth)}
-                          className={`px-3 py-1.5 rounded-lg border-2 text-sm font-medium transition-all ${
+                          className={`min-h-tap px-3 py-1.5 rounded-button border-2 text-sm font-medium transition-all ${
                             selectedWidth === opt
-                              ? 'border-amber-500 bg-amber-50 text-amber-800'
-                              : 'border-slate-200 bg-white text-slate-600'
+                              ? 'border-ink bg-band text-ink'
+                              : 'border-line bg-page text-second'
                           }`}
                         >{opt}</button>
                       ))}
@@ -382,16 +382,16 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                           <button
                             key={g}
                             onClick={() => handleMobileSelect('grade', g, setSelectedGrade)}
-                            className={`w-full text-left px-3 py-2 rounded-lg border-2 transition-all ${
+                            className={`w-full text-left min-h-tap px-3 py-2 rounded-button border-2 transition-all ${
                               selectedGrade === g
-                                ? 'border-amber-500 bg-amber-50'
-                                : 'border-slate-200 bg-white'
+                                ? 'border-ink bg-band'
+                                : 'border-line bg-page'
                             }`}
                           >
                             <span className={`text-sm font-semibold ${
-                              selectedGrade === g ? 'text-amber-800' : 'text-slate-700'
+                              selectedGrade === g ? 'text-ink' : 'text-ink'
                             }`}>{g}</span>
-                            {data && <p className="text-xs text-slate-500 mt-0.5">{data}</p>}
+                            {data && <p className="text-xs text-second mt-0.5">{data}</p>}
                           </button>
                         );
                       })}
@@ -405,16 +405,16 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                           <button
                             key={vn}
                             onClick={() => handleMobileSelect('veneer', vn, setSelectedVeneer)}
-                            className={`w-full text-left px-3 py-2 rounded-lg border-2 transition-all ${
+                            className={`w-full text-left min-h-tap px-3 py-2 rounded-button border-2 transition-all ${
                               selectedVeneer === vn
-                                ? 'border-amber-500 bg-amber-50'
-                                : 'border-slate-200 bg-white'
+                                ? 'border-ink bg-band'
+                                : 'border-line bg-page'
                             }`}
                           >
                             <span className={`text-sm font-semibold ${
-                              selectedVeneer === vn ? 'text-amber-800' : 'text-slate-700'
+                              selectedVeneer === vn ? 'text-ink' : 'text-ink'
                             }`}>{vn}</span>
-                            {data && <p className="text-xs text-slate-500 mt-0.5">{data}</p>}
+                            {data && <p className="text-xs text-second mt-0.5">{data}</p>}
                           </button>
                         );
                       })}
@@ -434,8 +434,8 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
     <div className="space-y-5">
       {/* Price range context */}
       {!hidePrice && showRange && (
-        <p className="text-xs text-slate-500">
-          Prices range from <span className="font-semibold text-slate-700">C${minPrice.toFixed(2)}</span> to <span className="font-semibold text-slate-700">C${maxPrice.toFixed(2)}</span>/sqft depending on configuration
+        <p className="text-xs text-second">
+          Prices range from <span className="font-semibold text-ink">C${minPrice.toFixed(2)}</span> to <span className="font-semibold text-ink">C${maxPrice.toFixed(2)}</span>/sqft depending on configuration
         </p>
       )}
 
@@ -497,7 +497,7 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
   );
 
   return (
-    <div className="mt-2">
+    <div className={promoPrice != null ? "mt-2 lg:contents" : "mt-2"}>
       {/* Mobile: compact stepper (hidden on lg+) */}
       <div className="lg:hidden">
         {renderMobileStepper()}
@@ -509,62 +509,62 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
       {/* Selected variant summary — shared between mobile and desktop */}
       {selectedVariant && (
-        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4">
+        <div className="bg-band rounded-info p-4 mt-4 lg:order-first lg:my-3">
           {!hidePrice && (
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">
+              <span className="text-product-price tabular-nums text-ink">
                 C${displayPrice?.toFixed(2)}
               </span>
-              <span className="text-sm text-slate-500">/sqft</span>
+              <span className="text-sm text-second">/sqft</span>
               {showStrikethrough && (
-                <span className="text-base text-slate-400 line-through">C${originalPrice?.toFixed(2)}</span>
+                <span className="text-base text-second line-through">C${originalPrice?.toFixed(2)}</span>
               )}
             </div>
           )}
           {hidePrice && promoPrice != null && (
             <div>
-              <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full border border-red-300 mb-2">
+              <span className="inline-flex items-center gap-1.5 bg-band text-sale text-xs font-bold px-3 py-1 rounded-full border border-second mb-2">
                 🏷️ {promoLabel}{promoUntil ? ` · ends ${promoUntil}` : ''}
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-red-600">C${promoPrice.toFixed(2)}</span>
-                <span className="text-sm text-slate-500">/sqft</span>
+                <span className="text-product-price tabular-nums text-sale">C${promoPrice.toFixed(2)}</span>
+                <span className="text-sm text-second">/sqft</span>
               </div>
               {selectedVariant.sqft_box && (
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-second mt-1">
                   C${(promoPrice * selectedVariant.sqft_box).toFixed(2)}/box
                 </div>
               )}
             </div>
           )}
           {hidePrice && promo && promoPrice == null && promoList.length > 0 && (
-            <p className="text-sm font-semibold text-amber-700">Call for pricing on this option</p>
+            <p className="text-sm font-semibold text-link">Call for pricing on this option</p>
           )}
-          <div className={`${(!hidePrice || promo) ? 'mt-2 ' : ''}text-sm text-slate-600 space-y-1`}>
+          <div className={`${(!hidePrice || promo) ? 'mt-2 ' : ''}text-sm text-second space-y-1`}>
             <div className="flex flex-wrap gap-x-4 gap-y-0.5">
-              <span><span className="font-medium text-slate-700">SKU:</span> {selectedVariant.sku}</span>
+              <span><span className="font-medium text-ink">SKU:</span> {selectedVariant.sku}</span>
               {selectedVariant.dimensions && (
-                <span><span className="font-medium text-slate-700">Dimensions:</span> {selectedVariant.dimensions}</span>
+                <span><span className="font-medium text-ink">Dimensions:</span> {selectedVariant.dimensions}</span>
               )}
               {selectedVariant.sqft_box && (
-                <span><span className="font-medium text-slate-700">Coverage:</span> {selectedVariant.sqft_box} sqft/box</span>
+                <span><span className="font-medium text-ink">Coverage:</span> {selectedVariant.sqft_box} sqft/box</span>
               )}
             </div>
             {!hidePrice && selectedVariant.sqft_box && displayPrice && (
-              <div className="text-xs text-slate-500 mt-1">
+              <div className="text-xs text-second mt-1">
                 C${(displayPrice * selectedVariant.sqft_box).toFixed(2)}/box
               </div>
             )}
           </div>
           {selectedVariant.made_to_order ? (
-            <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 space-y-0.5">
+            <div className="mt-3 rounded-card border border-line bg-band px-3 py-2 text-xs text-ink space-y-0.5">
               <div className="font-semibold text-sm">Made to order in this width</div>
               <div>Milled to order by the manufacturer in Canada — typically <span className="font-medium">{selectedVariant.lead_time || '~2 weeks'}</span>{selectedVariant.lead_time_max ? ` (up to ${selectedVariant.lead_time_max})` : ''}.</div>
               {selectedVariant.mto_fee ? <div>One-time production fee: <span className="font-medium">C${Number(selectedVariant.mto_fee).toFixed(0)}</span> per order (not per sq ft).</div> : null}
               <div>Custom-width orders are final — no returns or cancellations. Request a quote below and we&apos;ll confirm colour, coverage and lead time before anything is ordered.</div>
             </div>
           ) : !selectedVariant.in_stock && (
-            <div className="mt-2 text-sm font-medium text-red-600">
+            <div className="mt-2 text-sm font-medium text-link">
               ⚠ Special Order — Contact us for availability
             </div>
           )}
@@ -573,11 +573,11 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
       {/* Promo list: every option that has a price right now, cheapest first. Tap = select it. */}
       {promoList.length > 0 && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50/60 p-3">
-          <p className="text-xs font-bold text-red-700 uppercase tracking-wider">
+        <div className="mt-4 rounded-info border border-line bg-page p-3">
+          <p className="text-xs font-bold text-sale uppercase tracking-wider">
             {promoLabel}{promoUntil ? ` · ends ${promoUntil}` : ''}
           </p>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-second mt-0.5">
             {promoList.length === variants.length
               ? 'Every option in this colour is on promo.'
               : 'These options are on promo. Other widths and grades: call for pricing.'}
@@ -590,12 +590,12 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
                   key={v.sku}
                   type="button"
                   onClick={() => selectPromoVariant(v)}
-                  className={`flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-left text-sm transition-all ${
-                    active ? 'border-red-400 bg-white shadow-sm' : 'border-slate-200 bg-white hover:border-red-300'
+                  className={`flex items-center justify-between gap-3 min-h-tap rounded-button border-2 px-3 py-2 text-left text-sm transition-all ${
+                    active ? 'border-ink bg-band' : 'border-line bg-page hover:border-ink'
                   }`}
                 >
-                  <span className="font-medium text-slate-700">{variantOptionLabel(v) || v.sku}</span>
-                  <span className="font-bold text-red-600 whitespace-nowrap">C${price.toFixed(2)}/sqft</span>
+                  <span className="font-medium text-ink">{variantOptionLabel(v) || v.sku}</span>
+                  <span className="font-bold text-sale whitespace-nowrap">C${price.toFixed(2)}/sqft</span>
                 </button>
               );
             })}
@@ -605,11 +605,11 @@ export default function VariantSelector({ product, onVariantChange, hidePrice = 
 
       {/* Variant count + grade guide CTA */}
       <div className="flex items-center justify-between mt-4">
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-second">
           {variants.length} configuration{variants.length !== 1 ? 's' : ''} available
         </p>
         {gradeOptions.length > 1 && (
-          <Link href="/grade-guide" className="text-xs text-amber-700 hover:text-amber-800 font-medium transition-colors underline underline-offset-2">
+          <Link href="/grade-guide" className="inline-flex items-center min-h-tap text-xs text-link font-medium transition-colors underline underline-offset-2">
             Not sure which grade? →
           </Link>
         )}

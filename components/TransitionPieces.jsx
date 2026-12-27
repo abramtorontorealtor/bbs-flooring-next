@@ -75,22 +75,22 @@ export default function TransitionPieces({ product, sessionId: initialSessionId,
   };
 
   return (
-    <Card className="border-2 border-amber-200 bg-amber-50/50">
-      <CardHeader className="pb-3">
+    <Card className="border-0 shadow-none rounded-info bg-band">
+      <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
-          <Info className="w-5 h-5 text-amber-600" />
+          <Info className="w-5 h-5 text-link" />
           Add Transition Pieces for {product.product_name || product.name}
         </CardTitle>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-second mt-1">
           Standard 8ft pieces that match your selected flooring.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         {Object.entries(TRANSITION_PRICES).map(([type, price]) => (
-          <div key={type} className="flex items-center gap-4 bg-white rounded-lg p-3 border border-slate-100">
+          <div key={type} className="flex items-center gap-4 bg-page rounded-card p-3 border border-line">
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-slate-800 text-sm">{TRANSITION_LABELS[type]}</div>
-              <div className="text-xs text-slate-500">C${price}/piece (8ft)</div>
+              <div className="font-semibold text-ink text-sm">{TRANSITION_LABELS[type]}</div>
+              <div className="text-xs text-second">C${price}/piece (8ft)</div>
             </div>
             <div className="flex items-center gap-2">
               <Input
@@ -99,13 +99,13 @@ export default function TransitionPieces({ product, sessionId: initialSessionId,
                 value={quantities[type] || ''}
                 onChange={(e) => handleQuantityChange(type, e.target.value)}
                 placeholder="Qty"
-                className="w-16 text-center h-8 text-sm"
+                className="w-16 text-center h-11 text-base"
               />
               <Button
                 onClick={() => handleAddTransition(type)}
                 disabled={quantities[type] <= 0}
                 size="sm"
-                className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0 text-slate-900"
+                className="border-button border-ink bg-page hover:bg-band h-11 w-11 p-0 text-ink"
               >
                 <Plus className="w-4 h-4" />
               </Button>

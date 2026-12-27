@@ -18,6 +18,8 @@ Use the role utilities mapped in `tailwind.config.js` from `app/globals.css`. Op
 | `text-lead tracking-lead` · Inter 500, −0.02em | 18/24 | 22/30 from 1024 |
 | `text-card-title` · Inter 700 | 16/22 | same |
 | `text-body`, `text-note`, `text-label` · Inter 400 | 16/26, 14/20, 12/16 | same |
+| `text-product-name tracking-title` · Bricolage Grotesque 700 | 24/27 | 32/35 |
+| `text-product-price tabular-nums` · Inter 800 | 34/38 | 38/42 |
 | `text-price tabular-nums` · Inter 800 | 18/26 | same |
 | `rounded-button`, `-card`, `-photo`, `-info` | 10, 8, 8, 12 px | same |
 | `py-section`, `px-gutter` | 20, 16 px | 40, 32 px (gutter from 640) |
@@ -30,3 +32,5 @@ Use the role utilities mapped in `tailwind.config.js` from `app/globals.css`. Op
 `@/components/ui/button`: `<Button kind="main" asChild><Link …>…</Link></Button>` preserves the original anchor and tracking handler. **Main** = one decision per view, Inter 16/700. Amber on desktop; below 1024 the persistent Call Now cell owns amber, so the in-page primary reverses to white on ink. **`kind="second"`** = alternative or persistent header action, same size, white with ink outline. **`kind="text"`** = lower-priority navigation, deep amber, 44px minimum target. Use page-colour links on ink for contrast. Existing `variant` / `size` callers are unchanged.
 
 Review stars are gold (`text-action`): they are a rating mark, not a button, so they do not count against the one-amber-button rule.
+
+**Product pages only:** `kind="purchase"` uses action on every width with ink text (same 48px height, 10px corners, 16/700 Inter). The sitewide Call Now bar does not appear here. Use for the single purchase or price-request decision, never the secondary form on an active promo. Selected options use an ink outline on Oat; use a second, offset ink line for selected swatches.

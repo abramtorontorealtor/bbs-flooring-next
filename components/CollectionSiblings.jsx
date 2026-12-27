@@ -55,7 +55,7 @@ import { groupVeneer, swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 import { groupClick, clickMix } from '@/lib/clickFloor';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
-// Desktop: 2 rows × 8 columns before collapsing behind "+N more"
+// Desktop: 16 colours before collapsing behind "+N more"
 const DESKTOP_VISIBLE = 16;
 // First N swatches load eagerly (above the fold on desktop); the rest lazy.
 const EAGER_COUNT = 6;
@@ -140,18 +140,18 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         data-swatch-slug={p.slug}
         data-veneer={thick || undefined}
         data-click={click || undefined}
-        className={`group flex-none w-[72px] sm:w-auto snap-start text-center ${extraClass}`}
+        className={`group flex-none w-[84px] sm:w-auto min-w-0 snap-start text-center ${extraClass}`}
       >
         <div
-          className={`relative aspect-square rounded-lg overflow-hidden bg-slate-100 border-2 transition-all
-            ${isCurrent ? 'border-amber-500 ring-2 ring-amber-200 ring-offset-1' : 'border-slate-200 group-hover:border-slate-400 group-hover:shadow-md'}
-            ${oos ? 'opacity-45' : ''}`}
+          className={`relative aspect-square rounded-card overflow-hidden bg-band border-2 transition-all
+            ${isCurrent ? 'border-page ring-2 ring-ink' : 'border-line group-hover:border-second group-hover:shadow-control'}
+            ${oos ? '[&_img]:opacity-50' : ''}`}
         >
           <Image
             src={cleanUrl(p.image_url)}
             alt={p.image_alt_text || `${label} — ${brand} ${collection}`}
             fill
-            sizes="(max-width: 640px) 72px, 96px"
+            sizes="(max-width: 640px) 84px, 96px"
             quality={60}
             loading={idx < EAGER_COUNT ? 'eager' : 'lazy'}
             className="object-cover"
@@ -159,34 +159,31 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
           {((onSale && !oos) || click) && (
             <span className="absolute top-1 left-1 flex flex-col items-start gap-0.5">
               {onSale && !oos && (
-                <span className="bg-red-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">SALE</span>
+                <span className="bg-sale text-page text-xs font-bold px-1 py-px rounded leading-tight">SALE</span>
               )}
               {click && (
-                <span data-swatch-click title={click === 'some' ? 'Click install option' : 'Click install'} className="bg-sky-700 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">Click</span>
+                <span data-swatch-click title={click === 'some' ? 'Click install option' : 'Click install'} className="bg-ink text-page text-xs font-bold px-1 py-px rounded leading-tight">Click</span>
               )}
             </span>
           )}
           {thick && (
-            <span data-swatch-veneer title={thick === 'some' ? '3mm+ veneer option' : '3mm+ veneer'} className="absolute top-1 right-1 bg-emerald-600 text-white text-[9px] font-bold px-1 py-px rounded leading-tight">{VENEER_SWATCH_TAG}</span>
+            <span data-swatch-veneer title={thick === 'some' ? '3mm+ veneer option' : '3mm+ veneer'} className={`absolute right-1 ${oos ? 'bottom-5' : 'bottom-1'} bg-ink text-page text-xs font-bold px-1 rounded`}>{VENEER_SWATCH_TAG}</span>
           )}
           {oos && (
-            <span className="absolute inset-x-0 bottom-0 bg-slate-800/80 text-white text-[9px] font-semibold py-px leading-tight">Sold out</span>
+            <span className="absolute inset-x-0 bottom-0 bg-ink/80 text-page text-xs font-semibold py-px leading-tight">Sold out</span>
           )}
         </div>
-        {/* A name may take two lines instead of ending in '…' (10 of 18 were cut on Playter at
-            1440; 'Roncesvalles' and 'Alabaster Oak' were cut on a phone). The label is 4 px
-            (phone) / 8 px (sm+) wider than its tile, inside the gap, so 8-letter names such as
-            'Barnyard' stay on one line; only a single word wider than that breaks. */}
+        {/* Let long colour names wrap instead of clipping. */}
         <span
           data-swatch-label
-          className={`mt-1 -mx-0.5 sm:-mx-1 block text-[11px] leading-tight [overflow-wrap:anywhere] line-clamp-2 ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
+          className={`mt-1 block text-xs leading-tight [overflow-wrap:anywhere] ${isCurrent ? 'font-semibold text-ink' : 'text-second group-hover:text-ink'}`}
         >
           {label}
         </span>
         {price != null && (
           <span
             data-swatch-price
-            className={`block text-[11px] leading-tight tabular-nums ${onSale ? 'text-red-600' : 'text-slate-900'} ${isCurrent ? 'font-bold' : 'font-semibold'} ${oos ? 'opacity-60' : ''}`}
+            className={`block text-xs leading-tight tabular-nums ${onSale ? 'text-sale' : 'text-ink'} ${isCurrent ? 'font-bold' : 'font-semibold'} ${oos ? 'opacity-60' : ''}`}
           >
             {formatPrice(price)}
           </span>
@@ -197,21 +194,21 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
 
   return (
     <section aria-labelledby="collection-siblings-heading" className="mb-5 min-w-0 max-w-full scroll-mt-[calc(var(--header-h)+1.5rem)]">
-      <div className="flex items-baseline justify-between gap-3 mb-2">
-        <h2 id="collection-siblings-heading" className="text-sm font-semibold text-slate-800 scroll-mt-[calc(var(--header-h)+1.5rem)]">
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <h2 id="collection-siblings-heading" className="text-sm font-semibold text-ink scroll-mt-[calc(var(--header-h)+1.5rem)]">
           {collection && collection !== brand ? (
             <>
-              <span className="text-slate-500 font-medium">{brand}</span> {collection}
+              <span className="text-second font-medium">{brand}</span> {collection}
             </>
           ) : (
             brand
           )}
-          <span className="text-slate-400 font-normal"> · {total} colours{inStockCount < total ? ` (${inStockCount} in stock)` : ''}</span>
+          <span className="text-second font-normal"> · {total} colours{inStockCount < total ? ` (${inStockCount} in stock)` : ''}</span>
         </h2>
         {brandPage && (
           <Link
             href={brandPage.url}
-            className="text-xs font-medium text-amber-700 hover:text-amber-800 whitespace-nowrap"
+            className="inline-flex min-h-tap items-center text-xs font-semibold text-link whitespace-nowrap"
           >
             View all {brandPage.label.replace(/ Flooring$/, '')} →
           </Link>
@@ -219,31 +216,31 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
       </div>
 
       {pricesVary && (
-        <p className="-mt-1 mb-2 text-xs text-slate-600" data-price-range>
+        <p className="-mt-1 mb-2 text-xs text-second" data-price-range>
           Price varies by colour:{' '}
-          <span className="font-semibold text-slate-800">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
+          <span className="font-semibold text-ink">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
           <span className="hidden sm:inline"> Shown low to high{inStockCount < total ? ', sold out last' : ''}.</span>
         </p>
       )}
 
       {veneerNote && (
-        <p className="-mt-1 mb-2 text-xs font-semibold text-emerald-800" data-veneer-note>
-          {veneerNote}<span className="font-normal text-slate-600">, tagged 3mm+ below.</span>
+        <p className="-mt-1 mb-2 text-xs font-semibold text-good" data-veneer-note>
+          {veneerNote}<span className="font-normal text-second">, tagged 3mm+ below.</span>
         </p>
       )}
 
       {clickNote && (
-        <p className="-mt-1 mb-2 text-xs font-semibold text-sky-800" data-click-note>
-          {clickNote}<span className="font-normal text-slate-600">, tagged Click below.</span>
+        <p className="-mt-1 mb-2 text-xs font-semibold text-ink" data-click-note>
+          {clickNote}<span className="font-normal text-second">, tagged Click below.</span>
         </p>
       )}
 
-      {/* Mobile: horizontal snap strip (~4.5 visible). Desktop: wrapping grid,
-          max 2 rows then "+N more". */}
+      {/* Mobile: horizontal snap strip (~4 visible). Desktop: wrapping grid,
+          first 16 then "+N more". */}
       <div
         ref={stripRef}
-        className="flex sm:grid gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none pb-1 -mx-1 px-1 min-w-0 max-w-full [-webkit-overflow-scrolling:touch]
-                   sm:grid-cols-6 md:grid-cols-8 [scrollbar-width:thin]"
+        className="flex sm:grid gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none py-1 -mx-1 px-1 min-w-0 max-w-full [-webkit-overflow-scrolling:touch]
+                   sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-5 [scrollbar-width:thin]"
       >
         {ordered.map((p, idx) =>
           // The current colour is never folded behind "+N more".
@@ -255,7 +252,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="hidden sm:inline-flex items-center gap-1 mt-2 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="hidden sm:inline-flex min-h-tap items-center gap-1 mt-2 text-xs font-medium text-second hover:text-ink"
           aria-expanded={expanded}
         >
           {expanded ? (

@@ -63,11 +63,11 @@ export default function ColourAcrossCollections({ matches = [], current, hidePri
 
   return (
     <section aria-labelledby="colour-widths-heading" className="mb-5 min-w-0 max-w-full">
-      <h2 id="colour-widths-heading" className="text-sm font-semibold text-slate-800 mb-2">
-        <span className="text-slate-500 font-medium">{colour}</span> also available in
-        <span className="text-slate-400 font-normal"> · {rows.length} options</span>
+      <h2 id="colour-widths-heading" className="text-sm font-semibold text-ink mb-2">
+        <span className="text-second font-medium">{colour}</span> also available in
+        <span className="text-second font-normal"> · {rows.length} options</span>
       </h2>
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 overflow-hidden bg-white">
+      <ul className="divide-y divide-line rounded-card border border-line overflow-hidden bg-page">
         {rows.map((p) => {
           const isCurrent = p.id === current.id;
           const oos = p.in_stock === false;
@@ -78,30 +78,30 @@ export default function ColourAcrossCollections({ matches = [], current, hidePri
           const label = `${shortCollection(p.collection)}${width ? ` · ${width}` : ''}${p.thickness && !width.includes('mm') && /mm/i.test(p.thickness) ? ` · ${p.thickness}` : ''}`;
           const inner = (
             <>
-              <div className="relative w-10 h-10 rounded-md overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
-                <Image src={cleanUrl(p.image_url)} alt="" fill sizes="40px" quality={50} loading="lazy" className="object-cover" />
+              <div className="relative w-14 h-14 rounded-md overflow-hidden bg-band border border-line flex-shrink-0">
+                <Image src={cleanUrl(p.image_url)} alt="" fill sizes="56px" quality={50} loading="lazy" className="object-cover" />
                 {thick && (
-                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 bg-emerald-600 text-white text-[8px] font-bold leading-[10px] text-center">{VENEER_SWATCH_TAG}</span>
+                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 bg-good text-page text-xs font-bold leading-4 text-center">{VENEER_SWATCH_TAG}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm truncate ${isCurrent ? 'font-semibold text-slate-900' : 'font-medium text-slate-700 group-hover:text-amber-700'}`}>
+                <p className={`text-sm break-words ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-ink group-hover:text-link'}`}>
                   {label}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-xs text-second break-words">
                   {isCurrent ? 'Viewing now' : oos ? 'Sold out' : p.grade ? p.grade : `${brand}`}
                 </p>
               </div>
               <div className="flex-shrink-0 text-right">
                 {price ? (
-                  <span className={`text-sm font-bold ${price.sale ? 'text-red-600' : 'text-amber-600'}`}>{price.text}<span className="text-[10px] font-normal text-slate-400">/sf</span></span>
+                  <span className={`text-sm font-bold ${price.sale ? 'text-sale' : 'text-link'}`}>{price.text}<span className="text-xs font-normal text-second">/sf</span></span>
                 ) : (
-                  <span className="text-xs font-medium text-amber-600">Call</span>
+                  <span className="text-xs font-medium text-link">Call</span>
                 )}
               </div>
             </>
           );
-          const cls = `flex items-center gap-3 px-3 py-2 ${isCurrent ? 'bg-amber-50/70' : 'group hover:bg-amber-50'} ${oos ? 'opacity-60' : ''}`;
+          const cls = `flex items-center gap-3 px-3 py-2 ${isCurrent ? 'bg-band' : 'group hover:bg-band'} ${oos ? 'opacity-60' : ''}`;
           return (
             <li key={p.id}>
               {isCurrent ? (

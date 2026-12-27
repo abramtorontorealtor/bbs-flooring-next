@@ -40,7 +40,7 @@ export default function WidthComparisonBars({ widths, selectedWidth, onSelect })
 
   return (
     <div className="space-y-2">
-      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Width Comparison</label>
+      <label className="text-xs font-semibold text-second uppercase tracking-wider">Width Comparison</label>
       <div className="space-y-1.5">
         {parsed.map(({ label, inches }) => {
           const pct = (inches / maxInches) * 100;
@@ -49,26 +49,26 @@ export default function WidthComparisonBars({ widths, selectedWidth, onSelect })
             <button
               key={label}
               onClick={() => onSelect(label)}
-              className={`w-full flex items-center gap-3 py-1.5 px-2 rounded-lg transition-all group ${
-                isSelected ? 'bg-amber-50' : 'hover:bg-slate-50'
+              className={`w-full min-h-tap flex items-center gap-3 py-1.5 px-2 rounded-card transition-all group ${
+                isSelected ? 'bg-band' : 'hover:bg-band'
               }`}
             >
               <span className={`text-xs font-medium w-12 text-right shrink-0 ${
-                isSelected ? 'text-amber-800' : 'text-slate-600'
+                isSelected ? 'text-link' : 'text-second'
               }`}>
                 {label}
               </span>
-              <div className="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden relative">
+              <div className="flex-1 h-5 bg-band rounded-full overflow-hidden relative">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-amber-400 to-amber-500'
-                      : 'bg-gradient-to-r from-slate-200 to-slate-300 group-hover:from-slate-300 group-hover:to-slate-400'
+                      ? 'bg-ink'
+                      : 'bg-line group-hover:bg-second/40'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
-                <span className={`absolute inset-y-0 right-2 flex items-center text-[10px] font-semibold ${
-                  isSelected ? 'text-amber-700' : 'text-slate-400'
+                <span className={`absolute inset-y-0 right-2 bg-page rounded px-1 flex items-center text-xs font-semibold ${
+                  isSelected ? 'text-link' : 'text-second'
                 }`}>
                   {inches}&quot;
                 </span>

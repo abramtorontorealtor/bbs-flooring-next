@@ -87,30 +87,30 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
       ? quantities[item.key]
       : 0;
     return (
-    <div key={item.key} className={`flex items-center gap-3 rounded-lg p-2.5 border ${item.recommended ? 'bg-emerald-50/60 border-emerald-300' : 'bg-white border-slate-100'}`}>
+    <div key={item.key} className={`grid grid-cols-[auto_1fr] sm:flex items-center gap-3 rounded-card p-2.5 border ${item.recommended ? 'bg-band border-second' : 'bg-page border-line'}`}>
       <button
         type="button"
         onClick={() => setZoomItem(item)}
-        className="relative w-12 h-12 rounded overflow-hidden bg-slate-50 flex-shrink-0 group focus:outline-none focus:ring-2 focus:ring-amber-400"
+        className="relative w-12 h-12 rounded overflow-hidden bg-band flex-shrink-0 group focus:outline-none focus:ring-2 focus:ring-ink"
         aria-label={`View ${item.label} profile`}
       >
         <img src={item.image} alt={item.label} className="w-12 h-12 object-cover" loading="lazy" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
-          <ZoomIn className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+          <ZoomIn className="w-4 h-4 text-page opacity-0 group-hover:opacity-100 transition-opacity" />
         </span>
       </button>
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-slate-800 text-sm leading-tight flex items-center gap-1.5 flex-wrap">
+        <div className="font-semibold text-ink text-sm leading-tight flex items-center gap-1.5 flex-wrap">
           {item.label}
-          {item.recommended && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
+          {item.recommended && <span className="text-xs font-bold text-good bg-band px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
         </div>
-        <div className="text-xs text-slate-500 leading-tight mt-0.5">{item.blurb}</div>
-        <div className="text-xs font-bold text-amber-700 mt-0.5">C${item.price.toFixed(2)}/{item.unit}</div>
+        <div className="text-xs text-second leading-tight mt-0.5">{item.blurb}</div>
+        <div className="text-xs font-bold text-link mt-0.5">C${item.price.toFixed(2)}/{item.unit}</div>
       </div>
-      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+      <div className="col-span-2 flex flex-wrap sm:flex-col items-end gap-1 flex-shrink-0">
         <div className="flex items-center gap-1.5">
-          <Input type="number" min="0" value={quantities[item.key] ?? ''} onChange={(e) => setQty(item.key, e.target.value)} placeholder={suggested > 0 ? String(suggested) : 'Qty'} className="w-14 text-center h-8 text-sm" />
-          <Button onClick={() => handleAdd(item)} disabled={effectiveQty <= 0} size="sm" className="bg-amber-500 hover:bg-amber-600 h-8 w-8 p-0 text-slate-900" aria-label={`Add ${item.label}`}>
+          <Input type="number" min="0" value={quantities[item.key] ?? ''} onChange={(e) => setQty(item.key, e.target.value)} placeholder={suggested > 0 ? String(suggested) : 'Qty'} className="w-14 text-center h-11 text-base" />
+          <Button onClick={() => handleAdd(item)} disabled={effectiveQty <= 0} size="sm" className="border-button border-ink bg-page hover:bg-band h-11 w-11 p-0 text-ink" aria-label={`Add ${item.label}`}>
             <Plus className="w-4 h-4" />
           </Button>
         </div>
@@ -118,7 +118,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
           <button
             type="button"
             onClick={() => setQty(item.key, suggested)}
-            className="text-[10px] font-semibold text-amber-700 hover:text-amber-800 hover:underline leading-none whitespace-nowrap"
+            className="min-h-tap text-xs font-semibold text-link hover:text-link hover:underline leading-none whitespace-nowrap"
           >
             {item.unit === 'roll'
               ? `Use ${suggested} for your ${floorSqft} sqft →`
@@ -132,13 +132,13 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
 
   return (
    <>
-    <Card className="border-2 border-amber-200 bg-amber-50/40">
-      <CardHeader className="pb-3">
+    <Card className="border-0 shadow-none rounded-info bg-band">
+      <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
-          <Package className="w-5 h-5 text-amber-600" />
+          <Package className="w-5 h-5 text-link" />
           Finish the Job — Add Accessories
         </CardTitle>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-second mt-1">
           Underlay, quarter round, and baseboards to complete your install. Priced per full piece or roll.
         </p>
       </CardHeader>
@@ -147,8 +147,8 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
         {padMode === 'recommend' && (
           <div>
             <div className="mb-2">
-              <h4 className="text-sm font-bold text-slate-800">Underlay <span className="text-xs font-semibold text-emerald-600">· Recommended for this floor</span></h4>
-              <p className="text-xs text-slate-500">This floating floor needs underlay. Sold per full roll — pick one tier.</p>
+              <h4 className="text-sm font-bold text-ink">Underlay <span className="text-xs font-semibold text-good">· Recommended for this floor</span></h4>
+              <p className="text-xs text-second">This floating floor needs underlay. Sold per full roll — pick one tier.</p>
             </div>
             <div className="space-y-2">{UNDERPAD_ITEMS.map(renderItemRow)}</div>
           </div>
@@ -156,14 +156,14 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
         {padMode === 'optional' && (
           <div>
             {!showOptionalPad ? (
-              <button type="button" onClick={() => setShowOptionalPad(true)} className="text-sm font-semibold text-amber-700 hover:text-amber-800 underline">
+              <button type="button" onClick={() => setShowOptionalPad(true)} className="min-h-tap text-sm font-semibold text-link hover:text-link underline">
                 + Need underlay? This floor usually has pad attached — add a roll anyway
               </button>
             ) : (
               <div>
                 <div className="mb-2">
-                  <h4 className="text-sm font-bold text-slate-800">Underlay</h4>
-                  <p className="text-xs text-slate-500">Most of these floors are pre-padded, so underlay usually isn&apos;t needed. Add a roll only if your subfloor calls for it.</p>
+                  <h4 className="text-sm font-bold text-ink">Underlay</h4>
+                  <p className="text-xs text-second">Most of these floors are pre-padded, so underlay usually isn&apos;t needed. Add a roll only if your subfloor calls for it.</p>
                 </div>
                 <div className="space-y-2">{UNDERPAD_ITEMS.map(renderItemRow)}</div>
               </div>
@@ -174,15 +174,15 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
         {GROUPS.map(group => (
           <div key={group.key}>
             <div className="mb-2">
-              <h4 className="text-sm font-bold text-slate-800">{group.title}</h4>
-              <p className="text-xs text-slate-500">{group.note}</p>
+              <h4 className="text-sm font-bold text-ink">{group.title}</h4>
+              <p className="text-xs text-second">{group.note}</p>
             </div>
             <div className="space-y-2">{group.items.map(renderItemRow)}</div>
           </div>
         ))}
 
         {/* Backlink to the full accessories page (internal-linking + attach discovery) */}
-        <a href="/flooring-accessories" className="block text-center text-sm font-semibold text-amber-700 hover:text-amber-800 underline pt-1">
+        <a href="/flooring-accessories" className="block text-center min-h-tap text-sm font-semibold text-link hover:text-link underline pt-1">
           See all flooring accessories &amp; underlay guide →
         </a>
       </CardContent>
@@ -193,7 +193,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
       <DialogContent className="max-w-md p-0 overflow-hidden">
         {zoomItem && (
           <div>
-            <div className="bg-slate-50 flex items-center justify-center p-4">
+            <div className="bg-band flex items-center justify-center p-4">
               <img
                 src={zoomItem.image}
                 alt={zoomItem.label}
@@ -202,16 +202,16 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
             </div>
             <div className="p-4">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-bold text-slate-900">{zoomItem.label}</h4>
-                {zoomItem.recommended && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
+                <h4 className="font-bold text-ink">{zoomItem.label}</h4>
+                {zoomItem.recommended && <span className="text-xs font-bold text-good bg-band px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
               </div>
-              {zoomItem.blurb && <p className="text-sm text-slate-600 mt-1">{zoomItem.blurb}</p>}
+              {zoomItem.blurb && <p className="text-sm text-second mt-1">{zoomItem.blurb}</p>}
               <div className="flex items-center justify-between mt-3">
-                <span className="text-sm font-bold text-amber-700">C${zoomItem.price.toFixed(2)}/{zoomItem.unit}</span>
+                <span className="text-sm font-bold text-link">C${zoomItem.price.toFixed(2)}/{zoomItem.unit}</span>
                 <Button
                   onClick={() => { const q = Math.max(1, quantities[zoomItem.key] || suggestQty(zoomItem, floorSqft) || 1); handleAdd(zoomItem, q); setZoomItem(null); }}
                   size="sm"
-                  className="bg-amber-500 hover:bg-amber-600 text-slate-900"
+                  className="bg-ink hover:bg-second text-page min-h-tap"
                 >
                   <Plus className="w-4 h-4 mr-1" /> Add to Cart
                 </Button>

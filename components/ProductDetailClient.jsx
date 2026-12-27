@@ -68,7 +68,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const [addedSqft, setAddedSqft] = useState(null);
   // Start visible: on mobile the buy/quote box loads below the fold, so the sticky
   // CTA should be present from first paint. The observer then hides it only while the
-  // box is actually on screen. Prevents a brief no-CTA flash on PDP load.
+  // purchase button is actually on screen. Prevents a brief no-CTA flash on PDP load.
   const [stickyCartVisible, setStickyCartVisible] = useState(true);
   // variantSort removed Apr 15 — was only used by dead variant table block
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -321,7 +321,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       ([entry]) => setStickyCartVisible(!entry.isIntersecting),
       { threshold: 0 }
     );
-    observer.observe(buyBoxRef.current);
+    // A calculator edge is not a decision. Keep the bar until the actual
+    // decision enters the viewport; fall back to the box for non-buyable states.
+    observer.observe(buyBoxRef.current.querySelector('[data-purchase]') || buyBoxRef.current);
     return () => observer.disconnect();
     // selectedJsonVariant: the box under buyBoxRef swaps (quote box <-> buy box) per option.
   }, [product, selectedJsonVariant]);
@@ -616,38 +618,64 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
   const optionFloats = product.category === 'engineered_hardwood' && optionIsClick(selectedJsonVariant);
   const padLeads = optionFloats || underpadMode(product) === 'recommend';
 
+  // Use the same tracked controls once. On a sold-out single floor they
+  // are the useful next step, before the (disabled) calculator.
+  const earlyContact = isOutOfStock && !product.has_variants;
+  const contactActions = (
+    <div className="grid gap-3 rounded-info bg-band p-4 lg:col-span-2 lg:grid-cols-[auto_1fr] lg:gap-6">
+        <Button kind="second"
+          type="button"
+          data-see-in-person="row"
+          onClick={() => openSeeInPerson('fold_row')}
+          className="w-full"
+        >
+          See it in person
+          <ChevronRight className="w-4 h-4 text-second" aria-hidden="true" />
+        </Button>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-card-title text-ink">Questions? {PHONE_DISPLAY}</span>
+          <span className="flex gap-2 flex-none">
+            <Button kind="second" asChild><a href={callUrl()} onClick={() => trackPdpTap('call', 'questions_row')}>Call</a></Button>
+            <Button kind="second" asChild><a href={smsUrl(product?.name)} onClick={() => trackPdpTap('text', 'questions_row')}>Text</a></Button>
+          </span>
+        </div>
+    </div>
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-16">
+    <div data-product-page className="bg-page text-ink">
+    <div className="max-w-7xl mx-auto px-gutter pb-12 lg:pb-16">
       {/* Product JSON-LD schema is in app/products/[slug]/page.jsx (server component) */}
 
       {/* ── Breadcrumbs: one line on a phone (scrolls sideways), as before on a wide screen ── */}
-      <div className="pt-3 pb-1 [&_nav]:mb-2 lg:[&_nav]:mb-5 max-lg:[&_ol]:flex-nowrap max-lg:[&_ol]:overflow-x-auto max-lg:[&_ol]:whitespace-nowrap max-lg:[&_li]:flex-none max-lg:[&_ol]:[scrollbar-width:none]">
+      <div className="[&_nav]:!mb-0 lg:[&_nav]:!mb-3 [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-tap [&_a]:min-w-11 [&_a]:!text-second [&_ol]:!text-xs max-lg:[&_ol]:flex-nowrap max-lg:[&_ol]:overflow-x-auto max-lg:[&_ol]:whitespace-nowrap max-lg:[&_li]:flex-none max-lg:[&_ol]:[scrollbar-width:none]">
         {breadcrumbItems.length > 0 && <Breadcrumbs items={breadcrumbItems} />}
       </div>
 
       {/* ═══════════════════════════════════════════════════
           SECTION 1: HERO (Dec 19 2026 redraw)
-          Phone order: name + rating, photo, price, facts, colours, buy box, install card.
+          Phone order: name + rating, photo, price, colours, buy box, facts, install card.
           Wide screen: photo left (sticky, spans both rows), header + the rest on the right.
       ═══════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(380px,480px)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(380px,480px)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
 
         {/* ── Header (Dec 19 2026 redraw): name, rating and stock come BEFORE the photo on a phone;
             on a wide screen this block is the top of the right column. ── */}
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          <div className="flex items-center justify-between gap-3 mb-1">
+          <div className="flex items-center justify-between gap-3 min-h-6 mb-1">
             {product.brand ? (
-              <p className="text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-wider">{brandDisplayLabel(product.brand)}</p>
+              <p className="text-xs font-bold text-second uppercase tracking-widest">{brandDisplayLabel(product.brand)}</p>
             ) : <span />}
-            <SaveButton product={product} user={currentUser} />
+            <SaveButton product={product} user={currentUser} className="h-11 w-11 -mr-3 -my-2.5 justify-center !text-second" />
           </div>
 
           {/* Title */}
-          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 leading-tight mb-2">
+          <h1 className="font-display text-product-name tracking-title text-ink mb-1">
             {product.name}
             {/* Admin-only internal price reference */}
             {hidePrice && isAdmin && product.price_per_sqft > 0 && (
-              <span className="ml-2 text-xs font-normal text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+              <span className="ml-2 text-xs font-normal text-second bg-band px-2 py-0.5 rounded">
                 [Internal: C${parseFloat(product.price_per_sqft).toFixed(2)}/sqft]
               </span>
             )}
@@ -656,17 +684,17 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           {/* 3mm+ veneer chip: follows the chosen option (currentPricing.wear_layer), engineered only */}
           {/* Click chip (Dec 22 2026): the colour is a click floor, or the chosen option is (Vidar Click System). lib/clickFloor.js */}
           {product.category === 'engineered_hardwood' && (is3mmPlus(currentPricing.wear_layer) || isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
-            <div className="mb-3 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {is3mmPlus(currentPricing.wear_layer) && (
-                <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
+                <span className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{VENEER_CHIP}</span>
               )}
               {(isClickEngineered(product) || optionIsClick(selectedJsonVariant)) && (
-                <span data-click-chip className="inline-flex items-center rounded-full bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 text-xs font-semibold">{CLICK_CHIP}</span>
+                <span data-click-chip className="inline-flex items-center rounded-full bg-band text-ink border border-line px-2.5 py-0.5 text-xs font-semibold">{CLICK_CHIP}</span>
               )}
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1 [&>[data-pdp-stock]]:text-xs sm:[&>[data-pdp-stock]]:text-sm max-sm:[&>[data-pdp-stock]]:leading-6">
           {/* Reviews: product-level if present, otherwise the store-level Google
               rating (A5/A13 — every PDP now carries the GOOGLE_RATING★ Google trust badge
               instead of showing nothing on the ~all products with no product reviews). */}
@@ -674,116 +702,102 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-4 h-4 ${i < Math.round(product.review_rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
+                  <Star key={i} className={`w-4 h-4 ${i < Math.round(product.review_rating) ? 'fill-action text-action' : 'fill-line text-second'}`} />
                 ))}
               </div>
-              <span className="text-sm font-medium text-slate-700">{product.review_rating?.toFixed(1)}</span>
-              <span className="text-sm text-slate-400">({product.review_count})</span>
+              <span className="text-sm font-medium text-ink">{product.review_rating?.toFixed(1)}</span>
+              <span className="text-sm text-second">({product.review_count})</span>
             </div>
           ) : (
             <a
               href={GOOGLE_REVIEW_STATS.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 group"
+              className="inline-flex items-center min-h-tap gap-1 group [&>span]:text-xs sm:[&>span]:text-sm max-sm:[&_svg]:size-3.5"
             >
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-4 h-4 ${i < Math.round(GOOGLE_REVIEW_STATS.averageRating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
+                  <Star key={i} className={`w-4 h-4 ${i < Math.round(GOOGLE_REVIEW_STATS.averageRating) ? 'fill-action text-action' : 'fill-line text-second'}`} />
                 ))}
               </div>
-              <span className="text-sm font-medium text-slate-700">{GOOGLE_REVIEW_STATS.averageRating.toFixed(1)}</span>
-              <span className="text-sm text-slate-400 group-hover:text-amber-600 transition-colors">({GOOGLE_REVIEW_STATS.totalReviews} Google reviews)</span>
+              <span className="text-sm font-medium text-ink">{GOOGLE_REVIEW_STATS.averageRating.toFixed(1)}</span>
+              <span className="text-sm text-second group-hover:text-link transition-colors">({GOOGLE_REVIEW_STATS.totalReviews} Google reviews)</span>
             </a>
           )}
             {isOutOfStock ? (
-              <span className="flex items-center gap-1.5 text-sm text-slate-600" data-pdp-stock>
-                <span className="w-2 h-2 rounded-full bg-slate-400" />Out of Stock
+              <span className="flex items-center gap-1.5 text-sm text-second" data-pdp-stock>
+                <span className="w-2 h-2 rounded-full bg-second" />Out of Stock
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-semibold" data-pdp-stock>
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />{isFastPickup ? 'Fast Pickup · In Stock' : 'In Stock'}
+              <span className="flex items-center gap-1.5 text-sm text-good font-semibold" data-pdp-stock>
+                <span className="w-2 h-2 rounded-full bg-good" />{isFastPickup ? 'Fast Pickup · In Stock' : 'In Stock'}
               </span>
             )}
           </div>
         </div>
 
         {/* ── Left: Image Gallery ── */}
-        <div className="animate-fade-in-up min-w-0 mb-3 lg:mb-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+        <div className="min-w-0 mb-3 lg:mb-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
           <ProductImageGallery
             images={imageGallery}
             activeIdx={activeImageIdx}
             onActiveIdxChange={setActiveImageIdx}
             badges={[
-              lotLeft && <Badge key="lot" className="bg-amber-500 text-slate-900 border-0 text-sm font-bold px-3 py-1">{lotLeft} left</Badge>,
-              product.is_new_arrival && <Badge key="new" className="bg-emerald-500 text-white border-0">New Arrival</Badge>,
-              promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-red-500 text-white border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
-              product.is_canadian && <Badge key="canada" className="bg-red-600 text-white border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
+              lotLeft && <Badge key="lot" className="bg-ink text-page border-0 text-sm font-bold px-3 py-1">{lotLeft} left</Badge>,
+              product.is_new_arrival && <Badge key="new" className="bg-good text-page border-0 px-3 py-1">New Arrival</Badge>,
+              promo && promoFromPrice(product) != null && <Badge key="promo" className="bg-sale text-page border-0 text-sm font-bold px-3 py-1">{promo.label || 'Promo'} · ends {formatPromoUntil(promo.until)}</Badge>,
+              product.is_canadian && <Badge key="canada" className="bg-page text-ink border-0 text-sm font-bold px-3 py-1">🇨🇦 Canadian Made</Badge>,
             ].filter(Boolean)}
             footer={
-              <button
+              <Button kind="second"
                 type="button"
                 data-see-in-person="gallery"
                 onClick={() => openSeeInPerson('gallery')}
-                className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
               >
                 <Store className="w-4 h-4" aria-hidden="true" />
                 See it in person
-              </button>
+              </Button>
             }
           />
         </div>
 
         {/* ── Price, facts, colours, buy box, install ── */}
-        <div className="animate-fade-in-up min-w-0 lg:col-start-2 lg:row-start-2" style={{ animationDelay: '0.1s' }}>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col">
 
           {/* ── Price Block (Dec 19 2026 redraw): price, was-price, ONE save tag, the box price ── */}
           {!product.has_variants && !hidePrice && (
-            <div className="mb-3" data-pdp-price>
+            <div className="mb-3 lg:order-first" data-pdp-price>
               {isOutOfStock ? (
-                <Badge className="bg-slate-700 text-white border-0 text-base px-3 py-1.5">Out of Stock</Badge>
+                <Badge className="bg-ink text-page border-0 text-base px-3 py-1.5">Out of Stock</Badge>
               ) : product.price_per_sqft ? (
                 <div>
                   {lotLeft && (
                     <div className="mb-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-sm font-semibold">⏳ {lotLabel(lotLeft, lotSqftPerBox)}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-band text-link px-3 py-1 text-sm font-semibold">⏳ {lotLabel(lotLeft, lotSqftPerBox)}</span>
                     </div>
                   )}
-                  <div className="flex items-baseline gap-2">
-                    <span className={`text-3xl font-extrabold tracking-tight ${hasDiscount ? 'text-red-600' : 'text-slate-900'}`}>C${parseFloat(displayPrice).toFixed(2)}</span>
-                    <span className="text-sm text-slate-600">/sq ft</span>
-                    {hasDiscount && <span className="text-base text-slate-500 line-through">C${parseFloat(currentPricing.price_per_sqft).toFixed(2)}</span>}
-                    {savePct > 0 && <span className="ml-auto rounded-full bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5" data-pdp-save>Save {savePct}%</span>}
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className={`text-product-price tabular-nums tracking-tight ${hasDiscount ? 'text-sale' : 'text-ink'}`}>C${parseFloat(displayPrice).toFixed(2)}</span>
+                    <span className="text-sm text-second">/sq ft</span>
+                    {hasDiscount && <span className="text-base text-second line-through">C${parseFloat(currentPricing.price_per_sqft).toFixed(2)}</span>}
+                    {savePct > 0 && <span className="ml-auto self-center rounded-card bg-sale text-page text-xs font-bold px-2 py-1" data-pdp-save>Save {savePct}%</span>}
                   </div>
                   {boxPrice != null && (
-                    <p className="text-sm text-slate-700 mt-0.5" data-pdp-box>
-                      <span className="font-semibold text-slate-900">C${boxPrice.toFixed(2)} a box</span> · {Number(currentPricing.sqft_per_box).toFixed(2)} sq ft per box
+                    <p className="text-sm text-ink mt-0.5" data-pdp-box>
+                      <span className="font-semibold text-ink">C${boxPrice.toFixed(2)} a box</span> · {Number(currentPricing.sqft_per_box).toFixed(2)} sq ft per box
                     </p>
                   )}
                 </div>
               ) : (
-                <span className="text-lg text-slate-600">Contact for Price</span>
+                <span className="text-lg text-second">Contact for Price</span>
               )}
             </div>
           )}
 
-          {/* ── Plain facts above the buy area (Dec 19 2026 redraw): what it costs to get it, and the price match.
-              Same figures and wording as the cart and checkout ('Warehouse pickup' never names a city). ── */}
-          {!isOutOfStock && (
-            <dl className="mb-4 rounded-xl border border-slate-200 bg-white text-sm divide-y divide-slate-100" data-pdp-facts>
-              <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Warehouse pickup</dt><dd className="font-bold text-emerald-700">Free</dd></div>
-              <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Delivery in the GTA</dt><dd className="font-semibold text-slate-900">from $140</dd></div>
-              {!hidePrice && (
-                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">Found it cheaper?</dt><dd><Link href="/price-match" className="font-semibold text-slate-900 underline underline-offset-2 decoration-amber-400 hover:text-amber-800">Send us the written quote</Link></dd></div>
-              )}
-              {product.is_canadian && (
-                <div className="flex justify-between gap-3 px-3 py-2"><dt className="text-slate-600">🇨🇦 Made in Canada</dt><dd className="font-semibold text-slate-900">Built for our climate</dd></div>
-              )}
-            </dl>
-          )}
+          {earlyContact && <div className="mb-4 lg:order-first lg:[&>div]:grid-cols-1">{contactActions}</div>}
 
           {/* ── Collection siblings — other colours in this brand+collection (SSR, real links).
-              Dec 19 2026 redraw: under the price and the facts, above the buy box. Swatch links navigate with scroll={false} so
+              Dec 19 2026 redraw: under the price on phones. Swatch links navigate with scroll={false} so
               comparing colours never bounces the page back to the top (Abram). ── */}
           {initialSiblings?.length >= 2 && (
             <CollectionSiblings siblings={initialSiblings} current={product} hidePrice={hidePrice} />
@@ -797,7 +811,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
           {/* ── Variant Selector (chip-based for has_variants) ── */}
           {product.has_variants && (
-            <div className="mb-5" data-pdp-variants>
+            <div className={canBuyPromo ? "mb-5 lg:contents" : "mb-5"} data-pdp-variants>
               {/* VariantSelector reads the URL (useSearchParams). On this ISR page that hook
                   drops everything inside the nearest Suspense from the server HTML, and the
                   nearest one used to be the page-level boundary, so all 118 variant parents
@@ -938,10 +952,10 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           ═══════════════════════════════════════ */}
           {quoteOnly ? (
             <div ref={(el) => { buyBoxRef.current = el; quoteBoxRef.current = el; }}>
-              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} />
+              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={isMadeToOrder && !hidePrice ? currentPricing?.price_per_sqft : null} promo={promoForQuote} secondary={isOutOfStock} />
             </div>
           ) : (
-          <div ref={buyBoxRef} className="border-2 border-amber-300 rounded-2xl bg-white p-4 space-y-3" data-pdp-buy>
+          <div ref={buyBoxRef} className="lg:order-first lg:mb-4 rounded-info border border-line bg-page px-4 pb-4 pt-1 space-y-3" data-pdp-buy>
             {/* Promo options: the planner does not carry call-for-price colours, so no planner link there. */}
             <SqftCalculator
               variants={product.has_variants ? ((() => { try { const s = JSON.parse(product.specifications); return s.variants || []; } catch { return []; } })()) : []}
@@ -955,38 +969,38 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
             {calculation && (
               <div data-pdp-result>
                 {calculation.overLot && (
-                  <p className="text-sm text-amber-900 font-medium mb-1.5">
+                  <p className="text-sm text-link font-medium mb-1.5">
                     This lot covers up to {lotMaxSqft} sq ft ({lotLeft} {lotLeft === 1 ? 'box' : 'boxes'}), so that is what goes in the cart. Need more? Call{' '}
                     <a href={callUrl()} onClick={() => trackPdpTap('call', 'buy_box')} className="underline font-semibold">{PHONE_DISPLAY}</a>
                   </p>
                 )}
                 <div className="flex justify-between items-baseline gap-3">
-                  <span className="text-sm text-slate-700">
+                  <span className="text-sm text-ink">
                     {calculation.boxesRequired} {calculation.boxesRequired === 1 ? 'box' : 'boxes'} · {calculation.hasUserSqft ? calculation.actualSqft.toFixed(1) : Number(calculation.actualSqft.toFixed(2))} sq ft
                   </span>
-                  <span className="text-[22px] leading-none font-extrabold text-slate-900">C${calculation.lineTotal.toFixed(2)}</span>
+                  <span className="text-[22px] tabular-nums leading-none font-extrabold text-ink">C${calculation.lineTotal.toFixed(2)}</span>
                 </div>
                 {tradeLine && !isOutOfStock && (
-                  <div data-trade-line className="mt-2 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-900">
+                  <div data-trade-line className="mt-2 rounded-card border border-line bg-band px-2.5 py-1.5 text-good">
                     <div className="flex justify-between items-baseline gap-3">
                       <span className="text-sm whitespace-nowrap"><span className="font-semibold">Trade price</span> · C${tradeLine.unit.toFixed(2)}/sq ft</span>
                       <span className="text-base font-extrabold">C${tradeLine.total.toFixed(2)}</span>
                     </div>
-                    <p className="text-xs text-emerald-800">Taken off in your cart while you are signed in.</p>
+                    <p className="text-xs text-good">Taken off in your cart while you are signed in.</p>
                   </div>
                 )}
                 {monthlyLine && !isOutOfStock && (
-                  <p data-fin-line="pdp_total" className="text-right text-xs text-slate-600 mt-1.5">
-                    or about <span className="font-bold text-slate-900">C${monthlyLine.monthly} a month</span> with Pay monthly at checkout
+                  <p data-fin-line="pdp_total" className="text-right text-xs text-second mt-1.5">
+                    or about <span className="font-bold text-ink">C${monthlyLine.monthly} a month</span> with Pay monthly at checkout
                   </p>
                 )}
               </div>
             )}
             {canBuyPromo && (
-              <p className="text-xs font-semibold text-red-700">{promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
+              <p className="text-xs font-semibold text-sale">{promo.label || 'Promo'} price · ends {formatPromoUntil(promo.until)}</p>
             )}
             {isOutOfStock && product.has_variants ? (
-              <button
+              <Button kind="second"
                 type="button"
                 data-pdp-soldout-btn
                 aria-expanded={soldOutAsk}
@@ -995,26 +1009,39 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                   if (soldOutAsk) soldOutAskRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   else setSoldOutAsk(true);
                 }}
-                className="w-full h-[54px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white text-slate-900 text-[17px] font-bold hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                className="w-full"
               >
                 <MessageSquare className="w-5 h-5" aria-hidden="true" />
                 {isVariantOutOfStock ? 'Special Order: Contact Us' : 'Out of Stock: Contact Us'}
-              </button>
+              </Button>
             ) : (
             <Button
-              className={`w-full h-[54px] text-[17px] font-bold rounded-xl transition-all ${
-                (calculation && !(product.has_variants && !selectedJsonVariant) && !isOutOfStock)
-                  ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-md hover:shadow-lg'
-                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-              }`}
+              kind="purchase"
+              data-purchase
+              className="w-full disabled:bg-line disabled:text-second disabled:!opacity-100"
               onClick={handleAddToCart}
               disabled={isAddingToCart || isOutOfStock || !calculation || (product.has_variants && !selectedJsonVariant)}
             >
-              <ShoppingCart className="w-5 h-5 mr-2" />
+              <ShoppingCart className="w-5 h-5" />
               {isAddingToCart ? 'Adding...' : isOutOfStock ? 'Out of Stock' : (product.has_variants && !selectedJsonVariant) ? 'Select an option' : (calculation && !calculation.hasUserSqft) ? 'Add 1 Box to Cart' : 'Add to Cart'}
             </Button>
             )}
           </div>
+          )}
+
+          {/* ── Fulfilment below the purchase decision: what it costs to get it, and the price match.
+              Same figures and wording as the cart and checkout ('Warehouse pickup' never names a city). ── */}
+          {!isOutOfStock && (
+            <dl className="mt-4 p-4 rounded-info bg-band text-sm divide-y divide-line [&_dd]:text-right" data-pdp-facts>
+              <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Warehouse pickup</dt><dd className="font-bold text-good">Free</dd></div>
+              <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Delivery in the GTA</dt><dd className="font-semibold text-ink">from $140</dd></div>
+              {!hidePrice && (
+                <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Found it cheaper?</dt><dd><Link href="/price-match" className="inline-flex items-center min-h-tap font-semibold text-link underline underline-offset-2 decoration-link hover:text-link">Send us the written quote</Link></dd></div>
+              )}
+              {product.is_canadian && (
+                <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">🇨🇦 Made in Canada</dt><dd className="font-semibold text-ink">Built for our climate</dd></div>
+              )}
+            </dl>
           )}
 
           {/* The same request form the call-for-price floors use, opened by the sold-out button above. */}
@@ -1028,7 +1055,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               right under the cart. The lead still records the promo price the shopper saw. */}
           {canBuyPromo && !quoteOnly && (
             <div ref={quoteBoxRef} className="mt-4">
-              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={null} promo={promoForQuote} />
+              <RequestQuoteBox product={product} selectedVariant={selectedJsonVariant} pricePerSqft={null} promo={promoForQuote} secondary />
             </div>
           )}
 
@@ -1037,12 +1064,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
               it showed only after a tap. Now always in view, quiet outline style: the page keeps one amber
               button. 'Installed price' is the quote calculator, which does not carry call-for-price colours.
               Each tap writes a cta_click row (meta.cta pdp_install_quote / pdp_install_measure). ── */}
-          <div className="mt-3 rounded-2xl border border-slate-300 bg-white p-4" data-pdp-install>
-            <p className="text-[15px] font-bold text-slate-900">Want it installed?</p>
-            <p className="text-xs text-slate-600 mt-0.5">Materials + labour in one price. Free measurement at your home.</p>
-            <div className="flex gap-2 mt-3">
+          <div className="mt-3 rounded-info bg-band p-4" data-pdp-install>
+            <p className="text-card-title text-ink">Want it installed?</p>
+            <p className="text-xs text-second mt-0.5">Materials + labour in one price. Free measurement at your home.</p>
+            <div className="flex flex-wrap gap-2 mt-3">
               {!hidePrice && (
-                <Link
+                <Button kind="second" asChild className="flex-auto"><Link
                   href={`/quote-calculator?product_id=${encodeURIComponent(product.id)}`}
                   onClick={(e) => {
                     track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_quote' } });
@@ -1050,14 +1077,12 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                     e.preventDefault();
                     router.push(buildInstallQuoteUrl());
                   }}
-                  className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
-                >Installed price</Link>
+                >Installed price</Link></Button>
               )}
-              <Link
+              <Button kind="second" asChild className="flex-auto"><Link
                 href={product?.name ? `/free-measurement?product=${encodeURIComponent(product.name)}` : '/free-measurement'}
                 onClick={() => track('cta_click', { product_id: product.id, product_slug: slug, product_name: product.name, meta: { cta: 'pdp_install_measure' } })}
-                className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border-[1.5px] border-slate-900 bg-white text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors"
-              >Free measurement</Link>
+              >Free measurement</Link></Button>
             </div>
           </div>
         </div>
@@ -1072,35 +1097,35 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           One card of folds right under the buy area on a phone. Plain <details>: the text is in the HTML
           whether a fold is open or not, and the two main folds open by themselves on a wide screen.
           Specs are said ONCE (the chip grid by the price and the bullet repeat are gone). ── */}
-      <section className="mt-3 lg:mt-12 max-w-3xl rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden" data-pdp-folds>
+      <section className="mt-5 lg:mt-10 rounded-info border border-line bg-page divide-y divide-line lg:grid lg:grid-cols-2 lg:divide-y-0 lg:[&>details]:border-line lg:[&>details]:border-b" data-pdp-folds>
         {specItems.length > 0 && (
-        <details ref={specsFoldRef} className="group">
+        <details ref={specsFoldRef} className="group min-w-0">
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <h2 className="text-[15px] font-bold text-slate-900">Specifications</h2>
-            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            <h2 className="text-card-title text-ink">Specifications</h2>
+            <span aria-hidden="true" className="text-second text-xl leading-none transition-transform group-open:rotate-45">+</span>
           </summary>
           <div className="px-4 pb-4">
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
+            <div className="border border-line rounded-info overflow-hidden">
               {specItems.map((spec, i) => (
-                <div key={spec.label} className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                  <span className="text-slate-600">{spec.label}</span>
+                <div key={spec.label} className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${i % 2 === 0 ? 'bg-page' : 'bg-band'}`}>
+                  <span className="text-second">{spec.label}</span>
                   {spec.href ? (
-                    <Link href={spec.href} className="font-medium text-amber-700 hover:text-amber-900 underline underline-offset-2 decoration-amber-400 text-right">{spec.value} — see all →</Link>
+                    <Link href={spec.href} className="inline-flex items-center min-h-tap font-medium text-link hover:text-link underline underline-offset-2 decoration-link text-right">{spec.value} — see all →</Link>
                   ) : (
-                    <span className="font-medium text-slate-900 text-right">{spec.value}</span>
+                    <span className="font-medium text-ink text-right">{spec.value}</span>
                   )}
                 </div>
               ))}
               {product.brand && (
-                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${specItems.length % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                  <span className="text-slate-600">Brand</span>
-                  <span className="font-medium text-slate-900 text-right">{brandSpecValue(product.brand)}</span>
+                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${specItems.length % 2 === 0 ? 'bg-page' : 'bg-band'}`}>
+                  <span className="text-second">Brand</span>
+                  <span className="font-medium text-ink text-right">{brandSpecValue(product.brand)}</span>
                 </div>
               )}
               {product.category && (
-                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${(specItems.length + 1) % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
-                  <span className="text-slate-600">Category</span>
-                  <span className="font-medium text-slate-900 text-right">{product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
+                <div className={`flex justify-between items-center gap-3 px-4 py-3 text-sm ${(specItems.length + 1) % 2 === 0 ? 'bg-page' : 'bg-band'}`}>
+                  <span className="text-second">Category</span>
+                  <span className="font-medium text-ink text-right">{product.category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
                 </div>
               )}
             </div>
@@ -1109,21 +1134,21 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         )}
 
         {(description || productDetails) && (
-        <details ref={aboutFoldRef} className="group">
+        <details ref={aboutFoldRef} className="group min-w-0">
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <h2 className="text-[15px] font-bold text-slate-900">About this floor</h2>
-            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            <h2 className="text-card-title text-ink">About this floor</h2>
+            <span aria-hidden="true" className="text-second text-xl leading-none transition-transform group-open:rotate-45">+</span>
           </summary>
           <div className="px-4 pb-4">
             {description && (
               <div
-                className="prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_p]:leading-relaxed [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_a]:text-amber-600 [&_a:hover]:text-amber-700"
+                className="prose prose-slate prose-sm max-w-none [&_p]:text-second [&_p]:leading-relaxed [&_ul]:text-second [&_li]:text-second [&_a]:text-link [&_a:hover]:text-link"
                 dangerouslySetInnerHTML={{ __html: description }}
               />
             )}
             {productDetails && (
               <div
-                className="mt-4 prose prose-slate prose-sm max-w-none [&_p]:text-slate-600 [&_ul]:text-slate-600 [&_li]:text-slate-600 [&_li]:leading-relaxed [&_b]:text-slate-800 [&_strong]:text-slate-800 [&_a]:text-amber-600"
+                className="mt-4 prose prose-slate prose-sm max-w-none [&_p]:text-second [&_ul]:text-second [&_li]:text-second [&_li]:leading-relaxed [&_b]:text-ink [&_strong]:text-ink [&_a]:text-link"
                 dangerouslySetInnerHTML={{ __html: productDetails }}
               />
             )}
@@ -1133,10 +1158,10 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
         {/* Manufacturer warranty / install / care / TDS / SDS PDFs for this brand + collection (server-fetched, real links). */}
         {documents?.length > 0 && (
-        <details className="group">
+        <details className="group lg:col-span-2">
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <h2 className="text-[15px] font-bold text-slate-900">Warranty and care</h2>
-            <span aria-hidden="true" className="text-slate-500 text-xl leading-none transition-transform group-open:rotate-45">+</span>
+            <h2 className="text-card-title text-ink">Warranty and care</h2>
+            <span aria-hidden="true" className="text-second text-xl leading-none transition-transform group-open:rotate-45">+</span>
           </summary>
           <div className="px-4 pb-4 [&>section]:!mt-0">
             <DocumentsDownloads
@@ -1150,46 +1175,30 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         </details>
         )}
 
-        <button
-          type="button"
-          data-see-in-person="row"
-          onClick={() => openSeeInPerson('fold_row')}
-          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left text-[15px] font-bold text-slate-900 hover:bg-slate-50 transition-colors"
-        >
-          See it in person
-          <ChevronRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
-        </button>
-
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <span className="text-[15px] font-bold text-slate-900">Questions? {PHONE_DISPLAY}</span>
-          <span className="flex gap-2 flex-none">
-            <a href={callUrl()} onClick={() => trackPdpTap('call', 'questions_row')} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Call</a>
-            <a href={smsUrl(product?.name)} onClick={() => trackPdpTap('text', 'questions_row')} className="h-9 px-3 inline-flex items-center rounded-lg border-[1.5px] border-slate-900 text-slate-900 text-sm font-bold hover:bg-slate-50">Text</a>
-          </span>
-        </div>
+        {!earlyContact && contactActions}
       </section>
 
       {/* Stripe-secured, 14-day returns, price match, real phone: out of the buy box, kept on the page. */}
-      <div className="mt-3 max-w-3xl"><TrustStrip variant="compact" /></div>
+      <div className="mt-3"><TrustStrip variant="compact" /></div>
 
       {/* ── All accessories & trim (collapsed by default since S1, Sep 11 2026) ──
           The InstallKit under the buy box is the primary attach path. This is the
           deep catalog for choosers: reducer / stair nosing (vinyl+laminate only —
           hardwood excluded per Abram), 6 doorstops, 8 baseboard profiles, all 3
           underpad tiers. Underpad self-gates to floating floors inside AccessoryBox. */}
-      <section className="mt-12 scroll-mt-24" ref={accessoryBoxRef}>
+      <section className="mt-5 lg:mt-10 scroll-mt-24" ref={accessoryBoxRef}>
         {!showAllAccessories ? (
           <button
             type="button"
             onClick={() => setShowAllAccessories(true)}
             data-accessory-toggle={padLeads ? 'underpad' : 'all'}
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/40 px-5 py-4 text-left hover:bg-amber-50 hover:border-amber-400 transition-colors"
+            className="w-full flex items-center justify-between gap-3 rounded-info bg-band px-4 py-4 text-left hover:bg-band hover:border-ink transition-colors"
           >
             <div className="min-w-0">
               {/* A floor that floats on underpad (bare laminate, click engineered) says so here:
                   underpadMode() = 'recommend' (lib/installKit.js). Dec 22 2026. */}
-              <div className="font-bold text-slate-900 text-sm">{padLeads ? 'Underpad, trim & accessories for this floor' : <>Browse all accessories &amp; trim</>}</div>
-              <div className="text-xs text-slate-500 mt-0.5">
+              <div className="font-bold text-ink text-sm">{padLeads ? 'Underpad, trim & accessories for this floor' : <>Browse all accessories &amp; trim</>}</div>
+              <div className="text-xs text-second mt-0.5">
                 {padLeads
                   ? (product.category === 'laminate'
                       ? 'This floor floats on underpad. 3 underpad options, reducers, stair nosing, doorstops, baseboards'
@@ -1199,7 +1208,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                     : '6 doorstop profiles, 8 baseboard styles, underlay'}
               </div>
             </div>
-            <span className="flex-shrink-0 text-sm font-semibold text-amber-700">Show ↓</span>
+            <span className="flex-shrink-0 text-sm font-semibold text-link">Show ↓</span>
           </button>
         ) : (
           <div className="space-y-8">
@@ -1212,37 +1221,37 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       </section>
 
       {/* ── Complete Your Project — Compact service cards ── */}
-      <section className="mt-16">
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Complete Your Project</h2>
-        <p className="text-sm text-slate-600 mb-5">Everything you need for a hassle-free flooring renovation</p>
-        <div className="grid sm:grid-cols-3 gap-3">
-          <Link href="/installation" className="group flex items-center gap-3 p-4 bg-white rounded-xl border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+      <section className="mt-10 lg:mt-16">
+        <h2 className="font-display text-section tracking-tight text-ink mb-2">Complete Your Project</h2>
+        <p className="text-sm text-second mb-5">Everything you need for a hassle-free flooring renovation</p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
+          <Link href="/installation" className="group flex items-center gap-3 p-4 bg-band rounded-info hover:shadow-control transition-all">
             <span className="text-2xl">🔨</span>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 group-hover:text-amber-600 transition-colors">Professional Installation</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Expert installers serving the GTA</p>
+              <h3 className="text-sm font-bold text-ink group-hover:text-link transition-colors">Professional Installation</h3>
+              <p className="text-xs text-second mt-0.5">Expert installers serving the GTA</p>
             </div>
           </Link>
-          <Link href="/carpet-removal" className="group flex items-center gap-3 p-4 bg-white rounded-xl border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+          <Link href="/carpet-removal" className="group flex items-center gap-3 p-4 bg-band rounded-info hover:shadow-control transition-all">
             <span className="text-2xl">🧹</span>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 group-hover:text-amber-600 transition-colors">Carpet Removal</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Tear-out, haul-away & subfloor prep</p>
+              <h3 className="text-sm font-bold text-ink group-hover:text-link transition-colors">Carpet Removal</h3>
+              <p className="text-xs text-second mt-0.5">Tear-out, haul-away & subfloor prep</p>
             </div>
           </Link>
-          <Link href="/products?category=baseboards" className="group flex items-center gap-3 p-4 bg-white rounded-xl border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+          <Link href="/products?category=baseboards" className="group flex items-center gap-3 p-4 bg-band rounded-info hover:shadow-control transition-all">
             <span className="text-2xl">📐</span>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 group-hover:text-amber-600 transition-colors">Baseboards & Trim</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Matching finishing touches</p>
+              <h3 className="text-sm font-bold text-ink group-hover:text-link transition-colors">Baseboards & Trim</h3>
+              <p className="text-xs text-second mt-0.5">Matching finishing touches</p>
             </div>
           </Link>
           {careGuide && (
-            <Link href={careGuide.href} className="group flex items-center gap-3 p-4 bg-white rounded-xl border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+            <Link href={careGuide.href} className="group flex items-center gap-3 p-4 bg-band rounded-info hover:shadow-control transition-all">
               <span className="text-2xl">🧽</span>
               <div>
-                <h3 className="text-sm font-bold text-slate-800 group-hover:text-amber-600 transition-colors">Care &amp; Cleaning Guide</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Keep this floor looking new</p>
+                <h3 className="text-sm font-bold text-ink group-hover:text-link transition-colors">Care &amp; Cleaning Guide</h3>
+                <p className="text-xs text-second mt-0.5">Keep this floor looking new</p>
               </div>
             </Link>
           )}
@@ -1251,9 +1260,9 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
       {/* ── Related Products ── */}
       {relatedProducts.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-xl font-bold text-slate-900 mb-2">You Might Also Like</h2>
-          <p className="text-sm text-slate-600 mb-6">Based on style, price, and quality match</p>
+        <section className="mt-10 lg:mt-16">
+          <h2 className="font-display text-section tracking-tight text-ink mb-2">You Might Also Like</h2>
+          <p className="text-sm text-second mb-6">Based on style, price, and quality match</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {relatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
@@ -1262,17 +1271,17 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
       {/* ── Brand Authority ── */}
       {product.brand && (
-        <section className="mt-16 bg-slate-50 rounded-2xl p-6 sm:p-8">
+        <section className="mt-10 lg:mt-16 bg-band rounded-info p-4 sm:p-8">
           {(product.brand.toLowerCase().includes('vidar')) ? (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Why Markham Homeowners Choose Vidar Wide Plank</h2><p className="text-sm text-slate-600 leading-relaxed">Vidar&apos;s UV-cured oil finish and {is3mmPlus(currentPricing.wear_layer) ? '3mm dry-sawn wear layer' : 'dry-sawn wear layer'} offer superior stability for Southern Ontario&apos;s humid summers and dry winters. As an authorized Vidar dealer, BBS Flooring carries the full collection with expert installation available across the GTA.</p></>
+            <><h2 className="font-display text-section tracking-tight text-ink mb-3">Why Markham Homeowners Choose Vidar Wide Plank</h2><p className="text-sm text-second leading-relaxed">Vidar&apos;s UV-cured oil finish and {is3mmPlus(currentPricing.wear_layer) ? '3mm dry-sawn wear layer' : 'dry-sawn wear layer'} offer superior stability for Southern Ontario&apos;s humid summers and dry winters. As an authorized Vidar dealer, BBS Flooring carries the full collection with expert installation available across the GTA.</p></>
           ) : (product.brand.toLowerCase().includes('twelve oaks')) ? (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">The Twelve Oaks Durability Standard</h2><p className="text-sm text-slate-600 leading-relaxed">With FloorScore certification and commercial-grade wear layers, Twelve Oaks is the preferred choice for high-traffic GTA homes. Visit our Markham showroom to see the full Twelve Oaks collection.</p></>
+            <><h2 className="font-display text-section tracking-tight text-ink mb-3">The Twelve Oaks Durability Standard</h2><p className="text-sm text-second leading-relaxed">With FloorScore certification and commercial-grade wear layers, Twelve Oaks is the preferred choice for high-traffic GTA homes. Visit our Markham showroom to see the full Twelve Oaks collection.</p></>
           ) : getBrandAlias(product.brand)?.match === 'triforest' ? (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Triforest Flooring — the Brand Behind Toucan</h2><p className="text-sm text-slate-600 leading-relaxed">Triforest Inc. is the Toronto-area manufacturer that sells its laminate and SPC vinyl under the <strong>Toucan Flooring</strong> name — if your sample board says Toucan, this is the same plank. Triforest has built laminate just outside Toronto since 2023 and opened Canada&apos;s first SPC vinyl plant in Ajax, Ontario in 2025. BBS Flooring stocks the full Triforest / Toucan range in Markham — <a href="/triforest-flooring" className="text-amber-700 font-semibold hover:underline">browse all Triforest flooring series</a> or call (647) 428-1111 to match a colour name or code.</p></>
+            <><h2 className="font-display text-section tracking-tight text-ink mb-3">Triforest Flooring — the Brand Behind Toucan</h2><p className="text-sm text-second leading-relaxed">Triforest Inc. is the Toronto-area manufacturer that sells its laminate and SPC vinyl under the <strong>Toucan Flooring</strong> name — if your sample board says Toucan, this is the same plank. Triforest has built laminate just outside Toronto since 2023 and opened Canada&apos;s first SPC vinyl plant in Ajax, Ontario in 2025. BBS Flooring stocks the full Triforest / Toucan range in Markham — <a href="/triforest-flooring" className="text-link font-semibold hover:underline">browse all Triforest flooring series</a> or call (647) 428-1111 to match a colour name or code.</p></>
           ) : (product.brand.toLowerCase().includes('northernest')) ? (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Northernest — Canadian-Made Quality</h2><p className="text-sm text-slate-600 leading-relaxed">Proudly Canadian-made, Northernest flooring combines European design with domestic manufacturing excellence. Built for Canadian climates and available for fast pickup from our Markham location.</p></>
+            <><h2 className="font-display text-section tracking-tight text-ink mb-3">Northernest — Canadian-Made Quality</h2><p className="text-sm text-second leading-relaxed">Proudly Canadian-made, Northernest flooring combines European design with domestic manufacturing excellence. Built for Canadian climates and available for fast pickup from our Markham location.</p></>
           ) : (
-            <><h2 className="text-xl font-bold text-slate-900 mb-3">Premium {/(flooring|floors)$/i.test((product.brand || '').trim()) ? product.brand : `${product.brand || ''} Flooring`}</h2><p className="text-sm text-slate-600 leading-relaxed">Discover why {product.brand} is a trusted name in flooring, handpicked for quality and performance in the Greater Toronto Area.</p></>
+            <><h2 className="font-display text-section tracking-tight text-ink mb-3">Premium {/(flooring|floors)$/i.test((product.brand || '').trim()) ? product.brand : `${product.brand || ''} Flooring`}</h2><p className="text-sm text-second leading-relaxed">Discover why {product.brand} is a trusted name in flooring, handpicked for quality and performance in the Greater Toronto Area.</p></>
           )}
         </section>
       )}
@@ -1296,6 +1305,11 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
         isOutOfStock={isOutOfStock}
         isAddingToCart={isAddingToCart}
         onAddToCart={handleAddToCart}
+        onFocusSqft={() => {
+          const field = buyBoxRef.current?.querySelector('input[type="number"]');
+          field?.scrollIntoView({ block: 'center', behavior: 'instant' });
+          field?.focus({ preventScroll: true });
+        }}
         hidePrice={quoteOnly}
         productName={product?.name || ''}
         selectionSummary={selectionSummary}
@@ -1304,6 +1318,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
 
       {/* ── 'See it in person' dialog ── */}
       <SampleTrapModal open={sampleModalOpen} onOpenChange={setSampleModalOpen} product={product} />
+    </div>
     </div>
   );
 }

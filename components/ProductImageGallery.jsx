@@ -157,10 +157,10 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
                   key={`thumb-${idx}`}
                   ref={(el) => (thumbnailRefs.current[idx] = el)}
                   onClick={() => setActiveIdx(idx)}
-                  className={`relative flex-shrink-0 w-[72px] h-[72px] rounded-lg overflow-hidden border-2 transition-all duration-200 ${
+                  className={`relative flex-shrink-0 w-[72px] h-[72px] rounded-card overflow-hidden border-2 transition-all duration-200 ${
                     idx === activeIdx
-                      ? 'border-amber-500 ring-2 ring-amber-200 shadow-md'
-                      : 'border-slate-200 hover:border-slate-400'
+                      ? 'border-ink ring-1 ring-ink'
+                      : 'border-line hover:border-second'
                   }`}
                 >
                   <Image
@@ -179,7 +179,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
           <div className="flex-1 relative min-w-0">
             <div
               ref={mainRef}
-              className={`aspect-[3/2] md:aspect-square rounded-2xl overflow-hidden bg-slate-50 shadow-lg relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
+              className={`aspect-[4/3] md:aspect-square rounded-photo overflow-hidden bg-band relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
               onMouseEnter={() => { if (!isTouchDevice) setIsZoomHover(true); }}
               onMouseLeave={() => { if (!isTouchDevice) setIsZoomHover(false); }}
               onMouseMove={isTouchDevice ? undefined : handleMouseMove}
@@ -189,7 +189,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
             >
               {/* Loading shimmer — shown while image loads */}
               {!mainLoaded && (
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-100 via-slate-200 to-slate-100 animate-pulse z-[1]" />
+                <div className="absolute inset-0 bg-gradient-to-r from-band via-line to-band animate-pulse z-[1]" />
               )}
 
               {/* Normal image — always visible (shimmer overlay handles loading UX).
@@ -226,23 +226,23 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
 
               {/* Badges (sale, new arrival, etc.) */}
               {badges.length > 0 && (
-                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                <div className="absolute top-3 left-3 right-3 flex flex-col items-start gap-1.5 z-10">
                   {badges}
                 </div>
               )}
 
               {/* Fullscreen button */}
               <button
-                className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                className="absolute bottom-3 right-3 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control md:opacity-0 group-hover:opacity-100 transition-opacity z-10"
                 onClick={(e) => { e.stopPropagation(); setLightboxOpen(true); }}
                 aria-label="View fullscreen"
               >
-                <Expand className="w-5 h-5 text-slate-700" />
+                <Expand className="w-5 h-5 text-ink" />
               </button>
 
               {/* Image counter */}
               {gallery.length > 1 && (
-                <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full z-10">
+                <div className="absolute bottom-3 left-3 bg-ink/80 text-page text-sm tabular-nums font-semibold px-3 py-1.5 rounded-full z-10">
                   {activeIdx + 1} / {gallery.length}
                 </div>
               )}
@@ -250,7 +250,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
               {/* Hover hint — only when NOT zooming */}
               {!isZoomHover && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="bg-black/40 backdrop-blur-sm text-white text-sm font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="bg-black/40 backdrop-blur-sm text-page text-sm font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <ZoomIn className="w-4 h-4" /> Hover to zoom
                   </div>
                 </div>
@@ -262,17 +262,17 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
               <>
                 <button
                   onClick={(e) => { e.stopPropagation(); goPrev(); }}
-                  className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-1.5 shadow-md hover:bg-white transition-colors z-10"
+                  className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control hover:bg-page transition-colors z-10"
                   aria-label="Previous image"
                 >
-                  <ChevronLeft className="w-5 h-5 text-slate-700" />
+                  <ChevronLeft className="w-5 h-5 text-ink" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); goNext(); }}
-                  className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-1.5 shadow-md hover:bg-white transition-colors z-10"
+                  className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control hover:bg-page transition-colors z-10"
                   aria-label="Next image"
                 >
-                  <ChevronRight className="w-5 h-5 text-slate-700" />
+                  <ChevronRight className="w-5 h-5 text-ink" />
                 </button>
               </>
             )}
@@ -291,7 +291,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
         >
           {/* Close button */}
           <button
-            className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-2 transition-colors z-50"
+            className="absolute top-4 right-4 text-page/80 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-2 transition-colors z-50"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close"
           >
@@ -300,7 +300,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
 
           {/* Image counter */}
           {gallery.length > 1 && (
-            <div className="absolute top-5 left-1/2 -translate-x-1/2 text-white/80 text-sm font-medium z-50">
+            <div className="absolute top-5 left-1/2 -translate-x-1/2 text-page/80 text-sm font-medium z-50">
               {activeIdx + 1} / {gallery.length}
             </div>
           )}
@@ -310,14 +310,14 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
             <>
               <button
                 onClick={goPrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-page/70 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
                 aria-label="Previous"
               >
                 <ChevronLeft className="w-7 h-7" />
               </button>
               <button
                 onClick={goNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-page/70 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
                 aria-label="Next"
               >
                 <ChevronRight className="w-7 h-7" />
@@ -347,7 +347,7 @@ export default function ProductImageGallery({ images = [], badges = [], footer =
                   onClick={() => setActiveIdx(idx)}
                   className={`relative flex-shrink-0 w-12 h-12 rounded-md overflow-hidden border-2 transition-all ${
                     idx === activeIdx
-                      ? 'border-amber-400 ring-1 ring-amber-300'
+                      ? 'border-ink ring-1 ring-ink'
                       : 'border-white/20 hover:border-white/50 opacity-60 hover:opacity-100'
                   }`}
                 >

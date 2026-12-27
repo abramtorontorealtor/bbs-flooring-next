@@ -75,11 +75,11 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
       {mode === 'dimensions' ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-sm font-bold text-slate-900">Measure your room</label>
+            <label className="text-sm font-bold text-ink">Measure your room</label>
             <button
               type="button"
               onClick={() => setMode('direct')}
-              className="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline"
+              className="min-h-tap inline-flex items-center text-xs font-semibold text-link hover:text-link hover:underline"
             >
               I know my sq ft →
             </button>
@@ -87,28 +87,28 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
           {/* L × W inputs */}
           <div className="flex gap-3 items-end">
             <div className="flex-1">
-              <label className="text-xs text-slate-500 mb-1 block">Length (ft)</label>
+              <label className="text-xs text-second mb-1 block">Length (ft)</label>
               <input
                 type="number"
                 inputMode="decimal"
                 placeholder="e.g. 20"
                 value={length}
                 onChange={(e) => setLength(e.target.value)}
-                className="w-full px-3 py-3 border-2 border-amber-300 bg-white rounded-xl text-base font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500"
+                className="w-full px-3 py-3 border border-second bg-page rounded-info text-base font-semibold focus:outline-none focus:ring-2 focus:ring-ink focus:border-ink"
                 min="1"
                 step="0.5"
               />
             </div>
-            <span className="text-slate-400 font-bold text-lg pb-2">×</span>
+            <span className="text-second font-bold text-lg pb-2">×</span>
             <div className="flex-1">
-              <label className="text-xs text-slate-500 mb-1 block">Width (ft)</label>
+              <label className="text-xs text-second mb-1 block">Width (ft)</label>
               <input
                 type="number"
                 inputMode="decimal"
                 placeholder="e.g. 15"
                 value={width}
                 onChange={(e) => setWidth(e.target.value)}
-                className="w-full px-3 py-3 border-2 border-amber-300 bg-white rounded-xl text-base font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500"
+                className="w-full px-3 py-3 border border-second bg-page rounded-info text-base font-semibold focus:outline-none focus:ring-2 focus:ring-ink focus:border-ink"
                 min="1"
                 step="0.5"
               />
@@ -117,22 +117,22 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
 
           {/* Waste factor chips */}
           <div>
-            <label className="text-xs text-slate-500 mb-1.5 block">Waste allowance</label>
+            <label className="text-xs text-second mb-1.5 block">Waste allowance</label>
             <div className="flex gap-2">
               {WASTE_OPTIONS.map(opt => (
                 <button
                   key={opt.value}
                   onClick={() => setWasteFactor(opt.value)}
-                  className={`flex-1 py-2 rounded-lg text-xs font-medium transition-all border ${
+                  className={`flex-1 min-h-tap py-2 rounded-button text-xs font-medium transition-all border ${
                     wasteFactor === opt.value
-                      ? 'bg-amber-50 border-amber-300 text-amber-800'
-                      : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                      ? 'bg-band border-ink text-link'
+                      : 'bg-page border-line text-second hover:border-second'
                   }`}
                   title={opt.desc}
                 >
                   {opt.label}
                   {wasteFactor === opt.value && (
-                    <span className="block text-[10px] text-amber-600 mt-0.5">{opt.desc}</span>
+                    <span className="block text-xs text-link mt-0.5">{opt.desc}</span>
                   )}
                 </button>
               ))}
@@ -141,31 +141,31 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
 
           {/* Result */}
           {rawSqft > 0 && (
-            <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 animate-fade-in-up">
+            <div className="bg-band rounded-info p-3 border border-line animate-fade-in-up">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-slate-600">Room area:</span>
-                <span className="font-medium text-slate-800">{rawSqft.toFixed(1)} sqft</span>
+                <span className="text-second">Room area:</span>
+                <span className="font-medium text-ink">{rawSqft.toFixed(1)} sqft</span>
               </div>
               <div className="flex justify-between items-center text-sm mt-1">
-                <span className="text-slate-600">+ {wasteFactor}% waste:</span>
-                <span className="font-semibold text-amber-700">{totalSqft?.toFixed(1)} sqft total</span>
+                <span className="text-second">+ {wasteFactor}% waste:</span>
+                <span className="font-semibold text-link">{totalSqft?.toFixed(1)} sqft total</span>
               </div>
             </div>
           )}
           {plannerHref && (
-            <Link href={plannerHref} className="block text-xs font-semibold text-amber-800 hover:underline">
+            <Link href={plannerHref} className="min-h-tap inline-flex items-center text-xs font-semibold text-link hover:underline">
               More than one room? Plan the whole project →
             </Link>
           )}
         </div>
       ) : (
         <div>
-          <div className="flex items-baseline justify-between gap-3 mb-1.5">
-            <label htmlFor={inputId} className="text-[15px] font-bold text-slate-900">How many sq ft?</label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={inputId} className="text-[15px] font-bold text-ink">How many sq ft?</label>
             <button
               type="button"
               onClick={() => setMode('dimensions')}
-              className="text-xs font-semibold text-amber-800 hover:underline whitespace-nowrap"
+              className="min-h-tap inline-flex items-center text-xs font-semibold text-link hover:underline whitespace-nowrap"
             >
               Measure by room
             </button>
@@ -178,11 +178,11 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
               placeholder="e.g. 500"
               value={currentSqft}
               onChange={(e) => onSqftChange(e.target.value)}
-              className="w-full h-14 pl-4 pr-16 border-2 border-amber-500 bg-white rounded-xl text-2xl font-bold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold shadow-sm focus:outline-none focus:ring-4 focus:ring-amber-200 focus:border-amber-600 transition-shadow"
+              className="w-full h-action pl-4 pr-16 border-button border-second bg-page rounded-button text-xl font-bold text-ink placeholder:text-second placeholder:font-normal focus:outline-none focus:ring-4 focus:ring-ink focus:border-ink transition-shadow"
               min="1"
               step="1"
             />
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-amber-700 uppercase tracking-wide">sq ft</span>
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-link uppercase tracking-wide">sq ft</span>
           </div>
         </div>
       )}
@@ -192,7 +192,7 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
         <div className="mt-2">
           <button
             onClick={() => setShowComparison(!showComparison)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 transition-colors"
+            className="flex items-center gap-1.5 min-h-tap text-xs font-semibold text-link hover:text-link transition-colors"
           >
             <Calculator className="w-3.5 h-3.5" />
             Compare all {comparison.length} options for {totalSqft?.toFixed(1)} sqft
@@ -200,49 +200,49 @@ export default function SqftCalculator({ variants = [], currentVariant = null, o
           </button>
 
           {showComparison && (
-            <div className="mt-2 border border-slate-200 rounded-xl overflow-x-auto animate-fade-in-up">
+            <div className="mt-2 border border-line rounded-info overflow-x-auto animate-fade-in-up">
               <table className="w-full text-xs min-w-[340px]">
-                <thead className="bg-slate-50">
+                <thead className="bg-band">
                   <tr>
-                    <th className="px-2 sm:px-3 py-2 text-left font-semibold text-slate-600">Option</th>
-                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-slate-600">$/sqft</th>
-                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-slate-600">Boxes</th>
-                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-slate-600">Total</th>
+                    <th className="px-2 sm:px-3 py-2 text-left font-semibold text-second">Option</th>
+                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-second">$/sqft</th>
+                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-second">Boxes</th>
+                    <th className="px-2 sm:px-3 py-2 text-right font-semibold text-second">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {comparison.map((row, i) => (
                     <tr
                       key={row.sku}
-                      className={`${row.isSelected ? 'bg-amber-50' : 'hover:bg-slate-50'} transition-colors`}
+                      className={`${row.isSelected ? 'bg-band' : 'hover:bg-band'} transition-colors`}
                     >
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
                           {row.isSelected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-ink shrink-0" />
                           )}
-                          <span className={`${row.isSelected ? 'font-semibold text-amber-800' : 'text-slate-700'}`}>
+                          <span className={`${row.isSelected ? 'font-semibold text-link' : 'text-ink'}`}>
                             {row.label}
                           </span>
                           {i === 0 && (
-                            <span className="ml-1 px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[10px] font-semibold">
+                            <span className="ml-1 px-1.5 py-0.5 bg-band text-good rounded text-xs font-semibold">
                               Best value
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-right font-medium text-slate-800">
+                      <td className="px-3 py-2.5 text-right font-medium text-ink">
                         C${row.price.toFixed(2)}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-slate-600">
+                      <td className="px-3 py-2.5 text-right text-second">
                         {row.boxes}
                       </td>
                       <td className="px-3 py-2.5 text-right">
-                        <span className={`font-bold ${row.isSelected ? 'text-amber-700' : 'text-slate-800'}`}>
+                        <span className={`font-bold ${row.isSelected ? 'text-link' : 'text-ink'}`}>
                           C${row.total.toFixed(2)}
                         </span>
                         {i > 0 && cheapest && (
-                          <span className="block text-[10px] text-slate-400">
+                          <span className="block text-xs text-second">
                             +C${(row.total - cheapest).toFixed(2)}
                           </span>
                         )}

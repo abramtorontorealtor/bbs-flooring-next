@@ -41,13 +41,14 @@ const storefrontButton = cva(
   {
     variants: {
       kind: {
+        purchase: "bg-action text-ink hover:brightness-95",
         main: "bg-ink text-page lg:bg-action lg:text-ink hover:brightness-95",
         second: "bg-page text-ink border-button border-ink hover:bg-band",
         text: "min-h-tap text-note font-semibold text-link underline-offset-4 hover:underline",
       },
     },
     compoundVariants: [
-      { kind: ["main", "second"], className: "h-action rounded-button px-3 lg:px-5 text-body font-bold" },
+      { kind: ["main", "purchase", "second"], className: "h-action rounded-button px-3 lg:px-5 text-body font-bold" },
     ],
   }
 )

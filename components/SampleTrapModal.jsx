@@ -102,57 +102,57 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
 
         {step === 'choices' && (
           <form className="-mx-6 -mb-6 min-h-0 space-y-4 overflow-y-auto px-6 pb-6" onSubmit={handleSubmit}>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" data-sip-card="showroom">
-              <h3 className="flex items-center gap-2 font-bold text-slate-900">
-                <Store className="h-5 w-5 flex-none text-amber-700" aria-hidden="true" />
+            <div className="rounded-info bg-band p-4" data-sip-card="showroom">
+              <h3 className="flex items-center gap-2 font-bold text-ink">
+                <Store className="h-5 w-5 flex-none text-link" aria-hidden="true" />
                 At our Markham showroom
               </h3>
-              <p className="mt-1 text-sm text-slate-700">6061 Highway 7, Unit B, Markham</p>
-              <p className="text-sm text-slate-700">Mon to Sat, 10am to 5pm</p>
-              <HolidayHoursNote where="sample-modal" className="text-sm font-medium text-amber-900 mt-1" />
+              <p className="mt-1 text-sm text-ink">6061 Highway 7, Unit B, Markham</p>
+              <p className="text-sm text-ink">Mon to Sat, 10am to 5pm</p>
+              <HolidayHoursNote where="sample-modal" className="text-sm font-medium text-link mt-1" />
               <a
                 href="https://maps.google.com/?q=6061+Highway+7+Unit+B+Markham+Ontario+L3P+3B2"
                 target="_blank" rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-amber-800 underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-link underline"
               >
                 Get directions
               </a>
-              <p className="text-sm text-slate-800">{BOARD_TERMS}</p>
-              <p className="mt-2 text-sm text-slate-800">Ask us which floors have a board.</p>
+              <p className="text-sm text-ink">{BOARD_TERMS}</p>
+              <p className="mt-2 text-sm text-ink">Ask us which floors have a board.</p>
               <a
                 href={callUrl()}
                 onClick={() => trackPdpTap('call', 'sample_modal')}
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-amber-800 underline"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link underline"
               >
                 <Phone className="h-4 w-4 flex-none" aria-hidden="true" />
                 {PHONE_DISPLAY}
               </a>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4" data-sip-card="home">
-              <h3 className="flex items-center gap-2 font-bold text-slate-900">
-                <Ruler className="h-5 w-5 flex-none text-amber-700" aria-hidden="true" />
+            <div className="rounded-info border border-line bg-page p-4" data-sip-card="home">
+              <h3 className="flex items-center gap-2 font-bold text-ink">
+                <Ruler className="h-5 w-5 flex-none text-link" aria-hidden="true" />
                 At your home
               </h3>
-              <p className="mt-1 text-sm text-slate-700">
+              <p className="mt-1 text-sm text-ink">
                 Book a free in-home measurement and we will bring this sample to your appointment.
               </p>
               <Link
                 href={MEASUREMENT_URL(productName)}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-amber-800 underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-link underline"
                 onClick={() => handleClose(false)}
               >
                 Book my free measurement
               </Link>
             </div>
-            <div className="pt-2 border-t border-slate-100">
-              <p className="text-sm font-semibold text-slate-800 mb-2">Or have us reach out to you:</p>
+            <div className="pt-2 border-t border-line">
+              <p className="text-sm font-semibold text-ink mb-2">Or have us reach out to you:</p>
               <div className="grid gap-2">
                 <Input className="h-11" aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
                 <Input className="h-11" aria-label="Email" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 <Input className="h-11" aria-label="Phone (optional)" type="tel" placeholder="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
-              {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-              <Button type="submit" disabled={submitting} className="w-full h-11 mt-3 bg-slate-900 hover:bg-slate-800 text-white font-bold">
+              {error && <p className="text-sm text-link mt-2">{error}</p>}
+              <Button type="submit" disabled={submitting} kind="purchase" className="w-full mt-3">
                 {submitting ? 'Sending…' : 'Have BBS contact me'}
               </Button>
             </div>
@@ -162,13 +162,13 @@ export default function SampleTrapModal({ open, onOpenChange, product }) {
         {/* After the form is sent */}
         {step === 'sent' && (
           <div className="space-y-4 text-center py-2">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" aria-hidden="true" />
-            <p className="text-sm text-slate-600">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-good" aria-hidden="true" />
+            <p className="text-sm text-second">
               Thanks, {name.split(' ')[0]}! We&apos;ve got your request for{' '}
               <strong>{productName || 'this floor'}</strong> and will reach out shortly to set up your
               showroom visit or measurement.
             </p>
-            <Button className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold" onClick={() => handleClose(false)}>
+            <Button kind="purchase" className="w-full" onClick={() => handleClose(false)}>
               Done
             </Button>
           </div>
