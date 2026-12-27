@@ -1,4 +1,5 @@
 import { getSupabaseServerClient } from '@/lib/supabase';
+import { fetchAllRows } from '@/lib/products-server';
 import { locationData } from '@/data/locationData';
 import { getIndexableCityProductSlugs } from '@/data/cityProductData';
 import { stairsImages, flooringImages, commercialImages } from '@/data/galleryImages';
@@ -22,6 +23,25 @@ function toAbsoluteImageUrl(raw) {
   if (/^https?:\/\//i.test(v)) return v;
   if (v.startsWith('/')) return `${SITE_URL}${v}`;
   return null;
+}
+
+// Supabase returns at most 1,000 rows per request, and `.limit()` does not lift that, so
+// long lists are read page by page. buildPage must order by `id`: a key that never changes,
+// so a row updated between two pages cannot be skipped or listed twice.
+// First page fails: no rows, the section is left out (the sitemap has always done this).
+// A later page fails twice: throw, so the route answers 500 and Google keeps the last good
+// sitemap, instead of a 200 that has silently lost part of the list.
+async function fetchEveryRow(label, buildPage) {
+  const { rows, error } = await fetchAllRows(async (from, to) => {
+    const page = await buildPage(from, to);
+    return page.error && from > 0 ? buildPage(from, to) : page;
+  }, { label });
+  if (error && rows.length > 0) {
+    const partial = new Error(`Sitemap: ${label} stopped after ${rows.length} rows: ${error.message}`);
+    partial.isPartialList = true;
+    throw partial;
+  }
+  return rows;
 }
 
 export default async function sitemap() {
@@ -208,12 +228,15 @@ export default async function sitemap() {
   try {
     const supabase = getSupabaseServerClient();
     if (supabase) {
-      const { data: products } = await supabase
+      const products = await fetchEveryRow('sitemap products', (from, to) => supabase
         .from('products')
         .select('slug, updated_at, image_url, additional_images')
         .not('slug', 'is', null)
         .eq('is_variant', false)
-        .order('updated_at', { ascending: false });
+        .order('id')
+        .range(from, to));
+      // Newest first in the file, as before.
+      products.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
 
       if (products) {
         for (const product of products) {
@@ -258,6 +281,7 @@ export default async function sitemap() {
       }
     }
   } catch (e) {
+    if (e.isPartialList) throw e;
     console.warn('Sitemap: could not fetch products from Supabase', e.message);
   }
 
@@ -301,12 +325,13 @@ export default async function sitemap() {
   try {
     const supabase = getSupabaseServerClient();
     if (supabase) {
-      const { data: docs } = await supabase
+      const docs = await fetchEveryRow('sitemap documents', (from, to) => supabase
         .from('product_documents')
         .select('hosted_path, verified_at')
         .eq('active', true)
         .not('hosted_path', 'is', null)
-        .limit(5000);
+        .order('id')
+        .range(from, to));
       if (docs) {
         const seen = new Set();
         for (const d of docs) {
@@ -323,6 +348,7 @@ export default async function sitemap() {
       }
     }
   } catch (e) {
+    if (e.isPartialList) throw e;
     console.warn('Sitemap: could not fetch product documents from Supabase', e.message);
   }
 
