@@ -66,38 +66,38 @@ export default function SlotPicker({ date, time, onDateChange, onTimeChange, tok
       type="button"
       onClick={() => onTimeChange(s.time)}
       aria-pressed={time === s.time}
-      className={`min-h-[44px] py-2 px-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+      className={`min-h-tap py-2 px-2 rounded-button text-note font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
         time === s.time
-          ? 'bg-amber-500 text-slate-900 shadow-md shadow-amber-200'
-          : 'bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-800 border border-slate-200'
+          ? 'bg-ink text-page shadow-control'
+          : 'bg-page text-ink hover:bg-band hover:text-link border border-line'
       }`}
     >
-      {s.time} <span className="text-[10px] opacity-75">ET</span>
+      {s.time} <span className="text-label opacity-75">ET</span>
     </button>
   );
 
   return (
     <div>
-      <p id={`${idPrefix}-label`} className="font-semibold text-sm text-slate-800 mb-2">{BOOKING_COPY.chooseTime} *</p>
+      <p id={`${idPrefix}-label`} className="font-semibold text-note text-ink mb-2">{BOOKING_COPY.chooseTime} *</p>
       <BookingCalendar
         selected={date}
         onSelect={(d) => { setExpanded(false); onDateChange(d); }}
         isDateDisabled={(d) => isCalendarDateDisabled(d, nowMs)}
       />
-      <p className="text-[11px] text-slate-500 mt-2">{BOOKING_COPY.timeZoneNote}</p>
+      <p className="text-label text-second mt-2">{BOOKING_COPY.timeZoneNote}</p>
       {date && (
         <div className="mt-3" aria-labelledby={`${idPrefix}-label`}>
-          <div role="status" aria-live="polite" className="text-sm text-slate-600">
+          <div role="status" aria-live="polite" className="text-note text-second">
             {view.message && <p className={view.state === 'unavailable' ? 'text-red-700' : ''}>{view.message}</p>}
           </div>
           {view.state === 'ready' && (
             <>
-              <div className="grid grid-cols-3 gap-2 mt-2">{view.primary.map(slotButton)}</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">{view.primary.map(slotButton)}</div>
               {view.hasMore && (
                 <>
-                  {expanded && <div className="grid grid-cols-3 gap-2 mt-2">{view.more.map(slotButton)}</div>}
+                  {expanded && <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">{view.more.map(slotButton)}</div>}
                   <button type="button" onClick={() => setExpanded((x) => !x)} aria-expanded={expanded}
-                    className="mt-2 min-h-[44px] text-sm font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">
+                    className="mt-2 min-h-tap text-note font-semibold text-link hover:text-link underline underline-offset-2">
                     {expanded ? BOOKING_COPY.seeFewer : BOOKING_COPY.seeMore}
                   </button>
                 </>
@@ -106,14 +106,14 @@ export default function SlotPicker({ date, time, onDateChange, onTimeChange, tok
           )}
           {view.state === 'unavailable' && (
             <div className="flex flex-wrap gap-2 mt-2">
-              <button type="button" onClick={() => { setDismissedOverride(override); setReload((n) => n + 1); }} className="min-h-[44px] px-4 rounded-lg border border-slate-300 text-sm font-semibold">Try again</button>
-              <a href={BOOKING_COPY.phoneHref} className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-slate-800 text-white text-sm font-semibold">Call {BOOKING_COPY.phone}</a>
+              <button type="button" onClick={() => { setDismissedOverride(override); setReload((n) => n + 1); }} className="min-h-tap px-4 rounded-button border border-line text-note font-semibold">Try again</button>
+              <a href={BOOKING_COPY.phoneHref} className="min-h-tap inline-flex items-center px-4 rounded-button bg-ink text-page text-note font-semibold">Call {BOOKING_COPY.phone}</a>
             </div>
           )}
           {onAlternate && view.state !== 'loading' && (
-            <p className="text-sm text-slate-600 mt-3">
+            <p className="text-note text-second mt-3">
               {BOOKING_COPY.alternate}{' '}
-              <button type="button" onClick={onAlternate} className="min-h-[44px] font-semibold text-amber-700 underline underline-offset-2">{BOOKING_COPY.alternateCta}</button>
+              <button type="button" onClick={onAlternate} className="min-h-tap font-semibold text-link underline underline-offset-2">{BOOKING_COPY.alternateCta}</button>
             </p>
           )}
         </div>

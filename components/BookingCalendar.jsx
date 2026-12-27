@@ -110,29 +110,29 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden select-none">
+    <div className="bg-page rounded-info border border-line shadow-sm overflow-hidden select-none">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
+      <div className="flex items-center justify-between px-4 py-3 bg-band border-b border-line">
         <button
           type="button"
           onClick={prevMonth}
           disabled={!canGoPrev}
-          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-button hover:bg-band disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label="Previous month"
         >
-          <ChevronLeft className="w-4 h-4 text-slate-600" />
+          <ChevronLeft className="w-4 h-4 text-second" />
         </button>
-        <h3 className="text-sm font-semibold text-slate-800 tracking-wide">
+        <h3 className="text-note font-semibold text-ink tracking-wide">
           {MONTHS[viewMonth]} {viewYear}
         </h3>
         <button
           type="button"
           onClick={nextMonth}
           disabled={!canGoNext}
-          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-button hover:bg-band disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label="Next month"
         >
-          <ChevronRight className="w-4 h-4 text-slate-600" />
+          <ChevronRight className="w-4 h-4 text-second" />
         </button>
       </div>
 
@@ -141,8 +141,8 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
         {DAYS.map((d, i) => (
           <div
             key={d}
-            className={`text-center text-xs font-semibold py-1 ${
-              i === 0 ? 'text-red-400' : 'text-slate-400'
+            className={`text-center text-label font-semibold py-1 ${
+              i === 0 ? 'text-red-400' : 'text-second'
             }`}
           >
             {d}
@@ -169,19 +169,19 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
                     if (!disabled) onSelect(formatDateStr(cell.date));
                   }}
                   className={`
-                    relative w-full aspect-square min-h-[44px] flex items-center justify-center
-                    text-sm rounded-lg transition-all duration-150
+                    relative w-full min-h-tap flex items-center justify-center
+                    text-note rounded-button transition-all duration-150
                     ${sel
-                      ? 'bg-amber-500 text-slate-900 font-bold shadow-md shadow-amber-200 ring-2 ring-amber-300'
+                      ? 'bg-ink text-page font-bold'
                       : tod
-                        ? 'bg-amber-50 text-amber-800 font-semibold ring-1 ring-amber-200'
+                        ? 'bg-band text-link font-semibold ring-1 ring-ink'
                         : cell.outside
                           ? 'text-slate-200 cursor-default'
                           : disabled
-                            ? 'text-slate-300 bg-slate-50 cursor-not-allowed'
+                            ? 'text-line bg-band cursor-not-allowed'
                             : isSunday
-                              ? 'text-red-300 bg-slate-50 cursor-not-allowed'
-                              : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700 cursor-pointer'
+                              ? 'text-red-300 bg-band cursor-not-allowed'
+                              : 'text-ink hover:bg-band hover:text-link cursor-pointer'
                     }
                     ${disabled && !cell.outside ? 'line-through decoration-slate-300' : ''}
                   `}
@@ -190,7 +190,7 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
                 >
                   {cell.day}
                   {tod && !sel && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-amber-500" />
+                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-ink" />
                   )}
                 </button>
               );
@@ -200,15 +200,15 @@ export default function BookingCalendar({ selected, onSelect, isDateDisabled }) 
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-4 px-3 pb-3 text-[10px] text-slate-400">
+      <div className="flex items-center justify-center flex-wrap gap-2 px-1 pb-3 text-label text-second">
         <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" /> Selected
+          <span className="w-2.5 h-2.5 rounded-sm bg-ink" /> Selected
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-sm bg-amber-50 ring-1 ring-amber-200" /> Today
+          <span className="w-2.5 h-2.5 rounded-sm bg-band ring-1 ring-ink" /> Today
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-sm bg-slate-50 line-through text-slate-300" /> Unavailable
+          <span className="w-2.5 h-2.5 rounded-sm bg-band line-through text-line" /> Unavailable
         </span>
       </div>
     </div>

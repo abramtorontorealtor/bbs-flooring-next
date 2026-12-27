@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import StepBar from '@/components/install/StepBar';
+import { BookingFloor } from '@/components/install/FloorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -241,40 +243,40 @@ export default function QuoteBookingClient() {
   // ─── SUCCESS STATE ───
   if (submitted) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center bg-gradient-to-br from-amber-50 to-slate-50">
+      <div className="min-h-[60vh] flex items-center justify-center bg-page">
         <div className="max-w-md mx-auto px-4 text-center">
-          <div className="bg-white rounded-2xl shadow-xl p-8">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-10 h-10 text-green-600" />
+          <div className="bg-page rounded-info shadow-panel p-8">
+            <div className="w-16 h-16 bg-band rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-10 h-10 text-good" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-3">{BOOKING_COPY.success}</h2>
+            <h2 className="text-2xl font-bold text-ink mb-3">{BOOKING_COPY.success}</h2>
             {submittedSlot && (
-              <p className="text-slate-700 mb-2 font-medium">Requested: {formatBookingDate(submittedSlot.date)}{submittedSlot.time ? ` at ${submittedSlot.time} ET` : ''}</p>
+              <p className="text-ink mb-2 font-medium">Requested: {formatBookingDate(submittedSlot.date)}{submittedSlot.time ? ` at ${submittedSlot.time} ET` : ''}</p>
             )}
             {submittedSlot?.changed && (
-              <p className="text-amber-800 text-sm mb-2">{BOOKING_COPY.alreadyRequested}</p>
+              <p className="text-link text-note mb-2">{BOOKING_COPY.alreadyRequested}</p>
             )}
-            <p className="text-slate-500 text-sm mb-6">Check your email for details and a confirmation link.</p>
+            <p className="text-second text-note mb-6">Check your email for details and a confirmation link.</p>
             {estimate && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 text-sm text-amber-900">
+              <div className="bg-band border border-line rounded-info px-4 py-3 mb-6 text-note text-link">
                 <span className="font-semibold">Your quote estimate:</span>{' '}
                 <span className="font-bold">C${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 {productName && <span> for {productName}</span>}
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-3">
-              <button
+              <Button kind="second"
                 onClick={() => window.location.href = '/quote-calculator'}
-                className="flex-1 bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold px-5 py-3 rounded-xl transition-colors"
+                className="!h-auto min-h-action !whitespace-normal py-2"
               >
                 Calculate Another Quote
-              </button>
-              <button
+              </Button>
+              <Button kind="second"
                 onClick={() => window.location.href = '/'}
-                className="flex-1 border border-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl hover:bg-slate-50 transition-colors"
+                className="!h-auto min-h-action !whitespace-normal py-2"
               >
                 Return Home
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -284,95 +286,80 @@ export default function QuoteBookingClient() {
 
   // ─── MAIN LAYOUT ───
   return (
-    <div className="bg-white">
+    <div data-install-path className="bg-page text-ink">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-amber-50 to-slate-50 py-6 md:py-14">
-        <div className="max-w-7xl mx-auto px-4">
+      <div className="pt-3 md:pt-5 [&_nav]:mb-2">
+        <div className="max-w-6xl mx-auto px-gutter">
           <Breadcrumbs items={getStaticBreadcrumbs('/quote-booking')} />
-          <div className="inline-flex items-center gap-2 bg-green-100 text-green-800 text-xs md:text-sm font-semibold px-3 py-1.5 md:px-4 md:py-2 rounded-full mb-3 md:mb-5">
+          <div className="inline-flex items-center gap-2 text-good text-note font-semibold mb-1">
             <CalendarCheck className="w-3.5 h-3.5 md:w-4 md:h-4" /> Book Your Free In-Home Estimate
           </div>
-          <h1 className="text-2xl md:text-5xl font-bold text-slate-800 mb-2 md:mb-4">
+          <h1 className="font-display text-product-name tracking-title text-ink">
             {BOOKING_COPY.h1}
           </h1>
-          <p className="text-base md:text-xl text-slate-600 max-w-3xl">
-            {productName
-              ? `You've calculated your quote. Next, we measure your space and go over installation and your flooring options.`
-              : `Serving Markham, Durham & Toronto (GTA) — Professional measurement and no-obligation quote.`}
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs font-medium text-slate-700 md:hidden">
-            <span className="flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5 text-green-600" /> Free</span>
-            <span className="flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5 text-green-600" /> No Obligation</span>
-            <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" /> {GOOGLE_RATING}★ on Google</span>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-label font-medium text-ink md:hidden">
+            <span className="flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5 text-good" /> Free</span>
+            <span className="flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5 text-good" /> No Obligation</span>
+            <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-link fill-action" /> {GOOGLE_RATING}★ on Google</span>
           </div>
         </div>
       </div>
 
-      {/* Quote Context Banner — shows when coming from calculator */}
-      {(productName || sqft || estimate) && (
-        <div className="max-w-7xl mx-auto px-4 -mb-4 mt-6">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-3">
-            <FileText className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-amber-900">
-              <span className="font-semibold">Your quote:</span>{' '}
-              {productName && <span className="font-bold">{productName}</span>}
-              {sqft && <span> — ~{sqft} sq ft</span>}
-              {estimate && (
-                <span> — Est. <span className="font-semibold">C${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="max-w-7xl mx-auto px-4 py-6 md:py-16">
+      <div className="max-w-6xl mx-auto px-gutter pt-3 pb-section md:pt-6">
         <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
           {/* Form Column */}
-          <div className="order-1 lg:order-2" ref={formRef}>
-            {(step === 1 || step === 2) && (
-              <div className="flex items-center gap-3 mb-6">
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 1 ? 'bg-amber-500 text-slate-900' : 'bg-green-500 text-white'}`}>
-                  {step === 1 ? '1' : <CheckCircle className="w-4 h-4" />}
-                </div>
-                <span className={`text-sm font-medium ${step === 1 ? 'text-slate-800' : 'text-green-600'}`}>Your Location</span>
-                <div className="flex-1 h-px bg-slate-200" />
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 2 ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500'}`}>2</div>
-                <span className={`text-sm font-medium ${step === 2 ? 'text-slate-800' : 'text-slate-400'}`}>Contact & Schedule</span>
+          <div className="order-1 min-w-0 lg:order-2 scroll-mt-[calc(var(--header-h)+12px)]" ref={formRef}>
+            {(productName || sqft || estimate) && (
+              <div className="mb-3">
+                <BookingFloor name={productName} id={quoteData.product_id} quote>
+                  <div className="text-note text-ink">
+                    <span className="font-semibold">Your quote:</span>{' '}
+                    {productName && <span className="font-bold">{productName}</span>}
+                    {sqft && <span> — ~{sqft} sq ft</span>}
+                    {estimate && (
+                      <span> — Est. <span className="font-semibold">C${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    )}
+                  </div>
+                </BookingFloor>
               </div>
             )}
+            {(step === 1 || step === 2) && (
+              <StepBar current={step} labels={['Your Location', 'Contact & Schedule']} />
+            )}
 
-            {error && step !== 2 && <p role="alert" className="text-red-500 text-sm mb-4 font-medium">{error}</p>}
+            {error && step !== 2 && <p role="alert" className="text-red-500 text-note mb-4 font-medium">{error}</p>}
 
             {/* Step 1 — Postal Code */}
             {step === 1 && (
-              <div className="bg-white border-2 border-slate-200 rounded-2xl p-6 md:p-8 shadow-lg">
-                <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">Check Availability in Your Area</h2>
-                <p className="text-slate-500 text-sm mb-5">Takes 30 seconds. No commitment required.</p>
-                <div className="space-y-4">
+              <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control">
+                <h2 className="font-display text-[21px] font-bold leading-tight text-ink sm:text-2xl mb-1">Check Availability in Your Area</h2>
+                <p className="text-second text-note mb-3">Takes 30 seconds. No commitment required.</p>
+                <div className="space-y-3">
                   <div>
-                    <Label className="font-semibold">Postal Code *</Label>
-                    <Input className="mt-1 text-base" placeholder="L3P 3B2" value={postalCode} onChange={(e) => setPostalCode(formatPostalCode(e.target.value))} maxLength={7} />
+                    <Label htmlFor="booking-postal" className="font-semibold">Postal Code *</Label>
+                    <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-postal" placeholder="L3P 3B2" value={postalCode} onChange={(e) => setPostalCode(formatPostalCode(e.target.value))} maxLength={7} />
                   </div>
-                  <Button onClick={handleCheckAvailability} className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6" size="lg">
+                  <Button kind="purchase" onClick={handleCheckAvailability} className="w-full">
                     Check Availability <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
-                  <p className="text-xs text-slate-400 text-center">No spam. We only contact you to confirm your appointment.</p>
+                  <p className="text-label text-second text-center">No spam. We only contact you to confirm your appointment.</p>
                 </div>
               </div>
             )}
 
             {/* Out of Area */}
             {step === 'out-of-area' && (
-              <div className="bg-white border-2 border-slate-200 rounded-2xl p-6 md:p-8 shadow-lg text-center">
-                <MapPin className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-slate-800 mb-2">We don&apos;t currently serve that area</h3>
-                <p className="text-slate-600 mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
-                <p className="text-slate-600 mb-6">If you&apos;re nearby or willing to visit our showroom, give us a call!</p>
+              <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control text-center">
+                <MapPin className="w-12 h-12 text-second mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-ink mb-2">We don&apos;t currently serve that area</h3>
+                <p className="text-second mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
+                <p className="text-second mb-6">If you&apos;re nearby or willing to visit our showroom, give us a call!</p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
+                  <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-page border-button border-ink text-ink hover:bg-band font-semibold px-3 py-3 rounded-button transition-colors">
                     <Phone className="w-4 h-4" /> Call (647) 428-1111
                   </a>
-                  <button onClick={() => { setStep(1); setPostalCode(''); }} className="border border-slate-200 text-slate-700 font-semibold px-6 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+                  <button onClick={() => { setStep(1); setPostalCode(''); }} className="border border-line text-ink font-semibold px-6 py-3 rounded-info hover:bg-band transition-colors">
                     Try Another Postal Code
                   </button>
                 </div>
@@ -381,32 +368,32 @@ export default function QuoteBookingClient() {
 
             {/* Step 2 — Contact & Schedule */}
             {step === 2 && (
-              <div className="bg-white border-2 border-green-400 rounded-2xl p-6 md:p-8 shadow-lg">
-                <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-5">
-                  <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                  <p className="text-green-800 font-semibold text-sm">We have installers near <span className="font-bold">{postalCode}</span>!</p>
+              <div className="bg-page rounded-info sm:border sm:border-line sm:p-5 sm:shadow-control">
+                <div className="flex items-center gap-3 bg-band border border-line rounded-info px-4 py-3 mb-5">
+                  <CheckCircle className="w-5 h-5 text-good flex-shrink-0" />
+                  <p className="text-good font-semibold text-note">We have installers near <span className="font-bold">{postalCode}</span>!</p>
                 </div>
-                <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">Choose your consultation time</h2>
-                <p className="text-slate-600 text-sm mb-1">{BOOKING_COPY.support}</p>
-                <p className="text-slate-700 text-sm font-semibold mb-5">{BOOKING_COPY.reassurance}</p>
+                <h2 className="font-display text-[21px] font-bold leading-tight text-ink sm:text-2xl mb-1">Choose your consultation time</h2>
+                <p className="text-second text-note mb-1">{BOOKING_COPY.support}</p>
+                <p className="text-ink text-note font-semibold mb-5">{BOOKING_COPY.reassurance}</p>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <Label className="font-semibold">Full Name *</Label>
-                    <Input className="mt-1" placeholder="Jane Smith" value={formData.customer_name} onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })} />
+                    <Label htmlFor="booking-name" className="font-semibold">Full Name *</Label>
+                    <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-name" placeholder="Jane Smith" value={formData.customer_name} onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })} />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <Label className="font-semibold">Phone *</Label>
-                      <Input type="tel" className="mt-1" placeholder="(647) 000-0000" value={formData.customer_phone} onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })} />
+                      <Label htmlFor="booking-phone" className="font-semibold">Phone *</Label>
+                      <Input type="tel" className="mt-1 h-action rounded-button border-second md:text-base" id="booking-phone" placeholder="(647) 000-0000" value={formData.customer_phone} onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })} />
                     </div>
                     <div>
-                      <Label className="font-semibold">Email *</Label>
-                      <Input type="email" className="mt-1" placeholder="you@email.com" value={formData.customer_email} onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })} />
+                      <Label htmlFor="booking-email" className="font-semibold">Email *</Label>
+                      <Input type="email" className="mt-1 h-action rounded-button border-second md:text-base" id="booking-email" placeholder="you@email.com" value={formData.customer_email} onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })} />
                     </div>
                   </div>
                   <div>
-                    <Label className="font-semibold">Street Address *</Label>
-                    <Input className="mt-1" placeholder="123 Main St" value={formData.customer_address} onChange={(e) => setFormData({ ...formData, customer_address: e.target.value })} />
+                    <Label htmlFor="booking-address" className="font-semibold">Street Address *</Label>
+                    <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-address" placeholder="123 Main St" value={formData.customer_address} onChange={(e) => setFormData({ ...formData, customer_address: e.target.value })} />
                   </div>
 
                   <div>
@@ -428,17 +415,17 @@ export default function QuoteBookingClient() {
                       />
                     )}
                   </div>
-                  {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+                  {error && <p role="alert" className="text-note text-red-700">{error}</p>}
 
                   {/* Flooring interests (Phase E) */}
                   {serviceInterest && (
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700">
-                      <CheckCircle className="w-4 h-4 flex-shrink-0 text-amber-500" />
+                    <div className="flex items-center gap-2 bg-band border border-line rounded-card px-3 py-2 text-note text-ink">
+                      <CheckCircle className="w-4 h-4 flex-shrink-0 text-link" />
                       <span><strong>Service requested:</strong> {serviceInterest}</span>
                     </div>
                   )}
                   <div>
-                    <Label className="font-semibold text-slate-600 mb-1.5 block">What are you looking to floor? <span className="font-normal text-slate-400">(select all that apply)</span></Label>
+                    <Label className="font-semibold text-second mb-1.5 block">What are you looking to floor? <span className="font-normal text-second">(select all that apply)</span></Label>
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         'Engineered Hardwood', 'Vinyl / LVP', 'Laminate', 'Solid Hardwood', 'Stairs', 'Not Sure Yet',
@@ -450,10 +437,10 @@ export default function QuoteBookingClient() {
                             type="button"
                             onClick={() => toggleInterest(value)}
                             aria-pressed={active}
-                            className={`flex items-center gap-2 border-2 rounded-xl py-2 px-3 text-sm font-medium text-left transition-all ${active ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 hover:border-amber-300 text-slate-700'}`}
+                            className={`flex items-center gap-2 border-2 rounded-button min-h-action py-2 px-2 text-note font-medium text-left transition-all ${active ? 'border-ink bg-band text-ink' : 'border-line hover:border-ink text-ink'}`}
                           >
-                            <span className={`flex items-center justify-center w-4 h-4 rounded border ${active ? 'bg-amber-500 border-amber-500' : 'border-slate-300'}`}>
-                              {active && <CheckCircle className="w-3.5 h-3.5 text-slate-900" />}
+                            <span className={`flex items-center justify-center w-4 h-4 shrink-0 rounded border ${active ? 'bg-ink border-ink' : 'border-line'}`}>
+                              {active && <CheckCircle className="w-3.5 h-3.5 text-page" />}
                             </span>
                             {value}
                           </button>
@@ -464,24 +451,24 @@ export default function QuoteBookingClient() {
 
                   {/* Notes */}
                   <div>
-                    <Label className="font-semibold text-slate-600">Notes (Optional)</Label>
+                    <Label className="font-semibold text-second">Notes (Optional)</Label>
                     <textarea
                       placeholder="Any details we should know about your project..."
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                      className="mt-1 w-full h-20 rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="mt-1 w-full h-20 rounded-button border border-second bg-page px-3 py-2 text-base resize-none focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
                     />
                   </div>
 
 
-                  <Button type="submit" disabled={isSubmitting || !formData.customer_name || !formData.customer_phone || !formData.customer_email || !formData.customer_address || !formData.preferred_date || !formData.preferred_time}
-                    className="w-full h-auto whitespace-normal bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6 disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
+                  <Button kind="purchase" type="submit" disabled={isSubmitting || !formData.customer_name || !formData.customer_phone || !formData.customer_email || !formData.customer_address || !formData.preferred_date || !formData.preferred_time}
+                    className="w-full !h-auto min-h-action !whitespace-normal py-2">
                     {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {BOOKING_COPY.submitting}</> : BOOKING_COPY.submit}
                   </Button>
-                  <div className="flex items-center justify-center gap-2 text-sm text-slate-600">
-                    <div className="flex">{[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />)}</div>
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-note text-second">
+                    <div className="flex">{[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-action text-action" />)}</div>
                     <span className="font-medium">{GOOGLE_RATING}★ on Google</span>
-                    <span className="text-slate-400">· 100% Free</span>
+                    <span className="text-second">· 100% Free</span>
                   </div>
                 </form>
               </div>
@@ -490,7 +477,12 @@ export default function QuoteBookingClient() {
 
           {/* Benefits Column */}
           <div className="order-2 lg:order-1">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-6">Why Book With BBS Flooring?</h2>
+              <p className="text-body text-second mb-5">
+            {productName
+              ? `You've calculated your quote. Next, we measure your space and go over installation and your flooring options.`
+              : `Serving Markham, Durham & Toronto (GTA) — Professional measurement and no-obligation quote.`}
+          </p>
+            <h2 className="font-display text-section tracking-tight text-ink mb-5">Why Book With BBS Flooring?</h2>
             <div className="space-y-5">
               {[
                 { icon: FileText, title: 'Accurate Quotes', desc: 'We measure your space for a precise, all-in quote—no surprises.' },
@@ -499,19 +491,19 @@ export default function QuoteBookingClient() {
                 { icon: CalendarCheck, title: 'Real-Time Availability', desc: 'Choose from the times that are actually open. We confirm your appointment by email.' },
               ].map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="flex gap-4">
-                  <Icon className="w-10 h-10 text-amber-600 flex-shrink-0" />
+                  <Icon className="size-7 text-link flex-shrink-0" />
                   <div>
-                    <h3 className="font-bold text-lg text-slate-800 mb-1">{title}</h3>
-                    <p className="text-slate-600 text-sm">{desc}</p>
+                    <h3 className="font-bold text-lg text-ink mb-1">{title}</h3>
+                    <p className="text-second text-note">{desc}</p>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* What happens next */}
-            <div className="mt-8 bg-amber-50 rounded-2xl p-5">
-              <h3 className="text-lg font-bold text-slate-800 mb-2">What Happens Next:</h3>
-              <ol className="space-y-1.5 list-decimal list-inside text-slate-700 text-sm">
+            <div className="mt-8 bg-band rounded-info p-5">
+              <h3 className="text-lg font-bold text-ink mb-2">What Happens Next:</h3>
+              <ol className="space-y-1.5 list-decimal list-inside text-ink text-note">
                 <li>We confirm your appointment</li>
                 <li>Our measurer visits your home — no cost, no pressure</li>
                 <li>You receive a detailed, itemized quote by email</li>
@@ -519,13 +511,13 @@ export default function QuoteBookingClient() {
               </ol>
             </div>
 
-            <div className="mt-5 bg-slate-800 text-white rounded-2xl p-5">
+            <div className="mt-5 bg-ink text-page rounded-info p-5">
               <h3 className="text-lg font-bold mb-2">Prefer to Call?</h3>
               <div className="flex items-center gap-3 mb-1">
-                <Phone className="w-5 h-5 text-amber-400" />
-                <a href="tel:6474281111" className="text-xl font-bold hover:text-amber-400 transition-colors">(647) 428-1111</a>
+                <Phone className="w-5 h-5 text-action" />
+                <a href="tel:6474281111" className="text-xl font-bold hover:text-action transition-colors">(647) 428-1111</a>
               </div>
-              <p className="text-slate-300 text-sm">Available for calls & texts</p>
+              <p className="text-line text-note">Available for calls & texts</p>
             </div>
 
             <div className="mt-5">
@@ -540,18 +532,18 @@ export default function QuoteBookingClient() {
           subtitle="Installed by our own Markham crew across Markham, Toronto & Durham since 2012."
           images={QUOTE_PROOF}
           totalCount={47}
-          bg="bg-slate-50"
+          bg="bg-band"
         />
       </div>
 
       {/* Sticky Mobile CTA */}
       {showStickyBar && (
-        <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
+        <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-page border-t border-line shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
-            <Button onClick={scrollToForm} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-3">
+            <Button kind="purchase" onClick={scrollToForm} className="flex-1 !whitespace-normal !h-auto min-h-action py-2">
               Book Free Measurement
             </Button>
-            <a href="tel:6474281111" className="flex items-center justify-center w-12 h-12 rounded-xl bg-slate-800 text-white hover:bg-slate-700 flex-shrink-0">
+            <a href="tel:6474281111" aria-label="Call (647) 428-1111" className="flex items-center justify-center w-12 h-12 rounded-button border-button border-ink bg-page text-ink hover:bg-band flex-shrink-0">
               <Phone className="w-5 h-5" />
             </a>
           </div>

@@ -91,7 +91,7 @@ export default function ProductTypeahead({ value, onChange, placeholder, inputCl
         onKeyDown={onKeyDown}
       />
       {items.length > 0 && (
-        <ul role="listbox" className="absolute z-30 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
+        <ul role="listbox" className="absolute z-30 left-0 right-0 mt-1 bg-page border border-line rounded-button shadow-panel overflow-hidden">
           {items.map((p, i) => (
             <li
               key={p.name}
@@ -99,18 +99,18 @@ export default function ProductTypeahead({ value, onChange, placeholder, inputCl
               aria-selected={i === active}
               onMouseDown={(e) => { e.preventDefault(); pick(p); }}
               onMouseEnter={() => setActive(i)}
-              className={`flex items-center gap-3 px-3 py-2 cursor-pointer text-sm ${i === active ? 'bg-amber-50' : ''}`}
+              className={`flex min-h-tap items-center gap-3 px-3 py-2 cursor-pointer text-note ${i === active ? 'bg-band' : ''}`}
             >
               {p.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.image_url} alt="" loading="lazy" className="w-9 h-9 rounded object-cover flex-shrink-0 bg-slate-100" />
+                <img src={p.image_url} alt="" loading="lazy" className="w-9 h-9 rounded object-cover flex-shrink-0 bg-band" />
               ) : (
-                <span className="w-9 h-9 rounded bg-slate-100 flex-shrink-0" />
+                <span className="w-9 h-9 rounded bg-band flex-shrink-0" />
               )}
               <span className="min-w-0">
-                <span className="block truncate font-medium text-slate-800">{p.name}</span>
+                <span className="block truncate font-medium text-ink">{p.name}</span>
                 {(p.brand || p.category) && (
-                  <span className="block truncate text-xs text-slate-500">{[p.brand, p.category].filter(Boolean).join(' · ')}</span>
+                  <span className="block truncate text-label text-second">{[p.brand, p.category].filter(Boolean).join(' · ')}</span>
                 )}
               </span>
             </li>

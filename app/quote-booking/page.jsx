@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function QuoteBookingPage() {
   return (
-    <Suspense fallback={<div className="max-w-2xl mx-auto px-4 py-12"><div className="h-96 bg-slate-100 rounded-2xl animate-pulse" /></div>}>
+    <Suspense fallback={<div className="max-w-2xl mx-auto px-4 py-12"><div className="h-96 bg-band rounded-info animate-pulse" /></div>}>
       <QuoteBookingClient />
     </Suspense>
   );

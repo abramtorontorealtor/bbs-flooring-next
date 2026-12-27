@@ -3,13 +3,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getLeadMeta } from '@/lib/leadMeta';
+import StepBar from '@/components/install/StepBar';
+import { BookingFloor } from '@/components/install/FloorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import SlotPicker from '@/components/booking/SlotPicker';
 import AlternateTimePanel from '@/components/booking/AlternateTimePanel';
 import ProductTypeahead from '@/components/booking/ProductTypeahead';
-import { CheckCircle, Phone, Star, ArrowRight, Loader2, MapPin } from 'lucide-react';
+import { CheckCircle, Phone, Star, ArrowRight, Loader2, MapPin, TreePine, Droplets, Layers, Footprints } from 'lucide-react';
 import { validatePhone, validateEmail } from '@/lib/validations';
 import { GOOGLE_RATING } from '@/lib/service-constants';
 import { usePageBar } from '@/lib/page-bar';
@@ -19,10 +21,10 @@ import { toE164, splitName } from '@/components/analytics';
 import { BOOKING_COPY, submitFailure, newIdempotencyKey, formatBookingDate, savedSlotFromResponse } from '@/lib/booking/picker-model';
 
 const PROJECT_TYPES = [
-  { value: 'hardwood', label: '🪵 Hardwood' },
-  { value: 'vinyl', label: '💧 Vinyl' },
-  { value: 'laminate', label: '🏠 Laminate' },
-  { value: 'stairs', label: '🪜 Stairs' },
+  { value: 'hardwood', label: 'Hardwood', icon: TreePine },
+  { value: 'vinyl', label: 'Vinyl', icon: Droplets },
+  { value: 'laminate', label: 'Laminate', icon: Layers },
+  { value: 'stairs', label: 'Stairs', icon: Footprints },
 ];
 
 // Multi-select flooring interests (Phase E). These fold into `notes`, which
@@ -217,24 +219,24 @@ export default function FreeMeasurementClient() {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="max-w-md mx-auto px-4 text-center">
-          <div className="bg-white rounded-2xl shadow-xl p-8">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-10 h-10 text-green-600" />
+          <div className="bg-page rounded-info shadow-panel p-8">
+            <div className="w-16 h-16 bg-band rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-10 h-10 text-good" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-3">{BOOKING_COPY.success}</h2>
+            <h2 className="text-2xl font-bold text-ink mb-3">{BOOKING_COPY.success}</h2>
             {submittedSlot && (
-              <p className="text-slate-700 mb-2 font-medium">Requested: {formatBookingDate(submittedSlot.date)}{submittedSlot.time ? ` at ${submittedSlot.time} ET` : ''}</p>
+              <p className="text-ink mb-2 font-medium">Requested: {formatBookingDate(submittedSlot.date)}{submittedSlot.time ? ` at ${submittedSlot.time} ET` : ''}</p>
             )}
             {submittedSlot?.changed && (
-              <p className="text-amber-800 text-sm mb-2">{BOOKING_COPY.alreadyRequested}</p>
+              <p className="text-link text-note mb-2">{BOOKING_COPY.alreadyRequested}</p>
             )}
-            <p className="text-slate-600 mb-6">Check your email for the details and a link to manage your request.</p>
-            <button
+            <p className="text-second mb-6">Check your email for the details and a link to manage your request.</p>
+            <Button kind="purchase"
               onClick={() => { setIdemKey(newIdempotencyKey()); setSlotOverride(null); setShowAlternate(false); setSubmitted(false); setStep(1); setPostalCode(''); setProjectType(''); setProductsInterested(''); setFlooringInterests([]); setServiceInterest(''); setFormData({ customer_name: '', customer_email: '', customer_phone: '', customer_address: '', preferred_date: '', preferred_time: '' }); }}
-              className="bg-amber-600 hover:bg-amber-700 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors"
+              className="!whitespace-normal min-h-action !h-auto py-2"
             >
               Book Another Measurement
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -242,62 +244,60 @@ export default function FreeMeasurementClient() {
   }
 
   return (
-    <div ref={formRef}>
-      {(step === 1 || step === 2) && (
-        <div className="flex items-center gap-3 mb-6">
-          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 1 ? 'bg-amber-500 text-slate-900' : 'bg-green-500 text-white'}`}>
-            {step === 1 ? '1' : <CheckCircle className="w-4 h-4" />}
-          </div>
-          <span className={`text-sm font-medium ${step === 1 ? 'text-slate-800' : 'text-green-600'}`}>Location & Service</span>
-          <div className="flex-1 h-px bg-slate-200" />
-          <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${step === 2 ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500'}`}>2</div>
-          <span className={`text-sm font-medium ${step === 2 ? 'text-slate-800' : 'text-slate-400'}`}>Contact & Schedule</span>
+    <div ref={formRef} className="scroll-mt-[calc(var(--header-h)+12px)]">
+      {step === 1 && productsInterested && productsInterested === searchParams.get('product') && (
+        <div className="mb-3">
+          <BookingFloor name={productsInterested} id={searchParams.get('product_id')} sqft={searchParams.get('sqft')} />
         </div>
       )}
+      {(step === 1 || step === 2) && (
+        <StepBar current={step} labels={['Location & Service', 'Contact & Schedule']} />
+      )}
 
-      {error && step !== 2 && <p role="alert" className="text-red-500 text-sm mb-4 font-medium">{error}</p>}
+      {error && step !== 2 && <p role="alert" className="text-red-500 text-note mb-4 font-medium">{error}</p>}
 
       {/* Step 1 */}
       {step === 1 && (
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-6 md:p-8 shadow-lg">
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">Check Availability in Your Area</h2>
-          <p className="text-slate-500 text-sm mb-5">Takes 30 seconds. No commitment required.</p>
-          <div className="space-y-4">
+        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel">
+          <h2 className="text-xl md:text-2xl font-bold text-ink mb-1">Check Availability in Your Area</h2>
+          <p className="text-second text-note mb-3">Takes 30 seconds. No commitment required.</p>
+          <div className="space-y-3">
             <div>
-              <Label className="font-semibold">Postal Code *</Label>
-              <Input className="mt-1 text-base" placeholder="L3P 3B2" value={postalCode} onChange={(e) => setPostalCode(formatPostalCode(e.target.value))} maxLength={7} />
+              <Label htmlFor="booking-postal" className="font-semibold">Postal Code *</Label>
+              <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-postal" placeholder="L3P 3B2" value={postalCode} onChange={(e) => setPostalCode(formatPostalCode(e.target.value))} maxLength={7} />
             </div>
             <div>
               <Label className="font-semibold">Project Type *</Label>
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                {PROJECT_TYPES.map(({ value, label }) => (
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                {PROJECT_TYPES.map(({ value, label, icon: Icon }) => (
                   <button key={value} type="button" onClick={() => setProjectType(value)}
-                    className={`border-2 rounded-xl py-2.5 px-2 text-sm font-medium transition-all ${projectType === value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 hover:border-amber-300 text-slate-700'}`}>
-                    {label}
+                    aria-pressed={projectType === value}
+                    className={`inline-flex items-center justify-center gap-2 border-2 rounded-button min-h-action px-2 text-note font-semibold transition-colors ${projectType === value ? 'border-ink bg-band text-ink' : 'border-line hover:border-ink text-ink'}`}>
+                    <Icon size={18} aria-hidden /> {label}
                   </button>
                 ))}
               </div>
             </div>
-            <Button onClick={handleCheckAvailability} className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6" size="lg">
+            <Button kind="purchase" onClick={handleCheckAvailability} className="w-full">
               Check Availability <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <p className="text-xs text-slate-400 text-center">No spam. We only contact you to confirm your appointment.</p>
+            <p className="text-label text-second text-center">No spam. We only contact you to confirm your appointment.</p>
           </div>
         </div>
       )}
 
       {/* Out of Area */}
       {step === 'out-of-area' && (
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-6 md:p-8 shadow-lg text-center">
-          <MapPin className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-slate-800 mb-2">We don&apos;t currently serve that area</h3>
-          <p className="text-slate-600 mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
-          <p className="text-slate-600 mb-6">If you&apos;re nearby or willing to visit our showroom, give us a call!</p>
+        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel text-center">
+          <MapPin className="w-12 h-12 text-second mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-ink mb-2">We don&apos;t currently serve that area</h3>
+          <p className="text-second mb-4">Our free in-home measurement service covers the Greater Toronto Area.</p>
+          <p className="text-second mb-6">If you&apos;re nearby or willing to visit our showroom, give us a call!</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
+            <a href="tel:6474281111" className="inline-flex items-center justify-center gap-2 bg-page border-button border-ink text-ink hover:bg-band font-semibold px-3 py-3 rounded-button transition-colors">
               <Phone className="w-4 h-4" /> Call (647) 428-1111
             </a>
-            <button onClick={() => { setStep(1); setPostalCode(''); }} className="border border-slate-200 text-slate-700 font-semibold px-6 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+            <button onClick={() => { setStep(1); setPostalCode(''); }} className="border border-line text-ink font-semibold px-6 py-3 rounded-info hover:bg-band transition-colors">
               Try Another Postal Code
             </button>
           </div>
@@ -306,41 +306,41 @@ export default function FreeMeasurementClient() {
 
       {/* Step 2 */}
       {step === 2 && (
-        <div className="bg-white border-2 border-green-400 rounded-2xl p-6 md:p-8 shadow-lg">
-          <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-5">
-            <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-            <p className="text-green-800 font-semibold text-sm">We have installers near <span className="font-bold">{postalCode}</span>!</p>
+        <div className="bg-page border-2 border-line rounded-info p-6 md:p-8 shadow-panel">
+          <div className="flex items-center gap-3 bg-band border border-line rounded-info px-4 py-3 mb-5">
+            <CheckCircle className="w-5 h-5 text-good flex-shrink-0" />
+            <p className="text-good font-semibold text-note">We have installers near <span className="font-bold">{postalCode}</span>!</p>
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">Choose your consultation time</h2>
-          <p className="text-slate-600 text-sm mb-1">{BOOKING_COPY.support}</p>
-          <p className="text-slate-700 text-sm font-semibold mb-5">{BOOKING_COPY.reassurance}</p>
+          <h2 className="text-xl md:text-2xl font-bold text-ink mb-1">Choose your consultation time</h2>
+          <p className="text-second text-note mb-1">{BOOKING_COPY.support}</p>
+          <p className="text-ink text-note font-semibold mb-5">{BOOKING_COPY.reassurance}</p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label className="font-semibold">Full Name *</Label>
-              <Input className="mt-1" placeholder="Jane Smith" value={formData.customer_name} onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })} />
+              <Label htmlFor="booking-name" className="font-semibold">Full Name *</Label>
+              <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-name" placeholder="Jane Smith" value={formData.customer_name} onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <Label className="font-semibold">Phone *</Label>
-                <Input type="tel" className="mt-1" placeholder="(647) 000-0000" value={formData.customer_phone} onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })} />
+                <Label htmlFor="booking-phone" className="font-semibold">Phone *</Label>
+                <Input type="tel" className="mt-1 h-action rounded-button border-second md:text-base" id="booking-phone" placeholder="(647) 000-0000" value={formData.customer_phone} onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })} />
               </div>
               <div>
-                <Label className="font-semibold">Email *</Label>
-                <Input type="email" className="mt-1" placeholder="you@email.com" value={formData.customer_email} onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })} />
+                <Label htmlFor="booking-email" className="font-semibold">Email *</Label>
+                <Input type="email" className="mt-1 h-action rounded-button border-second md:text-base" id="booking-email" placeholder="you@email.com" value={formData.customer_email} onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })} />
               </div>
             </div>
             <div>
-              <Label className="font-semibold">Street Address *</Label>
-              <Input className="mt-1" placeholder="123 Main St" value={formData.customer_address} onChange={(e) => setFormData({ ...formData, customer_address: e.target.value })} />
+              <Label htmlFor="booking-address" className="font-semibold">Street Address *</Label>
+              <Input className="mt-1 h-action rounded-button border-second md:text-base" id="booking-address" placeholder="123 Main St" value={formData.customer_address} onChange={(e) => setFormData({ ...formData, customer_address: e.target.value })} />
             </div>
             {serviceInterest && (
-              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700">
-                <CheckCircle className="w-4 h-4 flex-shrink-0 text-amber-500" />
+              <div className="flex items-center gap-2 bg-band border border-line rounded-card px-3 py-2 text-note text-ink">
+                <CheckCircle className="w-4 h-4 flex-shrink-0 text-link" />
                 <span><strong>Service requested:</strong> {serviceInterest}</span>
               </div>
             )}
             <div>
-              <Label className="font-semibold mb-1.5 block">What are you looking to floor? <span className="font-normal text-slate-400">(select all that apply)</span></Label>
+              <Label className="font-semibold mb-1.5 block">What are you looking to floor? <span className="font-normal text-second">(select all that apply)</span></Label>
               <div className="grid grid-cols-2 gap-2">
                 {FLOORING_INTERESTS.map(({ value, label }) => {
                   const active = flooringInterests.includes(value);
@@ -350,30 +350,30 @@ export default function FreeMeasurementClient() {
                       type="button"
                       onClick={() => toggleInterest(value)}
                       aria-pressed={active}
-                      className={`flex items-center gap-2 border-2 rounded-xl py-2 px-3 text-sm font-medium text-left transition-all ${active ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 hover:border-amber-300 text-slate-700'}`}
+                      className={`flex items-center gap-2 border-2 rounded-button min-h-action py-2 px-2 text-note font-medium text-left transition-all ${active ? 'border-ink bg-band text-ink' : 'border-line hover:border-ink text-ink'}`}
                     >
-                      <span className={`flex items-center justify-center w-4 h-4 rounded border ${active ? 'bg-amber-500 border-amber-500' : 'border-slate-300'}`}>
-                        {active && <CheckCircle className="w-3.5 h-3.5 text-slate-900" />}
+                      <span className={`flex items-center justify-center w-4 h-4 shrink-0 rounded border ${active ? 'bg-ink border-ink' : 'border-line'}`}>
+                        {active && <CheckCircle className="w-3.5 h-3.5 text-page" />}
                       </span>
                       {label}
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">Helps us bring the right samples to your measurement.</p>
+              <p className="text-label text-second mt-1">Helps us bring the right samples to your measurement.</p>
             </div>
             <div>
-              <Label htmlFor="products-interested" className="font-semibold">Which product caught your eye? <span className="font-normal text-slate-400">(we&apos;ll bring the sample)</span></Label>
+              <Label htmlFor="products-interested" className="font-semibold">Which product caught your eye? <span className="font-normal text-second">(we&apos;ll bring the sample)</span></Label>
               <div className="mt-1">
                 <ProductTypeahead
                   id="products-interested"
                   value={productsInterested}
                   onChange={setProductsInterested}
                   placeholder="Start typing a product name, e.g. Fiji, Vidar, Timberwolf"
-                  inputClassName="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                  inputClassName="w-full px-3 h-action border border-second rounded-button text-base focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
                 />
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">Pick from our catalogue or describe it in your own words. Our installer brings the samples to your measurement.</p>
+              <p className="text-label text-second mt-1">Pick from our catalogue or describe it in your own words. Our installer brings the samples to your measurement.</p>
             </div>
             <div>
               <SlotPicker
@@ -394,16 +394,16 @@ export default function FreeMeasurementClient() {
                 />
               )}
             </div>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="text-note text-red-700">{error}</p>}
 
-            <Button type="submit" disabled={isSubmitting || !formData.customer_name || !formData.customer_phone || !formData.customer_email || !formData.customer_address || !formData.preferred_date || !formData.preferred_time}
-              className="w-full h-auto whitespace-normal bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-base py-6 disabled:opacity-50 disabled:cursor-not-allowed" size="lg">
+            <Button kind="purchase" type="submit" disabled={isSubmitting || !formData.customer_name || !formData.customer_phone || !formData.customer_email || !formData.customer_address || !formData.preferred_date || !formData.preferred_time}
+              className="w-full !h-auto min-h-action !whitespace-normal py-2">
               {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {BOOKING_COPY.submitting}</> : BOOKING_COPY.submit}
             </Button>
-            <div className="flex items-center justify-center gap-2 text-sm text-slate-600">
-              <div className="flex">{[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />)}</div>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-note text-second">
+              <div className="flex">{[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-action text-action" />)}</div>
               <span className="font-medium">{GOOGLE_RATING}★ on Google</span>
-              <span className="text-slate-400">· 100% Free</span>
+              <span className="text-second">· 100% Free</span>
             </div>
           </form>
         </div>
@@ -411,12 +411,12 @@ export default function FreeMeasurementClient() {
 
       {/* Sticky Mobile CTA */}
       {showStickyBar && (
-        <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
+        <div data-sticky-bar className="fixed bottom-0 inset-x-0 z-50 bg-page border-t border-line shadow-[0_-4px_12px_rgba(0,0,0,0.1)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3 max-w-lg mx-auto">
-            <Button onClick={scrollToForm} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-3">
+            <Button kind="purchase" onClick={scrollToForm} className="flex-1 !whitespace-normal !h-auto min-h-action py-2">
               Book Free Measurement
             </Button>
-            <a href="tel:6474281111" className="flex items-center justify-center w-12 h-12 rounded-xl bg-slate-800 text-white hover:bg-slate-700 flex-shrink-0">
+            <a href="tel:6474281111" aria-label="Call (647) 428-1111" className="flex items-center justify-center w-12 h-12 rounded-button border-button border-ink bg-page text-ink hover:bg-band flex-shrink-0">
               <Phone className="w-5 h-5" />
             </a>
           </div>
