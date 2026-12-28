@@ -72,7 +72,7 @@ export default function GuidedUseCaseChips({ category = 'all', base = '/products
   return (
     <div className="mb-1 flex items-center gap-2 overflow-x-auto scrollbar-none">
       {heading && (
-        <p className="shrink-0 text-label font-semibold text-second">{heading}</p>
+        <p className="shrink-0 text-label font-semibold uppercase text-second">{heading}</p>
       )}
       <div className="flex gap-1.5">
         {chips.map((chip) => (
