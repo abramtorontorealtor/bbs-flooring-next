@@ -45,6 +45,8 @@ export default function QuoteBookingClient() {
   const quoteData = handoff.quote;
 
   const productName = quoteData.product_name || searchParams.get('product') || null;
+  // On screen and in the booking's notes the floor carries its option; product_name stays the floor's own name.
+  const productLabel = productName && quoteData.option_label ? `${productName} · ${quoteData.option_label}` : productName;
   const sqft = quoteData.square_footage || searchParams.get('sqft') || null;
   const estimate = handoff.estimate || searchParams.get('estimate') || null;
   const serviceInterest = (() => {
@@ -153,7 +155,7 @@ export default function QuoteBookingClient() {
           quote_total: estimate ? parseFloat(estimate) : undefined,
           square_footage: sqft || undefined,
           notes: [
-            productName && `Product: ${productName}`,
+            productName && `Product: ${productLabel}`,
             sqft && `${sqft} sq ft`,
             estimate && `Estimate: C$${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
             serviceInterest && `Service: ${serviceInterest}`,
@@ -261,7 +263,7 @@ export default function QuoteBookingClient() {
               <div className="bg-band border border-line rounded-info px-4 py-3 mb-6 text-note text-link">
                 <span className="font-semibold">Your quote estimate:</span>{' '}
                 <span className="font-bold">C${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                {productName && <span> for {productName}</span>}
+                {productName && <span> for {productLabel}</span>}
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-3">
@@ -315,7 +317,7 @@ export default function QuoteBookingClient() {
                 <BookingFloor name={productName} id={quoteData.product_id}>
                   <div className="text-note text-ink">
                     <span className="font-semibold">Your quote:</span>{' '}
-                    {productName && <span className="font-bold">{productName}</span>}
+                    {productName && <span className="font-bold">{productLabel}</span>}
                     {sqft && <span> — ~{sqft} sq ft</span>}
                     {estimate && (
                       <span> — Est. <span className="font-semibold">C${parseFloat(estimate).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>

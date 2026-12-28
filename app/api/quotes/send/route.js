@@ -8,33 +8,56 @@ import { buildLeadContext } from '@/lib/leadContext';
 import { normalizeInstallMethod } from '@/lib/installMethods';
 import { getTradeSession } from '@/lib/trade/session';
 import { confirmQuoteTrade } from '@/lib/trade/quote-price';
+import { postedOption, withOptionNote } from '@/lib/quote-option';
+import { checkQuotePrice, customerEmailFor, priceCheckAdminLine } from '@/lib/quote-price-check';
 import { attachBooking, findSavedQuote, hasCostLines } from '@/lib/quote-booking-step';
 
 // Who is trade, and is a trade price in this quote real? (Dec 25 2026)
 // The body says so twice: is_member, and trade_price when the calculator worked the quote out at a
 // trade price. Both come from the browser, so neither is believed. `trade` is what the signed-in
 // session says (users.role, lib/trade/session.js); `tradeNote` is the check of the claimed price
-// against the floor's row (null = no trade price claimed). A quote that claims neither reads nothing.
-async function checkTrade(supabase, quote, claimsMember) {
+// against the floor's row (null = no trade price claimed). A quote that claims neither reads no session.
+async function checkTrade(quote, claimsMember, floorRead) {
   const claimsPrice = !!quote.trade_price && typeof quote.trade_price === 'object';
   if (!claimsPrice && !claimsMember) return { trade: false, tradeNote: null };
   const trade = (await getTradeSession()).trade === true; // any failure reads as not trade
   if (!claimsPrice) return { trade, tradeNote: null };
-  let product = null;
+  return { trade, tradeNote: confirmQuoteTrade({ quote, product: trade ? await floorRead : null, sessionTrade: trade }) };
+}
+
+// The floor's row, for the trade and the price check. Started before the quote is saved, never throws
+// and gives up after FLOOR_READ_MS: no row = both checks say nothing and the quote goes on as posted.
+const FLOOR_READ_MS = 1500;
+async function readFloor(supabase, quote) {
   const id = typeof quote.product_id === 'string' && quote.product_id.length <= 64 ? quote.product_id : null;
-  if (trade && id) {
-    try {
-      const { data } = await supabase
+  if (!id) return null;
+  let timer;
+  try {
+    const { data } = await Promise.race([
+      supabase
         .from('products')
-        .select('id, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, hide_price, has_variants, variants_json')
+        .select('id, brand, price_per_sqft, sale_price_per_sqft, is_on_sale, is_clearance, in_stock, hide_price, has_variants, variants_json')
         .eq('id', id)
-        .maybeSingle();
-      product = data || null;
-    } catch (e) {
-      console.warn('[Quote] trade check: floor not read, treated as not confirmed:', e?.message);
-    }
+        .maybeSingle(),
+      new Promise((resolve) => { timer = setTimeout(() => resolve({ data: null }), FLOOR_READ_MS); }),
+    ]);
+    return data || null;
+  } catch (e) {
+    console.warn('[Quote] floor not read, price not checked:', e?.message);
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return { trade, tradeNote: confirmQuoteTrade({ quote, product, sessionTrade: trade }) };
+}
+
+/** lib/quote-price-check.js on the row just read. Anything unexpected in it = no check, never a failed quote. */
+function checkPrice(quote, product, tradeNote) {
+  try {
+    return checkQuotePrice({ quote, product, tradeNote });
+  } catch (e) {
+    console.warn('[Quote] price check skipped:', e?.message);
+    return null;
+  }
 }
 
 export async function POST(request) {
@@ -60,8 +83,10 @@ export async function POST(request) {
 
     // Persist quote to database
     const supabase = getSupabaseAdminClient();
+    const floorRead = readFloor(supabase, quote);
+    const option = postedOption(quote); // the width / grade quoted; null on a floor without options
     // From here on `isMember` is the server's answer; the posted is_member is not used again.
-    const { trade: isMember, tradeNote } = await checkTrade(supabase, quote, !!is_member);
+    const { trade: isMember, tradeNote } = await checkTrade(quote, !!is_member, floorRead);
     // Booking step: the quote is already saved, so its row takes the date, address and notes.
     const unlocked = bookingStep ? await findSavedQuote(supabase, quoteId, quote) : null;
     if (bookingStep && !unlocked && !hasCostLines(quote)) {
@@ -79,7 +104,7 @@ export async function POST(request) {
         customer_address: quote.customer_address || quote.address,
         preferred_date: quote.preferred_date,
         preferred_time: quote.preferred_time,
-        notes: quote.notes,
+        notes: withOptionNote(quote.notes, option),
         product_name: quote.product_name,
         square_footage: quote.square_footage || quote.sqft,
         price_per_sqft: quote.price_per_sqft,
@@ -128,8 +153,14 @@ export async function POST(request) {
       source: 'quote',
     });
 
-    // install_method has no column on quotes: carry it from the request into the alert and the admin email.
-    const emailQuote = { ...(savedQuote || quote), install_method: normalizeInstallMethod(quote.install_method) };
+    const priceNote = checkPrice(quote, await floorRead, tradeNote);
+
+    // install_method and the option have no column on quotes: carry them from the request into the emails
+    // and the alert. The option is named beside the floor there, so its line in the notes is left out.
+    const emailQuote = {
+      ...(savedQuote || quote), install_method: normalizeInstallMethod(quote.install_method),
+      option_label: option?.label, ...(option && { notes: quote.notes }),
+    };
 
     // Lead-context enrichment for the admin email + Telegram alert (bounded; null on failure).
     let leadContext = null;
@@ -145,8 +176,11 @@ export async function POST(request) {
 
     // Send emails in parallel (non-blocking)
     const results = await Promise.allSettled([
-      bookingStep ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote }),
-      sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote }),
+      bookingStep || customerEmailFor(priceNote) === 'hold' ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote, priceNote }),
+      sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote, priceNote }),
+      !unlocked && savedQuote?.id && priceCheckAdminLine(priceNote)
+        ? supabase.from('quotes').update({ notes: [savedQuote.notes, priceCheckAdminLine(priceNote)].filter(Boolean).join('\n') }).eq('id', savedQuote.id)
+        : null,
     ]);
 
     const customerResult = results[0];
@@ -159,14 +193,14 @@ export async function POST(request) {
     // Fire Telegram alert — AWAIT so the serverless function doesn't terminate
     // before the fetch completes (unawaited promises get killed on Vercel).
     try {
-      await sendTelegramAlert(formatQuoteAlert({ ...emailQuote, is_member: isMember, trade_note: tradeNote }, leadContext));
+      await sendTelegramAlert(formatQuoteAlert({ ...emailQuote, is_member: isMember, trade_note: tradeNote, price_note: priceNote }, leadContext));
     } catch (e) {
       console.error('[Quote] Telegram alert failed:', e?.message);
     }
 
     return NextResponse.json({
       success: true,
-      emailSent: !bookingStep && customerSent,
+      emailSent: !bookingStep && !!customerSent,
       quoteId: (!bookingStep && savedQuote?.id) || null,
     });
   } catch (error) {

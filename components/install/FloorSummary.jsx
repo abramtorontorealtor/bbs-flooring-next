@@ -7,28 +7,21 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { TradePriceNote } from '@/components/TradeCardPrice';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
+import { quotedOption, quotedUnit } from '@/lib/quote-option';
 
-// The price the product page shows and checkout charges: the sale price when there is
-// one below the regular price. (Until Dec 19 2026 both helpers read
-// `price_per_sqft || sale_price_per_sqft`, so a floor on sale was listed and quoted at
-// its regular price: 126 in-stock rows, e.g. C$4.29 here against C$3.59 on its page.)
-function getEffectivePrice(product) {
-  const regular = Number(product?.price_per_sqft) || 0;
-  const sale = Number(product?.sale_price_per_sqft) || 0;
-  return sale > 0 && (regular === 0 || sale < regular) ? sale : regular;
+// What this visitor is quoted: { unit, regular }. The price the product page shows (lib/quote-option.js),
+// for the option `sku` names or the one the page opens on. `regular` is set only when `unit` is a trade
+// price (signed-in trade account, lib/trade/shown-price.js).
+export function getQuotePrice(product, tradeAt, sku) {
+  const option = quotedOption(product, sku);
+  const shown = quotedUnit(product, option);
+  return tradeAt(product, shown, option?.sku) || { unit: shown, regular: null };
 }
 
-// What this visitor is quoted: { unit, regular }. `regular` is set only when `unit` is a trade
-// price (signed-in trade account, lib/trade/shown-price.js); everyone else gets the price above.
-export function getQuotePrice(product, tradeAt) {
-  const shown = getEffectivePrice(product);
-  return tradeAt(product, shown) || { unit: shown, regular: null };
-}
-
-// No price unless the caller asks with `showPrice`: a floor's row price is not the price of the
-// width / grade the shopper picked. Only the calculator sets it: on its steps 1 to 3 and on the
-// unlocked quote, never on the locked screen.
-export function FloorSummary({ product, price, showPrice = false, sqft, children }) {
+// `option` = the label of the width / grade being quoted. No price unless the caller asks with
+// `showPrice`. Only the calculator sets it: on its steps 1 to 3 and on the unlocked quote, never on
+// the locked screen.
+export function FloorSummary({ product, option, price, showPrice = false, sqft, children }) {
   if (!product) return null;
   const shown = showPrice && price ? price : null;
   return (
@@ -36,7 +29,7 @@ export function FloorSummary({ product, price, showPrice = false, sqft, children
       {product.image_url && <Image src={product.image_url.split('?')[0]} alt={product.name} width={88} height={88}
         className="size-[72px] shrink-0 rounded-photo object-cover sm:size-[88px]" />}
       <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {children || <p className="text-card-title">{product.name}</p>}
+        {children || <p className="text-card-title">{product.name}{option && <span data-floor-option> · {option}</span>}</p>}
         <p className="text-note text-second">
           {product.brand}
           {shown && <>{product.brand && ' · '}<strong className="whitespace-nowrap tabular-nums text-ink">C${shown.unit.toFixed(2)}/sqft</strong></>}

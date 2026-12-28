@@ -21,6 +21,7 @@ import { CheckCircle2, Info, Lock, ArrowRight, ArrowLeft, BookmarkCheck, Clipboa
 import { toast } from 'sonner';
 import { createPageUrl } from '@/lib/routes';
 import { quoteBookingHref } from '@/lib/quote-handoff';
+import { optionTag, quotedOption } from '@/lib/quote-option';
 import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { TradePriceNote } from '@/components/TradeCardPrice';
@@ -215,6 +216,7 @@ export default function QuoteCalculatorClient() {
   const [formData, setFormData] = useState({
     square_footage: preselectedSqft,
     product_id: preselectedProductId || '',
+    option_sku: searchParams.get('sku') || '', // the width / grade picked on the product page
     removal_type: preselectedRemoval,
     installation_type: 'house',
     hardwood_install_method: 'naildown',
@@ -274,6 +276,7 @@ export default function QuoteCalculatorClient() {
   });
 
   const selectedProduct = products.find(p => p.id === formData.product_id);
+  const selectedOption = optionTag(quotedOption(selectedProduct, formData.option_sku));
 
   // ─── Keep the hardwood method valid for the product: herringbone methods only on herringbone floors ───
   useEffect(() => {
@@ -295,6 +298,7 @@ export default function QuoteCalculatorClient() {
         setFormData(prev => ({
           ...prev,
           product_id: match?.id || prev.product_id,
+          option_sku: match ? (q.option_sku || '') : prev.option_sku,
           square_footage: q.square_footage?.toString() || prev.square_footage,
           removal_type: q.removal_type || prev.removal_type,
           needs_baseboards: q.needs_baseboards ?? prev.needs_baseboards,
@@ -398,7 +402,7 @@ export default function QuoteCalculatorClient() {
 
     const sqft = parseFloat(formData.square_footage);
     const linearFeet = sqft / 3;
-    const { unit: pricePerSqft, regular: regularPricePerSqft } = getQuotePrice(selectedProduct, tradeAt);
+    const { unit: pricePerSqft, regular: regularPricePerSqft } = getQuotePrice(selectedProduct, tradeAt, formData.option_sku);
     const flooringCost = sqft * pricePerSqft;
     const installationRate = getInstallationPrice(selectedProduct);
     const installationCost = sqft * installationRate;
@@ -413,7 +417,7 @@ export default function QuoteCalculatorClient() {
 
     const displayTotal = Math.max(total, MINIMUM_QUOTE);
     const minimumApplied = total < MINIMUM_QUOTE;
-    const newQuote = { flooringCost, installationCost, removalCost, baseboardCost, shoeMouldingCost, deliveryCost, linearFeet, subtotal, tax, total, displayTotal, minimumApplied, pricePerSqft, regularPricePerSqft, isMember: currentUser?.role === 'trade' }; // isMember = approved trade account (users.role 'trade'), NOT merely logged in
+    const newQuote = { flooringCost, installationCost, removalCost, baseboardCost, shoeMouldingCost, deliveryCost, linearFeet, subtotal, tax, total, displayTotal, minimumApplied, pricePerSqft, regularPricePerSqft, option: selectedOption, isMember: currentUser?.role === 'trade' }; // isMember = approved trade account (users.role 'trade'), NOT merely logged in
     setQuote(newQuote);
 
     clearTimeout(calcTrackTimeoutRef.current);
@@ -473,6 +477,8 @@ export default function QuoteCalculatorClient() {
       : isVinylOrLaminate(selectedProduct) ? (formData.installation_type === 'house' ? 'floating_house' : 'floating_condo') : null,
     delivery_cost: quote.deliveryCost, subtotal: quote.subtotal, tax: quote.tax, total: quote.total,
     customer_name: formData.customer_name, customer_email: formData.customer_email, customer_phone: formData.customer_phone,
+    // The width / grade this price is for. A floor without options sends nothing new.
+    ...(quote.option && { option_sku: quote.option.sku, option_label: quote.option.label }),
     // Worked out at a trade price: say so. /api/quotes/send checks it before anyone calls it one.
     ...(quote.regularPricePerSqft != null && { trade_price: { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } }),
   });
@@ -613,9 +619,9 @@ export default function QuoteCalculatorClient() {
       <StepBar current={step} labels={STEPS.map(s => s.label)} />
       {selectedProduct && (
         <div className="mb-3">
-          <FloorSummary product={selectedProduct} sqft={formData.square_footage}
+          <FloorSummary product={selectedProduct} option={(step === 4 && quote ? quote.option : selectedOption)?.label} sqft={formData.square_footage}
             showPrice={step < 4 || quoteState === 'unlocked'}
-            price={step === 4 && quote ? { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } : getQuotePrice(selectedProduct, tradeAt)} />
+            price={step === 4 && quote ? { unit: quote.pricePerSqft, regular: quote.regularPricePerSqft } : getQuotePrice(selectedProduct, tradeAt, formData.option_sku)} />
         </div>
       )}
 
@@ -637,7 +643,7 @@ export default function QuoteCalculatorClient() {
                     onClick={() => {
                       setSelectedCategory(cat.key);
                       if (cat.key !== 'all' && selectedProduct && !matchesCategory(selectedProduct, cat.key)) {
-                        setFormData(f => ({ ...f, product_id: '' }));
+                        setFormData(f => ({ ...f, product_id: '', option_sku: '' }));
                       }
                     }}
                     className={`min-h-tap px-3 py-2 rounded-button text-note font-semibold transition-colors ${
@@ -675,7 +681,7 @@ export default function QuoteCalculatorClient() {
                             const price = getQuotePrice(product, tradeAt);
                             return (
                             <CommandItem key={product.id} value={product.name}
-                              onSelect={() => { setFormData(f => ({ ...f, product_id: product.id })); setProductSearchOpen(false); }}>
+                              onSelect={() => { setFormData(f => ({ ...f, product_id: product.id, option_sku: '' })); setProductSearchOpen(false); }}>
                               <Check className={`mr-2 h-4 w-4 ${formData.product_id === product.id ? 'opacity-100' : 'opacity-0'}`} />
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 {product.image_url && (

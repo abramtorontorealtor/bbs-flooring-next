@@ -7,6 +7,7 @@ import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
 import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { torontoToday } from '@/lib/promo-price';
+import { hasPriceWarning } from '@/lib/quote-price-check';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -356,14 +357,16 @@ export async function GET(request) {
 
           const isStairs = !q.product_name || /stair/i.test(q.product_name);
           const product = isStairs ? 'Stair Renovation' : q.product_name;
+          // Saved at a price that was not the site's (lib/quote-price-check.js): no figure in the email.
+          const quoteTotal = hasPriceWarning(q.notes) ? null : (q.total || q.stair_total);
           const vars = {
             name: firstName(q.customer_name, email),
             product,
             product_short: isStairs ? 'stair renovation' : shortProduct(q.product_name),
             sqft: q.square_footage ? Number(q.square_footage).toLocaleString('en-CA') : null,
-            quote_total: money(q.total || q.stair_total),
+            quote_total: money(quoteTotal),
             // Monthly line in day 1 and day 7, from PAY_MONTHLY_MIN.
-            monthly: Number(q.total || q.stair_total) >= PAY_MONTHLY_MIN ? getMonthlyPayment(Math.round(Number(q.total || q.stair_total))) : null,
+            monthly: Number(quoteTotal) >= PAY_MONTHLY_MIN ? getMonthlyPayment(Math.round(Number(quoteTotal))) : null,
             includes_install: Number(q.installation_cost) > 0 || isStairs,
             quote_date: fmtDate(q.created_at),
             resume_url: q.resume_token && !isStairs ? `https://bbsflooring.ca/quote-calculator?resume=${q.resume_token}` : null,

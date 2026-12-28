@@ -109,7 +109,7 @@ test('route: a forged trade claim while signed out is not trade', async () => {
   assertNotTrade(both, 'price and flag');
   assert.match(both.alert, /TRADE PRICE NOT CONFIRMED/);
   assert.match(both.admin, /TRADE PRICE NOT CONFIRMED/);
-  assert.deepEqual(both.reads, [], 'no session: neither the role nor the floor is read');
+  assert.deepEqual(both.reads, ['product'], 'no session: the role is not read, the floor is, for the price check');
 
   // The flag alone, with no trade price: until now this was believed.
   const flag = await send({ quote: { ...plain(), is_member: true }, is_member: true });
@@ -148,15 +148,15 @@ test('route: an approved trade account is confirmed, and the rate is not taken o
   assert.equal(moved.saved.is_member, true, 'still a trade account');
 });
 
-test('route: a quote that claims nothing reads nothing and says nothing about trade', async () => {
+test('route: a quote that claims nothing reads no session and says nothing about trade', async () => {
   const r = await send({ quote: plain() }, { role: 'trade' });
   assertNotTrade(r, 'no claim');
   assert.doesNotMatch(r.alert, /trade/i);
-  assert.deepEqual(r.reads, []);
+  assert.deepEqual(r.reads, ['product'], 'the price check reads the floor');
 });
 
 test("customer email: the price row says 'trade price' only when the server confirmed it", async () => {
-  const row = (r) => r.customer.match(/<tr><td[^>]*>💰 Price\/sqft<\/td>.*?<\/tr>/)[0];
+  const row = (r) => r.customer.match(/<tr><td[^>]*>💰 Price\/sqft<\/td>.*?<\/tr>/)?.[0];
   // The row as it was before trade prices existed, byte for byte.
   const bare = (price) => `<tr><td style="padding:6px 0;color:#64748b;font-size:14px;">💰 Price/sqft</td><td style="padding:6px 0;font-weight:600;font-size:14px;">$${price}/sqft</td></tr>`;
 
@@ -168,11 +168,11 @@ test("customer email: the price row says 'trade price' only when the server conf
   const moved = await send({ quote: posted(), is_member: true }, { role: 'trade', product: floor({ is_clearance: true }) });
   assert.equal(sale.saved.is_member && moved.saved.is_member, true);
   assert.equal(row(sale), bare('4.99'));
-  assert.equal(row(moved), bare('4.69'));
+  assert.equal(row(moved), undefined, 'not the price of the floor any more: no figure (lib/quote-price-check.js)');
 
   // Not a trade account: nothing claimed, then a forged claim.
   assert.equal(row(await send({ quote: plain() })), bare('4.99'));
-  assert.equal(row(await send({ quote: posted(), is_member: true })), bare('4.69'));
+  assert.equal(row(await send({ quote: posted(), is_member: true })), undefined, 'a forged trade price is never printed to the customer');
 
   for (const r of [applied, sale, moved]) assert.doesNotMatch(r.customer, /final quote|\(list/);
 });

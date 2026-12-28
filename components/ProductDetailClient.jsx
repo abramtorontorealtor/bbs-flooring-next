@@ -529,6 +529,8 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
       if (saved.needs_baseboards) params.set('needs_baseboards', 'true');
       if (saved.needs_shoe_moulding) params.set('needs_shoe_moulding', 'true');
     } catch {}
+    // The width / grade on screen: the calculator quotes this option's price.
+    if (product.has_variants && selectedJsonVariant?.sku) params.set('sku', selectedJsonVariant.sku);
     return `/quote-calculator?${params.toString()}`;
   };
 
