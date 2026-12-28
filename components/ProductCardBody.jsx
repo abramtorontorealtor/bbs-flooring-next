@@ -125,7 +125,7 @@ export default function ProductCardBody({
               {promoFrom != null ? (
                 <span className="text-label">
                   <span className="text-price tabular-nums text-sale">Promo from C${promoFrom.toFixed(2)}</span>
-                  <span className="ml-1 text-label text-second">/sqft{promoEnds ? ` · ends ${promoEnds}` : ''}</span>
+                  <span className="ml-1 text-label text-second">/sq ft{promoEnds ? ` · ends ${promoEnds}` : ''}</span>
                 </span>
               ) : (
                 <span className="text-card-title text-link">Call for Pricing</span>
@@ -152,7 +152,7 @@ export default function ProductCardBody({
                 <div className="flex items-baseline gap-1 flex-wrap">
                   <span className="text-label text-second">From</span>
                   <span className="whitespace-nowrap text-price tabular-nums text-ink">C${product.starting_price.toFixed(2)}</span>
-                  <span className="text-label text-second">/sqft</span>
+                  <span className="text-label text-second">/sq ft</span>
                   {product.variant_count > 1 && (
                     <span className="text-label text-link font-semibold">{product.variant_count} options</span>
                   )}
@@ -162,13 +162,13 @@ export default function ProductCardBody({
                   <div className="flex flex-wrap items-baseline gap-1">
                     <span className="whitespace-nowrap text-price tabular-nums text-sale">C${parseFloat(product.sale_price_per_sqft).toFixed(2)}</span>
                     <span className="whitespace-nowrap text-label text-second tabular-nums line-through">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
-                    <span className="text-label text-second">/sqft</span>
+                    <span className="text-label text-second">/sq ft</span>
                   </div>
                 </div>
               ) : product.price_per_sqft ? (
                 <div className="flex flex-wrap items-baseline gap-1">
                   <span className="whitespace-nowrap text-price tabular-nums text-ink">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
-                  <span className="text-label text-second">/sqft</span>
+                  <span className="text-label text-second">/sq ft</span>
                 </div>
               ) : (
                 <span className="text-note text-second">Call for Pricing</span>

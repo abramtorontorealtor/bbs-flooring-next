@@ -243,9 +243,9 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
   // Preset budget bands — mirror the Floor Finder quiz buckets.
   const priceBands = useMemo(() => {
-    const bands = [{ label: 'Under $3', range: [0, 3] }];
-    if (priceMax > 5) bands.push({ label: '$3–$5', range: [3, 5] });
-    bands.push({ label: priceMax > 5 ? '$5+' : '$3+', range: [priceMax > 5 ? 5 : 3, priceMax] });
+    const bands = [{ label: 'Under C$3', range: [0, 3] }];
+    if (priceMax > 5) bands.push({ label: 'C$3–C$5', range: [3, 5] });
+    bands.push({ label: priceMax > 5 ? 'C$5+' : 'C$3+', range: [priceMax > 5 ? 5 : 3, priceMax] });
     return bands;
   }, [priceMax]);
 
@@ -363,7 +363,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     filters.grades.forEach(g => pills.push({ key: `grade-${g}`, label: g, clear: () => setFilters(f => ({ ...f, grades: f.grades.filter(x => x !== g) })) }));
     filters.wearLayers.forEach(w => pills.push({ key: `wl-${w}`, label: `${w} Wear Layer`, clear: () => setFilters(f => ({ ...f, wearLayers: f.wearLayers.filter(x => x !== w) })) }));
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
-    if (priceIsActive) pills.push({ key: 'price', label: `C$${filters.priceRange[0]}–$${Math.min(filters.priceRange[1], priceMax)}/sqft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, priceMax] })) });
+    if (priceIsActive) pills.push({ key: 'price', label: `C$${filters.priceRange[0]}–C$${Math.min(filters.priceRange[1], priceMax)} /sq ft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, priceMax] })) });
     return pills;
   }, [filters, isSearchMode, urlSearchParam, searchParams, router, pathname, priceMax, priceIsActive]);
 
@@ -470,7 +470,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       </FilterSection>
 
       {/* Price Range */}
-      <FilterSection title="Price (per sq.ft)" defaultOpen={true}>
+      <FilterSection title="Price per sq ft" defaultOpen={true}>
         <div className="px-1">
           {/* Quick budget bands — mirror the Floor Finder quiz buckets */}
           <div className="flex flex-wrap gap-1.5 mb-3">

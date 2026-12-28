@@ -12,9 +12,9 @@ const ALL_CATEGORIES = [
   { key: 'Stairs', label: 'Stair Installation', desc: 'Custom stair renovation' },
 ];
 const SERVICE_LINKS = [
-  { key: 'Installation', label: 'Installation Services', desc: 'Professional install from $2.00/sqft' },
+  { key: 'Installation', label: 'Installation Services', desc: 'Professional install from C$2.00 /sq ft' },
   { key: 'FreeMeasurement', label: 'Free Measurement', desc: 'No-obligation in-home quote' },
-  { key: 'CarpetRemoval', label: 'Carpet Removal', desc: 'Clean slate from $1.00/sqft' },
+  { key: 'CarpetRemoval', label: 'Carpet Removal', desc: 'Clean slate from C$1.00 /sq ft' },
 ];
 
 export default function RelatedCategories({ currentPage }) {

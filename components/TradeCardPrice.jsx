@@ -38,7 +38,7 @@ function TradePrice({ product, shown, children, listing = false }) {
       <div className="flex items-baseline gap-1 flex-wrap">
         {from && <span className={listing ? 'text-label text-second' : 'text-[11px] text-slate-500'}>From</span>}
         <span className={listing ? 'text-price tabular-nums text-ink' : 'text-lg font-bold text-slate-900'}>C${price.unit.toFixed(2)}</span>
-        <span className={listing ? 'text-label text-second' : 'text-[11px] text-slate-400'}>/sqft</span>
+        <span className={listing ? 'text-label text-second' : 'text-[11px] text-slate-400'}>/sq ft</span>
         {from && product.variant_count > 1 && (
           <span className={listing ? 'text-label text-link font-semibold' : 'text-[10px] text-amber-700 font-medium ml-auto'}>{product.variant_count} options</span>
         )}

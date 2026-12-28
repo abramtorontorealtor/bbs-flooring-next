@@ -15,7 +15,7 @@ export default function FinancingBanner({ monthlyFrom = 68 }) {
         <div>
           <p className="font-bold text-lg leading-tight">Flexible Financing Available</p>
           <p className="text-slate-300 text-sm mt-0.5">
-            From <span className="text-amber-400 font-bold">${monthlyFrom}/month</span> on approved credit · No prepayment penalty · Instant decision
+            From <span className="text-amber-400 font-bold">C${monthlyFrom}/month</span> on approved credit · No prepayment penalty · Instant decision
           </p>
         </div>
       </div>

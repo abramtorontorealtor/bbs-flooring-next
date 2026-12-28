@@ -46,9 +46,9 @@ function FloorPrice({ product }) {
         {price ? (
           <div className="flex flex-wrap items-baseline gap-x-1 tabular-nums">
             {from ? 'From ' : null}
-            <strong className={`text-price tracking-tight ${sale ? 'text-sale' : 'text-ink'}`}>${Number(price).toFixed(2)}</strong>
+            <strong className={`text-price tracking-tight ${sale ? 'text-sale' : 'text-ink'}`}>C${Number(price).toFixed(2)}</strong>
             <span>/sq ft</span>
-            {sale ? <s>${Number(product.price_per_sqft).toFixed(2)}</s> : null}
+            {sale ? <s>C${Number(product.price_per_sqft).toFixed(2)}</s> : null}
           </div>
         ) : 'Call for pricing'}
       </TradeCardPrice>

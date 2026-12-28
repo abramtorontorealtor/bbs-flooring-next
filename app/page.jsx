@@ -67,7 +67,7 @@ export default function HomePage() {
 
       <Band className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <div>
-          <Heading>Finance $5,000 from ${getMonthlyPayment(5000)}/mo</Heading>
+          <Heading>Finance C$5,000 from C${getMonthlyPayment(5000)}/mo</Heading>
           <p className="mt-1 text-note text-second">Through Financeit, on approved credit.</p>
         </div>
         <div className="flex items-center gap-6">

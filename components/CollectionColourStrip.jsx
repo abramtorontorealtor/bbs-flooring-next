@@ -90,7 +90,7 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
       {pricesVary && priceMin != null && priceMax != null && (
         <p className="text-label tabular-nums text-ink" data-price-range>
           <span className="font-semibold">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span>
-          <span className="text-second"> /sqft<span className="hidden sm:inline">, by colour</span></span>
+          <span className="text-second"> /sq ft<span className="hidden sm:inline">, by colour</span></span>
         </p>
       )}
       {veneerNote && (
@@ -107,7 +107,7 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
         {swatches.map((c, i) => {
           const price = pricesVary ? priceOf(c) : null;
           const thick = swatchVeneer(c);
-          const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sqft` : c.name}${thick ? ', 3mm+ veneer' : ''}`;
+          const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sq ft` : c.name}${thick ? ', 3mm+ veneer' : ''}`;
           return (
             <Link
               key={c.id || c.slug}
@@ -136,7 +136,7 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
               </span>
               {price != null && (
                 <span className="hidden sm:block text-label font-semibold text-ink tabular-nums whitespace-nowrap">
-                  ${price.toFixed(2)}
+                  C${price.toFixed(2)}
                 </span>
               )}
             </Link>

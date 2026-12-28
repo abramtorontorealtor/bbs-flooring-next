@@ -130,7 +130,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
     const Wrapper = isCurrent ? 'div' : Link;
     const wrapperProps = isCurrent
       ? { 'aria-current': 'page' }
-      : { href: `/products/${p.slug}`, prefetch: false, scroll: false, onClick: () => handleClick(p), title: `${label} — ${brand} ${collection}${price != null ? ` — ${formatPrice(price)}/sqft` : ''}` };
+      : { href: `/products/${p.slug}`, prefetch: false, scroll: false, onClick: () => handleClick(p), title: `${label} — ${brand} ${collection}${price != null ? ` — ${formatPrice(price)} /sq ft` : ''}` };
 
     return (
       <Wrapper
@@ -218,7 +218,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
       {pricesVary && (
         <p className="-mt-1 mb-2 text-xs text-second" data-price-range>
           Price varies by colour:{' '}
-          <span className="font-semibold text-ink">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sqft.
+          <span className="font-semibold text-ink">{formatPrice(priceMin)} to {formatPrice(priceMax)}</span> /sq ft.
           <span className="hidden sm:inline"> Shown low to high{inStockCount < total ? ', sold out last' : ''}.</span>
         </p>
       )}

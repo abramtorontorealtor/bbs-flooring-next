@@ -66,7 +66,7 @@ const CLEARANCE_SPOKE_LINKS = [
   {
     route: 'Laminate',
     label: 'Laminate Flooring',
-    description: '12mm premium laminate from $1.49/sqft.',
+    description: '12mm premium laminate from C$1.49 /sq ft.',
   },
   {
     route: 'FlooringClearanceSale',
@@ -76,7 +76,7 @@ const CLEARANCE_SPOKE_LINKS = [
   {
     route: 'FlooringInstallationCost',
     label: 'Installation Pricing',
-    description: 'Transparent GTA pricing — install from $2.00/sqft.',
+    description: 'Transparent GTA pricing — install from C$2.00 /sq ft.',
   },
   {
     route: 'ContractorFlooring',
@@ -165,9 +165,9 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
             className="mb-3 [&_[role=slider]]:before:absolute [&_[role=slider]]:before:-inset-3 [&_[role=slider]]:border-ink"
           />
           <div className="flex justify-between text-note text-second">
-            <span>${(filters.priceMin || 0).toFixed(2)}/sqft</span>
+            <span>C${(filters.priceMin || 0).toFixed(2)} /sq ft</span>
             {/* Label only: priceMax starts at 20, above the dearest row, so cap what is shown (the filter is untouched). */}
-            <span>${Math.min(filters.priceMax || Infinity, maxPriceInStock || 20).toFixed(2)}/sqft</span>
+            <span>C${Math.min(filters.priceMax || Infinity, maxPriceInStock || 20).toFixed(2)} /sq ft</span>
           </div>
         </div>
       </div>
@@ -203,6 +203,11 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
     if (slug) router.push('/flooring-accessories/' + encodeURIComponent(slug));
   }, [router]);
   const [allProducts, setAllProducts] = useState(initialProducts);
+  // The intro says 'up to 30% off'. When an in-stock end-of-lot row is marked down further (same maths as the card's -N% tag), say so.
+  const deeperLots = allProducts.some((p) => {
+    const reg = parseFloat(p.price_per_sqft), sale = parseFloat(p.sale_price_per_sqft);
+    return p.in_stock !== false && !p.hide_price && reg > 0 && sale > 0 && sale < reg && Math.round((1 - sale / reg) * 100) > 30;
+  });
   const [isLoading, setIsLoading] = useState(initialProducts.length === 0);
   const [filters, setFilters] = useState({
     search: '',
@@ -365,7 +370,7 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
         </Heading>
         <GridIntro>
           Hardwood sale, vinyl flooring clearance and laminate deals — overstock, discontinued colours and
-          limited-quantity lots up to 30% off. First-quality products — same warranty, better price.
+          limited-quantity lots up to 30% off{deeperLots ? ', with end-of-lot boxes marked down further' : ''}. First-quality products — same warranty, better price.
         </GridIntro>
       </div>
 
@@ -401,8 +406,8 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
                   BBS Reserve — Our Own Line, Our Own Price
                 </h2>
                 <p className="text-ink text-body max-w-2xl">
-                  Real engineered American oak from <strong className="text-sale">$3.59/sqft</strong> and
-                  22mil waterproof vinyl from <strong className="text-sale">$1.89/sqft</strong>.
+                  Real engineered American oak from <strong className="text-sale">C$3.59 /sq ft</strong> and
+                  22mil waterproof vinyl from <strong className="text-sale">C$1.89 /sq ft</strong>.
                   Sourced direct from the mill and sold under our own name — {reserveStats.count} colours,
                   in stock, reorderable anytime, and backed by BBS.
                 </p>

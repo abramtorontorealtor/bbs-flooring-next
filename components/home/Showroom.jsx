@@ -12,9 +12,9 @@ const featuredFloor = 'halo-naf-12mm-waterproof-laminate-plus';
 // Starting prices are the original home page offers. In particular, the
 // engineered price is a sale offer, not the standard starting price.
 const materials = [
-  { name: 'Laminate', href: '/laminate', note: 'From $1.49', image: '/images/naf/nova-naf-12mm-waterproof-laminate-plus-1.webp' },
-  { name: 'Vinyl', href: '/vinyl', note: 'From $1.89', image: '/images/naf/mykonos-naf-classic-7mm-vinyl-flooring-1.webp' },
-  { name: 'Engineered', href: '/engineered-hardwood', note: 'Sale from $3.19', image: '/images/naf/cedar-naf-5-inch-white-oak-click-engineered-hardwood-flooring-1.webp' },
+  { name: 'Laminate', href: '/laminate', note: 'From C$1.49', image: '/images/naf/nova-naf-12mm-waterproof-laminate-plus-1.webp' },
+  { name: 'Vinyl', href: '/vinyl', note: 'From C$1.89', image: '/images/naf/mykonos-naf-classic-7mm-vinyl-flooring-1.webp' },
+  { name: 'Engineered', href: '/engineered-hardwood', note: 'Sale from C$3.19', image: '/images/naf/cedar-naf-5-inch-white-oak-click-engineered-hardwood-flooring-1.webp' },
   { name: 'Hardwood', href: '/solid-hardwood', note: 'Solid planks', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/solid-hardwood.webp' },
   { name: 'Waterproof', href: '/waterproof-flooring', note: 'SPC and WPC', image: '/images/naf/volga-naf-aquawood-wpc-10mm-vinyl-flooring-1.webp' },
   { name: 'Clearance', href: '/clearance', note: 'Closeout deals', image: 'https://cdn.bbsflooring.ca/storage/v1/object/public/blog-images/categories/clearance.webp' },

@@ -888,7 +888,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
                           ) : (
                             <div className="text-base font-bold text-slate-800">C${variant.price_per_sqft.toFixed(2)}</div>
                           )}
-                          <div className="text-[10px] text-slate-500">/sqft</div>
+                          <div className="text-[10px] text-slate-500">/sq ft</div>
                         </div>
                       </div>
                       {isSelected && <div className="mt-1.5 flex items-center gap-1 text-xs text-amber-700 font-semibold"><Check className="w-3.5 h-3.5" /> Selected</div>}
@@ -1065,7 +1065,7 @@ export default function ProductDetailClient({ slug, initialProduct = null, initi
           {!isOutOfStock && (
             <dl className="mt-4 p-4 rounded-info bg-band text-sm divide-y divide-line [&_dd]:text-right" data-pdp-facts>
               <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Warehouse pickup</dt><dd className="font-bold text-good">Free</dd></div>
-              <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Delivery in the GTA</dt><dd className="font-semibold text-ink">from $140</dd></div>
+              <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Delivery in the GTA</dt><dd className="font-semibold text-ink">from C$140</dd></div>
               {!hidePrice && (
                 <div className="flex justify-between items-center gap-3 min-h-tap"><dt className="text-second">Found it cheaper?</dt><dd><Link href="/price-match" className="inline-flex items-center min-h-tap font-semibold text-link underline underline-offset-2 decoration-link hover:text-link">Send us the written quote</Link></dd></div>
               )}

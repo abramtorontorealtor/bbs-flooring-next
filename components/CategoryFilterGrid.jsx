@@ -440,7 +440,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
     const CAT_LABELS = { vinyl: 'Vinyl', engineered_hardwood: 'Engineered Hardwood', solid_hardwood: 'Solid Hardwood', laminate: 'Laminate' };
     filters.categories.forEach(c => pills.push({ key: `cat-${c}`, label: CAT_LABELS[c] || c, clear: () => setFilters(f => ({ ...f, categories: f.categories.filter(x => x !== c) })) }));
-    if ((filters.priceRange[0] || 0) > 0 || (filters.priceRange[1] != null && filters.priceRange[1] < priceCeiling)) pills.push({ key: 'price', label: `C$${(filters.priceRange[0] || 0).toFixed(2)}–$${(filters.priceRange[1] ?? priceCeiling).toFixed(2)}/sqft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, null] })) });
+    if ((filters.priceRange[0] || 0) > 0 || (filters.priceRange[1] != null && filters.priceRange[1] < priceCeiling)) pills.push({ key: 'price', label: `C$${(filters.priceRange[0] || 0).toFixed(2)}–C$${(filters.priceRange[1] ?? priceCeiling).toFixed(2)} /sq ft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, null] })) });
     return pills;
   }, [filters, priceCeiling, bucketVeneer, wearLayerValues, clickOn]);
 
@@ -520,7 +520,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   const FilterSidebar = () => (
     <div className="space-y-1 [&_[role=slider]]:before:absolute [&_[role=slider]]:before:-inset-3 [&_[role=slider]]:border-ink">
       {/* Price Range */}
-      <FilterSection title="Price (per sq.ft)" defaultOpen={true}>
+      <FilterSection title="Price per sq ft" defaultOpen={true}>
         <PriceRangeSlider
           value={priceValue}
           min={0}
