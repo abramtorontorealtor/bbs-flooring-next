@@ -29,7 +29,8 @@ export const maxDuration = 60;
 // alertMissedLeaves(), the owner's 'Abandoned Cart' Telegram alert for a checkout whose browser
 // never told us the shopper left (Dec 26 2026).
 //
-// Stage tracking: every automated send is a `lead_follow_ups` row with sent_by='auto', so the CRM
+// Stage tracking: every automated send is a `lead_follow_ups` row with sent_by='auto', written before the
+// email leaves and at most one per lead and template, so the CRM
 // shows the history and the count IS the stage (no schema change). contact_leads additionally keep
 // the legacy metadata.followup_stage so the pre-existing abandoned-cart logic stays idempotent.
 //
@@ -245,8 +246,12 @@ async function recentAutoToEmail(supabase, email) {
     .eq('sent_by', 'auto').ilike('recipient_email', email).gte('created_at', since), 'lead_follow_ups') > 0;
 }
 
+// Written BEFORE the email leaves (deliver below). Returns the row's id; throws when it was not saved, a second
+// automatic row for the same lead and template included (unique index, migrations/20261228_lead_follow_ups_auto_once.sql).
 async function logAuto(supabase, { leadId, leadSource, template, subject, email }) {
+  const id = crypto.randomUUID();
   const { error } = await supabase.from('lead_follow_ups').insert({
+    id,
     lead_id: leadId,
     lead_source: leadSource,
     method: 'email',
@@ -258,8 +263,12 @@ async function logAuto(supabase, { leadId, leadSource, template, subject, email 
     sent_by: 'auto',
     notes: 'lead-followup cron',
   });
-  if (error) throw new Error(`log insert failed: ${error.message}`);
+  if (error) throw new Error(`not sent, its history row was refused: ${error.message}`);
+  return id;
 }
+
+/** The one failure that ends the whole run: a history row is left for an email that never went out. */
+class StopRun extends Error {}
 
 // ── Stage helpers for contact_leads (legacy metadata stage, kept) ────────────
 
@@ -385,11 +394,18 @@ export async function GET(request) {
       || tooSoonReason([email]);
   }
 
+  // The history row first, then the email: with no row there is no email, so two runs at the same moment, or a history
+  // that cannot be written, never send one twice. A send that fails takes its row back and is tried again next hour.
   async function deliver({ leadId, leadSource, template, email, send, subject = template, ...detail }) {
     if (dryRun) { results.would_send.push({ leadId, leadSource, template, email, ...detail }); sentThisRun.add(email); return; }
-    const r = await send();
-    if (!r?.success) throw new Error(`send failed: ${r?.reason || r?.error || 'unknown'}`);
-    await logAuto(supabase, { leadId, leadSource, template, subject, email });
+    const rowId = await logAuto(supabase, { leadId, leadSource, template, subject, email });
+    const r = await Promise.resolve().then(send).catch((err) => ({ error: err.message }));
+    if (!r?.success) {
+      const why = `send failed: ${r?.reason || r?.error || 'unknown'}`;
+      const { error } = await supabase.from('lead_follow_ups').delete().eq('id', rowId);
+      if (error) throw new StopRun(`${why}. Run stopped: history row ${rowId} (${template}, lead ${leadId}) says sent, was not, and could not be removed: ${error.message}`);
+      throw new Error(why);
+    }
     sentThisRun.add(email);
   }
 
@@ -413,6 +429,7 @@ export async function GET(request) {
         try {
           if (await (quote.cart ? cartQuote : instantQuote)(quote, quotes)) sends++;
         } catch (err) {
+          if (err instanceof StopRun) throw err;
           results.errors.push({ id: quote.id, step: 'quote', error: err.message });
         }
       }
@@ -592,6 +609,7 @@ export async function GET(request) {
           if (!dryRun) await setStage(supabase, lead, stageWanted + 1);
           results[key]++;
         } catch (err) {
+          if (err instanceof StopRun) throw err;
           results.errors.push({ id: lead.id, step: key, error: err.message });
         }
       }

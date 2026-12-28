@@ -39,14 +39,14 @@ function matches(row, path, expr) {
 const orParts = (s) => s.replace(/^\(|\)$/g, '').split(',').map((p) => p.match(/^([^.]+)\.(.*)$/).slice(1));
 
 export function fakeRest(tables = {}) {
-  const world = { tables, emails: [], alerts: [], telegramOk: true, fail: null, writes: 0 };
+  const world = { tables, emails: [], alerts: [], telegramOk: true, mailOk: true, fail: null, unique: {}, writes: 0 };
   const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
   let ids = 0;
 
   world.fetch = async (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url || input);
     const body = init.body ? JSON.parse(init.body) : null;
-    if (url.host === 'api.brevo.com') { world.emails.push(body); return json({ messageId: 'm' }, 201); }
+    if (url.host === 'api.brevo.com') { if (!world.mailOk) return json({ message: 'refused' }, 500); world.emails.push(body); return json({ messageId: 'm' }, 201); }
     if (url.host === 'api.telegram.org') { world.alerts.push(body.text); return world.telegramOk ? json({ ok: true }) : json({ ok: false }, 500); }
     if (url.host !== 'db.test') throw new Error(`no network in tests: ${url.host}`);
     const table = url.pathname.replace('/rest/v1/', '');
@@ -56,6 +56,8 @@ export function fakeRest(tables = {}) {
     if (method === 'POST') {
       world.writes += 1;
       const added = [].concat(body).map((r) => ({ id: `${table}-${ids += 1}`, created_at: new Date().toISOString(), ...r }));
+      const key = world.unique[table]; // a unique index: row -> its key, or null when the index leaves it out
+      if (key && added.some((r) => key(r) !== null && rows.some((o) => key(o) === key(r)))) return json({ code: '23505', message: 'duplicate key value violates unique constraint' }, 409);
       rows.push(...added);
       return json(/object/.test(new Headers(init.headers).get('accept')) ? added[0] : added, 201);
     }

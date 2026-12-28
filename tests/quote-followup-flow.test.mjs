@@ -539,3 +539,80 @@ test('one automatic email a day per person, whichever kind it was', async () => 
   at(START + 2 * HOUR);
   assert.equal(await planOf(q.id), 'quote_day1', '20 hours later');
 });
+
+// ── The history row goes in before the email: never the same email twice ──
+
+const ONCE = { lead_follow_ups: (r) => (r.sent_by === 'auto' ? `${r.lead_id} ${r.template}` : null) }; // migrations/20261228_lead_follow_ups_auto_once.sql
+const raw = async () => {
+  const res = await GET(new Request('https://x.test/api/cron/lead-followup', { headers: { authorization: 'Bearer cron' } }));
+  return { status: res.status, ...(await res.json()) };
+};
+const checkout = (age, stage) => add('contact_leads', { id: `l${n + 1}`, source: 'abandoned_checkout', customer_name: 'Ann Lee', customer_email: 'ann@example.com', customer_phone: '', created_at: iso(START - age), metadata: { followup_stage: stage, alerted: true, cart_value: 1000 } });
+const DUE = {
+  quote_text_noreply: () => { quote(START - 4 * DAY); text(START - 4 * DAY); },
+  quote_day1: () => quote(START - 26 * HOUR),
+  cart_day1: () => quote(START - 26 * HOUR, CART),
+  abandoned_checkout_recovery: () => checkout(2 * HOUR, 0),
+  abandoned_cart_followup: () => checkout(50 * HOUR, 1),
+};
+
+for (const [template, seed] of Object.entries(DUE)) {
+  test(`${template}: two runs at the same moment send ONE email`, async () => {
+    seed(); world.unique = ONCE;
+    const both = await Promise.all([raw(), raw()]);
+    assert.deepEqual([world.emails.length, templates(world.tables.lead_follow_ups.map((r) => [r.template]))], [1, [template]]);
+    assert.match(both.flatMap((r) => r.errors).map((e) => e.error).join(), /^not sent, its history row was refused: duplicate key/, 'the other run says why it sent nothing');
+  });
+
+  test(`${template}: a history that cannot be written for 2 days sends nothing, then one`, async () => {
+    seed(); world.fail = (table, method) => table === 'lead_follow_ups' && method === 'POST';
+    for (let t = START; t < START + 2 * DAY; t += HOUR) {
+      at(t); const out = await raw();
+      if (!out.note) assert.match(out.errors[0].error, /history row was refused/);
+    }
+    assert.equal(world.emails.length, 0);
+    world.fail = null; at(START + 2 * DAY); await raw();
+    assert.deepEqual([world.emails.length, world.tables.lead_follow_ups.length], [1, 1]);
+  });
+
+  test(`${template}: a send that fails leaves no row, and the email goes on the next run`, async () => {
+    seed(); world.unique = ONCE; world.mailOk = false;
+    const out = await raw();
+    assert.deepEqual([out.status, out[template] || 0, out.errors.length, world.tables.lead_follow_ups], [200, 0, 1, []]);
+    assert.match(out.errors[0].error, /^send failed/);
+    world.mailOk = true; at(START + HOUR);
+    assert.equal((await raw()).errors.length, 0);
+    assert.deepEqual([world.emails.length, world.tables.lead_follow_ups.length], [1, 1]);
+  });
+}
+
+test('the history row is there before the email leaves', async () => {
+  DUE.quote_text_noreply();
+  const real = world.fetch; let rows = null;
+  world.fetch = (url, init) => { if (String(url).includes('brevo')) rows = structuredClone(world.tables.lead_follow_ups); return real(url, init); };
+  await raw();
+  assert.deepEqual(rows.map((r) => [r.lead_id, r.template, r.sent_by]), [['q1', 'quote_text_noreply', 'auto']]);
+});
+
+test('a failed send whose row cannot be taken back stops the run, which names the row; nobody gets it twice', async () => {
+  for (const who of ['ann', 'bo']) quote(START - 26 * HOUR, { customer_email: `${who}@example.com`, customer_phone: null });
+  checkout(2 * HOUR, 0).customer_email = 'cy@example.com';
+  world.unique = ONCE; world.mailOk = false;
+  let tries = 0; const real = world.fetch; world.fetch = (url, init) => { tries += String(url).includes('brevo'); return real(url, init); };
+  world.fail = (table, method) => method === 'DELETE';
+  const out = await raw();
+  const [left, ...more] = world.tables.lead_follow_ups;
+  assert.deepEqual([out.status, out.ok, tries, more], [500, false, 1, []]);
+  assert.ok(out.error.includes(left.id) && out.error.includes('quote_day1') && out.error.includes('lead q1'), out.error);
+  world.fail = null; world.mailOk = true; at(START + HOUR); await raw();
+  assert.deepEqual(world.emails.map((m) => m.to[0].email), ['bo@example.com', 'cy@example.com'], 'the others go on the next run; ann\'s first email is missed, not doubled');
+});
+
+test('the same stop on the abandoned checkout emails', async () => {
+  for (const who of ['ann', 'bo']) checkout(2 * HOUR, 0).customer_email = `${who}@example.com`;
+  let tries = 0; const real = world.fetch; world.fetch = (url, init) => { tries += String(url).includes('brevo'); return real(url, init); };
+  world.mailOk = false; world.fail = (table, method) => method === 'DELETE';
+  const out = await raw();
+  assert.deepEqual([out.status, tries, world.tables.lead_follow_ups.length], [500, 1, 1]);
+  assert.match(out.error, /abandoned_checkout_recovery, lead l1/);
+});
