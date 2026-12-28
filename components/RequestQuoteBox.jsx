@@ -376,9 +376,12 @@ export default function RequestQuoteBox({ product, selectedVariant = null, price
         <span className="flex items-center gap-1 text-xs text-second">
           <Truck className="w-3 h-3" />GTA Delivery
         </span>
-        <span className="flex items-center gap-1 text-xs text-second">
-          <Award className="w-3 h-3" />Authorized Dealer
-        </span>
+        {/* BBS is not an authorized Wickham dealer (BUSINESS-FACTS.md): no dealer badge on Wickham floors. */}
+        {!/wickham/i.test(product?.brand || '') && (
+          <span className="flex items-center gap-1 text-xs text-second">
+            <Award className="w-3 h-3" />Authorized Dealer
+          </span>
+        )}
       </div>
     </div>
   );

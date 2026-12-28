@@ -398,9 +398,9 @@ export const walnutFlooringData = {
 export const wickhamFlooringData = {
   route: 'WickhamFlooring',
   title: 'Wickham Flooring Review & Prices | Canadian-Made Hardwood Markham',
-  description: 'Is Wickham hardwood worth it? Made in Quebec since 1997, 25-year warranty, sustainably-sourced North American maple, oak & hickory. In stock at BBS Flooring Markham. Call (647) 428-1111.',
+  description: 'Is Wickham hardwood worth it? Made in Quebec since 1997, 35-year warranty, sustainably-sourced North American maple, oak & hickory. In stock at BBS Flooring Markham. Call (647) 428-1111.',
   h1: 'Wickham Hardwood Flooring',
-  subtitle: 'One of Canada\'s premier hardwood makers — milled in Wickham, Quebec since 1997, 100% Canadian-made, backed by a 25-year warranty. Solid and engineered collections in stock at BBS Flooring.',
+  subtitle: 'One of Canada\'s premier hardwood makers — milled in Wickham, Quebec since 1997, 100% Canadian-made, backed by a 35-year warranty. Solid and engineered collections in stock at BBS Flooring.',
   parentPage: { label: 'Engineered Hardwood', route: 'EngineeredHardwood' },
   schemaType: 'product',
   content: [
@@ -415,7 +415,7 @@ export const wickhamFlooringData = {
 <ul>
 <li><strong>Made in Canada since 1997</strong> — milled in Wickham, Quebec, not shipped in from overseas. Shorter supply chain, domestic quality control, and a floor built for our climate.</li>
 <li><strong>Sustainably sourced North American hardwood</strong> — real maple, red oak, white oak, and hickory.</li>
-<li><strong>25-year residential warranty</strong> — a Canadian manufacturer standing behind a Canadian floor.</li>
+<li><strong>35-year residential warranty</strong> — a Canadian manufacturer standing behind a Canadian floor.</li>
 <li><strong>Solid and engineered options</strong> — solid ¾" for lifetime refinishing, engineered multi-ply for radiant heat and basements.</li>
 <li><strong>Factory custom staining</strong> — colours you won't find in a big-box aisle.</li>
 </ul>
@@ -433,7 +433,7 @@ export const wickhamFlooringData = {
     },
   ],
   faqItems: [
-    { question: 'Is Wickham flooring good quality?', answer: 'Yes. Wickham is one of Canada\'s premier hardwood manufacturers, milled in Wickham, Quebec since 1997. Because it\'s made in Canada from sustainably-sourced North American maple, oak, and hickory — and acclimatized for our climate — it offers excellent dimensional stability, a 25-year residential warranty, and consistent quality control that imported hardwood often can\'t match. BBS Flooring carries Wickham solid and engineered collections in Markham.' },
+    { question: 'Is Wickham flooring good quality?', answer: 'Yes. Wickham is one of Canada\'s premier hardwood manufacturers, milled in Wickham, Quebec since 1997. Because it\'s made in Canada from sustainably-sourced North American maple, oak, and hickory — and acclimatized for our climate — it offers excellent dimensional stability, a 35-year residential warranty, and consistent quality control that imported hardwood often can\'t match. BBS Flooring carries Wickham solid and engineered collections in Markham.' },
     { question: 'Is Wickham flooring made in Canada?', answer: 'Yes. Wickham Hardwood Flooring is manufactured in Wickham, Quebec, Canada. They use sustainably sourced North American hardwoods and have been in operation since 1997.' },
     { question: 'How much does Wickham hardwood flooring cost?', answer: 'Wickham hardwood ranges from approximately $5–$10/sqft depending on species, width, and collection. Contact BBS Flooring at (647) 428-1111 for current stock and pricing.' },
     { question: 'Where can I buy Wickham flooring in Markham?', answer: 'BBS Flooring at 6061 Highway 7, Markham carries Wickham hardwood. Visit our showroom to see samples or call (647) 428-1111 to check availability of specific products.' },
