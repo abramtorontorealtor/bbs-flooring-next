@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getServiceClientOrNull } from '@/lib/supabase';
 import { previewFollowUpTemplate, sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
@@ -57,6 +58,8 @@ const BATCH = 25;
 const SEND_WINDOW_ET = { start: 9, end: 19 }; // 9:00 ≤ hour < 19:00 America/Toronto
 const MAX_START_AGE_MS = 14 * DAY;
 const PER_PERSON_GAP_MS = 20 * HOUR;
+// How long one email may wait for the mail service's answer. Well inside maxDuration: a run that is cut off cannot take its row back.
+const SEND_LIMIT_MS = 15 * 1000;
 
 // Instant quotes are read this far back, so email A and the two after it can finish across a closure.
 const QUOTE_LOOKBACK_MS = 45 * DAY;
@@ -246,10 +249,10 @@ async function recentAutoToEmail(supabase, email) {
     .eq('sent_by', 'auto').ilike('recipient_email', email).gte('created_at', since), 'lead_follow_ups') > 0;
 }
 
-// Written BEFORE the email leaves (deliver below). Returns the row's id; throws when it was not saved, a second
-// automatic row for the same lead and template included (unique index, migrations/20261228_lead_follow_ups_auto_once.sql).
+// Written BEFORE the email leaves (deliver below). Returns the row's id; throws when the database did not confirm it, a
+// second automatic row for the same lead and template included (unique index, migrations/20261228_lead_follow_ups_auto_once.sql).
 async function logAuto(supabase, { leadId, leadSource, template, subject, email }) {
-  const id = crypto.randomUUID();
+  const id = randomUUID();
   const { error } = await supabase.from('lead_follow_ups').insert({
     id,
     lead_id: leadId,
@@ -263,12 +266,24 @@ async function logAuto(supabase, { leadId, leadSource, template, subject, email 
     sent_by: 'auto',
     notes: 'lead-followup cron',
   });
-  if (error) throw new Error(`not sent, its history row was refused: ${error.message}`);
+  if (error) {
+    // It may be saved with only the answer lost, and a row left behind says 'sent'. Tried once, however it ends.
+    await supabase.from('lead_follow_ups').delete().eq('id', id).then(() => {}, () => {});
+    throw new Error(`not sent, the database did not confirm its history row: ${error.message}`);
+  }
   return id;
 }
 
-/** The one failure that ends the whole run: a history row is left for an email that never went out. */
+/** What ends the whole run: a history row left for an email that failed, or a mail service that does not answer. */
 class StopRun extends Error {}
+
+/** The send's own answer, or { noAnswer } after SEND_LIMIT_MS. The request is left to finish by itself. */
+async function sendInTime(send) {
+  let timer;
+  const limit = new Promise((resolve) => { timer = setTimeout(() => resolve({ noAnswer: true }), SEND_LIMIT_MS); });
+  const answer = Promise.resolve().then(send).catch((err) => ({ error: err.message }));
+  try { return await Promise.race([answer, limit]); } finally { clearTimeout(timer); }
+}
 
 // ── Stage helpers for contact_leads (legacy metadata stage, kept) ────────────
 
@@ -396,14 +411,16 @@ export async function GET(request) {
 
   // The history row first, then the email: with no row there is no email, so two runs at the same moment, or a history
   // that cannot be written, never send one twice. A send that fails takes its row back and is tried again next hour.
+  // No answer in time: the same, and nobody else is tried in this run.
   async function deliver({ leadId, leadSource, template, email, send, subject = template, ...detail }) {
     if (dryRun) { results.would_send.push({ leadId, leadSource, template, email, ...detail }); sentThisRun.add(email); return; }
     const rowId = await logAuto(supabase, { leadId, leadSource, template, subject, email });
-    const r = await Promise.resolve().then(send).catch((err) => ({ error: err.message }));
+    const r = await sendInTime(send);
     if (!r?.success) {
-      const why = `send failed: ${r?.reason || r?.error || 'unknown'}`;
+      const why = r?.noAnswer ? `the mail service did not answer within ${SEND_LIMIT_MS / 1000} seconds` : `send failed: ${r?.reason || r?.error || 'unknown'}`;
       const { error } = await supabase.from('lead_follow_ups').delete().eq('id', rowId);
-      if (error) throw new StopRun(`${why}. Run stopped: history row ${rowId} (${template}, lead ${leadId}) says sent, was not, and could not be removed: ${error.message}`);
+      if (error) throw new StopRun(`${why}. Run stopped: history row ${rowId} (${template}, lead ${leadId}) says sent, ${r?.noAnswer ? 'may not have been' : 'was not'}, and could not be removed: ${error.message}`);
+      if (r?.noAnswer) throw new StopRun(`${why} (${template}, lead ${leadId}). Run stopped: its history row was taken back, nobody after this one was tried, the next run tries again`);
       throw new Error(why);
     }
     sentThisRun.add(email);

@@ -439,6 +439,10 @@ for (const [what, reason, does] of [
   ['a last note to their other address, on a quote no longer read', /^had_last_note$/, () => sent({ id: 'gone', customer_email: OLD }, 'quote_day7', START - 50 * DAY)],
   ['three emails to their other address, on quotes no longer read', /^three_emails_sent$/, () => ['quote_text_noreply', 'quote_day3', 'cart_day3'].forEach((t, i) => sent({ id: 'gone', customer_email: OLD }, t, START - (50 - i) * DAY))],
   ['an email from Abram\'s mailbox to their other address', /^manual_followup$/, () => mailbox(START - DAY, { to_addresses: ['x@example.com', OLD] })],
+  // The three below are on the phone or address of the newest quote, the ones above on the other one: no check may read only one.
+  ['a text from the phone on the newest quote', /^(replied|in_conversation)$/, () => text(START - DAY, { ...theirs, from_number: `+1${PHONE2}` })],
+  ['an unsubscribe of the address on the newest quote', /^unsubscribed$/, () => add('email_suppressions', { email: 'ann@example.com' })],
+  ['an email from the address on the newest quote', /^replied$/, () => mailIn(START - DAY, 'ann@example.com')],
   ['an automatic email to their other address this morning', /^(recent_auto|not_due_yet)$/, () => sent({ id: 'gone', customer_email: OLD }, 'abandoned_checkout_recovery', START - HOUR)],
 ]) {
   test(`${what}: nothing on the newest quote, calculator or cart`, async () => {
@@ -540,6 +544,13 @@ test('one automatic email a day per person, whichever kind it was', async () => 
   assert.equal(await planOf(q.id), 'quote_day1', '20 hours later');
 });
 
+test('a calculator and a cart quote under two addresses, one phone: one email in the run, on a dry run too', async () => {
+  quote(START - 26 * HOUR, { customer_email: OLD }); const cart = quote(START - 25 * HOUR, CART);
+  const { would_send, skipped } = await run(true);
+  assert.deepEqual([would_send.map((w) => [w.leadId, w.template]), skipped], [[['q1', 'quote_day1']], [{ id: cart.id, reason: 'sent_this_run' }]]);
+  assert.deepEqual((await run()).mails.map((m) => m.to[0].email), [OLD]);
+});
+
 // ── The history row goes in before the email: never the same email twice ──
 
 const ONCE = { lead_follow_ups: (r) => (r.sent_by === 'auto' ? `${r.lead_id} ${r.template}` : null) }; // migrations/20261228_lead_follow_ups_auto_once.sql
@@ -561,14 +572,14 @@ for (const [template, seed] of Object.entries(DUE)) {
     seed(); world.unique = ONCE;
     const both = await Promise.all([raw(), raw()]);
     assert.deepEqual([world.emails.length, templates(world.tables.lead_follow_ups.map((r) => [r.template]))], [1, [template]]);
-    assert.match(both.flatMap((r) => r.errors).map((e) => e.error).join(), /^not sent, its history row was refused: duplicate key/, 'the other run says why it sent nothing');
+    assert.match(both.flatMap((r) => r.errors).map((e) => e.error).join(), /^not sent, the database did not confirm its history row: duplicate key/, 'the other run says why it sent nothing');
   });
 
   test(`${template}: a history that cannot be written for 2 days sends nothing, then one`, async () => {
     seed(); world.fail = (table, method) => table === 'lead_follow_ups' && method === 'POST';
     for (let t = START; t < START + 2 * DAY; t += HOUR) {
       at(t); const out = await raw();
-      if (!out.note) assert.match(out.errors[0].error, /history row was refused/);
+      if (!out.note) assert.match(out.errors[0].error, /did not confirm its history row/);
     }
     assert.equal(world.emails.length, 0);
     world.fail = null; at(START + 2 * DAY); await raw();
@@ -615,4 +626,97 @@ test('the same stop on the abandoned checkout emails', async () => {
   const out = await raw();
   assert.deepEqual([out.status, tries, world.tables.lead_follow_ups.length], [500, 1, 1]);
   assert.match(out.error, /abandoned_checkout_recovery, lead l1/);
+});
+
+test('a failed send takes back its own row only: what this lead already got stays on file', async () => {
+  const day1 = sent(quote(START - 4 * DAY), 'quote_day1', START - 3 * DAY);
+  world.unique = ONCE; world.mailOk = false;
+  assert.match((await raw()).errors[0].error, /^send failed/);
+  assert.deepEqual(world.tables.lead_follow_ups, [day1]);
+  world.mailOk = true; at(START + HOUR); await raw();
+  assert.deepEqual(world.tables.lead_follow_ups.map((r) => r.template), ['quote_day1', 'quote_day3']);
+  assert.equal(world.emails.length, 1);
+});
+
+test('a send that throws before it reaches the mail service is a failed send, not a sent one', async () => {
+  const lead = checkout(2 * HOUR, 0); lead.metadata.cart_items = [null]; // the letter cannot be written
+  const out = await raw();
+  assert.deepEqual([out.status, out.abandoned_first, world.emails.length, world.tables.lead_follow_ups, lead.metadata.followup_stage], [200, 0, 0, [], 0]);
+  assert.match(out.errors[0].error, /^send failed: Cannot read/);
+  lead.metadata.cart_items = []; at(START + HOUR);
+  assert.deepEqual([(await raw()).abandoned_first, world.emails.length, lead.metadata.followup_stage], [1, 1, 1]);
+});
+
+/** The next history row is saved, but its answer never comes back. */
+const loseOneAnswer = () => {
+  const real = world.fetch; let lost = false;
+  world.fetch = async (url, init) => {
+    const res = await real(url, init);
+    if (lost || init?.method !== 'POST' || !String(url).includes('lead_follow_ups')) return res;
+    lost = true; assert.equal(world.tables.lead_follow_ups.length, 1, 'saved');
+    throw new TypeError('fetch failed');
+  };
+};
+
+for (const [template, seed] of Object.entries(DUE)) {
+  test(`${template}: the row is saved but the answer is lost: no row, no email, and the same email on the next run`, async () => {
+    seed(); world.unique = ONCE; loseOneAnswer();
+    const out = await raw();
+    assert.deepEqual([out.status, out.errors.length, world.emails.length, world.tables.lead_follow_ups], [200, 1, 0, []]);
+    assert.match(out.errors[0].error, /^not sent, the database did not confirm its history row: .*fetch failed/);
+    at(START + HOUR); await raw();
+    assert.deepEqual([world.emails.length, world.tables.lead_follow_ups.map((r) => r.template)], [1, [template]]);
+  });
+}
+
+test('the same, and the row cannot be deleted either: said the same way, and the others still get theirs', async () => {
+  for (const who of ['ann', 'bo']) quote(START - 26 * HOUR, { customer_email: `${who}@example.com`, customer_phone: null });
+  loseOneAnswer(); world.fail = (table, method) => method === 'DELETE';
+  const out = await raw();
+  assert.deepEqual([out.status, out.errors.map((e) => e.id), world.emails.map((m) => m.to[0].email)], [200, ['q1'], ['bo@example.com']]);
+  assert.match(out.errors[0].error, /did not confirm its history row: .*fetch failed/);
+});
+
+/** One run in which the mail service takes the request and never answers. The clock is moved by hand, `ms` far. */
+const hangingRun = async (ms) => {
+  mock.timers.reset(); mock.timers.enable({ apis: ['Date', 'setTimeout'], now: START });
+  const real = world.fetch; let tries = 0; let asked;
+  const reached = new Promise((resolve) => { asked = resolve; });
+  world.fetch = (url, init) => {
+    if (!String(url).includes('brevo')) return real(url, init);
+    tries += 1; asked(); return new Promise(() => {});
+  };
+  let out = null; const going = raw().then((o) => { out = o; });
+  await Promise.race([reached, going]);
+  const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
+  mock.timers.tick(ms - 1); await settle();
+  assert.equal(out, null, 'still waiting just before the limit');
+  mock.timers.tick(1); await settle();
+  assert.ok(out, 'the run ended at the limit');
+  world.fetch = real;
+  return { ...out, tries };
+};
+
+for (const [template, seed] of Object.entries(DUE)) {
+  test(`${template}: the mail service never answers: row gone, run stopped, nobody else tried, one email on the next run`, async () => {
+    seed(); world.unique = ONCE;
+    const first = (world.tables.quotes || world.tables.contact_leads)[0].id;
+    const other = template === 'abandoned_cart_followup' ? checkout(49 * HOUR, 1) : checkout(HOUR, 0);
+    other.customer_email = 'cy@example.com'; // due as well, and after the first one
+    const out = await hangingRun(15_000);
+    assert.deepEqual([out.status, out.ok, out[template] || 0, out.tries, out.errors, world.tables.lead_follow_ups], [500, false, 0, 1, [], []]);
+    assert.match(out.error, /mail service did not answer within 15 seconds .*Run stopped/);
+    assert.ok(out.error.includes(`(${template}, lead ${first})`), out.error);
+    at(START + HOUR); await raw(); await raw();
+    assert.deepEqual(world.emails.map((m) => m.to[0].email).sort(), ['ann@example.com', 'cy@example.com']);
+  });
+}
+
+test('the mail service never answers and the row cannot be taken back: the run stops and names the row', async () => {
+  DUE.quote_day1(); world.fail = (table, method) => method === 'DELETE';
+  const out = await hangingRun(15_000);
+  const [left] = world.tables.lead_follow_ups;
+  assert.deepEqual([out.status, out.tries], [500, 1]);
+  assert.match(out.error, /did not answer within 15 seconds\. Run stopped: .*may not have been, and could not be removed/);
+  assert.ok(out.error.includes(left.id) && out.error.includes('quote_day1, lead q1'), out.error);
 });
