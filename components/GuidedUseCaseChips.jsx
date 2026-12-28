@@ -79,7 +79,7 @@ export default function GuidedUseCaseChips({ category = 'all', base = '/products
           <Link
             key={chip.label}
             href={`${base}${chip.to}`}
-            className="inline-flex min-h-tap shrink-0 items-center whitespace-nowrap rounded-button bg-band px-3 text-label font-semibold text-ink hover:text-link sm:text-note"
+            className="inline-flex min-h-tap shrink-0 items-center whitespace-nowrap rounded-button bg-band px-3 text-label font-semibold text-ink hover:text-link sm:text-note sm:font-semibold"
           >
             {chip.label}
           </Link>

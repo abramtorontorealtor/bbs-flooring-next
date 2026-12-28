@@ -72,7 +72,7 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
       <div className="flex flex-wrap items-center justify-between gap-x-1">
         <Link
           href={seeAllHref}
-          className="flex min-h-tap items-center text-label font-bold hover:text-link sm:inline-block sm:py-3 sm:text-note"
+          className="flex min-h-tap items-center text-label font-bold hover:text-link sm:inline-block sm:py-3 sm:text-note sm:font-bold"
         >
           <span className="hidden sm:inline">Available in </span>{count} colours
         </Link>
