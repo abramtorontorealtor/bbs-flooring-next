@@ -3,7 +3,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase';
 import { previewFollowUpTemplate, sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
 import { sendTelegramAlert, formatAbandonedCartAlert } from '@/lib/telegram';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
-import { NOTE_AFTER_EMAIL, NOTE_AFTER_TEXT, QUOTE_STAGES, commsMeaning, digits10, isQuoteEmail, nextQuoteEmail } from '@/lib/followup/quote-flow';
+import { NOTE_AFTER_EMAIL, NOTE_AFTER_TEXT, QUOTE_STAGES, commsMeaning, digits10, isQuoteEmail, nextQuoteEmail, quoteCovers } from '@/lib/followup/quote-flow';
 import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
 import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
@@ -342,7 +342,7 @@ export async function GET(request) {
     {
       const rows = rowsOf(await supabase
         .from('quotes')
-        .select('id, created_at, customer_name, customer_email, customer_phone, product_name, square_footage, total, stair_total, installation_cost, lead_status, resume_token, notes')
+        .select('id, created_at, customer_name, customer_email, customer_phone, product_name, square_footage, subtotal, tax, total, stair_total, installation_cost, lead_status, resume_token, notes')
         .gte('created_at', new Date(now - QUOTE_LOOKBACK_MS).toISOString())
         .order('created_at', { ascending: false })
         .limit(1000), 'quotes query');
@@ -396,6 +396,9 @@ export async function GET(request) {
 
       const { template, due, day } = next;
       const isNote = template === NOTE_AFTER_TEXT || template === NOTE_AFTER_EMAIL;
+      // Email A says what the price covers, and offers a measure only when installation is in it: proven, or no email.
+      const covers = quoteCovers(q);
+      if (isNote && !covers) return skip('install_or_materials_unknown');
       const isStairs = !q.product_name || /stair/i.test(q.product_name);
       const stairName = isNote ? 'stair renovation' : 'Stair Renovation'; // email A has it mid-sentence
       // The total stays unless the switch in lib/quote-price-check.js hides figures on a flagged quote.
@@ -408,7 +411,7 @@ export async function GET(request) {
         quote_total: money(quoteTotal),
         // Monthly line in day 1 and day 7, from PAY_MONTHLY_MIN.
         monthly: Number(quoteTotal) >= PAY_MONTHLY_MIN ? getMonthlyPayment(Math.round(Number(quoteTotal))) : null,
-        includes_install: Number(q.installation_cost) > 0 || isStairs,
+        includes_install: isNote ? covers === 'install' : Number(q.installation_cost) > 0 || isStairs,
         quote_date: fmtDate(q.created_at),
         contact_day: day || null,
         resume_url: q.resume_token && !isStairs ? `https://bbsflooring.ca/quote-calculator?resume=${q.resume_token}` : null,

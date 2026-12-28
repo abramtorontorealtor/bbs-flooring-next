@@ -1,6 +1,6 @@
 // The quote follow-up flow Abram approved on Dec 28 2026, through the real cron route on a stand-in
 // database: email A after an unanswered text, what counts as a reply, and nobody gets too many emails.
-// The clock starts on Tuesday Jan 12 2027, 10:15 in Toronto. No closed days nearby except Sundays.
+// The clock starts on Tuesday Jan 12 2027, 10:15 in Toronto. No holidays nearby, only Sundays.
 import test, { beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -11,6 +11,7 @@ register('./fixtures/jsx-hooks.mjs', import.meta.url);
 let world;
 globalThis.fetch = (...a) => world.fetch(...a);
 const { GET } = await import('@/app/api/cron/lead-followup/route.js');
+const { STATUTORY_HOLIDAYS, businessDaysAfter, quoteCovers } = await import('@/lib/followup/quote-flow.js');
 
 const HOUR = 3_600_000; const DAY = 24 * HOUR;
 const START = Date.parse('2027-01-12T15:15:00Z');
@@ -21,7 +22,7 @@ let n;
 const add = (table, row) => { n += 1; (world.tables[table] ||= []).push(row); return row; };
 const quote = (created, over = {}) => add('quotes', {
   id: `q${n + 1}`, created_at: iso(created), lead_status: 'new', customer_name: 'Ann Lee', customer_email: 'ann@example.com', customer_phone: '416-555-0101',
-  product_name: 'Ariel - NAF 12mm Waterproof Laminate', square_footage: 277, total: 2413.94, installation_cost: 600, resume_token: 't', notes: null, ...over,
+  product_name: 'Ariel - NAF 12mm Waterproof Laminate', square_footage: 277, subtotal: 2136.23, tax: 277.71, total: 2413.94, installation_cost: 600, resume_token: 't', notes: null, ...over,
 });
 const text = (when, over = {}) => add('comms_events', {
   id: n + 1, event_type: 1, event_subtype: '0', direction: 'Outbound', from_number: SHOP, to_number: `+1${PHONE}`, transcription: 'Hi Ann, it\'s Abram',
@@ -83,16 +84,56 @@ You're getting this because you requested a flooring quote from BBS Flooring. Un
   assert.equal(world.tables.lead_follow_ups[0].subject, mails[0].subject);
 });
 
+const STAIRS = { product_name: 'Stair Renovation', square_footage: null, installation_cost: null, subtotal: 4190, tax: 0, total: 4190, stair_total: 4190, notes: 'Stair Calculator estimate — 13 new straight treads' };
+
 test('materials only and stair quotes: the words that change', async () => {
   quote(START - 4 * DAY, { installation_cost: 0 });
-  quote(START - 4 * DAY, { customer_email: 'bo@example.com', customer_phone: '4165550102', product_name: 'Stair Renovation', square_footage: null, installation_cost: null });
+  quote(START - 4 * DAY, { customer_email: 'bo@example.com', customer_phone: '4165550102', ...STAIRS });
   text(START - 4 * DAY); text(START - 4 * DAY, { to_number: '+14165550102' });
   const { mails } = await run();
   assert.equal(mails.length, 2);
   const [floor, stairs] = ['ann', 'bo'].map((who) => mails.find((m) => m.to[0].email.startsWith(who)));
-  assert.match(words(floor.htmlContent), /CAD \(materials\)\./);
+  assert.equal(words(floor.htmlContent), `Hi Ann,
+
+Abram from BBS Flooring. I texted you on Friday about the Ariel - NAF 12mm Waterproof Laminate you priced on our site, and I'm not sure it reached you.
+
+Your quote: $2,413.94 CAD (materials).
+
+One question, and a one-word reply is fine. Is this still a project for you?
+
+Yes: tell me pickup or delivery and I'll confirm stock and a date.
+Not yet: tell me roughly when and I'll leave you alone until then.
+No: say so and this is the last you hear from me.
+
+Reply here, or text or call me at (647) 428-1111.
+
+Abram
+BBS Flooring, 6061 Highway 7, Unit B, Markham
+
+You're getting this because you requested a flooring quote from BBS Flooring. Unsubscribe from follow-ups.`);
   assert.equal(stairs.subject, 'I texted you about your stair renovation quote');
   assert.match(words(stairs.htmlContent), /about the stair renovation you priced/);
+  assert.match(words(stairs.htmlContent), /\$4,190\.00 CAD \(materials \+ install\)\.[\s\S]*Yes: tell me a day that works and I'll come measure\./);
+});
+
+test('install or materials: read off the row, and an empty cost is not a zero', () => {
+  const floor = { product_name: 'Ariel', square_footage: 277, subtotal: 2136.23, tax: 277.71, total: 2413.94, installation_cost: 600, stair_total: null, notes: null };
+  const cases = [
+    ['install', floor], ['materials', { ...floor, installation_cost: 0 }], ['install', STAIRS],
+    [null, { ...floor, installation_cost: null }], [null, { ...floor, installation_cost: '' }],
+    [null, { ...floor, installation_cost: 0, tax: null }], [null, { ...floor, installation_cost: 0, total: 2136.23 }], [null, { ...floor, installation_cost: 0, tax: 0, total: 2136.23 }],
+    [null, { ...floor, installation_cost: 0, square_footage: null }], [null, { ...floor, installation_cost: 0, product_name: null }],
+    [null, { ...STAIRS, installation_cost: 0, stair_total: null }], [null, { ...STAIRS, tax: null }], [null, { ...STAIRS, total: 4000 }], [null, { ...STAIRS, notes: null }],
+  ];
+  for (const [want, row] of cases) assert.equal(quoteCovers(row), want, JSON.stringify(row));
+});
+
+test('cannot tell install from materials: no email A in either form, nothing instead, and the plan says why', async () => {
+  quote(START - 4 * DAY, { installation_cost: null }); text(START - 4 * DAY);
+  sent(quote(START - 4 * DAY, { customer_email: 'bo@example.com', customer_phone: null, installation_cost: null }), 'quote_followup', START - 4 * DAY, byAbram);
+  const { would_send, quote_plan } = await run(true);
+  assert.deepEqual([would_send, quote_plan.map((p) => p.reason)], [[], ['install_or_materials_unknown', 'install_or_materials_unknown']]);
+  assert.deepEqual(await hourly(START, 12), []);
 });
 
 test('a quote with no price gets no email A, and says why', async () => {
@@ -101,20 +142,39 @@ test('a quote with no price gets no email A, and says why', async () => {
   assert.deepEqual([mails.length, skipped], [0, [{ id: 'q1', reason: 'no_total' }]]);
 });
 
-test('Sundays and the shop\'s closed days do not count as business days', async () => {
+test('Sundays and holidays do not count as business days, the showroom closure does', async () => {
   quote(Date.parse('2027-01-09T20:00:00Z')); text(Date.parse('2027-01-09T20:30:00Z')); // Saturday 15:30
   assert.deepEqual(await hourly(Date.parse('2027-01-10T14:15:00Z'), 4), [['quote_text_noreply', 'Tue 12, 16']]);
 
-  world = fakeRest({}); // Friday Jan 1 is inside the Dec 24 to Jan 2 closure: Monday and Tuesday are the two days
+  world = fakeRest({}); // Friday Jan 1 is a holiday, so the count starts on Saturday Jan 2 (showroom closed): Monday and Tuesday are the two days
   quote(Date.parse('2026-12-31T20:00:00Z')); text(Date.parse('2027-01-01T14:05:00Z'));
-  assert.deepEqual(await hourly(Date.parse('2027-01-02T14:15:00Z'), 7), [['quote_text_noreply', 'Wed 6, 09']]);
+  assert.deepEqual(await hourly(Date.parse('2027-01-02T14:15:00Z'), 5), [['quote_text_noreply', 'Tue 5, 09']]);
 });
 
-test('a text from before a long closure: a bare weekday would point at the wrong week, so email A is held', async () => {
-  quote(Date.parse('2026-12-23T14:39:00Z')); text(Date.parse('2026-12-23T17:19:00Z'));
-  assert.deepEqual(await hourly(Date.parse('2026-12-24T14:15:00Z'), 25), []);
-  at(Date.parse('2027-01-05T18:15:00Z'));
+test('texts during the Dec 24 to Jan 2 closure get email A 2 business days later', async () => {
+  for (const [texted, due] of [
+    ['2026-12-22T17:19:00Z', 'Thu 24, 13'], ['2026-12-23T17:19:00Z', 'Mon 28, 13'], ['2026-12-24T17:19:00Z', 'Tue 29, 13'], ['2026-12-25T17:19:00Z', 'Wed 30, 09'],
+    ['2026-12-27T17:19:00Z', 'Wed 30, 09'], ['2026-12-28T17:19:00Z', 'Wed 30, 13'], ['2026-12-30T17:19:00Z', 'Sat 2, 13'], ['2026-12-31T17:19:00Z', 'Mon 4, 13'],
+  ]) {
+    world = fakeRest({}); quote(Date.parse(texted) - HOUR); text(Date.parse(texted));
+    assert.deepEqual(await hourly(Date.parse(texted) + 56 * 60_000, 8).then((l) => l[0]), ['quote_text_noreply', due], texted);
+  }
+});
+
+test('the holiday list: 9 Ontario holidays in 2027, and 2 business days never outrun the day name', () => {
+  assert.deepEqual([STATUTORY_HOLIDAYS.length, STATUTORY_HOLIDAYS.filter((d) => d.startsWith('2027-')).length], [11, 9]);
+  for (let t = Date.parse('2026-12-20T17:00:00Z'); t < Date.parse('2027-12-31T17:00:00Z'); t += DAY) {
+    const days = (Date.parse(businessDaysAfter(t).slice(0, 10)) - Date.parse(iso(t).slice(0, 10))) / DAY;
+    assert.ok(days >= 2 && days <= 5, `${iso(t)}: ${days}`);
+  }
+});
+
+test('a text more than 6 days old: a bare weekday would point at the wrong week, so email A is held', async () => {
+  quote(START - 8 * DAY); text(START - 6 * DAY); // Wednesday
+  assert.equal((await run(true)).would_send[0]?.day, 'Wednesday');
+  world = fakeRest({}); quote(START - 8 * DAY); text(START - 7 * DAY);
   assert.equal((await run()).skipped[0].reason, 'day_name_too_old');
+  assert.deepEqual(await hourly(START, 12), []);
 });
 
 test('after email A: day 3 at least 3 days later, day 7 at least 4 days after that, then nothing', async () => {
@@ -126,6 +186,20 @@ test('no text from the shop: day 1 / 3 / 7 as before', async () => {
   quote(START - HOUR);
   assert.deepEqual(await hourly(START, 12), [['quote_day1', 'Wed 13, 09'], ['quote_day3', 'Fri 15, 09'], ['quote_day7', 'Tue 19, 09']]);
 });
+
+for (const [who, over, greeting] of [
+  ['their email address as the name', { customer_name: 'ann@example.com' }, 'Hi there,'],
+  ['a one-letter name', { customer_name: 'A' }, 'Hi A,'],
+  ['no name', { customer_name: null }, 'Hi there,'],
+  ['a quote under $500', { square_footage: 40, subtotal: 371.68, tax: 48.32, total: 420, installation_cost: 100 }, 'Hi Ann,'],
+  ['a row that cannot prove install or materials', { installation_cost: null }, 'Hi Ann,'],
+]) {
+  test(`a phone quote the text lane skips (${who}) still gets day 1 / 3 / 7`, async () => {
+    quote(START - HOUR, over);
+    assert.deepEqual(await hourly(START, 12), [['quote_day1', 'Wed 13, 09'], ['quote_day3', 'Fri 15, 09'], ['quote_day7', 'Tue 19, 09']]);
+    for (const m of world.emails) assert.ok(words(m.htmlContent).includes(greeting), m.subject);
+  });
+}
 
 test('a call only the phone AI answered does not stop the emails, nor does the line\'s missed-call text', async () => {
   quote(START - 26 * HOUR);
