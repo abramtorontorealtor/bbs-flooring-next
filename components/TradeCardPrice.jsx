@@ -7,7 +7,7 @@ import { useTradePrices } from '@/lib/trade/use-trade-prices';
 /** 'Trade price · regular C$3.99/sq ft': the words the cart uses under a trade line. */
 export function TradePriceNote({ regular, className = '' }) {
   return (
-    <p className={`text-[11px] leading-tight font-medium text-emerald-700 ${className}`} data-trade-line>
+    <p className={`text-label font-medium text-good ${className}`} data-trade-line>
       <span className="whitespace-nowrap">Trade price ·</span>{' '}
       <span className="whitespace-nowrap">regular C${Number(regular).toFixed(2)}/sq ft</span>
     </p>
@@ -36,11 +36,11 @@ function TradePrice({ product, shown, children }) {
   return (
     <div data-trade-price>
       <div className="flex items-baseline gap-1 flex-wrap">
-        {from && <span className="text-[11px] text-slate-500">From</span>}
-        <span className="text-lg font-bold text-slate-900">C${price.unit.toFixed(2)}</span>
-        <span className="text-[11px] text-slate-400">/sqft</span>
+        {from && <span className="text-label text-second">From</span>}
+        <span className="text-price tabular-nums text-ink">C${price.unit.toFixed(2)}</span>
+        <span className="text-label text-second">/sqft</span>
         {from && product.variant_count > 1 && (
-          <span className="text-[10px] text-amber-700 font-medium ml-auto">{product.variant_count} options</span>
+          <span className="text-label text-link font-semibold">{product.variant_count} options</span>
         )}
       </div>
       <TradePriceNote regular={price.regular} />

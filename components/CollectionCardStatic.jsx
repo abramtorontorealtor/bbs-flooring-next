@@ -22,7 +22,7 @@ export default function CollectionCardStatic({ group, priority = false, standalo
   const strip = <CollectionColourStrip group={group} />;
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="flex h-full min-w-0 flex-col [&>[data-floor-card]]:h-auto [&>[data-floor-card]]:flex-1 [&>[data-floor-card]]:rounded-b-none">
       <ProductCardStatic product={hero} priority={priority} veneerChip={group.veneerChip ?? null} clickChip={group.clickChip ?? null} />
       {standalone ? <TradeColourStrip group={group}>{strip}</TradeColourStrip> : strip}
     </div>
