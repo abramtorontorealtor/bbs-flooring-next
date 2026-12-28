@@ -20,6 +20,7 @@ import { Analytics } from '@/components/analytics';
 import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
+import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -205,6 +206,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   const [filters, setFilters] = useState(getInitialFilters);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const keepPlace = useKeepPlace(visibleCount);
   const [viewMode, setViewMode] = useState('grid');
 
   // ── Load products (pre-filtered by category on server, or all for brand pages) ──
@@ -843,10 +845,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
             {/* Load More */}
             {hasMore && (
-              <div className="text-center mt-8">
+              <div className="text-center mt-8" style={NO_ANCHOR}>
                 <Button
                   kind="second"
-                  onClick={() => setVisibleCount(prev => prev + ITEMS_PER_PAGE)}
+                  onClick={() => { keepPlace(); setVisibleCount(prev => prev + ITEMS_PER_PAGE); }}
                   className="max-w-full !whitespace-normal"
                 >
                   Load More Collections

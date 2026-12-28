@@ -6,6 +6,7 @@ import { Search, MapPin, Clock, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import BlogImage from '@/components/BlogImage';
 import { getStaticBreadcrumbs } from '@/lib/breadcrumbs';
+import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
 
 // Derive topic from post title/content
 function detectTopic(post) {
@@ -142,6 +143,7 @@ export default function BlogClient({ initialPosts = [] }) {
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('all');
   const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE);
+  const keepPlace = useKeepPlace(visibleCount);
 
   // Topic counts
   const topicCounts = useMemo(() => {
@@ -257,9 +259,9 @@ export default function BlogClient({ initialPosts = [] }) {
 
       {/* Load More */}
       {hasMore && (
-        <div className="text-center mt-10">
+        <div className="text-center mt-10" style={NO_ANCHOR}>
           <button
-            onClick={() => setVisibleCount(prev => prev + POSTS_PER_PAGE)}
+            onClick={() => { keepPlace(); setVisibleCount(prev => prev + POSTS_PER_PAGE); }}
             className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-6 py-3 rounded-xl transition-colors text-sm"
           >
             Load More Articles

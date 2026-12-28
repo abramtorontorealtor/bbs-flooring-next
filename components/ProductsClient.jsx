@@ -20,6 +20,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
+import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -177,6 +178,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   const [filters, setFilters] = useState(getInitialFilters);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const keepPlace = useKeepPlace(visibleCount);
   const [viewMode, setViewMode] = useState('grid');
 
   // ── Load products ──
@@ -771,10 +773,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
               {/* Load More */}
               {hasMore && (
-                <div className="text-center mt-8">
+                <div className="text-center mt-8" style={NO_ANCHOR}>
                   <Button
                     kind="second"
-                    onClick={() => setVisibleCount(prev => prev + ITEMS_PER_PAGE)}
+                    onClick={() => { keepPlace(); setVisibleCount(prev => prev + ITEMS_PER_PAGE); }}
                     className="max-w-full !whitespace-normal"
                   >
                     Load More Collections
