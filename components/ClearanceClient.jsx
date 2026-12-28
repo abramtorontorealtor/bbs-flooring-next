@@ -162,7 +162,7 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
             step={0.5}
             value={[filters.priceMin || 0, filters.priceMax || maxPriceInStock || 20]}
             onValueChange={handlePriceChange}
-            className="mb-3"
+            className="mb-3 [&_[role=slider]]:before:absolute [&_[role=slider]]:before:-inset-3 [&_[role=slider]]:border-ink"
           />
           <div className="flex justify-between text-note text-second">
             <span>${(filters.priceMin || 0).toFixed(2)}/sqft</span>

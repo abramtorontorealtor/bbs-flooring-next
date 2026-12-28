@@ -500,7 +500,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
             min={0}
             max={priceMax}
             step={0.5}
-            className="mb-3"
+            className="mb-3 [&_[role=slider]]:before:absolute [&_[role=slider]]:before:-inset-3 [&_[role=slider]]:border-ink"
           />
           <div className="flex items-center justify-between text-note">
             <span className="text-second font-medium tabular-nums">C${filters.priceRange[0].toFixed(2)}</span>

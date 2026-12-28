@@ -518,7 +518,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
   // ── Filter Sidebar ──
   const FilterSidebar = () => (
-    <div className="space-y-1">
+    <div className="space-y-1 [&_[role=slider]]:before:absolute [&_[role=slider]]:before:-inset-3 [&_[role=slider]]:border-ink">
       {/* Price Range */}
       <FilterSection title="Price (per sq.ft)" defaultOpen={true}>
         <PriceRangeSlider

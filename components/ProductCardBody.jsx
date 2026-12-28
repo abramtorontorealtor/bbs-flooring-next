@@ -72,11 +72,11 @@ export default function ProductCardBody({
     <div ref={cardRef} data-floor-card className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-page text-ink transition-shadow hover:shadow-panel">
       <div className="relative">
         <Link href={href} onClick={onSelect} className="block">
-          <div className="relative aspect-[4/3] min-h-28 overflow-hidden bg-band">
+          <div className="relative aspect-[4/3] min-h-28 w-full overflow-hidden bg-band">
             <Image
               src={getImageUrl(product.image_url)}
               alt={product.image_alt_text || product.name}
-              className={`object-cover transition-transform group-hover:scale-105 ${isOutOfStock ? 'grayscale' : ''}`}
+              className="object-cover transition-transform group-hover:scale-105"
               {...(priority ? { priority: true } : { loading: 'lazy' })}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -86,7 +86,7 @@ export default function ProductCardBody({
             {autoBadges.length > 0 && (
               <div className="absolute inset-x-1 top-1 flex flex-wrap items-start gap-1">
                 {autoBadges.map(badge => (
-                  <span key={badge.key} className={`rounded-card px-1.5 py-0.5 text-label font-bold shadow-control ${badge.className}`}>
+                  <span key={badge.key} className={`max-w-full text-balance rounded-card px-1 py-0.5 text-label font-bold tracking-tight shadow-control ${badge.className}`}>
                     {badge.label}
                   </span>
                 ))}

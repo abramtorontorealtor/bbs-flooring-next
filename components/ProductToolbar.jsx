@@ -67,11 +67,12 @@ export default function ProductToolbar({
             value={filters.search}
             onChange={handleSearchChange}
             onKeyDown={handleSearchKeyDown}
-            className="h-tap rounded-button border-line bg-page pl-9 pr-11 text-body text-ink placeholder:text-second focus-visible:ring-ink md:text-note"
+            className={`h-tap rounded-button border-line bg-page pl-9 text-body text-ink placeholder:text-second focus-visible:ring-ink md:text-note ${filters.search ? 'pr-11' : 'pr-2'}`}
           />
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-second" />
           {filters.search && (
             <button
+              aria-label="Clear search"
               onClick={clearSearch}
               className="absolute right-0 top-0 grid h-tap w-tap place-items-center text-second hover:text-ink"
             >
@@ -105,6 +106,11 @@ export default function ProductToolbar({
           {collectionCount > 0 && collectionCount < resultCount
             ? `${collectionCount} collections · ${resultCount} colours`
             : `${resultCount} products`}
+        </span>
+
+        {/* Mobile result count */}
+        <span className="max-w-16 min-[390px]:max-w-24 shrink-0 text-center text-label text-second tabular-nums md:hidden">
+          {collectionCount > 0 && collectionCount < resultCount ? `${collectionCount} · ${resultCount} colours` : resultCount}
         </span>
 
         {/* Filter button — mobile */}
@@ -145,13 +151,13 @@ export default function ProductToolbar({
       </div>
 
       {/* Row 2: Sort chips — inline, scrollable */}
-      <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none sm:gap-1">
         <span className="text-label text-second font-medium whitespace-nowrap mr-0.5">Sort:</span>
         {SORT_OPTIONS.map((opt) => (
           <button
             key={opt.value}
             onClick={() => onSortChange(opt.value)}
-            className={`min-h-tap min-w-tap shrink-0 whitespace-nowrap rounded-button px-2 text-label font-semibold transition-colors ${
+            className={`min-h-tap min-w-tap shrink-0 whitespace-nowrap rounded-button px-1 text-label font-semibold transition-colors sm:px-2 ${
               filters.sortBy === opt.value
                 ? 'bg-ink text-page'
                 : 'text-second hover:bg-band'
@@ -160,11 +166,6 @@ export default function ProductToolbar({
             {opt.label}
           </button>
         ))}
-
-        {/* Mobile result count */}
-        <span className="md:hidden text-label text-second ml-auto whitespace-nowrap tabular-nums">
-          {collectionCount > 0 && collectionCount < resultCount ? `${collectionCount} · ${resultCount} colours` : resultCount}
-        </span>
       </div>
     </div>
     </>
