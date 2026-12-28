@@ -32,7 +32,9 @@ export const maxDuration = 60;
 //
 // Stage tracking: every automated send is a `lead_follow_ups` row with sent_by='auto', written before the
 // email leaves and at most one per lead and template, so the CRM
-// shows the history and the count IS the stage (no schema change). contact_leads additionally keep
+// shows the history and the count IS the stage (no schema change). A send that is refused or cannot connect takes its
+// row back and is tried again next hour. No answer from the mail service in time: the row stays (the email has probably
+// left), that email is never tried again, and the run stops for the hour. contact_leads additionally keep
 // the legacy metadata.followup_stage so the pre-existing abandoned-cart logic stays idempotent.
 //
 // Suppression (any one of these = leave the lead alone):
@@ -58,7 +60,7 @@ const BATCH = 25;
 const SEND_WINDOW_ET = { start: 9, end: 19 }; // 9:00 ≤ hour < 19:00 America/Toronto
 const MAX_START_AGE_MS = 14 * DAY;
 const PER_PERSON_GAP_MS = 20 * HOUR;
-// How long one email may wait for the mail service's answer. Well inside maxDuration: a run that is cut off cannot take its row back.
+// How long one email may wait for the mail service's answer. Well inside maxDuration: a run that is cut off cannot say what happened.
 const SEND_LIMIT_MS = 15 * 1000;
 
 // Instant quotes are read this far back, so email A and the two after it can finish across a closure.
@@ -274,8 +276,8 @@ async function logAuto(supabase, { leadId, leadSource, template, subject, email 
   return id;
 }
 
-/** What ends the whole run: a history row left for an email that failed, or a mail service that does not answer. */
-class StopRun extends Error {}
+/** What ends the whole run: a history row left for an email that failed, or a mail service that does not answer (maybeSent). */
+class StopRun extends Error { maybeSent = false; }
 
 /** The send's own answer, or { noAnswer } after SEND_LIMIT_MS. The request is left to finish by itself. */
 async function sendInTime(send) {
@@ -411,16 +413,20 @@ export async function GET(request) {
 
   // The history row first, then the email: with no row there is no email, so two runs at the same moment, or a history
   // that cannot be written, never send one twice. A send that fails takes its row back and is tried again next hour.
-  // No answer in time: the same, and nobody else is tried in this run.
+  // No answer in time: the email has probably left, so its row stays and it is never tried again. The run stops there.
   async function deliver({ leadId, leadSource, template, email, send, subject = template, ...detail }) {
     if (dryRun) { results.would_send.push({ leadId, leadSource, template, email, ...detail }); sentThisRun.add(email); return; }
     const rowId = await logAuto(supabase, { leadId, leadSource, template, subject, email });
     const r = await sendInTime(send);
+    if (r?.noAnswer) {
+      const stop = new StopRun(`the mail service did not answer within ${SEND_LIMIT_MS / 1000} seconds. This one email (${template}, lead ${leadId}) may or may not have gone and is not tried again. Run stopped: nobody after it was tried this hour`);
+      stop.maybeSent = true;
+      throw stop;
+    }
     if (!r?.success) {
-      const why = r?.noAnswer ? `the mail service did not answer within ${SEND_LIMIT_MS / 1000} seconds` : `send failed: ${r?.reason || r?.error || 'unknown'}`;
+      const why = `send failed: ${r?.reason || r?.error || 'unknown'}`;
       const { error } = await supabase.from('lead_follow_ups').delete().eq('id', rowId);
-      if (error) throw new StopRun(`${why}. Run stopped: history row ${rowId} (${template}, lead ${leadId}) says sent, ${r?.noAnswer ? 'may not have been' : 'was not'}, and could not be removed: ${error.message}`);
-      if (r?.noAnswer) throw new StopRun(`${why} (${template}, lead ${leadId}). Run stopped: its history row was taken back, nobody after this one was tried, the next run tries again`);
+      if (error) throw new StopRun(`${why}. Run stopped: history row ${rowId} (${template}, lead ${leadId}) says sent, was not, and could not be removed: ${error.message}`);
       throw new Error(why);
     }
     sentThisRun.add(email);
@@ -626,6 +632,7 @@ export async function GET(request) {
           if (!dryRun) await setStage(supabase, lead, stageWanted + 1);
           results[key]++;
         } catch (err) {
+          if (err.maybeSent) await setStage(supabase, lead, stageWanted + 1); // the stage picks this email, not the row alone
           if (err instanceof StopRun) throw err;
           results.errors.push({ id: lead.id, step: key, error: err.message });
         }

@@ -677,46 +677,50 @@ test('the same, and the row cannot be deleted either: said the same way, and the
   assert.match(out.errors[0].error, /did not confirm its history row: .*fetch failed/);
 });
 
-/** One run in which the mail service takes the request and never answers. The clock is moved by hand, `ms` far. */
-const hangingRun = async (ms) => {
+/** One run in which the mail service does not answer in time: never, or (`late`) it takes the email and says so after 20 seconds. */
+const hangingRun = async (late) => {
   mock.timers.reset(); mock.timers.enable({ apis: ['Date', 'setTimeout'], now: START });
   const real = world.fetch; let tries = 0; let asked;
   const reached = new Promise((resolve) => { asked = resolve; });
-  world.fetch = (url, init) => {
+  world.fetch = async (url, init) => {
     if (!String(url).includes('brevo')) return real(url, init);
-    tries += 1; asked(); return new Promise(() => {});
+    tries += 1; const answer = late ? await real(url, init) : null;
+    return new Promise((resolve) => { if (late) setTimeout(() => resolve(answer), 20_000); asked(); });
   };
   let out = null; const going = raw().then((o) => { out = o; });
   await Promise.race([reached, going]);
   const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
-  mock.timers.tick(ms - 1); await settle();
+  mock.timers.tick(14_999); await settle();
   assert.equal(out, null, 'still waiting just before the limit');
   mock.timers.tick(1); await settle();
   assert.ok(out, 'the run ended at the limit');
+  mock.timers.tick(10_000); await settle(); // the late answer comes in: nothing changes
   world.fetch = real;
   return { ...out, tries };
 };
 
 for (const [template, seed] of Object.entries(DUE)) {
-  test(`${template}: the mail service never answers: row gone, run stopped, nobody else tried, one email on the next run`, async () => {
-    seed(); world.unique = ONCE;
-    const first = (world.tables.quotes || world.tables.contact_leads)[0].id;
-    const other = template === 'abandoned_cart_followup' ? checkout(49 * HOUR, 1) : checkout(HOUR, 0);
-    other.customer_email = 'cy@example.com'; // due as well, and after the first one
-    const out = await hangingRun(15_000);
-    assert.deepEqual([out.status, out.ok, out[template] || 0, out.tries, out.errors, world.tables.lead_follow_ups], [500, false, 0, 1, [], []]);
-    assert.match(out.error, /mail service did not answer within 15 seconds .*Run stopped/);
-    assert.ok(out.error.includes(`(${template}, lead ${first})`), out.error);
-    at(START + HOUR); await raw(); await raw();
-    assert.deepEqual(world.emails.map((m) => m.to[0].email).sort(), ['ann@example.com', 'cy@example.com']);
-  });
+  for (const [what, late, copies] of [['never answers', false, 0], ['takes the email and answers after the limit', true, 1]]) {
+    test(`${template}: the mail service ${what}: row stays, run stopped, never sent again, the others go next hour`, async () => {
+      for (const index of [ONCE, {}]) { // with the unique index and without it
+        world = fakeRest({}); n = 0; at(START); seed(); world.unique = index;
+        const first = (world.tables.quotes || world.tables.contact_leads)[0].id;
+        const other = template === 'abandoned_cart_followup' ? checkout(49 * HOUR, 1) : checkout(HOUR, 0);
+        other.customer_email = 'cy@example.com'; // due as well, and after the first one
+        const out = await hangingRun(late);
+        assert.deepEqual([out.status, out.ok, out[template] || 0, out.tries, out.errors], [500, false, 0, 1, []]);
+        assert.match(out.error, /mail service did not answer within 15 seconds\. .*may or may not have gone and is not tried again\. Run stopped: nobody after it was tried/);
+        assert.ok(out.error.includes(`(${template}, lead ${first})`), out.error);
+        const row = structuredClone(world.tables.lead_follow_ups);
+        assert.deepEqual(row.map((r) => [r.lead_id, r.template]), [[first, template]]);
+        const to = (who) => world.emails.filter((m) => m.to[0].email === who).length;
+        for (const h of [1, 2, 3, 4, 5, 23]) { // 23: the one-email-a-day rule no longer covers for it
+          at(START + h * HOUR);
+          assert.deepEqual((await raw()).errors, []);
+          assert.deepEqual([to('ann@example.com'), to('cy@example.com')], [copies, 1], `${h} hours later`);
+        }
+        assert.deepEqual(world.tables.lead_follow_ups[0], row[0]);
+      }
+    });
+  }
 }
-
-test('the mail service never answers and the row cannot be taken back: the run stops and names the row', async () => {
-  DUE.quote_day1(); world.fail = (table, method) => method === 'DELETE';
-  const out = await hangingRun(15_000);
-  const [left] = world.tables.lead_follow_ups;
-  assert.deepEqual([out.status, out.tries], [500, 1]);
-  assert.match(out.error, /did not answer within 15 seconds\. Run stopped: .*may not have been, and could not be removed/);
-  assert.ok(out.error.includes(left.id) && out.error.includes('quote_day1, lead q1'), out.error);
-});
