@@ -1,3 +1,6 @@
+import { Heading } from '@/components/ui/storefront';
+import GridIntro from '@/components/GridIntro';
+import { gridFrame, GridFallback } from '@/components/GridFrame';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import ProductsClient from '@/components/ProductsClient';
@@ -23,7 +26,7 @@ export default async function ProductsPage() {
   const stats = deriveOfferStats(products);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 pb-12 pt-10 md:pt-14">
+    <div className={`${gridFrame} pb-12 md:pb-16`}>
       {stats && (
         <JsonLd data={{
           '@context': 'https://schema.org',
@@ -46,45 +49,47 @@ export default async function ProductsPage() {
       <Suspense><Breadcrumbs items={[{ label: 'Home', url: '/' }, { label: 'All Products' }]} /></Suspense>
 
       {/* ── SSR Page Header ── */}
-      <div className="mb-3 sm:mb-5">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800">All Products</h1>
-        <p className="text-slate-600 mt-2 max-w-3xl">
+      <div className="mb-1 md:mb-3">
+        <Heading page className="md:text-section">All Products</Heading>
+        <GridIntro>
           Browse 1,000+ flooring products from a dozen brands — engineered hardwood, solid hardwood, luxury vinyl plank,
           and laminate. All available from our Markham showroom at 6061 Highway 7, with professional installation
           across the GTA. Use the filters to narrow by category, brand, species, price, and more.
-        </p>
+        </GridIntro>
       </div>
 
-      {/* ── SSR Category Quick Links ── */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[
-          { href: '/engineered-hardwood', label: 'Engineered Hardwood' },
-          { href: '/solid-hardwood', label: 'Solid Hardwood' },
-          { href: '/vinyl', label: 'Vinyl / LVP' },
-          { href: '/laminate', label: 'Laminate' },
-          { href: '/waterproof-flooring', label: 'Waterproof Flooring' },
-          { href: '/clearance', label: '🔥 Clearance Sale' },
-        ].map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            className="text-sm px-3.5 py-1.5 rounded-full font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:bg-amber-50 transition-all"
-          >
-            {label}
-          </Link>
-        ))}
+      <div className="flex flex-col">
+        {/* ── SSR Category Quick Links ── */}
+        <div className="order-last mt-4 flex gap-2 overflow-x-auto scrollbar-none">
+          {[
+            { href: '/engineered-hardwood', label: 'Engineered Hardwood' },
+            { href: '/solid-hardwood', label: 'Solid Hardwood' },
+            { href: '/vinyl', label: 'Vinyl / LVP' },
+            { href: '/laminate', label: 'Laminate' },
+            { href: '/waterproof-flooring', label: 'Waterproof Flooring' },
+            { href: '/clearance', label: '🔥 Clearance Sale' },
+          ].map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="inline-flex min-h-tap shrink-0 items-center rounded-button border border-line bg-page px-3 text-note font-semibold text-link hover:bg-band"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+
+        {/* ── Guided "help me choose" escape hatch (overload killer) ── */}
+        <FloorFinderCTA />
+
+        {/* ── Shop-by-need chips → pre-filtered grid states ── */}
+        <GuidedUseCaseChips category="all" base="/products" />
+
+        {/* ── Interactive Product Grid (client island) ── */}
+        <Suspense fallback={<GridFallback categories>{serverGrid}</GridFallback>}>
+          <ProductsClient initialProducts={products} serverGrid={serverGrid} />
+        </Suspense>
       </div>
-
-      {/* ── Guided "help me choose" escape hatch (overload killer) ── */}
-      <FloorFinderCTA />
-
-      {/* ── Shop-by-need chips → pre-filtered grid states ── */}
-      <GuidedUseCaseChips category="all" base="/products" />
-
-      {/* ── Interactive Product Grid (client island) ── */}
-      <Suspense fallback={serverGrid}>
-        <ProductsClient initialProducts={products} serverGrid={serverGrid} />
-      </Suspense>
 
       {/* ── SSR Bottom SEO Content ── */}
       <div className="mt-12 bg-white rounded-xl border border-slate-200 shadow-sm p-6">

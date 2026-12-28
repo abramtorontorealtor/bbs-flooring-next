@@ -56,9 +56,9 @@ export default function ProductToolbar({
   return (
     <>
     <div ref={gridTopRef} aria-hidden="true" className="scroll-mt-[var(--header-h)]" />
-    <div className="sticky top-[var(--header-h)] z-40 bg-white/95 backdrop-blur-md py-1.5 sm:py-2.5 border-b border-slate-200 mb-3 sm:mb-4">
+    <div className="sticky top-[var(--header-h)] z-40 mb-2 border-b border-line bg-page py-1 text-ink xl:flex xl:items-center xl:gap-3">
       {/* Row 1: Search + View toggle + Filter button (mobile) */}
-      <div className="flex gap-2 items-center px-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {/* Search */}
         <div className="relative flex-1 min-w-0">
           <Input
@@ -67,13 +67,13 @@ export default function ProductToolbar({
             value={filters.search}
             onChange={handleSearchChange}
             onKeyDown={handleSearchKeyDown}
-            className="pl-8 pr-8 h-9 text-sm rounded-lg border-slate-200 focus:border-amber-400 focus:ring-amber-400/20"
+            className="h-tap rounded-button border-line bg-page pl-9 pr-11 text-body text-ink placeholder:text-second focus-visible:ring-ink md:text-note"
           />
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-second" />
           {filters.search && (
             <button
               onClick={clearSearch}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-0 top-0 grid h-tap w-tap place-items-center text-second hover:text-ink"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -82,17 +82,17 @@ export default function ProductToolbar({
 
         {/* View toggle — desktop only */}
         {onViewModeChange && (
-          <div className="hidden sm:flex items-center border border-slate-200 rounded-lg overflow-hidden">
+          <div className="hidden sm:flex items-center rounded-button overflow-hidden">
             <button
               onClick={() => onViewModeChange('grid')}
-              className={`p-1.5 transition-colors ${viewMode === 'grid' ? 'bg-slate-100 text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`grid h-tap w-tap place-items-center transition-colors ${viewMode === 'grid' ? 'bg-band text-ink' : 'text-second hover:text-ink'}`}
               aria-label="Grid view"
             >
               <Grid3X3 className="w-4 h-4" />
             </button>
             <button
               onClick={() => onViewModeChange('list')}
-              className={`p-1.5 transition-colors ${viewMode === 'list' ? 'bg-slate-100 text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`grid h-tap w-tap place-items-center transition-colors ${viewMode === 'list' ? 'bg-band text-ink' : 'text-second hover:text-ink'}`}
               aria-label="List view"
             >
               <LayoutList className="w-4 h-4" />
@@ -101,7 +101,7 @@ export default function ProductToolbar({
         )}
 
         {/* Result count — desktop */}
-        <span className="hidden md:block text-xs text-slate-500 whitespace-nowrap tabular-nums">
+        <span className="hidden md:block text-label text-second whitespace-nowrap tabular-nums">
           {collectionCount > 0 && collectionCount < resultCount
             ? `${collectionCount} collections · ${resultCount} colours`
             : `${resultCount} products`}
@@ -110,21 +110,21 @@ export default function ProductToolbar({
         {/* Filter button — mobile */}
         <Sheet open={filterSheetOpen} onOpenChange={onFilterSheetOpenChange}>
           <SheetTrigger asChild className="lg:hidden">
-            <Button variant="outline" size="sm" className="gap-1.5 h-9 flex-shrink-0 relative">
+            <Button kind="text" aria-label="Filters" className="relative w-tap shrink-0 rounded-button bg-band !text-ink sm:w-auto sm:px-3">
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Filters</span>
               {activeFilterCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 bg-amber-500 text-slate-900 text-[10px] font-bold rounded-full flex items-center justify-center min-w-[18px] h-[18px]">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-card bg-ink text-label font-bold text-page">
                   {activeFilterCount}
                 </span>
               )}
             </Button>
           </SheetTrigger>
           {/* Title row and "Show N results" stay put, only the filters between them scroll. */}
-          <SheetContent side="left" hideClose aria-describedby={undefined} className="w-[320px] sm:w-[360px] p-0 flex flex-col gap-0">
-            <div className="flex-shrink-0 h-14 border-b border-slate-100 pl-5 pr-1.5 flex items-center justify-between">
-              <SheetTitle className="text-lg font-bold text-slate-800">Filters</SheetTitle>
-              <SheetClose aria-label="Close filters" className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100">
+          <SheetContent side="left" hideClose aria-describedby={undefined} className="w-80 max-w-full sm:w-[360px] bg-page text-ink p-0 flex flex-col gap-0">
+            <div className="flex-shrink-0 h-14 border-b border-line pl-5 pr-1.5 flex items-center justify-between">
+              <SheetTitle className="text-card-title font-bold text-ink">Filters</SheetTitle>
+              <SheetClose aria-label="Close filters" className="w-11 h-11 flex items-center justify-center rounded-card text-ink hover:bg-band">
                 <X className="w-5 h-5" />
               </SheetClose>
             </div>
@@ -133,9 +133,11 @@ export default function ProductToolbar({
                   component React rebuilt it after each tick and the opened sections snapped shut. */}
               {FilterSidebar && FilterSidebar()}
             </div>
-            <div className="flex-shrink-0 border-t border-slate-200 bg-white px-5 pt-3 safe-bottom">
-              <SheetClose onClick={showResults} className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-base font-bold tabular-nums">
-                Show {resultCount} {resultCount === 1 ? 'result' : 'results'}
+            <div className="flex-shrink-0 border-t border-line bg-page px-5 pt-3 safe-bottom">
+              <SheetClose asChild onClick={showResults}>
+                <Button kind="main" className="w-full tabular-nums">
+                  Show {resultCount} {resultCount === 1 ? 'result' : 'results'}
+                </Button>
               </SheetClose>
             </div>
           </SheetContent>
@@ -143,16 +145,16 @@ export default function ProductToolbar({
       </div>
 
       {/* Row 2: Sort chips — inline, scrollable */}
-      <div className="flex gap-1 sm:gap-1.5 items-center mt-1.5 sm:mt-2 px-1 overflow-x-auto scrollbar-none">
-        <span className="text-[11px] text-slate-400 font-medium whitespace-nowrap mr-0.5">Sort:</span>
+      <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+        <span className="text-label text-second font-medium whitespace-nowrap mr-0.5">Sort:</span>
         {SORT_OPTIONS.map((opt) => (
           <button
             key={opt.value}
             onClick={() => onSortChange(opt.value)}
-            className={`whitespace-nowrap text-xs px-2.5 py-1 rounded-full transition-all duration-150 font-medium ${
+            className={`min-h-tap min-w-tap shrink-0 whitespace-nowrap rounded-button px-2 text-label font-semibold transition-colors ${
               filters.sortBy === opt.value
-                ? 'bg-slate-800 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-ink text-page'
+                : 'text-second hover:bg-band'
             }`}
           >
             {opt.label}
@@ -160,7 +162,7 @@ export default function ProductToolbar({
         ))}
 
         {/* Mobile result count */}
-        <span className="md:hidden text-[11px] text-slate-400 ml-auto whitespace-nowrap tabular-nums">
+        <span className="md:hidden text-label text-second ml-auto whitespace-nowrap tabular-nums">
           {collectionCount > 0 && collectionCount < resultCount ? `${collectionCount} · ${resultCount} colours` : resultCount}
         </span>
       </div>

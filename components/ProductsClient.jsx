@@ -61,13 +61,13 @@ const getProductWidth = (product) => {
 function FilterSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-slate-100 last:border-b-0">
+    <div className="border-b border-line last:border-b-0">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center justify-between w-full py-3 text-sm font-semibold text-slate-700 hover:text-slate-900"
+        className="flex min-h-tap items-center justify-between w-full py-3 text-note font-semibold text-ink hover:text-ink"
       >
         {title}
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-second transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="pb-3">{children}</div>}
     </div>
@@ -81,9 +81,9 @@ function CheckboxFilterList({ options, selected, onChange, maxVisible = 6 }) {
   const hasMore = options.length > maxVisible;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-0">
       {visible.map((opt) => (
-        <label key={opt.value} className="flex items-center gap-2 cursor-pointer group py-0.5">
+        <label key={opt.value} className="flex items-center gap-2 min-h-tap cursor-pointer group">
           <Checkbox
             checked={selected.includes(opt.value)}
             onCheckedChange={(checked) => {
@@ -92,14 +92,14 @@ function CheckboxFilterList({ options, selected, onChange, maxVisible = 6 }) {
             }}
             className="w-4 h-4"
           />
-          <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1 truncate">{opt.label}</span>
+          <span className="text-note text-second group-hover:text-ink flex-1 break-words">{opt.label}</span>
           {opt.count !== undefined && (
-            <span className="text-[11px] text-slate-400 tabular-nums">{opt.count}</span>
+            <span className="text-label text-second tabular-nums">{opt.count}</span>
           )}
         </label>
       ))}
       {hasMore && (
-        <button onClick={() => setShowAll(!showAll)} className="text-xs text-amber-600 hover:text-amber-700 font-medium mt-1">
+        <button onClick={() => setShowAll(!showAll)} className="min-h-tap text-note text-link font-semibold hover:underline">
           {showAll ? 'Show less' : `+${options.length - maxVisible} more`}
         </button>
       )}
@@ -456,14 +456,14 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
             <button
               key={cat.value}
               onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
-              className={`flex items-center justify-between w-full text-left px-2.5 py-1.5 rounded-lg text-sm transition-colors ${
+              className={`flex min-h-tap items-center justify-between w-full text-left px-2.5 py-1.5 rounded-card text-note transition-colors ${
                 filters.category === cat.value
-                  ? 'bg-amber-50 text-amber-800 font-medium'
-                  : 'text-slate-600 hover:bg-slate-50'
+                  ? 'bg-band text-link font-medium'
+                  : 'text-second hover:bg-band'
               }`}
             >
               <span>{cat.label}</span>
-              <span className="text-[11px] text-slate-400 tabular-nums">{categoryCounts[cat.value] || 0}</span>
+              <span className="text-label text-second tabular-nums">{categoryCounts[cat.value] || 0}</span>
             </button>
           ))}
         </div>
@@ -483,10 +483,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
                     ...f,
                     priceRange: active ? [0, priceMax] : [band.range[0], band.range[1]],
                   }))}
-                  className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
+                  className={`min-h-tap text-label px-2.5 py-1 rounded-button border font-medium transition-colors ${
                     active
-                      ? 'bg-amber-500 text-slate-900 border-amber-500'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300 hover:bg-amber-50'
+                      ? 'bg-ink text-page border-ink'
+                      : 'bg-page text-second border-line hover:border-line hover:bg-band'
                   }`}
                 >
                   {band.label}
@@ -502,31 +502,31 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
             step={0.5}
             className="mb-3"
           />
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600 font-medium tabular-nums">C${filters.priceRange[0].toFixed(2)}</span>
-            <span className="text-slate-400">—</span>
-            <span className="text-slate-600 font-medium tabular-nums">C${Math.min(filters.priceRange[1], priceMax).toFixed(2)}{filters.priceRange[1] >= priceMax ? '+' : ''}</span>
+          <div className="flex items-center justify-between text-note">
+            <span className="text-second font-medium tabular-nums">C${filters.priceRange[0].toFixed(2)}</span>
+            <span className="text-second">—</span>
+            <span className="text-second font-medium tabular-nums">C${Math.min(filters.priceRange[1], priceMax).toFixed(2)}{filters.priceRange[1] >= priceMax ? '+' : ''}</span>
           </div>
         </div>
       </FilterSection>
 
       {/* Features / Quick Filters */}
       <FilterSection title="Quick Filters" defaultOpen={true}>
-        <div className="space-y-1.5">
+        <div className="space-y-0">
           {[
             { label: 'On Sale', key: 'isOnSale', count: products.filter(p => p.is_on_sale).length },
             { label: 'Waterproof', key: 'isWaterproof', count: products.filter(p => p.is_waterproof).length },
             { label: 'New Arrivals', key: 'isNewArrival', count: products.filter(p => p.is_new_arrival).length },
             { label: 'Clearance', key: 'isClearance', count: products.filter(p => p.is_clearance).length },
           ].map(({ label, key, count }) => (
-            <label key={key} className="flex items-center gap-2 cursor-pointer group py-0.5">
+            <label key={key} className="flex items-center gap-2 min-h-tap cursor-pointer group">
               <Checkbox
                 checked={filters[key]}
                 onCheckedChange={(checked) => setFilters(f => ({ ...f, [key]: !!checked }))}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1">{label}</span>
-              <span className="text-[11px] text-slate-400 tabular-nums">{count}</span>
+              <span className="text-note text-second group-hover:text-ink flex-1">{label}</span>
+              <span className="text-label text-second tabular-nums">{count}</span>
             </label>
           ))}
         </div>
@@ -557,9 +557,9 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
       {/* Width */}
       <FilterSection title="Width" defaultOpen={filters.widths.length > 0}>
-        <div className="space-y-1.5">
+        <div className="space-y-0">
           {WIDTH_BUCKETS.map((bucket) => (
-            <label key={bucket.value} className="flex items-center gap-2 cursor-pointer group py-0.5">
+            <label key={bucket.value} className="flex items-center gap-2 min-h-tap cursor-pointer group">
               <Checkbox
                 checked={filters.widths.includes(bucket.value)}
                 onCheckedChange={(checked) => {
@@ -570,7 +570,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
                 }}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1">{bucket.label}</span>
+              <span className="text-note text-second group-hover:text-ink flex-1">{bucket.label}</span>
             </label>
           ))}
         </div>
@@ -634,7 +634,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       {/* Clear All */}
       {activeFilterCount > 0 && (
         <div className="pt-3">
-          <Button variant="outline" size="sm" className="w-full gap-1.5 text-slate-600" onClick={clearAllFilters}>
+          <Button kind="second" className="w-full gap-1.5" onClick={clearAllFilters}>
             <RotateCcw className="w-3.5 h-3.5" />
             Clear All Filters
           </Button>
@@ -652,24 +652,24 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       {/* Dynamic context line only when the grid is narrowed (search / category filter) — the static H1 stays "All Products" */}
       {contextTitle !== 'All Products' && (
         <div className="mb-3 sm:mb-5">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-800">{contextTitle}</h2>
+          <h2 className="text-lead sm:text-section font-bold text-ink">{contextTitle}</h2>
         </div>
       )}
 
       {/* Category chips — horizontal, scrollable */}
-      <div className="flex gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-2 sm:pb-3 -mx-4 px-4">
+      <div className="mb-1 flex gap-2 overflow-x-auto scrollbar-none">
         {CATEGORIES.map((cat) => (
           <button
             key={cat.value}
             onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
-            className={`whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all duration-150 border ${
+            className={`min-h-tap shrink-0 whitespace-nowrap rounded-button border px-3 text-note font-semibold transition-colors ${
               filters.category === cat.value
-                ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                ? 'bg-ink text-page border-ink'
+                : 'bg-page text-second border-line hover:border-line hover:bg-band'
             }`}
           >
             {cat.label}
-            <span className="ml-1.5 text-xs opacity-60">{categoryCounts[cat.value] || 0}</span>
+            <span className="ml-1.5 text-label">{categoryCounts[cat.value] || 0}</span>
           </button>
         ))}
       </div>
@@ -677,7 +677,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       <div className="flex gap-6">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-64 flex-shrink-0">
-          <div className="sticky top-[calc(var(--header-h)+1rem)] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
+          <div className="sticky top-[calc(var(--header-h)+1rem)] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain rounded-info border border-line bg-page px-4 scrollbar-thin">
             {FilterSidebar() /* called, not a component: see ProductToolbar */}
           </div>
         </aside>
@@ -706,14 +706,14 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
                 <button
                   key={pill.key}
                   onClick={pill.clear}
-                  className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-medium hover:bg-amber-100 transition-colors group"
+                  className="inline-flex min-h-tap items-center gap-1 bg-band text-link pl-2.5 pr-1.5 py-1 rounded-button text-label font-medium hover:bg-band transition-colors group"
                 >
                   {pill.label}
-                  <X className="w-3 h-3 text-amber-500 group-hover:text-amber-700" />
+                  <X className="w-3 h-3 text-link group-hover:text-link" />
                 </button>
               ))}
               {activeFilters.length > 1 && (
-                <button onClick={clearAllFilters} className="text-xs text-slate-500 hover:text-slate-700 font-medium px-2 py-1">
+                <button onClick={clearAllFilters} className="min-h-tap text-label text-second hover:text-ink font-medium px-2 py-1">
                   Clear all
                 </button>
               )}
@@ -726,15 +726,15 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
           ) : isLoading && !(children || serverGrid) ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4">
               {[...Array(12)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl overflow-hidden border border-slate-100 animate-pulse">
-                  <div className="aspect-[4/3] bg-slate-100" />
+                <div key={i} className="bg-page rounded-button overflow-hidden border border-line animate-pulse">
+                  <div className="aspect-[4/3] bg-band" />
                   <div className="p-3 space-y-2">
-                    <div className="h-2.5 bg-slate-100 rounded w-1/3" />
-                    <div className="h-3.5 bg-slate-100 rounded w-3/4" />
-                    <div className="h-5 bg-slate-100 rounded w-1/2" />
+                    <div className="h-2.5 bg-band rounded w-1/3" />
+                    <div className="h-3.5 bg-band rounded w-3/4" />
+                    <div className="h-5 bg-band rounded w-1/2" />
                     <div className="flex gap-1.5 pt-1">
-                      <div className="h-5 bg-slate-100 rounded-full w-14" />
-                      <div className="h-5 bg-slate-100 rounded-full w-12" />
+                      <div className="h-5 bg-band rounded-button w-14" />
+                      <div className="h-5 bg-band rounded-button w-12" />
                     </div>
                   </div>
                 </div>
@@ -743,16 +743,16 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-20">
               <div className="text-5xl mb-3">🔍</div>
-              <h3 className="text-lg font-semibold text-slate-800 mb-1">No products match your filters</h3>
-              <p className="text-sm text-slate-500 mb-4">Try removing some filters or search for something else</p>
+              <h3 className="text-card-title font-semibold text-ink mb-1">No products match your filters</h3>
+              <p className="text-note text-second mb-4">Try removing some filters or search for something else</p>
               <SupplySearchFallback query={filters.search} />
               {(filters.search || urlSearchParam) && (
-                <p className="text-sm text-slate-600 mb-4">
+                <p className="text-note text-second mb-4">
                   Looking for underlay, trim, adhesive or installer tools?{' '}
-                  <Link href="/flooring-accessories" className="text-amber-600 hover:text-amber-700 font-medium underline underline-offset-2">Browse accessories &amp; supplies &rarr;</Link>
+                  <Link href="/flooring-accessories" className="text-link hover:text-link font-medium underline underline-offset-2">Browse accessories &amp; supplies &rarr;</Link>
                 </p>
               )}
-              <Button variant="outline" onClick={clearAllFilters} className="gap-1.5">
+              <Button kind="second" onClick={clearAllFilters} className="gap-1.5">
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Filters
               </Button>
@@ -773,13 +773,12 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
               {hasMore && (
                 <div className="text-center mt-8">
                   <Button
-                    variant="outline"
-                    size="lg"
+                    kind="second"
                     onClick={() => setVisibleCount(prev => prev + ITEMS_PER_PAGE)}
-                    className="px-8 gap-2 text-sm"
+                    className="max-w-full !whitespace-normal"
                   >
                     Load More Collections
-                    <span className="text-xs text-slate-400">
+                    <span className="text-label text-second">
                       ({Math.min(visibleCount, collectionGroups.length)} of {collectionGroups.length})
                     </span>
                   </Button>

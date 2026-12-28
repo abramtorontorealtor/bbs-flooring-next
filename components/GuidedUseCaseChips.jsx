@@ -70,16 +70,16 @@ export default function GuidedUseCaseChips({ category = 'all', base = '/products
   if (!chips.length) return null;
 
   return (
-    <div className="mb-5">
+    <div className="mb-1 flex items-center gap-2 overflow-x-auto scrollbar-none">
       {heading && (
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{heading}</p>
+        <p className="shrink-0 text-label font-semibold text-second">{heading}</p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-1.5">
         {chips.map((chip) => (
           <Link
             key={chip.label}
             href={`${base}${chip.to}`}
-            className="text-sm px-3.5 py-1.5 rounded-full font-medium bg-white text-slate-700 border border-slate-200 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 transition-all whitespace-nowrap"
+            className="inline-flex min-h-tap shrink-0 items-center whitespace-nowrap rounded-button bg-band px-3 text-label font-semibold text-ink hover:text-link sm:text-note"
           >
             {chip.label}
           </Link>

@@ -76,10 +76,9 @@ export default function ProductCardBody({
             <Image
               src={getImageUrl(product.image_url)}
               alt={product.image_alt_text || product.name}
-              className={`h-full w-full object-cover transition-transform group-hover:scale-105 ${isOutOfStock ? 'grayscale' : ''}`}
+              className={`object-cover transition-transform group-hover:scale-105 ${isOutOfStock ? 'grayscale' : ''}`}
               {...(priority ? { priority: true } : { loading: 'lazy' })}
-              width={400}
-              height={300}
+              fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               quality={75}
             />
@@ -102,7 +101,7 @@ export default function ProductCardBody({
         {save}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-2 sm:p-3 [overflow-wrap:anywhere]">
+      <div className="flex flex-1 flex-col gap-1 px-1.5 py-2 min-[375px]:px-2 sm:p-3 [overflow-wrap:anywhere]">
         {/* Brand + Category row */}
         <div className="flex flex-wrap items-center gap-x-2 text-label">
           <span className="font-semibold uppercase tracking-wide text-second">{product.brand || product.subcategory}</span>
@@ -132,7 +131,7 @@ export default function ProductCardBody({
                 <span className="text-card-title text-link">Call for Pricing</span>
               )}
               {/* Contact channels */}
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1 max-[374px]:gap-0">
                 <a href={callUrl()} aria-label="Call us" onClick={onCall}
                   className="flex h-tap w-tap items-center justify-center rounded-button border border-line text-ink hover:bg-band">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.38 2 2 0 0 1 3.59 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l.77-.77a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 17.2z"/></svg>
@@ -148,11 +147,11 @@ export default function ProductCardBody({
               </div>
             </div>
           ) : (
-            <TradeCardPrice product={tradeProduct}>
+            <TradeCardPrice listing product={tradeProduct}>
               {product.has_variants && product.starting_price ? (
                 <div className="flex items-baseline gap-1 flex-wrap">
                   <span className="text-label text-second">From</span>
-                  <span className="text-price tabular-nums text-ink">C${product.starting_price.toFixed(2)}</span>
+                  <span className="whitespace-nowrap text-price tabular-nums text-ink">C${product.starting_price.toFixed(2)}</span>
                   <span className="text-label text-second">/sqft</span>
                   {product.variant_count > 1 && (
                     <span className="text-label text-link font-semibold">{product.variant_count} options</span>
@@ -161,14 +160,14 @@ export default function ProductCardBody({
               ) : hasSale ? (
                 <div>
                   <div className="flex flex-wrap items-baseline gap-1">
-                    <span className="text-price tabular-nums text-sale">C${parseFloat(product.sale_price_per_sqft).toFixed(2)}</span>
-                    <span className="text-label text-second tabular-nums line-through">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
+                    <span className="whitespace-nowrap text-price tabular-nums text-sale">C${parseFloat(product.sale_price_per_sqft).toFixed(2)}</span>
+                    <span className="whitespace-nowrap text-label text-second tabular-nums line-through">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
                     <span className="text-label text-second">/sqft</span>
                   </div>
                 </div>
               ) : product.price_per_sqft ? (
                 <div className="flex flex-wrap items-baseline gap-1">
-                  <span className="text-price tabular-nums text-ink">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
+                  <span className="whitespace-nowrap text-price tabular-nums text-ink">C${parseFloat(product.price_per_sqft).toFixed(2)}</span>
                   <span className="text-label text-second">/sqft</span>
                 </div>
               ) : (

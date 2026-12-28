@@ -11,23 +11,23 @@ import Link from 'next/link';
 export default function GridPriceMatchBar({ className = '' }) {
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm ${className}`}
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-info bg-band p-4 text-note ${className}`}
     >
-      <span className="font-semibold text-slate-800">
+      <span className="font-semibold text-ink">
         <span aria-hidden="true">🏷️ </span>Have a written quote from another store?
       </span>
-      <span className="text-slate-600">
+      <span className="text-second">
         Send it over. We work hard to beat it, and we tell you straight when we can&apos;t.
       </span>
       <a
         href="tel:6474281111"
-        className="inline-flex items-center gap-1 font-bold text-amber-700 hover:text-amber-800 transition-colors"
+        className="inline-flex min-h-tap items-center gap-1 font-bold text-link hover:underline"
       >
         📞 Call (647) 428-1111
       </a>
       <Link
         href="/price-match"
-        className="text-xs text-slate-500 underline hover:text-amber-600 transition-colors"
+        className="inline-flex min-h-tap items-center text-note text-link underline"
       >
         Details
       </Link>

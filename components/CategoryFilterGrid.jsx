@@ -69,13 +69,13 @@ const getProductWidth = (product) => {
 function FilterSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-slate-100 last:border-b-0">
+    <div className="border-b border-line last:border-b-0">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center justify-between w-full py-3 text-sm font-semibold text-slate-700 hover:text-slate-900"
+        className="flex min-h-tap items-center justify-between w-full py-3 text-note font-semibold text-ink hover:text-ink"
       >
         {title}
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-second transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="pb-3">{children}</div>}
     </div>
@@ -89,9 +89,9 @@ function CheckboxFilterList({ options, selected, onChange, maxVisible = 6 }) {
   const hasMore = options.length > maxVisible;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-0">
       {visible.map((opt) => (
-        <label key={opt.value} className="flex items-center gap-2 cursor-pointer group py-0.5">
+        <label key={opt.value} className="flex items-center gap-2 min-h-tap cursor-pointer group">
           <Checkbox
             checked={selected.includes(opt.value)}
             onCheckedChange={(checked) => {
@@ -100,14 +100,14 @@ function CheckboxFilterList({ options, selected, onChange, maxVisible = 6 }) {
             }}
             className="w-4 h-4"
           />
-          <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1 truncate">{opt.label}</span>
+          <span className="text-note text-second group-hover:text-ink flex-1 break-words">{opt.label}</span>
           {opt.count !== undefined && (
-            <span className="text-[11px] text-slate-400 tabular-nums">{opt.count}</span>
+            <span className="text-label text-second tabular-nums">{opt.count}</span>
           )}
         </label>
       ))}
       {hasMore && (
-        <button onClick={() => setShowAll(!showAll)} className="text-xs text-amber-600 hover:text-amber-700 font-medium mt-1">
+        <button onClick={() => setShowAll(!showAll)} className="min-h-tap text-note text-link font-semibold hover:underline">
           {showAll ? 'Show less' : `+${options.length - maxVisible} more`}
         </button>
       )}
@@ -543,21 +543,21 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
       {/* Quick Filters */}
       <FilterSection title="Quick Filters" defaultOpen={true}>
-        <div className="space-y-1.5">
+        <div className="space-y-0">
           {[
             { label: 'On Sale', key: 'isOnSale', count: products.filter(p => p.is_on_sale).length },
             ...(isVinyl || isLaminate || hasVinyl || hasLaminate ? [{ label: 'Waterproof', key: 'isWaterproof', count: products.filter(p => p.is_waterproof).length }] : []),
             { label: 'New Arrivals', key: 'isNewArrival', count: products.filter(p => p.is_new_arrival).length },
             { label: 'Clearance', key: 'isClearance', count: products.filter(p => p.is_clearance).length },
           ].filter(({ count }) => count > 0).map(({ label, key, count }) => (
-            <label key={key} className="flex items-center gap-2 cursor-pointer group py-0.5">
+            <label key={key} className="flex items-center gap-2 min-h-tap cursor-pointer group">
               <Checkbox
                 checked={filters[key]}
                 onCheckedChange={(checked) => setFilters(f => ({ ...f, [key]: !!checked }))}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1">{label}</span>
-              <span className="text-[11px] text-slate-400 tabular-nums">{count}</span>
+              <span className="text-note text-second group-hover:text-ink flex-1">{label}</span>
+              <span className="text-label text-second tabular-nums">{count}</span>
             </label>
           ))}
         </div>
@@ -612,9 +612,9 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
       {/* Width */}
       <FilterSection title="Width" defaultOpen={filters.widths.length > 0}>
-        <div className="space-y-1.5">
+        <div className="space-y-0">
           {WIDTH_BUCKETS.map((bucket) => (
-            <label key={bucket.value} className="flex items-center gap-2 cursor-pointer group py-0.5">
+            <label key={bucket.value} className="flex items-center gap-2 min-h-tap cursor-pointer group">
               <Checkbox
                 checked={filters.widths.includes(bucket.value)}
                 onCheckedChange={(checked) => {
@@ -625,7 +625,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
                 }}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-slate-600 group-hover:text-slate-800 flex-1">{bucket.label}</span>
+              <span className="text-note text-second group-hover:text-ink flex-1">{bucket.label}</span>
             </label>
           ))}
         </div>
@@ -700,7 +700,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       {/* Clear All */}
       {activeFilterCount > 0 && (
         <div className="pt-3">
-          <Button variant="outline" size="sm" className="w-full gap-1.5 text-slate-600" onClick={clearAllFilters}>
+          <Button kind="second" className="w-full gap-1.5" onClick={clearAllFilters}>
             <RotateCcw className="w-3.5 h-3.5" />
             Clear All Filters
           </Button>
@@ -714,7 +714,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     <div className="flex gap-6">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 flex-shrink-0">
-        <div className="sticky top-[calc(var(--header-h)+1rem)] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
+        <div className="sticky top-[calc(var(--header-h)+1rem)] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain rounded-info border border-line bg-page px-4 scrollbar-thin">
           {FilterSidebar() /* called, not a component: see ProductToolbar */}
         </div>
       </aside>
@@ -738,7 +738,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
         {/* Mobile quick toggle: sidebar is behind a button below lg */}
         {(veneer3PlusCount > 0 || clickCount > 0) && (
-          <div className="lg:hidden flex flex-wrap gap-1.5 mb-3">
+          <div className="lg:hidden flex gap-1 mb-2 overflow-x-auto scrollbar-none">
             {veneer3PlusCount > 0 && (
             <button
               type="button"
@@ -749,10 +749,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
                   : [...wearLayerValues, VENEER_3PLUS_LABEL],
                 'quick_toggle'
               )}
-              className={`inline-flex items-center gap-1 pl-2.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`inline-flex min-h-tap shrink-0 items-center rounded-button px-2 text-label font-semibold border transition-colors ${
                 wearLayerValues.includes(VENEER_3PLUS_LABEL)
-                  ? 'bg-amber-600 text-slate-900 border-amber-600 hover:bg-amber-700'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'
+                  ? 'bg-ink text-page border-ink'
+                  : 'bg-page text-ink border-line hover:bg-band'
               }`}
             >
               Veneer: {VENEER_3PLUS_LABEL}
@@ -764,10 +764,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
                 data-click-filter
                 aria-pressed={clickOn}
                 onClick={() => toggleClick(!clickOn, 'quick_toggle')}
-                className={`inline-flex items-center gap-1 pl-2.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                className={`inline-flex min-h-tap shrink-0 items-center rounded-button px-2 text-label font-semibold border transition-colors ${
                   clickOn
-                    ? 'bg-amber-600 text-slate-900 border-amber-600 hover:bg-amber-700'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'
+                    ? 'bg-ink text-page border-ink'
+                    : 'bg-page text-ink border-line hover:bg-band'
                 }`}
               >
                 {CLICK_CHIP}
@@ -783,14 +783,14 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
               <button
                 key={pill.key}
                 onClick={pill.clear}
-                className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-medium hover:bg-amber-100 transition-colors group"
+                className="inline-flex min-h-tap items-center gap-1 bg-band text-link pl-2.5 pr-1.5 py-1 rounded-button text-label font-medium hover:bg-band transition-colors group"
               >
                 {pill.label}
-                <X className="w-3 h-3 text-amber-500 group-hover:text-amber-700" />
+                <X className="w-3 h-3 text-link group-hover:text-link" />
               </button>
             ))}
             {activeFilters.length > 1 && (
-              <button onClick={clearAllFilters} className="text-xs text-slate-500 hover:text-slate-700 font-medium px-2 py-1">
+              <button onClick={clearAllFilters} className="min-h-tap text-label text-second hover:text-ink font-medium px-2 py-1">
                 Clear all
               </button>
             )}
@@ -804,15 +804,15 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         ) : isLoading && !serverGrid ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4">
             {[...Array(12)].map((_, i) => (
-              <div key={i} className="bg-white rounded-xl overflow-hidden border border-slate-100 animate-pulse">
-                <div className="aspect-[4/3] bg-slate-100" />
+              <div key={i} className="bg-page rounded-button overflow-hidden border border-line animate-pulse">
+                <div className="aspect-[4/3] bg-band" />
                 <div className="p-3 space-y-2">
-                  <div className="h-2.5 bg-slate-100 rounded w-1/3" />
-                  <div className="h-3.5 bg-slate-100 rounded w-3/4" />
-                  <div className="h-5 bg-slate-100 rounded w-1/2" />
+                  <div className="h-2.5 bg-band rounded w-1/3" />
+                  <div className="h-3.5 bg-band rounded w-3/4" />
+                  <div className="h-5 bg-band rounded w-1/2" />
                   <div className="flex gap-1.5 pt-1">
-                    <div className="h-5 bg-slate-100 rounded-full w-14" />
-                    <div className="h-5 bg-slate-100 rounded-full w-12" />
+                    <div className="h-5 bg-band rounded-button w-14" />
+                    <div className="h-5 bg-band rounded-button w-12" />
                   </div>
                 </div>
               </div>
@@ -821,10 +821,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-5xl mb-3">🔍</div>
-            <h3 className="text-lg font-semibold text-slate-800 mb-1">No products match your filters</h3>
-            <p className="text-sm text-slate-500 mb-4">Try removing some filters or search for something else</p>
+            <h3 className="text-card-title font-semibold text-ink mb-1">No products match your filters</h3>
+            <p className="text-note text-second mb-4">Try removing some filters or search for something else</p>
             <SupplySearchFallback query={filters.search} />
-            <Button variant="outline" onClick={clearAllFilters} className="gap-1.5">
+            <Button kind="second" onClick={clearAllFilters} className="gap-1.5">
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
             </Button>
@@ -845,13 +845,12 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
             {hasMore && (
               <div className="text-center mt-8">
                 <Button
-                  variant="outline"
-                  size="lg"
+                  kind="second"
                   onClick={() => setVisibleCount(prev => prev + ITEMS_PER_PAGE)}
-                  className="px-8 gap-2 text-sm"
+                  className="max-w-full !whitespace-normal"
                 >
                   Load More Collections
-                  <span className="text-xs text-slate-400">
+                  <span className="text-label text-second">
                     ({Math.min(visibleCount, collectionGroups.length)} of {collectionGroups.length})
                   </span>
                 </Button>

@@ -1,5 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Heading } from '@/components/ui/storefront';
+import GridIntro from '@/components/GridIntro';
+import { gridFrame } from '@/components/GridFrame';
+
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -125,18 +130,18 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
     <div className="space-y-6">
       {/* Category */}
       <div>
-        <h3 className="font-semibold text-slate-700 mb-3 text-sm uppercase tracking-wide">
+        <h3 className="font-semibold text-ink mb-3 text-note uppercase tracking-wide">
           Category
         </h3>
-        <div className="space-y-2">
+        <div className="space-y-1">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => handleCategoryChange(cat)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+              className={`min-h-tap w-full text-left px-3 py-2 rounded-card text-note transition-colors ${
                 filters.category === cat
-                  ? 'bg-amber-500 text-slate-900 font-semibold'
-                  : 'hover:bg-slate-100 text-slate-700'
+                  ? 'bg-ink text-page font-semibold'
+                  : 'hover:bg-band text-ink'
               }`}
             >
               {cat}
@@ -147,7 +152,7 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
 
       {/* Price Range */}
       <div>
-        <h3 className="font-semibold text-slate-700 mb-3 text-sm uppercase tracking-wide">
+        <h3 className="font-semibold text-ink mb-3 text-note uppercase tracking-wide">
           Price Range
         </h3>
         <div className="px-1">
@@ -159,7 +164,7 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
             onValueChange={handlePriceChange}
             className="mb-3"
           />
-          <div className="flex justify-between text-sm text-slate-600">
+          <div className="flex justify-between text-note text-second">
             <span>${(filters.priceMin || 0).toFixed(2)}/sqft</span>
             {/* Label only: priceMax starts at 20, above the dearest row, so cap what is shown (the filter is untouched). */}
             <span>${Math.min(filters.priceMax || Infinity, maxPriceInStock || 20).toFixed(2)}/sqft</span>
@@ -170,17 +175,17 @@ function FilterSidebarContent({ filters, onChange, brands, maxPriceInStock }) {
       {/* Brands */}
       {brands.length > 0 && (
         <div>
-          <h3 className="font-semibold text-slate-700 mb-3 text-sm uppercase tracking-wide">
+          <h3 className="font-semibold text-ink mb-3 text-note uppercase tracking-wide">
             Brand
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {brands.map((brand) => (
-              <label key={brand} className="flex items-center gap-2 cursor-pointer">
+              <label key={brand} className="flex min-h-tap items-center gap-2 cursor-pointer">
                 <Checkbox
                   checked={(filters.brands || []).includes(brand)}
                   onCheckedChange={() => handleBrandToggle(brand)}
                 />
-                <span className="text-sm text-slate-700">{brand}</span>
+                <span className="text-note text-ink">{brand}</span>
               </label>
             ))}
           </div>
@@ -341,7 +346,7 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
   ].reduce((a, b) => a + b, 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className={`${gridFrame} pb-8`}>
       <Breadcrumbs
         items={[
           { label: 'Home', url: '/' },
@@ -350,99 +355,182 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
       />
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="inline-flex items-center gap-2 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+      <div className="mb-2">
+        <div className="inline-flex items-center gap-2 bg-sale text-page text-label font-bold px-2 py-1 rounded-card mb-1 uppercase tracking-wider">
           <Tag className="w-3.5 h-3.5" />
           Limited Time Clearance
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+        <Heading page className="md:text-section">
           Flooring Sale &amp; Clearance
-        </h1>
-        <p className="text-lg text-slate-600 max-w-3xl">
+        </Heading>
+        <GridIntro>
           Hardwood sale, vinyl flooring clearance and laminate deals — overstock, discontinued colours and
           limited-quantity lots up to 30% off. First-quality products — same warranty, better price.
-        </p>
+        </GridIntro>
       </div>
 
-      {/* Info Banner */}
-      <div className="bg-red-50 border border-red-200 rounded-2xl p-5 mb-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <div className="text-3xl flex-shrink-0">🏷️</div>
-        <div className="flex-1">
-          <h2 className="font-bold text-slate-800 mb-1">What Is BBS Clearance Flooring?</h2>
-          <p className="text-slate-700 text-sm leading-relaxed">
-            These are <strong>brand-new, first-quality products</strong> — not seconds or defects.
-            Sale and clearance items include promotional pricing, overstock shipments, discontinued lines,
-            and end-of-lot quantities from premium brands. Inventory and pricing change regularly.
-          </p>
-        </div>
-        <div className="flex-shrink-0">
-          <a
-            href="tel:+16474281111"
-            className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-2 rounded-xl text-sm transition-colors whitespace-nowrap"
-          >
-            Check Stock: (647) 428-1111
-          </a>
-        </div>
-      </div>
-
-      {/* Featured: BBS Reserve (house brand) spotlight */}
-      {reserveStats && (
-        <div className="mb-8 rounded-2xl overflow-hidden border border-amber-300 bg-gradient-to-r from-amber-50 via-white to-amber-50">
-          <div className="flex flex-col md:flex-row md:items-center gap-5 p-6">
-            <div className="flex-1">
-              <div className="inline-flex items-center gap-2 bg-slate-900 text-white text-[11px] font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
-                <Tag className="w-3.5 h-3.5" />
-                Featured Deal
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
-                BBS Reserve — Our Own Line, Our Own Price
-              </h2>
-              <p className="text-slate-700 text-sm sm:text-base leading-relaxed max-w-2xl">
-                Real engineered American oak from <strong className="text-red-600">$3.59/sqft</strong> and
-                22mil waterproof vinyl from <strong className="text-red-600">$1.89/sqft</strong>.
-                Sourced direct from the mill and sold under our own name — {reserveStats.count} colours,
-                in stock, reorderable anytime, and backed by BBS.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 flex-shrink-0 w-full md:w-auto">
-              <Link
-                href={createPageUrl('BbsReserve')}
-                className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
-              >
-                Shop BBS Reserve →
-              </Link>
-              <a
-                href="tel:+16474281111"
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
-              >
-                Check Stock: (647) 428-1111
-              </a>
-            </div>
+      <div className="flex flex-col">
+        {/* Info Banner */}
+        <div className="order-last mt-6 bg-band rounded-info p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          <div className="text-lead flex-shrink-0">🏷️</div>
+          <div className="flex-1">
+            <h2 className="font-bold text-ink mb-1">What Is BBS Clearance Flooring?</h2>
+            <p className="text-ink text-note">
+              These are <strong>brand-new, first-quality products</strong> — not seconds or defects.
+              Sale and clearance items include promotional pricing, overstock shipments, discontinued lines,
+              and end-of-lot quantities from premium brands. Inventory and pricing change regularly.
+            </p>
+          </div>
+          <div className="flex-shrink-0">
+            <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+              <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
+            </Button>
           </div>
         </div>
-      )}
 
-      {isLoading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
-        </div>
-      ) : (
-        <div className="flex gap-6">
-          {/* Desktop Filter Sidebar */}
-          <aside className="hidden lg:block w-60 flex-shrink-0">
-            <div className="sticky top-36 bg-white border border-slate-200 rounded-2xl p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-slate-800 flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4" />
-                  Filters
-                  {activeFilterCount > 0 && (
-                    <Badge variant="secondary" className="ml-1 text-xs">
-                      {activeFilterCount}
-                    </Badge>
-                  )}
+        {/* Featured: BBS Reserve (house brand) spotlight */}
+        {reserveStats && (
+          <div className="order-last my-6 rounded-info border border-line bg-page">
+            <div className="flex flex-col md:flex-row md:items-center gap-5 p-4">
+              <div className="flex-1">
+                <div className="inline-flex items-center gap-2 bg-ink text-page text-label font-bold px-3 py-1 rounded-button mb-3 uppercase tracking-wider">
+                  <Tag className="w-3.5 h-3.5" />
+                  Featured Deal
+                </div>
+                <h2 className="font-display text-section text-ink mb-2">
+                  BBS Reserve — Our Own Line, Our Own Price
                 </h2>
-                {activeFilterCount > 0 && (
+                <p className="text-ink text-body max-w-2xl">
+                  Real engineered American oak from <strong className="text-sale">$3.59/sqft</strong> and
+                  22mil waterproof vinyl from <strong className="text-sale">$1.89/sqft</strong>.
+                  Sourced direct from the mill and sold under our own name — {reserveStats.count} colours,
+                  in stock, reorderable anytime, and backed by BBS.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 flex-shrink-0 w-full md:w-auto">
+                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+                  <Link href={createPageUrl('BbsReserve')}>Shop BBS Reserve →</Link>
+                </Button>
+                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+                  <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-link" />
+          </div>
+        ) : (
+          <div className="flex gap-6">
+            {/* Desktop Filter Sidebar */}
+            <aside className="hidden lg:block w-60 flex-shrink-0">
+              <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain bg-page border border-line rounded-info p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-bold text-ink flex items-center gap-2">
+                    <SlidersHorizontal className="w-4 h-4" />
+                    Filters
+                    {activeFilterCount > 0 && (
+                      <Badge variant="secondary" className="ml-1 text-label">
+                        {activeFilterCount}
+                      </Badge>
+                    )}
+                  </h2>
+                  {activeFilterCount > 0 && (
+                    <Button kind="text"
+                      onClick={() =>
+                        setFilters({
+                          search: '',
+                          category: 'All',
+                          brands: [],
+                          priceMin: 0,
+                          priceMax: maxPriceInStock,
+                          sortBy: 'recommended',
+                        })
+                      }
+                      className="min-h-tap text-label text-second hover:text-ink flex items-center gap-1"
+                    >
+                      <X className="w-3 h-3" />
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                <FilterSidebarContent
+                  filters={filters}
+                  onChange={handleFilterChange}
+                  brands={brands}
+                  maxPriceInStock={maxPriceInStock}
+                />
+              </div>
+            </aside>
+
+            {/* Main Content */}
+            <div className="flex-1 min-w-0">
+              {/* Toolbar */}
+              <ProductToolbar
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onSortChange={handleSortChange}
+                filterSheetOpen={filterSheetOpen}
+                onFilterSheetOpenChange={setFilterSheetOpen}
+                FilterSidebar={() => (
+                  <FilterSidebarContent
+                    filters={filters}
+                    onChange={handleFilterChange}
+                    brands={brands}
+                    maxPriceInStock={maxPriceInStock}
+                  />
+                )}
+                resultCount={displayedProducts.length}
+                onSearchSubmit={handleSearchSubmit}
+              />
+
+              {/* Results count */}
+              <div className="flex flex-wrap items-center justify-between mb-2">
+                <p className="text-note text-second">
+                  {collectionGroups.length} collection{collectionGroups.length !== 1 ? 's' : ''} ·{' '}
+                  {displayedProducts.length} colour{displayedProducts.length !== 1 ? 's' : ''} on clearance
+                </p>
+                {filters.category !== 'All' && (
                   <button
+                    onClick={() => setFilters((prev) => ({ ...prev, category: 'All' }))}
+                    className="min-h-tap text-label text-link hover:underline flex items-center gap-1"
+                  >
+                    <X className="w-3 h-3" />
+                    Clear category filter
+                  </button>
+                )}
+              </div>
+
+              {/* End of lot — exact quantities */}
+              {lotProducts.length > 0 && (
+                <section id="end-of-lot" className="mb-10">
+                  <h2 className="font-display text-section text-ink mb-1">End of lot — exact quantities</h2>
+                  <p className="text-note text-second mb-2">
+                    The last boxes of each line, counted. When they’re gone, they’re gone — the price reflects it.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                    {lotCollectionGroups.map((group, i) => (
+                      <CollectionCard key={group.key} group={group} index={i} listName="clearance_end_of_lot" />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Product Grid */}
+              {displayedProducts.length === 0 ? (
+                <div className="text-center py-20">
+                  <div className="text-5xl mb-4">🔍</div>
+                  <h3 className="text-lead font-bold text-ink mb-2">
+                    No clearance products match your filters
+                  </h3>
+                  <p className="text-second mb-4">
+                    Try adjusting your filters or check back next week — inventory changes often.
+                  </p>
+                  <SupplySearchFallback query={filters.search} />
+                  <Button kind="second"
                     onClick={() =>
                       setFilters({
                         search: '',
@@ -453,112 +541,21 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
                         sortBy: 'recommended',
                       })
                     }
-                    className="text-xs text-slate-500 hover:text-red-500 flex items-center gap-1"
                   >
-                    <X className="w-3 h-3" />
-                    Clear
-                  </button>
-                )}
-              </div>
-              <FilterSidebarContent
-                filters={filters}
-                onChange={handleFilterChange}
-                brands={brands}
-                maxPriceInStock={maxPriceInStock}
-              />
-            </div>
-          </aside>
-
-          {/* Main Content */}
-          <div className="flex-1 min-w-0">
-            {/* Toolbar */}
-            <ProductToolbar
-              filters={filters}
-              onFilterChange={handleFilterChange}
-              onSortChange={handleSortChange}
-              filterSheetOpen={filterSheetOpen}
-              onFilterSheetOpenChange={setFilterSheetOpen}
-              FilterSidebar={() => (
-                <FilterSidebarContent
-                  filters={filters}
-                  onChange={handleFilterChange}
-                  brands={brands}
-                  maxPriceInStock={maxPriceInStock}
-                />
-              )}
-              resultCount={displayedProducts.length}
-              onSearchSubmit={handleSearchSubmit}
-            />
-
-            {/* Results count */}
-            <div className="flex items-center justify-between mb-4 px-1">
-              <p className="text-sm text-slate-500">
-                {collectionGroups.length} collection{collectionGroups.length !== 1 ? 's' : ''} ·{' '}
-                {displayedProducts.length} colour{displayedProducts.length !== 1 ? 's' : ''} on clearance
-              </p>
-              {filters.category !== 'All' && (
-                <button
-                  onClick={() => setFilters((prev) => ({ ...prev, category: 'All' }))}
-                  className="text-xs text-amber-700 hover:underline flex items-center gap-1"
-                >
-                  <X className="w-3 h-3" />
-                  Clear category filter
-                </button>
-              )}
-            </div>
-
-            {/* End of lot — exact quantities */}
-            {lotProducts.length > 0 && (
-              <section id="end-of-lot" className="mb-10">
-                <h2 className="text-2xl font-bold text-slate-900 mb-1">End of lot — exact quantities</h2>
-                <p className="text-sm text-slate-600 mb-4">
-                  The last boxes of each line, counted. When they’re gone, they’re gone — the price reflects it.
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {lotCollectionGroups.map((group, i) => (
-                    <CollectionCard key={group.key} group={group} index={i} listName="clearance_end_of_lot" />
+                    Reset Filters
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                  {collectionGroups.map((group, i) => (
+                    <CollectionCard key={group.key} group={group} index={i} listName="clearance_collections" />
                   ))}
                 </div>
-              </section>
-            )}
-
-            {/* Product Grid */}
-            {displayedProducts.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="text-5xl mb-4">🔍</div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">
-                  No clearance products match your filters
-                </h3>
-                <p className="text-slate-500 mb-4">
-                  Try adjusting your filters or check back next week — inventory changes often.
-                </p>
-                <SupplySearchFallback query={filters.search} />
-                <button
-                  onClick={() =>
-                    setFilters({
-                      search: '',
-                      category: 'All',
-                      brands: [],
-                      priceMin: 0,
-                      priceMax: maxPriceInStock,
-                      sortBy: 'recommended',
-                    })
-                  }
-                  className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-6 py-2 rounded-xl text-sm transition-colors"
-                >
-                  Reset Filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                {collectionGroups.map((group, i) => (
-                  <CollectionCard key={group.key} group={group} index={i} listName="clearance_collections" />
-                ))}
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <FinancingBanner monthlyFrom={68} />
 

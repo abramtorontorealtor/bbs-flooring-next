@@ -1,3 +1,7 @@
+import { Heading } from '@/components/ui/storefront';
+import GridIntro from '@/components/GridIntro';
+import { gridFrame, GridFallback } from '@/components/GridFrame';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import HolidayHoursNote from '@/components/HolidayHoursNote';
 import { Suspense } from 'react';
@@ -48,73 +52,54 @@ export default function BrandLandingServer({
   ];
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900 text-white py-14 px-4">
-        <div className="max-w-5xl mx-auto">
-          <Suspense><Breadcrumbs items={breadcrumbs} variant="dark" /></Suspense>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-4 text-white">
-            {h1}
-          </h1>
-          {subtitle && (
-            <p className="text-lg sm:text-xl text-slate-300 mb-8 max-w-3xl">{subtitle}</p>
-          )}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <a
-              href="tel:+16474281111"
-              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-6 py-3 rounded-xl text-base transition-colors"
-            >
-              📞 Call {PHONE}
-            </a>
-            <Link
-              href={createPageUrl('FreeMeasurement')}
-              className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl text-base transition-colors"
-            >
-              {ctaText} →
-            </Link>
-          </div>
+    <div className="min-h-screen bg-page">
+      <div className={`${gridFrame} mb-8 flex flex-col`}>
+        <Suspense><Breadcrumbs items={breadcrumbs} /></Suspense>
+        <Heading page className="md:text-section">{h1}</Heading>
+        {subtitle && <GridIntro>{subtitle}</GridIntro>}
+        <div className="order-last mt-6 flex flex-wrap items-center gap-3 rounded-info bg-ink p-4">
+          <Button kind="second" asChild>
+            <a href="tel:+16474281111">📞 Call {PHONE}</a>
+          </Button>
+          <Button kind="text" className="!text-page" asChild>
+            <Link href={createPageUrl('FreeMeasurement')}>{ctaText} →</Link>
+          </Button>
         </div>
-      </div>
-
-      {/* Trust Badges */}
-      <div className="bg-amber-50 border-b border-amber-100 py-4 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="order-last mt-3 grid grid-cols-2 gap-4 rounded-info bg-band p-4 sm:grid-cols-4">
           {TRUST_BADGES.map(({ emoji, label, sub }) => (
-            <div key={label} className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 text-sm">
-                {emoji}
-              </div>
+            <div key={label} className="flex flex-wrap items-center gap-2">
+              <span>{emoji}</span>
               <div>
-                <p className="text-xs font-bold text-slate-800 leading-tight">{label}</p>
-                <p className="text-xs text-slate-500 leading-tight">{sub}</p>
+                <p className="text-label font-bold">{label}</p>
+                <p className="text-label text-second">{sub}</p>
               </div>
             </div>
           ))}
         </div>
-      </div>
 
-      {/* Product Grid — FIRST (paid-click / mobile: show floors before the reading) */}
-      <div className="max-w-7xl mx-auto px-4 pt-10">
-        {/* `shelf` (/cheap-flooring-gta): a ready-made row of cards. null = nothing to show, so no heading either. */}
-        {shelf !== undefined ? (shelf && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-800 mb-6">Products Available Now</h2>
-            {shelf}
-            {guidedNav && <div className="mt-6">{guidedNav}</div>}
-          </div>
-        )) : showProducts && brandKey && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-800 mb-6">Products Available Now</h2>
-            {guidedNav}
-            <Suspense fallback={serverGrid}>
-              <BrandProductGrid
-                brandKey={brandKey}
-                initialProducts={initialProducts}
-                serverGrid={serverGrid}
-              />
-            </Suspense>
-          </div>
-        )}
+        {/* Product Grid — FIRST (paid-click / mobile: show floors before the reading) */}
+        <div className="mt-2 min-w-0">
+          {/* `shelf` (/cheap-flooring-gta): a ready-made row of cards. null = nothing to show, so no heading either. */}
+          {shelf !== undefined ? (shelf && (
+            <div className="flex min-w-0 flex-col">
+              <h2 className="mb-1 text-card-title text-ink md:mb-2 md:text-lead">Products Available Now</h2>
+              {shelf}
+              {guidedNav && <div className="mt-6">{guidedNav}</div>}
+            </div>
+          )) : showProducts && brandKey && (
+            <div className="flex min-w-0 flex-col">
+              <h2 className="mb-1 text-card-title text-ink md:mb-2 md:text-lead">Products Available Now</h2>
+              {guidedNav}
+              <Suspense fallback={<GridFallback products={initialProducts || []}>{serverGrid}</GridFallback>}>
+                <BrandProductGrid
+                  brandKey={brandKey}
+                  initialProducts={initialProducts}
+                  serverGrid={serverGrid}
+                />
+              </Suspense>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Main Content — info sections (SEO copy BELOW the grid; Google still reads full page) */}

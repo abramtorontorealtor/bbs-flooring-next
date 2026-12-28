@@ -1,3 +1,6 @@
+import { Heading } from '@/components/ui/storefront';
+import GridIntro from '@/components/GridIntro';
+import { gridFrame, GridFallback } from '@/components/GridFrame';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import LaminateClient from '@/components/LaminateClient';
@@ -62,7 +65,7 @@ export default async function LaminatePage() {
         },
       ]} />
 
-      <div className="max-w-7xl mx-auto px-4 pt-10 pb-12 md:pt-14 md:pb-16">
+      <div className={`${gridFrame} pb-12 md:pb-16`}>
         <Suspense><Breadcrumbs
           items={[
             { label: 'Home', url: '/' },
@@ -73,25 +76,27 @@ export default async function LaminatePage() {
         <Suspense><QuoteContextBanner /></Suspense>
 
         {/* ── SSR Page Header ── */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 mb-3">
+        <div className="mb-1 md:mb-3">
+          <Heading page className="md:text-section">
             Laminate Flooring in Markham | 12mm–14mm From ${low}/sqft
-          </h1>
-          <p className="text-lg text-slate-600 max-w-3xl">
+          </Heading>
+          <GridIntro>
             Premium 12mm–14mm laminate from <strong>${low}/sqft</strong> — AC4/AC5 rated, waterproof options. Shop online or visit our Markham showroom.
-          </p>
+          </GridIntro>
         </div>
 
 
-        {/* ── Guided "help me choose" + shop-by-need (overload killers) ── */}
-        <FloorFinderCTA context="laminate" />
-        <GuidedUseCaseChips category="laminate" base="/products" />
+        <div className="flex flex-col">
+          {/* ── Guided "help me choose" + shop-by-need (overload killers) ── */}
+          <FloorFinderCTA context="laminate" />
+          <GuidedUseCaseChips category="laminate" base="/products" />
 
-        {/* ── Interactive Product Grid (client island) — moved up so shopping is immediate ── */}
-        <div id="shop" className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
-          <Suspense fallback={serverGrid}>
-            <LaminateClient initialProducts={products} serverGrid={serverGrid} priceStats={stats} />
-          </Suspense>
+          {/* ── Interactive Product Grid (client island) — moved up so shopping is immediate ── */}
+          <div id="shop" className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
+            <Suspense fallback={<GridFallback>{serverGrid}</GridFallback>}>
+              <LaminateClient initialProducts={products} serverGrid={serverGrid} priceStats={stats} />
+            </Suspense>
+          </div>
         </div>
 
         {/* ── SSR Long-form intro (moved below grid — SEO text preserved) ── */}
