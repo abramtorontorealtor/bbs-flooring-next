@@ -13,7 +13,8 @@ test('ordinary days are unchanged', () => {
   assert.equal(nextOpenLabel(at('2026-12-21T23:00:00Z')), '10am tomorrow');
   assert.equal(nextOpenLabel(at('2026-12-19T23:00:00Z')), '10am Monday');    // Sat evening
   assert.equal(nextOpenLabel(at('2026-12-20T17:00:00Z')), '10am Monday');    // Sunday
-  assert.equal(showroomNotice(at('2026-12-21T17:00:00Z')), null);
+  // Mon Dec 21 was made a by-appointment day that morning (APPOINTMENT_DATES), so its hours are ordinary and its notice is not.
+  assert.equal(showroomNotice(at('2026-12-21T17:00:00Z')).kind, 'appointment');
   assert.equal(showroomNotice(at('2027-01-09T17:00:00Z')), null);            // Sat Jan 9: back to normal
 });
 
@@ -39,7 +40,11 @@ test('Dec 24 to Jan 2: closed all day, back Jan 4', () => {
   assert.equal(nextOpenLabel(at('2026-12-24T17:00:00Z')), '10am Monday, Jan 4');
   assert.equal(nextOpenLabel(at('2026-12-29T17:00:00Z')), '10am Monday');    // 6 days out
   assert.equal(nextOpenLabel(at('2027-01-02T17:00:00Z')), '10am Monday');
-  assert.equal(showroomNotice(at('2027-01-03T17:00:00Z')), null);            // Sunday after: nothing
+  // Sunday after: Jan 4 is by appointment, so the day before says so (walk-ins from Jan 5).
+  const sun = showroomNotice(at('2027-01-03T17:00:00Z'));
+  assert.equal(sun.kind, 'appointment-eve');
+  assert.equal(sun.ymd, '2027-01-04');
+  assert.equal(sun.nextWalkIn, '2027-01-05');
   assert.equal(nextOpenLabel(at('2027-01-03T17:00:00Z')), '10am Monday');
 });
 
