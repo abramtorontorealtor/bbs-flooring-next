@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseAdminClient } from '@/lib/supabase';
+import { getServiceClientOrNull } from '@/lib/supabase';
 import { previewFollowUpTemplate, sendAbandonedCheckoutEmail, sendFollowUpEmail } from '@/lib/email';
 import { sendTelegramAlert, formatAbandonedCartAlert } from '@/lib/telegram';
 import { normalizeEmail, unsubscribeUrl } from '@/lib/followup/unsubscribe';
@@ -35,15 +35,18 @@ export const maxDuration = 60;
 //
 // Suppression (any one of these = leave the lead alone):
 //   - email in `email_suppressions` (unsubscribed)
-//   - lead no longer `new` (won / lost / booked / contacted)
-//   - an order exists for the email
+//   - lead no longer `new` (won / lost / booked / contacted). Quotes: any quote of that person in the last 45 days
+//   - an order exists for the email (quotes: or phone)
 //   - a booking exists for the email or phone (they already booked a measure)
-//   - Abram has already followed up manually on this lead (lead_follow_ups.sent_by='admin')
+//   - Abram has already followed up manually on this lead (lead_follow_ups.sent_by='admin').
+//     Quotes: an email from his own mailbox (outbound `emails`) counts the same
 //   - the phone has any text/call in `comms_events` since the lead came in (already in conversation).
 //     A call only the phone AI answered does not count, nor does the line's own missed-call text.
 //     Instant quotes: a text from the shop does not stop them, it moves them to email A.
 //   - quotes: the person already got quote_day7 or cart_day7 ('Last note from me'), or 3 of these emails
 //   - an email came in from their address since the lead came in
+//   - quotes: they filled in a form on the site (`contact_leads`) after their first quote
+//   Quotes: all of these run over every phone and address the person used on the quotes read here.
 //   - the same email got an automated send in the last 20h (one touch per day per person)
 //   - lead older than MAX_START_AGE with no touches yet (too stale to open a sequence on)
 
@@ -121,8 +124,15 @@ async function hasOrdered(supabase, email) {
   return countOf(await supabase.from('orders').select('id', { count: 'exact', head: true }).ilike('customer_email', email), 'orders') > 0;
 }
 
+let orderPhones = null; // per-run: Set. Phones are stored as typed, so they are compared here and not in the query.
+async function hasOrderedByPhone(supabase, phones) {
+  if (!phones.length) return false;
+  orderPhones ||= new Set(rowsOf(await supabase.from('orders').select('customer_phone').order('created_at', { ascending: false }).limit(1000), 'orders').map((o) => digits10(o.customer_phone)));
+  return phones.some((p) => orderPhones.has(p));
+}
+
 let bookingCache = null; // per-run: { emails:Set, phones:Set }
-async function hasBooking(supabase, email, phone) {
+async function hasBooking(supabase, { emails, phones }) {
   if (!bookingCache) {
     const since = new Date(Date.now() - 90 * DAY).toISOString();
     const data = rowsOf(await supabase.from('bookings').select('customer_email, customer_phone').gte('created_at', since).limit(1000), 'bookings');
@@ -131,9 +141,23 @@ async function hasBooking(supabase, email, phone) {
       phones: new Set(data.map(b => digits10(b.customer_phone)).filter(Boolean)),
     };
   }
-  if (email && bookingCache.emails.has(email)) return true;
-  const d = digits10(phone);
-  return !!(d && bookingCache.phones.has(d));
+  return emails.some((e) => bookingCache.emails.has(e)) || phones.some((p) => bookingCache.phones.has(p));
+}
+
+// The checkout writes this lead by itself while the shopper types (/api/tracking/abandoned). Every other kind of
+// contact_leads row is a form somebody sent; the quote submit writes none (checked on the real rows, Dec 28 2026).
+const NOT_A_FORM = 'abandoned_checkout';
+let formCache = null; // per-run: [{ emails, phones, at }]
+async function filledInAForm(supabase, { emails, phones }, sinceMs) {
+  if (!formCache) {
+    const since = new Date(Date.now() - QUOTE_LOOKBACK_MS).toISOString();
+    const data = rowsOf(await supabase.from('contact_leads').select('source, created_at, email, customer_email, phone, customer_phone')
+      .gte('created_at', since).order('created_at', { ascending: false }).limit(1000), 'contact_leads');
+    formCache = data.filter((r) => r.source !== NOT_A_FORM).map((r) => ({
+      emails: [r.email, r.customer_email].map(normalizeEmail), phones: [r.phone, r.customer_phone].map(digits10), at: new Date(r.created_at).getTime(),
+    }));
+  }
+  return formCache.some((f) => f.at > sinceMs && (emails.some((e) => f.emails.includes(e)) || phones.some((p) => f.phones.includes(p))));
 }
 
 const likeExact = (v) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -164,6 +188,32 @@ async function emailCameIn(supabase, email, sinceIso) {
     .ilike('from_address', likeExact(email)).gte('received_at', sinceIso).limit(1), 'emails').length > 0;
 }
 
+// Emails from the shop's own mailbox to any of these addresses, shaped like a CRM email. Outbound rows are its Sent
+// folder: what the site sends by itself goes out through Brevo and never lands there (checked, Dec 28 2026).
+async function shopEmails(supabase, emails, sinceIso) {
+  const list = `{${emails.map((e) => JSON.stringify(e)).join(',')}}`; // a Postgres array, each address quoted; stored in lower case
+  return rowsOf(await supabase.from('emails').select('received_at').eq('direction', 'outbound')
+    .filter('to_addresses', 'ov', list).gte('received_at', sinceIso).order('received_at', { ascending: false }).limit(50), 'emails')
+    .map((r) => ({ method: 'email', at: new Date(r.received_at).getTime() }));
+}
+
+const uniq = (list) => [...new Set(list.filter(Boolean))];
+
+// One person's quotes (oldest first) -> what they and the shop did, over every phone and address on those quotes.
+// A reply counts from their first quote on; what the shop did counts from the quote at `createdMs`.
+async function contactWith(supabase, person, theirs, createdMs) {
+  const first = theirs[0];
+  const comms = [];
+  for (const phone of person.phones) comms.push(...await commsOn(supabase, phone, first.q.created_at));
+  let wroteIn = await filledInAForm(supabase, person, first.createdMs);
+  for (const email of person.emails) wroteIn ||= await emailCameIn(supabase, email, first.q.created_at);
+  return {
+    comms: comms.filter((c) => c.meaning === 'reply' || c.at >= createdMs),
+    wroteIn,
+    emailed: await shopEmails(supabase, person.emails, new Date(createdMs).toISOString()),
+  };
+}
+
 async function followupHistory(supabase, leadId) {
   const rows = rowsOf(await supabase.from('lead_follow_ups')
     .select('sent_by, sent_at, created_at, template')
@@ -175,12 +225,13 @@ async function followupHistory(supabase, leadId) {
   return { autoCount: auto.length, manual, lastAutoAt: last };
 }
 
-// Everything already sent to this PERSON: on any of their quotes, or to their address.
-async function personHistory(supabase, email, leadIds) {
+// Everything already sent to this PERSON: on any of their quotes, or to any of their addresses.
+async function personHistory(supabase, emails, leadIds) {
   const cols = 'id, lead_id, sent_by, method, sent_at, created_at, template';
   const byLead = rowsOf(await supabase.from('lead_follow_ups').select(cols).in('lead_id', leadIds), 'lead_follow_ups');
-  const byEmail = rowsOf(await supabase.from('lead_follow_ups').select(cols).eq('sent_by', 'auto').ilike('recipient_email', likeExact(email)), 'lead_follow_ups');
-  const rows = [...new Map([...byLead, ...byEmail].map((r) => [r.id, r])).values()];
+  const all = [...byLead];
+  for (const email of emails) all.push(...rowsOf(await supabase.from('lead_follow_ups').select(cols).eq('sent_by', 'auto').ilike('recipient_email', likeExact(email)), 'lead_follow_ups'));
+  const rows = [...new Map(all.map((r) => [r.id, r])).values()];
   return {
     autos: rows.filter((r) => r.sent_by === 'auto' && isQuoteEmail(r.template))
       .map((r) => ({ template: r.template, at: sentAt(r) })).sort((x, y) => x.at - y.at),
@@ -287,8 +338,9 @@ export async function GET(request) {
     ...(dryRun && { quote_plan: [] }), // every quote read: what goes out next and when, or why nothing does
   };
 
-  const supabase = getSupabaseAdminClient();
-  if (!supabase) return NextResponse.json({ error: 'no supabase' }, { status: 503 });
+  // Never with the public key: a table that key may not read answers 'no rows', which would pass every check below.
+  const supabase = getServiceClientOrNull();
+  if (!supabase) return NextResponse.json({ ok: false, error: 'SUPABASE_SERVICE_ROLE_KEY is missing: nothing was read or sent' }, { status: 503 });
 
   // Before the send window on purpose: it is a Telegram to the owner, not an email to a shopper.
   // It never stops the emails below. On a dry run it only counts.
@@ -302,29 +354,35 @@ export async function GET(request) {
     return NextResponse.json({ ...results, note: 'outside send window', timestamp: new Date().toISOString() });
   }
 
+  orderPhones = null;
   bookingCache = null;
+  formCache = null;
   const sentThisRun = new Set();
 
-  // Closed for good: unsubscribed, bought or booked.
-  async function closedReason({ email, phone, suppressions }) {
-    if (!email) return 'no_email';
-    if (suppressions.has(email)) return 'unsubscribed';
-    if (await hasOrdered(supabase, email)) return 'ordered';
-    if (await hasBooking(supabase, email, phone)) return 'booked';
-    return null;
+  // Closed for good: unsubscribed, bought or booked, under any address or phone of this person.
+  async function closedReason(person, suppressions) {
+    if (!person.emails.length) return 'no_email';
+    if (person.emails.some((e) => suppressions.has(e))) return 'unsubscribed';
+    for (const e of person.emails) if (await hasOrdered(supabase, e)) return 'ordered';
+    return (await hasBooking(supabase, person)) ? 'booked' : null;
+  }
+  // Quotes: also an order under one of their phones.
+  async function quoteClosedReason(person, suppressions) {
+    return (await closedReason(person, suppressions)) || ((await hasOrderedByPhone(supabase, person.phones)) ? 'ordered' : null);
   }
   // One automated email a day per person.
-  async function tooSoonReason(email) {
-    if (sentThisRun.has(email)) return 'sent_this_run';
-    return (await recentAutoToEmail(supabase, email)) ? 'recent_auto' : null;
+  async function tooSoonReason(emails) {
+    if (emails.some((e) => sentThisRun.has(e))) return 'sent_this_run';
+    for (const e of emails) if (await recentAutoToEmail(supabase, e)) return 'recent_auto';
+    return null;
   }
 
-  // Shared gate: returns a reason string if the lead must be left alone, else null.
+  // Abandoned checkouts: returns a reason string if the lead must be left alone, else null.
   async function suppressReason({ email, phone, createdAt, suppressions }) {
-    return (await closedReason({ email, phone, suppressions }))
+    return (await closedReason({ emails: uniq([email]), phones: uniq([digits10(phone)]) }, suppressions))
       || ((await inConversation(supabase, phone, createdAt)) ? 'in_conversation' : null)
       || ((await emailCameIn(supabase, email, createdAt)) ? 'replied' : null)
-      || tooSoonReason(email);
+      || tooSoonReason([email]);
   }
 
   async function deliver({ leadId, leadSource, template, email, send, subject = template, ...detail }) {
@@ -366,47 +424,55 @@ export async function GET(request) {
       return false;
     }
 
+    // This quote's person: all their quotes read here (same address or same phone, oldest first), every address and
+    // phone on them, and why nothing goes out when any one of those quotes is no longer `new`.
+    function personOf({ q, email, phone }, quotes) {
+      if (q.lead_status !== 'new') return { stop: `lead_${q.lead_status}` };
+      if (!email) return { stop: 'no_email' };
+      const theirs = quotes.filter((o) => o.email === email || (phone && o.phone === phone));
+      const closed = theirs.find((o) => o.q.lead_status !== 'new');
+      return { theirs, person: { emails: uniq(theirs.map((o) => o.email)), phones: uniq(theirs.map((o) => o.phone)) }, stop: closed ? `lead_${closed.q.lead_status}` : null };
+    }
+
     // Returns true when an email went out (or would, on a dry run).
     async function instantQuote(quote, quotes) {
       const { q, id, email, phone, createdMs } = quote;
       const plan = (row) => planLine(quote, row);
       const skip = (reason) => { results.suppressed++; results.skipped.push({ id, reason }); return plan({ reason }); };
 
-      if (q.lead_status !== 'new') return plan({ reason: `lead_${q.lead_status}` });
-      if (!email) return plan({ reason: 'no_email' });
-      const theirs = quotes.filter((o) => o.email === email || (phone && o.phone === phone));
+      const { theirs, person, stop } = personOf(quote, quotes);
+      if (stop) return plan({ reason: stop });
       const instant = theirs.filter((o) => !o.cart);
       // `quotes` is oldest first, so the last one is the one they are deciding on.
       if (instant[instant.length - 1].id !== id) return skip('newer_quote');
 
-      const { autos, manual } = await personHistory(supabase, email, theirs.map((o) => o.id));
-      const facts = { now, createdMs, phone, autos, manual: manual.filter((m) => m.at >= createdMs), comms: [], emailReply: false };
+      const { autos, manual } = await personHistory(supabase, person.emails, theirs.map((o) => o.id));
+      const facts = { now, createdMs, phone, autos, manual: manual.filter((m) => m.at >= createdMs), comms: [], wroteIn: false };
       let next = nextQuoteEmail(facts);
       if (next.action === 'stop' && ['had_last_note', 'three_emails_sent'].includes(next.reason)) return skip(next.reason);
 
-      const closed = await closedReason({ email, phone, suppressions });
+      const closed = await quoteClosedReason(person, suppressions);
       if (closed) return skip(closed);
 
-      // A reply counts from their first quote on; what the shop did counts from this one.
-      const since = theirs[0].q.created_at;
-      facts.comms = (await commsOn(supabase, phone, since)).filter((c) => c.meaning === 'reply' || c.at >= createdMs);
-      facts.emailReply = await emailCameIn(supabase, email, since);
-      next = nextQuoteEmail(facts);
+      const { comms, wroteIn, emailed } = await contactWith(supabase, person, theirs, createdMs);
+      next = nextQuoteEmail({ ...facts, comms, wroteIn, manual: [...facts.manual, ...emailed] });
       if (next.action === 'stop') return skip(next.reason);
 
       const { template, due, day } = next;
       const isNote = template === NOTE_AFTER_TEXT || template === NOTE_AFTER_EMAIL;
+      const productName = String(q.product_name || '').trim();
+      if (isNote && !productName) return skip('no_product'); // email A names the product
       // Email A says what the price covers, and offers a measure only when installation is in it: proven, or no email.
       const covers = quoteCovers(q);
       if (isNote && !covers) return skip('install_or_materials_unknown');
-      const isStairs = !q.product_name || /stair/i.test(q.product_name);
+      const isStairs = /stair/i.test(productName) || (!productName && Number(q.stair_total) > 0);
       const stairName = isNote ? 'stair renovation' : 'Stair Renovation'; // email A has it mid-sentence
       // The total stays unless the switch in lib/quote-price-check.js hides figures on a flagged quote.
       const quoteTotal = followUpHidesTotal(q.notes) ? null : (q.total || q.stair_total);
       const vars = {
         name: firstName(q.customer_name, email),
-        product: isStairs ? stairName : q.product_name,
-        product_short: isStairs ? 'stair renovation' : shortProduct(q.product_name),
+        product: isStairs ? stairName : productName,
+        product_short: isStairs ? 'stair renovation' : shortProduct(productName),
         sqft: q.square_footage ? Number(q.square_footage).toLocaleString('en-CA') : null,
         quote_total: money(quoteTotal),
         // Monthly line in day 1 and day 7, from PAY_MONTHLY_MIN.
@@ -420,7 +486,7 @@ export async function GET(request) {
       // Email A always states the price: never send it with a hole in it.
       if (isNote && !vars.quote_total) return skip('no_total');
       if (next.action === 'wait') return plan({ next: template, due, ...(day && { day }) });
-      const tooSoon = await tooSoonReason(email);
+      const tooSoon = await tooSoonReason(person.emails);
       if (tooSoon) return skip(tooSoon);
 
       plan({ next: template, due, ...(day && { day }), now: true });
@@ -435,12 +501,12 @@ export async function GET(request) {
 
     // Cart quotes: cart_day1 / 3 / 7. Returns true when an email went out (or would, on a dry run).
     async function cartQuote(quote, quotes) {
-      const { q, id, email, phone, createdMs } = quote;
+      const { q, id, email, createdMs } = quote;
       const age = now - createdMs;
       const plan = (reason) => planLine(quote, { reason });
       const skip = (reason) => { results.suppressed++; results.skipped.push({ id, reason }); return plan(reason); };
-      if (q.lead_status !== 'new') return plan(`lead_${q.lead_status}`);
-      if (!email) return plan('no_email');
+      const { theirs, person, stop } = personOf(quote, quotes);
+      if (stop) return plan(stop);
       if (age > MAX_START_AGE_MS) return plan('quote_too_old');
 
       const hist = await followupHistory(supabase, id);
@@ -453,10 +519,15 @@ export async function GET(request) {
       if (hist.autoCount === 2 && heldTo ? torontoToday(new Date(now)) < heldTo : age < stage.minAgeMs) return plan('not_due_yet');
       if (hist.lastAutoAt && (now - hist.lastAutoAt) < stage.minGapMs) return plan('not_due_yet');
 
-      const reason = await suppressReason({ email, phone, createdAt: q.created_at, suppressions });
-      if (reason) return skip(reason);
-      const theirs = quotes.filter((o) => o.email === email || (phone && o.phone === phone));
-      const { autos } = await personHistory(supabase, email, theirs.map((o) => o.id));
+      const closed = await quoteClosedReason(person, suppressions);
+      if (closed) return skip(closed);
+      const { comms, wroteIn, emailed } = await contactWith(supabase, person, theirs, createdMs);
+      if (comms.length) return skip('in_conversation');
+      if (wroteIn) return skip('replied');
+      if (emailed.length) return skip('manual_followup');
+      const tooSoon = await tooSoonReason(person.emails);
+      if (tooSoon) return skip(tooSoon);
+      const { autos } = await personHistory(supabase, person.emails, theirs.map((o) => o.id));
       if (autos.some((a) => a.template === 'quote_day7' || a.template === 'cart_day7')) return skip('had_last_note');
       if (autos.length >= 3) return skip('three_emails_sent');
 

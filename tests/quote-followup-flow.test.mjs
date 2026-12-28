@@ -161,11 +161,14 @@ test('texts during the Dec 24 to Jan 2 closure get email A 2 business days later
   }
 });
 
-test('the holiday list: 9 Ontario holidays in 2027, and 2 business days never outrun the day name', () => {
-  assert.deepEqual([STATUTORY_HOLIDAYS.length, STATUTORY_HOLIDAYS.filter((d) => d.startsWith('2027-')).length], [11, 9]);
+test('the holiday list, date by date, and 2 business days never outrun the day name', () => {
+  assert.deepEqual(STATUTORY_HOLIDAYS, [
+    '2026-12-25', '2026-12-26', '2027-01-01', '2027-02-15', '2027-03-26', '2027-05-24', '2027-07-01',
+    '2027-09-06', '2027-10-11', '2027-12-25', '2027-12-26', '2027-12-27', '2027-12-28',
+  ]);
   for (let t = Date.parse('2026-12-20T17:00:00Z'); t < Date.parse('2027-12-31T17:00:00Z'); t += DAY) {
     const days = (Date.parse(businessDaysAfter(t).slice(0, 10)) - Date.parse(iso(t).slice(0, 10))) / DAY;
-    assert.ok(days >= 2 && days <= 5, `${iso(t)}: ${days}`);
+    assert.ok(days >= 2 && days <= 6, `${iso(t)}: ${days}`);
   }
 });
 
@@ -340,12 +343,199 @@ test('dry run: one line per quote, every would-send with its day, nothing sent o
 });
 
 test('a guard that cannot be read sends nothing', async () => {
-  for (const table of ['comms_events', 'phone_ai_calls', 'emails', 'orders', 'bookings', 'lead_follow_ups']) {
+  for (const table of ['comms_events', 'phone_ai_calls', 'emails', 'contact_leads', 'orders', 'bookings', 'lead_follow_ups']) {
     world = fakeRest({}); quote(START - 26 * HOUR); call(START - 25 * HOUR);
     add('phone_ai_calls', { call_id: 'x', comms_event_id: world.tables.comms_events[0].id });
-    world.fail = (t, method) => t === table && method !== 'POST';
+    world.fail = (t, method, url) => t === table && method !== 'POST' && !url.searchParams.has('source'); // not the abandoned checkouts' own query
     const res = await GET(new Request('https://bbsflooring.ca/api/cron/lead-followup', { headers: { authorization: 'Bearer cron' } }));
     const out = await res.json();
     assert.deepEqual([table, world.emails.length, out.errors.length], [table, 0, 1]);
   }
+});
+
+// ── Round 3: the checker's findings ──
+
+const mailbox = (when, over = {}) => add('emails', { id: n + 1, direction: 'outbound', from_address: 'info@bbsflooring.ca', to_addresses: ['ann@example.com'], received_at: iso(when), ...over });
+const mailIn = (when, from_address) => add('emails', { id: n + 1, direction: 'inbound', from_address, received_at: iso(when) });
+const form = (when, over = {}) => add('contact_leads', { id: `c${n + 1}`, source: 'contact_form', email: 'ann@example.com', customer_email: 'ann@example.com', phone: null, customer_phone: null, created_at: iso(when), metadata: null, ...over });
+const CART = { notes: 'CART QUOTE' };
+const OLD = 'ann.old@example.com'; const PHONE2 = '4165550199';
+const planOf = async (id) => { const { quote_plan } = await run(true); const p = quote_plan.find((l) => l.id === id); return p.reason || p.next; };
+
+test('a new quote after email A waits for its own age: day 3 not before 3 days, day 7 not before 7', async () => {
+  sent(quote(START - 10 * DAY), 'quote_text_noreply', START - 5 * DAY);
+  quote(START - HOUR); // Tuesday 9:15
+  assert.deepEqual(await hourly(START, 14), [['quote_day3', 'Fri 15, 09'], ['quote_day7', 'Tue 19, 09']]);
+  world = fakeRest({}); at(START);
+  const old = quote(START - 20 * DAY); sent(old, 'quote_text_noreply', START - 12 * DAY); sent(old, 'quote_day3', START - 8 * DAY);
+  quote(START - HOUR);
+  assert.deepEqual(await hourly(START, 14), [['quote_day7', 'Tue 19, 09']]);
+});
+
+for (const status of ['lost', 'won', 'booked', 'contacted']) {
+  test(`one quote of theirs is ${status}: nothing more on any of them, calculator or cart`, async () => {
+    for (const other of [{}, CART]) {
+      for (const [first, second] of [[status, 'new'], ['new', status]]) {
+        world = fakeRest({}); n = 0; at(START);
+        quote(START - 30 * HOUR, { lead_status: first, customer_phone: null }); const last = quote(START - 28 * HOUR, { ...other, lead_status: second });
+        assert.equal(await planOf(last.id), `lead_${status}`);
+        assert.deepEqual(await hourly(START, 10), []);
+      }
+    }
+  });
+}
+
+test('a cart quote that is no longer new gets nothing, and one that is does', async () => {
+  const q = quote(START - 26 * HOUR, CART);
+  assert.equal(await planOf(q.id), 'cart_day1');
+  q.lead_status = 'contacted';
+  assert.equal(await planOf(q.id), 'lead_contacted');
+  assert.deepEqual(await hourly(START, 10), []);
+});
+
+test('at most 3 automatic emails: the calculator path and the cart path both count every kind', async () => {
+  const q = quote(START - 14 * DAY); const cart = quote(START - 13 * DAY, CART);
+  sent(q, 'quote_text_noreply', START - 9 * DAY); sent(cart, 'cart_day1', START - 8 * DAY);
+  assert.equal(await planOf(q.id), 'quote_day3', 'two so far: the third may go');
+  sent(q, 'quote_day3', START - 5 * DAY);
+  assert.deepEqual([await planOf(q.id), await planOf(cart.id)], ['three_emails_sent', 'three_emails_sent']);
+  assert.deepEqual(await hourly(START, 12), []);
+});
+
+test('the \'I emailed you\' form is the last one, also for a later quote', async () => {
+  sent(quote(START - 12 * DAY, { customer_phone: null }), 'quote_email_noreply', START - 6 * DAY);
+  const later = quote(START - 5 * DAY, { customer_phone: null });
+  assert.equal(await planOf(later.id), 'sequence_complete');
+  assert.deepEqual(await hourly(START, 12), []);
+});
+
+for (const [what, reply] of [
+  ['a text', () => text(START - 17 * DAY, theirs)], ['an email', () => mailIn(START - 17 * DAY, 'ann@example.com')], ['a contact form', () => form(START - 17 * DAY)],
+]) {
+  test(`${what} from them after their FIRST quote stops the newer ones too, before it does not`, async () => {
+    for (const kind of [{}, CART]) {
+      world = fakeRest({}); n = 0; at(START);
+      quote(START - 16 * DAY); const last = quote(START - 2 * DAY, kind); reply();
+      assert.match(await planOf(last.id), /^(quote|cart)_day1$/, 'older than every quote read: not about these');
+      quote(START - 18 * DAY);
+      assert.match(await planOf(last.id), /^(replied|in_conversation)$/);
+      assert.deepEqual(await hourly(START, 10), []);
+    }
+  });
+}
+
+// The person is linked across quotes by phone or by address: every check runs over all of both.
+for (const [what, reason, does] of [
+  ['a text from their other phone', /^(replied|in_conversation)$/, () => text(START - DAY, theirs)],
+  ['a call Abram placed to their other phone', /^in_conversation$/, () => call(START - DAY, { direction: 'Outbound', from_number: SHOP, to_number: `+1${PHONE}` })],
+  ['an email from their other address', /^replied$/, () => mailIn(START - DAY, OLD)],
+  ['a form with their other address', /^replied$/, () => form(START - DAY, { email: OLD, customer_email: OLD })],
+  ['a form with their other phone', /^replied$/, () => form(START - DAY, { email: null, customer_email: null, phone: '(416) 555-0101', customer_phone: null })],
+  ['an order under their other address', /^ordered$/, () => add('orders', { id: 'o', customer_email: OLD, created_at: iso(START - DAY) })],
+  ['an order with their other phone', /^ordered$/, () => add('orders', { id: 'o', customer_email: 'x@example.com', customer_phone: '416.555.0101', created_at: iso(START - DAY) })],
+  ['a booking under their other address', /^booked$/, () => add('bookings', { id: 'b', customer_email: OLD, created_at: iso(START - DAY) })],
+  ['a booking with their other phone', /^booked$/, () => add('bookings', { id: 'b', customer_phone: '416 555 0101', created_at: iso(START - DAY) })],
+  ['an unsubscribe of their other address', /^unsubscribed$/, () => add('email_suppressions', { email: OLD })],
+  ['a last note to their other address, on a quote no longer read', /^had_last_note$/, () => sent({ id: 'gone', customer_email: OLD }, 'quote_day7', START - 50 * DAY)],
+  ['three emails to their other address, on quotes no longer read', /^three_emails_sent$/, () => ['quote_text_noreply', 'quote_day3', 'cart_day3'].forEach((t, i) => sent({ id: 'gone', customer_email: OLD }, t, START - (50 - i) * DAY))],
+  ['an email from Abram\'s mailbox to their other address', /^manual_followup$/, () => mailbox(START - DAY, { to_addresses: ['x@example.com', OLD] })],
+  ['an automatic email to their other address this morning', /^(recent_auto|not_due_yet)$/, () => sent({ id: 'gone', customer_email: OLD }, 'abandoned_checkout_recovery', START - HOUR)],
+]) {
+  test(`${what}: nothing on the newest quote, calculator or cart`, async () => {
+    for (const kind of [{}, CART]) {
+      world = fakeRest({}); n = 0; at(START);
+      // The first two are too old to get an email of their own; the newest shares its address with one, its phone with the other.
+      quote(START - 16 * DAY); quote(START - 15 * DAY, { customer_email: OLD, customer_phone: PHONE2 });
+      const last = quote(START - 2 * DAY, { customer_phone: PHONE2, ...kind });
+      assert.match(await planOf(last.id), /^(quote|cart)_day1$/, 'without it, day 1 goes out now');
+      does();
+      assert.match(await planOf(last.id), reason);
+      assert.equal((await run()).mails.length, 0);
+    }
+  });
+}
+
+for (const source of ['contact_form', 'pdp_quote_request', 'measurement_alternate_time', 'quote-calculator-carpet-removal']) {
+  test(`a ${source} row after the quote is a reply: no email A, nothing after it`, async () => {
+    quote(START - 4 * DAY); text(START - 4 * DAY);
+    form(START - 5 * DAY, { source });
+    assert.equal(await planOf('q1'), 'quote_text_noreply', 'a form from before the quote is not');
+    form(START - DAY, { source: 'abandoned_checkout', metadata: { followup_stage: 99 } });
+    assert.equal(await planOf('q1'), 'quote_text_noreply', 'the checkout writes that row by itself: not a message');
+    form(START - DAY, { source });
+    assert.equal(await planOf('q1'), 'replied');
+    assert.deepEqual(await hourly(START, 12), []);
+  });
+}
+
+test('an email from Abram\'s own mailbox counts as a CRM email', async () => {
+  const q = quote(START - 4 * DAY);
+  mailbox(START - 5 * DAY); mailbox(START - DAY, { to_addresses: ['ann@example.org'] });
+  assert.equal(await planOf(q.id), 'quote_day1', 'from before the quote, or to somebody else: not about it');
+  mailbox(START - 3 * DAY, { to_addresses: ['x@example.com', 'ann@example.com'] });
+  assert.equal(await planOf(q.id), 'manual_followup', 'phone on the quote, only an email: nothing automatic');
+  assert.deepEqual(await hourly(START, 12), []);
+
+  world = fakeRest({}); n = 0; at(START); // after email A
+  sent(quote(START - 10 * DAY), 'quote_text_noreply', START - 5 * DAY); mailbox(START - DAY);
+  assert.deepEqual(await hourly(START, 12), []);
+
+  world = fakeRest({}); n = 0; at(START);
+  quote(START - 2 * DAY, CART); mailbox(START - DAY);
+  assert.deepEqual(await hourly(START, 12), []);
+
+  world = fakeRest({}); n = 0; // no phone: the 'I emailed you' form, 2 business days later
+  quote(START - 5 * DAY, { customer_phone: null }); mailbox(START - 4 * DAY); // Friday
+  assert.deepEqual(templates(await hourly(START - 3 * DAY, 12)), ['quote_email_noreply']);
+  assert.match(words(world.emails[0].htmlContent), /I emailed you on Friday about/);
+});
+
+test('a floor quote with no product name: no email A, and never the words \'stair renovation\'', async () => {
+  for (const product_name of [null, '  ']) {
+    world = fakeRest({}); n = 0; at(START);
+    quote(START - 4 * DAY, { product_name }); text(START - 4 * DAY);
+    const { mails, skipped } = await run();
+    assert.deepEqual([mails.length, skipped], [0, [{ id: 'q1', reason: 'no_product' }]]);
+    world.tables.comms_events = []; // not texted: day 1 says 'flooring'
+    const [mail] = (await run()).mails;
+    assert.equal(mail.subject, 'Your flooring quote — quick question');
+    assert.doesNotMatch(mail.htmlContent, /stair/i);
+  }
+});
+
+test('no service key: the run refuses, reads nothing and sends nothing', async () => {
+  quote(START - 4 * DAY); text(START - 4 * DAY);
+  let reads = 0; const real = world.fetch; world.fetch = (...a) => { reads += 1; return real(...a); };
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    for (const url of ['https://x.test/api/cron/lead-followup', 'https://x.test/api/cron/lead-followup?dry=1']) {
+      const res = await GET(new Request(url, { headers: { authorization: 'Bearer cron' } }));
+      const out = await res.json();
+      assert.deepEqual([res.status, out.ok, out.would_send, reads, world.emails.length], [503, false, undefined, 0, 0]);
+      assert.match(out.error, /SERVICE_ROLE_KEY/);
+    }
+  } finally { process.env.SUPABASE_SERVICE_ROLE_KEY = FAKE_ENV.SUPABASE_SERVICE_ROLE_KEY; }
+  assert.equal((await run()).mails.length, 1);
+});
+
+test('a text about an OLDER quote does not lead to email A on the newer one: day 1 / 3 / 7', async () => {
+  quote(START - 5 * DAY); text(START - 4 * DAY); quote(START - HOUR);
+  assert.deepEqual(templates(await hourly(START, 12)), ['quote_day1', 'quote_day3', 'quote_day7']);
+});
+
+test('the unsubscribe list cannot be read: the whole run stops, nobody is emailed', async () => {
+  quote(START - 26 * HOUR); quote(START - 26 * HOUR, { customer_email: 'cy@example.com', customer_phone: null, ...CART });
+  world.fail = (table) => table === 'email_suppressions';
+  const res = await GET(new Request('https://x.test/api/cron/lead-followup', { headers: { authorization: 'Bearer cron' } }));
+  const out = await res.json();
+  assert.deepEqual([res.status, out.ok, world.emails.length], [500, false, 0]);
+  assert.match(out.error, /email_suppressions/);
+});
+
+test('one automatic email a day per person, whichever kind it was', async () => {
+  const q = quote(START - 26 * HOUR);
+  sent({ id: 'other', customer_email: 'ann@example.com' }, 'abandoned_checkout_recovery', START - 19 * HOUR);
+  assert.equal(await planOf(q.id), 'recent_auto');
+  at(START + 2 * HOUR);
+  assert.equal(await planOf(q.id), 'quote_day1', '20 hours later');
 });

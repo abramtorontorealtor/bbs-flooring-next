@@ -1,5 +1,5 @@
 // Test-only: a small in-memory stand-in for the Supabase REST API, behind globalThis.fetch. It reads
-// the same URL filters the real one gets from supabase-js (eq, like, ilike, in, gte, lte, is.null, not.is.null,
+// the same URL filters the real one gets from supabase-js (eq, like, ilike, in, ov, gte, lte, is.null, not.is.null,
 // or=(...), json paths, order, limit), so a test can seed rows and see which ones a route picks.
 // Email (Brevo) and Telegram calls are collected, any other host throws. An unknown filter throws too.
 
@@ -32,6 +32,7 @@ function matches(row, path, expr) {
     ok = op === 'gte' ? a >= b : op === 'lte' ? a <= b : a > b;
   } else if (op === 'ilike' || op === 'like') ok = like(v, want);
   else if (op === 'in') ok = v !== null && want.replace(/^\(|\)$/g, '').split(',').map((w) => w.replace(/^"|"$/g, '')).includes(String(v));
+  else if (op === 'ov') ok = (v || []).some((x) => JSON.parse(want.replace(/^\{(.*)\}$/s, '[$1]')).includes(x));
   else throw new Error(`fake-rest: unknown filter ${path}=${expr}`);
   return not ? !ok : ok;
 }
