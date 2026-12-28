@@ -116,10 +116,10 @@ test('cards on screen: trade sees 3.69 and its regular price, nobody else sees a
   for (const Card of [ProductCard, ProductCardStatic]) {
     const el = h(Card, { product: floor() });
     const trade = text(render(el, 'trade'));
-    assert.match(trade, /C\$3\.69 \/sqft Trade price · regular C\$3\.99\/sq ft/);
+    assert.match(trade, /C\$3\.69 \/sq ft Trade price · regular C\$3\.99\/sq ft/);
     for (const who of ['visitor', 'member', 'admin']) {
       const t = render(el, who);
-      assert.match(text(t), /C\$3\.99 \/sqft/);
+      assert.match(text(t), /C\$3\.99 \/sq ft/);
       assert.doesNotMatch(t, /3\.69|[Tt]rade/, who);
     }
     // A floor with no trade price: the price block of a trade account is everyone's.
@@ -133,7 +133,7 @@ test('cards on screen: trade sees 3.69 and its regular price, nobody else sees a
 test("option card on screen: 'From' at the trade price once the options are read", () => {
   const card = optionCard();
   const optionRows = { p2: withOptions(card, [five, seven]) };
-  assert.match(text(render(h(ProductCard, { product: card }), 'trade', { optionRows })), /From C\$4\.29 \/sqft 2 options Trade price · regular C\$4\.59\/sq ft/);
+  assert.match(text(render(h(ProductCard, { product: card }), 'trade', { optionRows })), /From C\$4\.29 \/sq ft 2 options Trade price · regular C\$4\.59\/sq ft/);
   assert.match(text(render(h(ProductCard, { product: card }), 'trade')), /From C\$4\.59/);
   assert.match(text(render(h(ProductCard, { product: card }), 'visitor', { optionRows })), /From C\$4\.59/);
 });

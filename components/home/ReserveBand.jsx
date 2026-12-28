@@ -33,8 +33,8 @@ export default async function ReserveBand() {
           BBS Reserve, <span className="font-display lg:block">our own label</span>
         </Heading>
         <div className="mt-1 text-note text-page/90 tabular-nums md:mt-3 md:text-body">
-          {oakFrom != null && <p>6½&quot; engineered oak from <strong className="font-extrabold">${oakFrom.toFixed(2)}</strong>/sq ft</p>}
-          {vinylFrom != null && <p>7mm vinyl from <strong className="font-extrabold">${vinylFrom.toFixed(2)}</strong>/sq ft</p>}
+          {oakFrom != null && <p>6½&quot; engineered oak from <strong className="font-extrabold">C${oakFrom.toFixed(2)}</strong> /sq ft</p>}
+          {vinylFrom != null && <p>7mm vinyl from <strong className="font-extrabold">C${vinylFrom.toFixed(2)}</strong> /sq ft</p>}
         </div>
         <Link href="/bbs-reserve" className="group inline-flex min-h-tap items-center gap-2 text-body font-bold hover:underline lg:mt-3">
           Shop BBS Reserve <ArrowRight aria-hidden className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />

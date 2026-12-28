@@ -215,7 +215,7 @@ export default async function SolidHardwoodPage() {
             <div>
               <p className="font-bold text-lg leading-tight">Flexible Financing Available</p>
               <p className="text-slate-300 text-sm mt-0.5">
-                From <span className="text-amber-400 font-bold">$142/month</span> on approved credit · No prepayment penalty · Instant decision
+                From <span className="text-amber-400 font-bold">C$142/month</span> on approved credit · No prepayment penalty · Instant decision
               </p>
             </div>
           </div>
@@ -286,9 +286,9 @@ export default async function SolidHardwoodPage() {
           <h3 className="text-lg font-semibold text-slate-700 mb-4">Our Services</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { href: '/installation', label: 'Installation Services', desc: 'Professional install from $2.00/sqft' },
+              { href: '/installation', label: 'Installation Services', desc: 'Professional install from C$2.00 /sq ft' },
               { href: '/free-measurement', label: 'Free Measurement', desc: 'No-obligation in-home quote' },
-              { href: '/carpet-removal', label: 'Carpet Removal', desc: 'Clean slate from $1.00/sqft' },
+              { href: '/carpet-removal', label: 'Carpet Removal', desc: 'Clean slate from C$1.00 /sq ft' },
             ].map(({ href, label, desc }) => (
               <Link key={href} href={href} className="flex items-center gap-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl px-4 py-3 transition-all">
                 <div>
