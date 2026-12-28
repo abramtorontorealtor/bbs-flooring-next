@@ -50,6 +50,22 @@ async function readFloor(supabase, quote) {
   }
 }
 
+// The shop's warning line on the saved row. Never throws and gives up after FLOOR_READ_MS like the floor
+// read: the emails and the Telegram alert wait behind it, and a stalled write must not hold them back.
+async function saveWarningLine(supabase, savedQuote, line) {
+  let timer;
+  try {
+    await Promise.race([
+      supabase.from('quotes').update({ notes: [savedQuote.notes, line].filter(Boolean).join('\n') }).eq('id', savedQuote.id),
+      new Promise((resolve) => { timer = setTimeout(resolve, FLOOR_READ_MS); }),
+    ]);
+  } catch (e) {
+    console.warn('[Quote] price warning not saved on the quote:', e?.message);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** lib/quote-price-check.js on the row just read. Anything unexpected in it = no check, never a failed quote. */
 function checkPrice(quote, product, tradeNote) {
   try {
@@ -179,7 +195,7 @@ export async function POST(request) {
       bookingStep || customerEmailFor(priceNote) === 'hold' ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote, priceNote }),
       sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote, priceNote }),
       !unlocked && savedQuote?.id && priceCheckAdminLine(priceNote)
-        ? supabase.from('quotes').update({ notes: [savedQuote.notes, priceCheckAdminLine(priceNote)].filter(Boolean).join('\n') }).eq('id', savedQuote.id)
+        ? saveWarningLine(supabase, savedQuote, priceCheckAdminLine(priceNote))
         : null,
     ]);
 

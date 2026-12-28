@@ -4,7 +4,7 @@ import test, { beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { FAKE_ENV, fakeRest } from './fixtures/fake-rest.mjs';
-import { priceCheckAdminLine } from '../lib/quote-price-check.js';
+import { followUpHidesTotal, priceCheckAdminLine } from '../lib/quote-price-check.js';
 
 Object.assign(process.env, FAKE_ENV);
 register('./fixtures/jsx-hooks.mjs', import.meta.url); // extensionless imports, next/*
@@ -107,7 +107,7 @@ test('a lead query that fails is reported, not silent', async () => {
   assert.deepEqual(out.errors.map((e) => e.step), ['abandoned_first', 'abandoned_second']);
 });
 
-test('quote day 1: the saved total, but no figure when the quote was not at the site\'s price (lib/quote-price-check.js)', async () => {
+test('quote day 1: the saved total, also on a quote the price check flagged (the switch in lib/quote-price-check.js is \'full\')', async () => {
   const row = (id, notes) => ({
     id, lead_status: 'new', created_at: new Date(Date.now() - 26 * HOUR).toISOString(), customer_name: 'Ann Lee', customer_email: `${id}@example.com`,
     product_name: 'Red Oak', square_footage: 400, total: 4181, installation_cost: 900, resume_token: 't', notes,
@@ -118,6 +118,8 @@ test('quote day 1: the saved total, but no figure when the quote was not at the 
   const [right, wrong] = ['q1', 'q2'].map((id) => world.emails.find((m) => m.to[0].email === `${id}@example.com`).htmlContent);
   assert.match(right, /\$4,?181(\.00)? CAD/);
   assert.match(right, /a month/);
-  assert.doesNotMatch(wrong, /4,?181|YOUR QUOTE|a month/);
+  assert.equal(followUpHidesTotal(world.tables.quotes[1].notes), false);
+  assert.match(wrong, /\$4,?181(\.00)? CAD/);
+  assert.match(wrong, /a month/);
   assert.match(wrong, /Red Oak/);
 });

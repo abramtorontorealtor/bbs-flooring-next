@@ -232,16 +232,18 @@ test('route: right price. The option is beside the floor everywhere, the name co
   assert.doesNotMatch(r.shop.htmlContent, /Price check/);
 });
 
-test('route: made-up price. Saved, the shop is told once in each place, the customer email has no figure', async () => {
+test('route: made-up price. Saved, the shop is told once in each place, the customer email is the one every quote gets', async () => {
   const r = await send(full(1, D));
   assert.deepEqual([r.count, r.data.emailSent, r.saved.price_per_sqft], [[1, 1], true, 1]);
   assert.match(r.alert, WARN);
   assert.match(r.shop.htmlContent.replace(/&quot;/g, '"').replace(/&#39;/g, "'"), WARN);
-  assert.equal(customerEmailFor({ ok: false }), 'no_prices');
-  assert.equal(r.customer.subject, 'Your BBS Flooring Quote');
+  // The switch (lib/quote-price-check.js FLAGGED_QUOTE_EMAIL) is 'full': what a customer reads is the owner's call.
+  assert.equal(customerEmailFor({ ok: false }), 'full');
+  assert.match(r.customer.subject, /^Your BBS Flooring Quote — \$[\d.,]+$/);
   assert.ok(r.customer.htmlContent.includes(NAMED));
   assert.match(r.customer.htmlContent, /quote-calculator\?resume=/);
-  assert.doesNotMatch(r.customer.htmlContent.replace(/<style[\s\S]*?<\/style>/g, ''), /\$\s?\d|a month|Subtotal|Estimated Total/);
+  assert.match(r.customer.htmlContent, /\$1\.00\/sqft/);
+  assert.doesNotMatch(r.customer.htmlContent, /current price/, 'the warning is for the shop only');
   assert.match(r.saved.notes, /^Option: .*\[D\]\n⚠️ The price in this quote is not/);
 });
 

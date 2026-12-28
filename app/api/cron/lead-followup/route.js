@@ -7,7 +7,7 @@ import { isCartQuote, CART_QUOTE_NOTE } from '@/lib/cart-quote';
 import { cartQuoteHeldTo, holdState, holdDateLabel } from '@/lib/cart-quote-hold';
 import { getMonthlyPayment, PAY_MONTHLY_MIN } from '@/lib/financing';
 import { torontoToday } from '@/lib/promo-price';
-import { hasPriceWarning } from '@/lib/quote-price-check';
+import { followUpHidesTotal } from '@/lib/quote-price-check';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -357,8 +357,8 @@ export async function GET(request) {
 
           const isStairs = !q.product_name || /stair/i.test(q.product_name);
           const product = isStairs ? 'Stair Renovation' : q.product_name;
-          // Saved at a price that was not the site's (lib/quote-price-check.js): no figure in the email.
-          const quoteTotal = hasPriceWarning(q.notes) ? null : (q.total || q.stair_total);
+          // The total stays unless the switch in lib/quote-price-check.js hides figures on a flagged quote.
+          const quoteTotal = followUpHidesTotal(q.notes) ? null : (q.total || q.stair_total);
           const vars = {
             name: firstName(q.customer_name, email),
             product,

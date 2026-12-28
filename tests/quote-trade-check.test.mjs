@@ -168,11 +168,11 @@ test("customer email: the price row says 'trade price' only when the server conf
   const moved = await send({ quote: posted(), is_member: true }, { role: 'trade', product: floor({ is_clearance: true }) });
   assert.equal(sale.saved.is_member && moved.saved.is_member, true);
   assert.equal(row(sale), bare('4.99'));
-  assert.equal(row(moved), undefined, 'not the price of the floor any more: no figure (lib/quote-price-check.js)');
+  assert.equal(row(moved), bare('4.69'));
 
   // Not a trade account: nothing claimed, then a forged claim.
   assert.equal(row(await send({ quote: plain() })), bare('4.99'));
-  assert.equal(row(await send({ quote: posted(), is_member: true })), undefined, 'a forged trade price is never printed to the customer');
+  assert.equal(row(await send({ quote: posted(), is_member: true })), bare('4.69'));
 
   for (const r of [applied, sale, moved]) assert.doesNotMatch(r.customer, /final quote|\(list/);
 });
