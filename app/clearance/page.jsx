@@ -1,36 +1,42 @@
-import { Suspense } from 'react';
+import { Suspense, cache } from 'react';
 import ClearanceClient from '@/components/ClearanceClient';
 import { getClearanceProducts } from '@/lib/products-server';
 import { brandAggregateOfferSchema, JsonLd } from '@/lib/schemas';
+import { clearanceInStock, clearancePrices, clearanceLowPrice, clearanceMeta } from '@/lib/clearance-meta';
 
 export const revalidate = 3600; // 1-hour ISR; refresh via /api/revalidate after price reconciles
 
-export const metadata = {
-  title: 'Flooring Sale & Clearance — Hardwood, Vinyl & Laminate Up to 30% Off, From $1.79/sqft',
-  description:
-    'Flooring sale in Markham — hardwood sale, vinyl flooring clearance and laminate deals up to 30% off. First-quality, in stock, same-day pickup. Premium brands, better prices. Call (647) 428-1111.',
-  alternates: { canonical: '/clearance' },
-};
+// One fetch per render, shared by the title and the page (React cache), so the price in the
+// title, the JSON-LD lowPrice and the grid all come from the same rows.
+const loadClearance = cache(async () => clearanceInStock(await getClearanceProducts()));
+
+export async function generateMetadata() {
+  const products = await loadClearance();
+  const { title, description } = clearanceMeta(clearanceLowPrice(clearancePrices(products)));
+  return {
+    // absolute: no ' | BBS Flooring' suffix here, so the whole title (price included) fits in a
+    // search result. Google shows the site name on its own line above the title.
+    title: { absolute: title },
+    description,
+    alternates: { canonical: '/clearance' },
+  };
+}
 
 export default async function ClearancePage() {
   // Fetch clearance/sale products SERVER-SIDE so the grid + prices render in the
   // initial HTML (crawler- and AI-visible). ClearanceClient still hydrates on top
   // for interactive filtering/sorting.
-  const all = await getClearanceProducts();
-  const products = all.filter((p) => p.in_stock !== false);
+  const products = await loadClearance();
 
   // AggregateOffer signal derived live from the in-stock clearance catalog.
-  const prices = products
-    .filter((p) => !p.is_variant && !p.hide_price)
-    .map((p) => Number(p.sale_price_per_sqft ?? p.price_per_sqft))
-    .filter((n) => Number.isFinite(n) && n > 0);
+  const prices = clearancePrices(products);
   const offerSchema = prices.length
     ? brandAggregateOfferSchema({
         name: 'BBS Flooring Clearance — Engineered Hardwood, Vinyl & Laminate',
         description:
           'First-quality flooring clearance in Markham — engineered hardwood, luxury vinyl, and laminate at up to 30% off.',
         url: 'https://bbsflooring.ca/clearance',
-        lowPrice: Math.min(...prices).toFixed(2),
+        lowPrice: clearanceLowPrice(prices),
         highPrice: Math.max(...prices).toFixed(2),
         offerCount: prices.length,
         image: products.find((p) => p.image_url)?.image_url,
