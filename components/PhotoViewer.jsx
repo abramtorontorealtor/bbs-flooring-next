@@ -145,7 +145,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose, thu
   return (
     <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay ref={shade} className={`fixed inset-0 z-[70] animate-in fade-in-0 ${details ? 'bg-black/80' : 'bg-black/95'}`} />
+        <DialogPrimitive.Overlay ref={shade} className={`fixed inset-0 z-[70] ${details ? 'bg-black/80' : 'bg-black/95'}`} />
         <DialogPrimitive.Content
           ref={content}
           data-photo-viewer
