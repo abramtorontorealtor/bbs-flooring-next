@@ -17,7 +17,7 @@ export default function PhotoGrid({ photos, className, tileClassName, imageClass
     <>
       <div className={className} data-photo-grid>
         {photos.map((photo, i) => (
-          <button key={photo.url} type="button" aria-haspopup="dialog" onClick={() => setOpen(i)}
+          <button key={`${i}-${photo.url}`} type="button" aria-haspopup="dialog" onClick={() => setOpen(i)}
             className={`group block w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${tileClassName}`}>
             <Image src={photo.url} alt={photo.alt} className={imageClassName} {...imageProps} />
           </button>

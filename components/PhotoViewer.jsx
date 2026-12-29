@@ -172,7 +172,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose, thu
           {thumbs && count > 1 ? (
             <div ref={strip} className="relative mx-auto my-3 flex max-w-[92vw] shrink-0 snap-x gap-2 overflow-x-auto overscroll-x-contain rounded-full bg-white/10 px-4 py-2 [scrollbar-width:none] [touch-action:pan-x]">
               {photos.map((photo, i) => (
-                <button key={photo.url} type="button" onClick={() => onIndexChange(i)} aria-label={`Photo ${i + 1}`} aria-current={i === index || undefined}
+                <button key={`${i}-${photo.url}`} type="button" onClick={() => onIndexChange(i)} aria-label={`Photo ${i + 1}`} aria-current={i === index || undefined}
                   className={`relative size-12 shrink-0 snap-center overflow-hidden rounded-md border-2 transition-opacity ${i === index ? 'border-white' : 'border-white/20 opacity-60 hover:opacity-100'}`}>
                   <Image src={photo.url} alt={photo.alt} className="object-cover" fill sizes="48px" />
                 </button>
