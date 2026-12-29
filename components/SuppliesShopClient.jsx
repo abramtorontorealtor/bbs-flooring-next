@@ -21,7 +21,8 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { DialogClose } from '@/components/ui/dialog';
+import PhotoViewer from '@/components/PhotoViewer';
 import { Plus, ZoomIn, Package, Store } from 'lucide-react';
 import { toast } from 'sonner';
 import { entities } from '@/lib/base44-compat';
@@ -94,7 +95,8 @@ export function visibleItems(items, cap, cheapest) {
 export default function SuppliesShopClient({ sections, cap = null }) {
   const [quantities, setQuantities] = useState({});
   const [expanded, setExpanded] = useState({});
-  const [zoomItem, setZoomItem] = useState(null);
+  const [zoom, setZoom] = useState(null); // { items, index }: the section it was tapped in
+  const zoomItem = zoom?.items[zoom.index];
 
   const getSessionId = () => {
     let sid = typeof window !== 'undefined' && localStorage.getItem('bbs_session_id');
@@ -144,7 +146,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
     }
   };
 
-  const renderCard = (fam, cheapest) => {
+  const renderCard = (fam, cheapest, index, items) => {
     const item = fam.primary;
     const qty = quantities[item.key] || 0;
     const cov = fam.isMulti ? null : coverageLine(item);
@@ -159,7 +161,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
       >
         <button
           type="button"
-          onClick={() => setZoomItem(fam)}
+          onClick={() => setZoom({ items, index })}
           className="relative block w-full aspect-square bg-slate-50 group focus:outline-none focus:ring-2 focus:ring-amber-400"
           aria-label={`View ${fam.name}`}
         >
@@ -266,7 +268,7 @@ export default function SuppliesShopClient({ sections, cap = null }) {
             </div>
             <p className="mt-1 text-sm text-slate-600 max-w-2xl">{section.note}</p>
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {shown.map((fam) => renderCard(fam, cheapest))}
+              {shown.map((fam, index) => renderCard(fam, cheapest, index, shown))}
             </div>
             {hidden > 0 && (
               <div className="mt-5 flex justify-center">
@@ -290,44 +292,42 @@ export default function SuppliesShopClient({ sections, cap = null }) {
         );
       })}
 
-      <Dialog open={!!zoomItem} onOpenChange={(o) => !o && setZoomItem(null)}>
-        <DialogContent className="max-w-md p-0 overflow-hidden">
-          {zoomItem && (
-            <div>
-              <div className="bg-slate-50 aspect-square flex items-center justify-center">
-                {zoomItem.image ? (
-                  <img src={zoomItem.image} alt={zoomItem.name} className="w-full h-full object-contain" />
+      {zoomItem && (
+        <PhotoViewer
+          photos={zoom.items.map((fam) => ({ url: fam.image, alt: fam.name, fallback: <Package className="w-16 h-16 text-slate-300" /> }))}
+          index={zoom.index}
+          onIndexChange={(index) => setZoom((z) => ({ ...z, index }))}
+          onClose={() => setZoom(null)}
+          enlarge
+          details={(
+            <div className="p-5">
+              <div className="font-semibold text-slate-900">{zoomItem.name}</div>
+              {zoomItem.blurb && <p className="text-sm text-slate-500 mt-1">{zoomItem.blurb}</p>}
+              {!zoomItem.isMulti && coverageLine(zoomItem.primary) && <p className="text-xs text-amber-700 font-medium mt-1.5">{coverageLine(zoomItem.primary)}</p>}
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-lg font-bold text-slate-900">
+                  {priceLabel(zoomItem)} {!zoomItem.isMulti && <span className="text-xs font-normal text-slate-500">/ {zoomItem.primary.unit}</span>}
+                </span>
+                {zoomItem.isMulti ? (
+                  <Button asChild className="bg-amber-600 hover:bg-amber-700 text-slate-900">
+                    <Link href={familyUrl(zoomItem)} replace>Choose {zoomItem.picker.toLowerCase()}</Link>
+                  </Button>
                 ) : (
-                  <Package className="w-16 h-16 text-slate-300" />
-                )}
-              </div>
-              <div className="p-5">
-                <div className="font-semibold text-slate-900">{zoomItem.name}</div>
-                {zoomItem.blurb && <p className="text-sm text-slate-500 mt-1">{zoomItem.blurb}</p>}
-                {!zoomItem.isMulti && coverageLine(zoomItem.primary) && <p className="text-xs text-amber-700 font-medium mt-1.5">{coverageLine(zoomItem.primary)}</p>}
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="text-lg font-bold text-slate-900">
-                    {priceLabel(zoomItem)} {!zoomItem.isMulti && <span className="text-xs font-normal text-slate-500">/ {zoomItem.primary.unit}</span>}
-                  </span>
-                  {zoomItem.isMulti ? (
-                    <Button asChild className="bg-amber-600 hover:bg-amber-700 text-slate-900">
-                      <Link href={familyUrl(zoomItem)}>Choose {zoomItem.picker.toLowerCase()}</Link>
-                    </Button>
-                  ) : (
+                  <DialogClose asChild>
                     <Button
                       type="button"
-                      onClick={() => { handleAdd(zoomItem.primary, quantities[zoomItem.primary.key] || 1); setZoomItem(null); }}
+                      onClick={() => { handleAdd(zoomItem.primary, quantities[zoomItem.primary.key] || 1); }}
                       className="bg-amber-600 hover:bg-amber-700 text-slate-900"
                     >
                       <Plus className="w-4 h-4 mr-1" /> Add to Cart
                     </Button>
-                  )}
-                </div>
+                  </DialogClose>
+                )}
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        />
+      )}
     </div>
   );
 }

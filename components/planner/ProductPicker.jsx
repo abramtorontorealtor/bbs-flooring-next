@@ -266,10 +266,10 @@ export default function ProductPicker({ open, onClose, returnFocusId, room, room
                 {recents.length > 0 && (
                   <div className="pt-3" data-recent-floors>
                     <p className="px-4 text-xs font-bold text-slate-700">Recently viewed</p>
-                    <div className="mt-1 flex items-start gap-1.5 overflow-x-auto px-3 pb-2 pt-1">
+                    <div className="mt-1 flex items-start snap-x snap-mandatory scroll-px-3 gap-1.5 overflow-x-auto overscroll-x-contain px-3 pb-2 pt-1">
                       {recents.map((p) => (
                         <ColourTile key={p.id} product={p} colours={[p]} priceOf={priceOf} showPrice showSale selected={p.id === currentId}
-                          onPick={pick('recent')} className="w-24 shrink-0" />
+                          onPick={pick('recent')} className="w-24 shrink-0 snap-start" />
                       ))}
                     </div>
                   </div>

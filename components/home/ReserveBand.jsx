@@ -41,7 +41,7 @@ export default async function ReserveBand() {
         </Link>
       </div>
       {boards.length > 0 && (
-        <ul aria-label="BBS Reserve 7mm vinyl colours" className="mt-1 flex min-w-0 snap-x gap-1.5 overflow-x-auto scroll-px-4 px-4 sm:scroll-px-0 sm:px-0 lg:mt-0 lg:flex-1">
+        <ul aria-label="BBS Reserve 7mm vinyl colours" className="mt-1 flex min-w-0 snap-x snap-mandatory gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 sm:scroll-px-0 sm:px-0 lg:mt-0 lg:flex-1">
           {boards.map(p => (
             <li key={p.id} className="min-w-24 flex-1 snap-start md:min-w-20">
               <Link href={`/products/${p.slug}`} prefetch={false} aria-label={`${p.colour}, BBS Reserve vinyl`} className="group block rounded-card text-center focus-visible:outline-offset-[-2px]">

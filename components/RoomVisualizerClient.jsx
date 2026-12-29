@@ -372,7 +372,7 @@ function BeforeAfterSlider({ beforeSrc, afterCanvas, width, height }) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
-      className="w-full rounded-xl cursor-ew-resize touch-none"
+      className="w-full rounded-xl cursor-ew-resize touch-pan-y"
       style={{ aspectRatio: `${width || 800} / ${height || 600}` }}
     />
   );

@@ -1,0 +1,136 @@
+// Photo swipes: which photo comes next, when a finger lift counts, and every way the viewer closes
+// (lib/photo-swipe.js, components/SwipePhotos.jsx).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { backCloses, dragAxis, onPicture, pullsClosed, shortestStep, slidesAround, speed, swipeStep, wrap, zoomOut } from '../lib/photo-swipe.js';
+import { commercialImages, flooringImages, stairsImages } from '../data/galleryImages.js';
+
+register('./fixtures/jsx-hooks.mjs', import.meta.url);
+const { default: SwipePhotos } = await import('../components/SwipePhotos.jsx');
+
+test('after the last photo comes the first, before the first comes the last', () => {
+  assert.deepEqual([wrap(47, 47), wrap(-1, 47), wrap(-48, 47), wrap(12, 47), wrap(3, 0)], [0, 46, 46, 12, 0]);
+});
+
+test('shortest way round the set', () => {
+  assert.deepEqual([shortestStep(0, 1, 47), shortestStep(46, 0, 47), shortestStep(0, 46, 47), shortestStep(2, 8, 47)], [1, 1, -1, 6]);
+});
+
+test('sideways or up / down: nothing until the finger has really moved', () => {
+  assert.deepEqual([dragAxis(5, 3), dragAxis(-12, 4), dragAxis(6, -20)], [null, 'x', 'y']);
+});
+
+test('finger lifted: a quarter of the width or a short flick changes the photo, a nudge does not', () => {
+  const at = (dx, vx, count = 47) => swipeStep({ dx, vx, width: 390, count });
+  assert.equal(at(-120, 0), 1, 'dragged left = next');
+  assert.equal(at(120, 0), -1, 'dragged right = previous');
+  assert.equal(at(-40, -0.8), 1, 'short flick');
+  assert.equal(at(-60, -0.1), 0, 'slow nudge');
+  assert.equal(at(-200, 0.6), 0, 'pulled far, then flicked back');
+  assert.equal(at(-200, -1, 1), 0, 'a set of one never moves');
+  assert.equal(at(0, 0), 0);
+});
+
+test('speed: the last 100 ms count, and a finger that rested before lifting has none', () => {
+  const path = [{ x: 300, y: 0, t: 0 }, { x: 290, y: 0, t: 400 }, { x: 250, y: 0, t: 450 }];
+  assert.equal(speed(path, 455).vx, -0.8);
+  assert.equal(speed(path, 700).vx, 0);
+  assert.equal(speed([{ x: 1, y: 1, t: 5 }], 6).vx, 0);
+});
+
+test('pulling down closes, a small pull or a pull up does not', () => {
+  const at = (dy, vy) => pullsClosed({ dy, vy });
+  assert.deepEqual([at(130, 0), at(40, 0.7), at(60, 0), at(-300, -1), at(150, -0.6)], [true, true, false, false, false]);
+});
+
+test('a tap on the picture is not a tap beside it', () => {
+  const box = { left: 0, top: 64, width: 390, height: 764 }; // 1576 x 2100 photo: 520 px high, bands above and below
+  const tap = (x, y, natural = { width: 1576, height: 2100 }, enlarge = false) => onPicture({ x, y, box, natural, enlarge });
+  assert.deepEqual([tap(195, 446), tap(195, 100), tap(195, 800)], [true, false, false]);
+  const small = { width: 100, height: 100 };
+  assert.deepEqual([tap(20, 446, small), tap(20, 446, small, true)], [false, true], 'a small photo is only blown up when asked');
+  assert.equal(tap(1, 70, { width: 0, height: 0 }), true, 'not loaded yet: never close by mistake');
+});
+
+test('only the open photo, the one sliding out and the neighbours are on the page', () => {
+  assert.deepEqual(slidesAround({ pos: 6, from: 6 }, 47), [5, 6, 7]);
+  assert.deepEqual(slidesAround({ pos: 7, from: 5 }, 47), [5, 6, 7, 8]);
+  assert.deepEqual(slidesAround({ pos: 0, from: 0 }, 47, false), [0]);
+  assert.deepEqual(slidesAround({ pos: 0, from: 0 }, 1), [0]);
+});
+
+test('each gallery tab swipes inside its own photos, in the order of the grid', () => {
+  for (const [photos, size] of [[stairsImages, 47], [flooringImages, 11], [commercialImages, 14]]) {
+    assert.equal(photos.length, size);
+    const html = (index) => renderToStaticMarkup(React.createElement(SwipePhotos, {
+      count: photos.length, index, onIndexChange() {}, renderPhoto: (i, active) => React.createElement('i', { title: photos[i].url, className: active ? 'on' : undefined }),
+    }));
+    const urls = (index) => [...html(index).matchAll(/title="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(urls(1), photos.slice(0, 3).map((p) => p.url));
+    assert.deepEqual(urls(size - 1), [photos[size - 2], photos[size - 1], photos[0]].map((p) => p.url));
+    assert.match(html(1), new RegExp(`title="${photos[1].url.replace(/[.]/g, '\\.')}" class="on"`));
+  }
+});
+
+// A browser tab: history with states, Back, popstate.
+function tab(state = { __NA: true }) {
+  const stack = [{ state }];
+  const heard = new Set();
+  let at = 0;
+  const win = {
+    history: {
+      get state() { return stack[at].state; },
+      pushState(s) { stack.splice(at + 1); stack.push({ state: s }); at += 1; },
+      back() { win.backs += 1; at -= 1; [...heard].forEach((fn) => fn()); },
+    },
+    addEventListener: (_, fn) => heard.add(fn),
+    removeEventListener: (_, fn) => heard.delete(fn),
+    backs: 0, heard, get depth() { return at; },
+  };
+  return win;
+}
+
+test("the phone's Back closes the photo and stays on the page", () => {
+  const win = tab(); let closed = 0;
+  backCloses(win, () => { closed += 1; });
+  assert.equal(win.depth, 1);
+  win.history.back();
+  assert.deepEqual([closed, win.depth, win.heard.size], [1, 0, 0]);
+});
+
+test('X, tap outside, Esc and swipe down take the extra history step off again, once', () => {
+  const win = tab(); let closed = 0;
+  const viewer = backCloses(win, () => { closed += 1; });
+  viewer.close(); viewer.close();
+  assert.deepEqual([closed, win.depth, win.backs], [1, 0, 1]);
+});
+
+test('a link followed from the viewer is not undone', () => {
+  const win = tab(); let closed = 0;
+  const viewer = backCloses(win, () => { closed += 1; });
+  win.history.pushState({ __NA: true });
+  viewer.stop();
+  assert.deepEqual([closed, win.depth, win.backs, win.heard.size], [0, 2, 0, 0]);
+});
+
+test('a step left over from a reload is used again, not doubled', () => {
+  const win = tab(); win.history.pushState({ photoViewer: 'old' });
+  const viewer = backCloses(win, () => {});
+  assert.equal(win.depth, 1);
+  viewer.close();
+  assert.equal(win.depth, 0);
+});
+
+test('closing while zoomed in brings the page back to its size, then lets the shopper zoom again', () => {
+  const meta = { content: 'width=device-width, initial-scale=1' }; let later;
+  const win = (scale) => ({ visualViewport: { scale }, document: { querySelector: () => meta }, setTimeout: (fn) => { later = fn; } });
+  zoomOut(win(1));
+  assert.equal(later, undefined);
+  zoomOut(win(3));
+  assert.match(meta.content, /maximum-scale=1$/);
+  later();
+  assert.equal(meta.content, 'width=device-width, initial-scale=1');
+});

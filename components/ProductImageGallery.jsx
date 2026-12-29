@@ -1,9 +1,37 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import Image from 'next/image';
-import { X, ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
+import SwipePhotos from '@/components/SwipePhotos';
+import PhotoViewer from '@/components/PhotoViewer';
+
+const PLACEHOLDER = '/images/product-placeholder.svg';
+
+/** One photo in the frame, with its own loading shimmer. */
+function MainPhoto({ photo, first, hidden, startsLoaded, onFail }) {
+  // The photo in the server HTML starts as loaded: if onLoad fires before React hydrates, the state update
+  // is lost and the photo would stay under the shimmer (M14/M15 in MISTAKES.md). It is never opacity-0 for loading.
+  const [loaded, setLoaded] = useState(startsLoaded);
+  return (
+    <>
+      {!loaded && (
+        <div className="absolute inset-0 bg-gradient-to-r from-band via-line to-band animate-pulse z-[1]" />
+      )}
+      <Image
+        src={photo.url}
+        alt={photo.alt}
+        className={`object-cover transition-opacity duration-300 ${hidden ? 'opacity-0' : 'opacity-100'}`}
+        fill
+        {...(first ? { priority: true } : { loading: 'eager' })}
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 600px"
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        onError={() => { onFail(photo.url); setLoaded(true); }}
+      />
+    </>
+  );
+}
 
 /**
  * World-class product image gallery.
@@ -11,12 +39,9 @@ import { X, ChevronLeft, ChevronRight, ZoomIn, Expand } from 'lucide-react';
  * Features:
  * - Hover-to-zoom lens on desktop (2× magnification)
  * - Vertical thumbnail rail (desktop) / swipe on the photo (mobile, no thumbnail row)
- * - Fullscreen lightbox with arrow navigation
- * - Keyboard navigation (← → Esc)
- * - Touch swipe support in lightbox
+ * - Full-screen viewer: the site's shared one (components/PhotoViewer.jsx)
  * - Image counter badge
  * - Smooth transitions & loading states
- * - Pinch-to-zoom in lightbox (native)
  *
  * Props:
  *   images: Array<{ url: string, alt: string }>
@@ -30,44 +55,35 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isZoomHover, setIsZoomHover] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const [touchStart, setTouchStart] = useState(null);
   // Detect touch device to disable hover-zoom (prevents white flash on mobile tap)
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
   }, []);
 
-  // Track image loading state to show shimmer while loading
-  // Default to true to prevent white-flash on mobile hydration race condition:
-  // If onLoad fires before React hydrates, state update is lost → image stuck at opacity-0.
-  // The shimmer overlay handles the loading UX; the image itself should always be visible.
-  const [mainLoaded, setMainLoaded] = useState(true);
+  // False only for the photo that came in the server HTML.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   // Track errored image URLs to swap in placeholder
   const [erroredUrls, setErroredUrls] = useState(new Set());
   const mainRef = useRef(null);
   const thumbnailRefs = useRef([]);
 
-  const PLACEHOLDER = '/images/product-placeholder.svg';
   const gallery = images.length > 0 ? images : [{ url: PLACEHOLDER, alt: 'Product image' }];
-  const rawCurrent = gallery[activeIdx] || gallery[0];
   // If this URL has errored, swap in the placeholder
-  const current = erroredUrls.has(rawCurrent.url)
-    ? { ...rawCurrent, url: PLACEHOLDER }
-    : rawCurrent;
+  const shown = (photo) => (erroredUrls.has(photo.url) ? { ...photo, url: PLACEHOLDER } : photo);
+  const current = shown(gallery[activeIdx] || gallery[0]);
 
-  // Track whether initial mount has happened (to skip shimmer on first render)
-  const hasMounted = useRef(false);
-
-  // Reset loading state when active image changes (show shimmer for new image)
+  // Phone: once the page has settled, load the photo on each side so a swipe never shows a blank.
+  const [neighbours, setNeighbours] = useState(false);
   useEffect(() => {
-    // Skip the first render — image is already visible via priority loading.
-    // Only show shimmer on subsequent image switches (thumbnail clicks, variant changes).
-    if (!hasMounted.current) {
-      hasMounted.current = true;
-      return;
-    }
-    setMainLoaded(false);
-  }, [activeIdx]);
+    if (!isTouchDevice || gallery.length < 2) return undefined;
+    let timer;
+    const soon = () => { timer = setTimeout(() => setNeighbours(true), 1000); };
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon, { once: true });
+    return () => { clearTimeout(timer); window.removeEventListener('load', soon); };
+  }, [isTouchDevice, gallery.length]);
 
   // Keep activeIdx in bounds if images change
   useEffect(() => {
@@ -86,30 +102,7 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
     });
   }, [activeIdx]);
 
-  // Keyboard nav
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const handler = (e) => {
-      if (e.key === 'Escape') setLightboxOpen(false);
-      if (e.key === 'ArrowRight') setActiveIdx((i) => (i + 1) % gallery.length);
-      if (e.key === 'ArrowLeft') setActiveIdx((i) => (i - 1 + gallery.length) % gallery.length);
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [lightboxOpen, gallery.length]);
-
-  // Lock body scroll when lightbox open
-  useEffect(() => {
-    if (lightboxOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [lightboxOpen]);
-
-  const goNext = useCallback(() => setActiveIdx((i) => (i + 1) % gallery.length), [gallery.length]);
-  const goPrev = useCallback(() => setActiveIdx((i) => (i - 1 + gallery.length) % gallery.length), [gallery.length]);
+  const swipe = useRef(null); // sideways only: an up / down drag is the page scrolling
 
   // Hover zoom handler
   const handleMouseMove = useCallback((e) => {
@@ -119,31 +112,6 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setZoomPos({ x, y });
   }, []);
-
-  // Touch swipe for lightbox
-  const handleTouchStart = (e) => setTouchStart(e.touches[0].clientX);
-  const handleTouchEnd = (e) => {
-    if (touchStart === null) return;
-    const diff = e.changedTouches[0].clientX - touchStart;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) goPrev();
-      else goNext();
-    }
-    setTouchStart(null);
-  };
-
-  // Phone (Dec 19 2026): the thumbnail row under the photo is gone; a sideways swipe on the photo changes it
-  // (the counter shows there is more, a tap still opens the full-screen viewer with its own thumbnails).
-  // Sideways only: a mostly-vertical drag is the page scrolling.
-  const mainTouch = useRef(null);
-  const handleMainTouchStart = (e) => { mainTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
-  const handleMainTouchEnd = (e) => {
-    const s = mainTouch.current; mainTouch.current = null;
-    if (!s) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx > 0) goPrev(); else goNext(); }
-  };
 
   return (
     <>
@@ -180,40 +148,24 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
 
           {/* Main image. min-w-0: the mobile thumbnail strip must scroll inside this column, not widen it. */}
           <div className="flex-1 relative min-w-0">
-            <div
-              ref={mainRef}
-              className={`aspect-[4/3] md:aspect-square rounded-photo overflow-hidden bg-band relative group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
+            <SwipePhotos
+              ref={swipe}
+              frameRef={mainRef}
+              count={gallery.length}
+              index={gallery[activeIdx] ? activeIdx : 0}
+              onIndexChange={setActiveIdx}
+              neighbours={neighbours}
+              renderPhoto={(i, active) => (
+                <MainPhoto photo={shown(gallery[i])} first={i === 0} hidden={active && isZoomHover} startsLoaded={!mounted}
+                  onFail={(url) => setErroredUrls((prev) => new Set(prev).add(url))} />
+              )}
+              data-main-photo
+              className={`aspect-[4/3] md:aspect-square rounded-photo bg-band group ${isTouchDevice ? 'cursor-pointer' : 'cursor-crosshair'}`}
               onMouseEnter={() => { if (!isTouchDevice) setIsZoomHover(true); }}
               onMouseLeave={() => { if (!isTouchDevice) setIsZoomHover(false); }}
               onMouseMove={isTouchDevice ? undefined : handleMouseMove}
               onClick={() => setLightboxOpen(true)}
-              onTouchStart={gallery.length > 1 ? handleMainTouchStart : undefined}
-              onTouchEnd={gallery.length > 1 ? handleMainTouchEnd : undefined}
             >
-              {/* Loading shimmer — shown while image loads */}
-              {!mainLoaded && (
-                <div className="absolute inset-0 bg-gradient-to-r from-band via-line to-band animate-pulse z-[1]" />
-              )}
-
-              {/* Normal image — always visible (shimmer overlay handles loading UX).
-                  Only hide for desktop zoom-hover effect. Never opacity-0 by default
-                  to avoid hydration race condition on mobile (M14/M15 in MISTAKES.md). */}
-              <Image
-                src={current.url}
-                alt={current.alt}
-                className={`object-cover transition-opacity duration-300 ${
-                  isZoomHover ? 'opacity-0' : 'opacity-100'
-                }`}
-                fill
-                priority={activeIdx === 0}
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 600px"
-                onLoad={() => setMainLoaded(true)}
-                onError={() => {
-                  setErroredUrls((prev) => new Set(prev).add(rawCurrent.url));
-                  setMainLoaded(true);
-                }}
-              />
-
               {/* Zoom layer — 2× magnification on hover (desktop) */}
               {isZoomHover && (
                 <div
@@ -258,20 +210,20 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
                   </div>
                 </div>
               )}
-            </div>
+            </SwipePhotos>
 
             {/* Arrow nav on main image — desktop */}
             {gallery.length > 1 && (
               <>
                 <button
-                  onClick={(e) => { e.stopPropagation(); goPrev(); }}
+                  onClick={(e) => { e.stopPropagation(); swipe.current.step(-1); }}
                   className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control hover:bg-page transition-colors z-10"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-5 h-5 text-ink" />
                 </button>
                 <button
-                  onClick={(e) => { e.stopPropagation(); goNext(); }}
+                  onClick={(e) => { e.stopPropagation(); swipe.current.step(1); }}
                   className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 bg-page/90 backdrop-blur-sm rounded-full p-3 shadow-control hover:bg-page transition-colors z-10"
                   aria-label="Next image"
                 >
@@ -284,89 +236,15 @@ export default function ProductImageGallery({ images = [], reserveRail = false, 
         {footer && <div className="hidden md:flex justify-center mt-3">{footer}</div>}
       </div>
 
-      {/* Fullscreen Lightbox — rendered via portal to bypass ancestor transforms
-          that break position:fixed (e.g. animate-fade-in-up sets transform) */}
-      {lightboxOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center animate-fade-in"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Close button */}
-          <button
-            className="absolute top-4 right-4 text-page/80 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-2.5 transition-colors z-50"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close"
-          >
-            <X className="w-6 h-6" />
-          </button>
-
-          {/* Image counter */}
-          {gallery.length > 1 && (
-            <div className="absolute top-5 left-1/2 -translate-x-1/2 text-page/80 text-sm font-medium z-50">
-              {activeIdx + 1} / {gallery.length}
-            </div>
-          )}
-
-          {/* Nav arrows */}
-          {gallery.length > 1 && (
-            <>
-              <button
-                onClick={goPrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-page/70 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
-                aria-label="Previous"
-              >
-                <ChevronLeft className="w-7 h-7" />
-              </button>
-              <button
-                onClick={goNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-page/70 hover:text-page bg-page/10 hover:bg-page/20 backdrop-blur-sm rounded-full p-3 transition-colors z-50"
-                aria-label="Next"
-              >
-                <ChevronRight className="w-7 h-7" />
-              </button>
-            </>
-          )}
-
-          {/* Main lightbox image — use native img to bypass Next.js srcset
-              and load the original full-res image for zoom/pinch */}
-          <div className="w-full max-h-[80vh] px-2 md:px-12 flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={current.url}
-              alt={current.alt}
-              className="animate-scale-in select-none max-h-[80vh] w-full object-contain"
-              draggable={false}
-              style={{ touchAction: 'pinch-zoom' }}
-            />
-          </div>
-
-          {/* Bottom thumbnail strip in lightbox */}
-          {gallery.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 px-4 py-2 bg-black/50 backdrop-blur-md rounded-full max-w-[90vw] overflow-x-auto">
-              {gallery.map((img, idx) => (
-                <button
-                  key={`lb-${idx}`}
-                  onClick={() => setActiveIdx(idx)}
-                  className={`relative flex-shrink-0 w-12 h-12 rounded-md overflow-hidden border-2 transition-all ${
-                    idx === activeIdx
-                      ? 'border-ink ring-1 ring-ink'
-                      : 'border-white/20 hover:border-white/50 opacity-60 hover:opacity-100'
-                  }`}
-                >
-                  <Image
-                    src={img.url}
-                    alt={img.alt}
-                    className="object-cover"
-                    fill
-                    sizes="48px"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>,
-        document.body
+      {lightboxOpen && (
+        <PhotoViewer
+          photos={gallery.map(shown)}
+          index={gallery[activeIdx] ? activeIdx : 0}
+          onIndexChange={setActiveIdx}
+          onClose={() => setLightboxOpen(false)}
+          thumbs
+          enlarge
+        />
       )}
     </>
   );

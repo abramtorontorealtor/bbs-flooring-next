@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import { stairsImages, flooringImages, commercialImages } from '@/data/galleryImages';
+import PhotoViewer from '@/components/PhotoViewer';
 
 export default function GalleryInteractive() {
   const [activeTab, setActiveTab] = useState('stairs');
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [openPhoto, setOpenPhoto] = useState(null); // its number inside the tab, or null
 
   const tabs = [
     { id: 'stairs', label: 'Staircase Projects', count: stairsImages.length },
@@ -38,7 +39,7 @@ export default function GalleryInteractive() {
           <div
             key={idx}
             className="group cursor-pointer rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all"
-            onClick={() => setSelectedImage(img)}
+            onClick={() => setOpenPhoto(idx)}
           >
             <img
               src={img.url}
@@ -50,25 +51,13 @@ export default function GalleryInteractive() {
         ))}
       </div>
 
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setSelectedImage(null)}
-        >
-          <div className="relative max-w-4xl max-h-[90vh]">
-            <button
-              onClick={() => setSelectedImage(null)}
-              className="absolute -top-10 right-0 text-white text-3xl hover:text-amber-400"
-            >
-              ✕
-            </button>
-            <img
-              src={selectedImage.url}
-              alt={selectedImage.alt_text || selectedImage.alt || 'BBS Flooring project'}
-              className="max-w-full max-h-[85vh] object-contain rounded-lg"
-            />
-          </div>
-        </div>
+      {openPhoto != null && (
+        <PhotoViewer
+          photos={images.map((img) => ({ url: img.url, alt: img.alt_text || img.alt || 'BBS Flooring project', caption: img.caption }))}
+          index={openPhoto}
+          onIndexChange={setOpenPhoto}
+          onClose={() => setOpenPhoto(null)}
+        />
       )}
     </>
   );
