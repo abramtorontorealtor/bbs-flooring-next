@@ -1,5 +1,5 @@
 // Photo swipes: which photo comes next, when a finger lift counts, and every way the viewer closes
-// (lib/photo-swipe.js, components/SwipePhotos.jsx).
+// (lib/photo-swipe.js, components/SwipePhotos.jsx, components/PhotoGrid.jsx).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -10,6 +10,7 @@ import { commercialImages, flooringImages, stairsImages } from '../data/galleryI
 
 register('./fixtures/jsx-hooks.mjs', import.meta.url);
 const { default: SwipePhotos } = await import('../components/SwipePhotos.jsx');
+const { default: ServiceGallery } = await import('../components/service/ServiceGallery.jsx');
 
 test('after the last photo comes the first, before the first comes the last', () => {
   assert.deepEqual([wrap(47, 47), wrap(-1, 47), wrap(-48, 47), wrap(12, 47), wrap(3, 0)], [0, 46, 46, 12, 0]);
@@ -39,6 +40,11 @@ test('speed: the last 100 ms count, and a finger that rested before lifting has 
   assert.equal(speed(path, 455).vx, -0.8);
   assert.equal(speed(path, 700).vx, 0);
   assert.equal(speed([{ x: 1, y: 1, t: 5 }], 6).vx, 0);
+});
+
+test('an easy thumb flick counts (as measured on a phone screen: 75 px in 182 ms, lifted 31 ms later)', () => {
+  const path = [[300, 11122], [285, 11126], [270, 11167], [255, 11202], [240, 11251], [225, 11304]].map(([x, t]) => ({ x, y: 420, t }));
+  assert.equal(swipeStep({ dx: -75, vx: speed(path, 11335).vx, width: 390, count: 6 }), 1);
 });
 
 test('pulling down closes, a small pull or a pull up does not', () => {
@@ -73,6 +79,14 @@ test('each gallery tab swipes inside its own photos, in the order of the grid', 
     assert.deepEqual(urls(size - 1), [photos[size - 2], photos[size - 1], photos[0]].map((p) => p.url));
     assert.match(html(1), new RegExp(`title="${photos[1].url.replace(/[.]/g, '\\.')}" class="on"`));
   }
+});
+
+test('service page grid: every photo is a button that opens it, same order and alt texts, never a form submit', () => {
+  const html = renderToStaticMarkup(React.createElement(ServiceGallery, { title: 'Work', images: [stairsImages[2], { url: '/b.webp' }, commercialImages[1]] }));
+  assert.deepEqual([...html.matchAll(/<button type="button"[^>]*><img src="([^"]+)" alt="([^"]+)"/g)].map((m) => [m[1], m[2]]), [
+    [stairsImages[2].url, stairsImages[2].alt_text], ['/b.webp', 'BBS Flooring project 2'], [commercialImages[1].url, commercialImages[1].alt],
+  ]);
+  assert.equal(html.match(/<img/g).length, 3);
 });
 
 // A browser tab: history with states, Back, popstate.
