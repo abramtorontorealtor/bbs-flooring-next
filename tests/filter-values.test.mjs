@@ -86,6 +86,8 @@ test('width is read from every form the catalogue prints', () => {
 test('a thickness or a length alone is never taken for the width; no size = null', () => {
   assert.equal(plankWidth({ dimensions: '3/4" x RL' }), null);
   assert.equal(plankWidth({ dimensions: '12mm' }), null);
+  // a note in brackets is not the floor's own size
+  assert.equal(plankWidth({ dimensions: '4 1/4" x 3/4" x RL (also in 2 1/4" and 3 1/4")' }), 4.25);
   assert.equal(plankWidth({ name: 'Honey Oak 3/4" Engineered (2mm Top Layer)', dimensions: null }), null);
   assert.equal(widthBucket({}), null);
 });
