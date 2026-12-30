@@ -17,6 +17,7 @@ import { GOOGLE_RATING } from '@/lib/service-constants';
 import { usePageBar } from '@/lib/page-bar';
 import { interpretBookingSubmit, readJsonSafe } from '@/lib/booking/submit-result';
 import { trackBookingConversion } from '@/lib/booking/conversion';
+import { logBookingStep } from '@/lib/booking/form-events';
 import { toE164, splitName } from '@/components/analytics';
 import { BOOKING_COPY, submitFailure, newIdempotencyKey, formatBookingDate, savedSlotFromResponse } from '@/lib/booking/picker-model';
 
@@ -95,6 +96,7 @@ export default function FreeMeasurementClient() {
   const [slotOverride, setSlotOverride] = useState(null);
   const [showAlternate, setShowAlternate] = useState(false);
   const [submittedSlot, setSubmittedSlot] = useState(null);
+  const timePickedRef = useRef(false); // booking_time_picked is logged once per booking
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -137,21 +139,37 @@ export default function FreeMeasurementClient() {
       return;
     }
     setStep(2);
+    logBookingStep('booking_step2');
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
+  const pickTime = (t) => {
+    setError('');
+    setFormData((f) => (f.preferred_time === t ? f : { ...f, preferred_time: t }));
+    if (t && !timePickedRef.current) {
+      timePickedRef.current = true;
+      logBookingStep('booking_time_picked');
+    }
+  };
+
+  const refuse = (code, message) => {
+    setError(message);
+    logBookingStep('booking_error', code);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.customer_name) { setError('Full name is required'); return; }
-    if (!formData.customer_phone) { setError('Phone number is required'); return; }
-    if (!formData.customer_email) { setError('Email is required'); return; }
-    if (!formData.customer_address) { setError('Street address is required'); return; }
-    if (!formData.preferred_date) { setError('Please select a preferred date'); return; }
-    if (!formData.preferred_time) { setError('Please select a preferred time'); return; }
-    if (!validatePhone(formData.customer_phone)) { setError('Please enter a valid phone number'); return; }
-    if (!validateEmail(formData.customer_email)) { setError('Please enter a valid email address'); return; }
+    if (!formData.customer_name) { refuse('name_missing', 'Full name is required'); return; }
+    if (!formData.customer_phone) { refuse('phone_missing', 'Phone number is required'); return; }
+    if (!formData.customer_email) { refuse('email_invalid', 'Email is required'); return; }
+    if (!formData.customer_address) { refuse('address_missing', 'Street address is required'); return; }
+    if (!formData.preferred_date) { refuse('date_missing', 'Please select a preferred date'); return; }
+    if (!formData.preferred_time) { refuse('time_missing', 'Please select a preferred time'); return; }
+    if (!validatePhone(formData.customer_phone)) { refuse('phone_invalid', 'Please enter a valid phone number'); return; }
+    if (!validateEmail(formData.customer_email)) { refuse('email_invalid', 'Please enter a valid email address'); return; }
     setError('');
     setIsSubmitting(true);
+    logBookingStep('booking_submit');
 
     try {
       const res = await fetch('/api/booking/confirm', {
@@ -189,7 +207,7 @@ export default function FreeMeasurementClient() {
           setSlotOverride(f.availability);
           setFormData((d) => ({ ...d, preferred_time: '' }));
         }
-        setError(f.message);
+        refuse(`http_${res.status}`, f.message);
         return;
       }
 
@@ -197,6 +215,7 @@ export default function FreeMeasurementClient() {
       // R-B2-REPLAY: show the SAVED slot from the server (a replay may differ from what was just sent).
       setSubmittedSlot(savedSlotFromResponse(data, formData));
       setSubmitted(true);
+      logBookingStep('booking_saved');
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* ignore */ }
       // Conversion tracking — ONLY for a newly persisted booking (not a duplicate resubmit).
       if (outcome.fireConversion && typeof window !== 'undefined') trackBookingConversion(window, 'free_measurement', {}, {
@@ -205,7 +224,7 @@ export default function FreeMeasurementClient() {
         address: (() => { const n = splitName(formData.customer_name); return { first_name: n.firstName, last_name: n.lastName }; })(),
       });
     } catch {
-      setError('We couldn\'t send your request. Please try again or call (647) 428-1111.');
+      refuse('network', 'We couldn\'t send your request. Please try again or call (647) 428-1111.');
     } finally {
       setIsSubmitting(false);
     }
@@ -232,7 +251,7 @@ export default function FreeMeasurementClient() {
             )}
             <p className="text-second mb-6">Check your email for the details and a link to manage your request.</p>
             <Button kind="purchase"
-              onClick={() => { setIdemKey(newIdempotencyKey()); setSlotOverride(null); setShowAlternate(false); setSubmitted(false); setStep(1); setPostalCode(''); setProjectType(''); setProductsInterested(''); setFlooringInterests([]); setServiceInterest(''); setFormData({ customer_name: '', customer_email: '', customer_phone: '', customer_address: '', preferred_date: '', preferred_time: '' }); }}
+              onClick={() => { timePickedRef.current = false; setIdemKey(newIdempotencyKey()); setSlotOverride(null); setShowAlternate(false); setSubmitted(false); setStep(1); setPostalCode(''); setProjectType(''); setProductsInterested(''); setFlooringInterests([]); setServiceInterest(''); setFormData({ customer_name: '', customer_email: '', customer_phone: '', customer_address: '', preferred_date: '', preferred_time: '' }); }}
               className="!whitespace-normal min-h-action !h-auto py-2"
             >
               Book Another Measurement
@@ -382,7 +401,7 @@ export default function FreeMeasurementClient() {
                 time={formData.preferred_time}
                 override={slotOverride}
                 onDateChange={(d) => { setError(''); setSlotOverride(null); setFormData((f) => ({ ...f, preferred_date: d, preferred_time: '' })); }}
-                onTimeChange={(t) => { setError(''); setFormData((f) => (f.preferred_time === t ? f : { ...f, preferred_time: t })); }}
+                onTimeChange={pickTime}
                 onAlternate={() => setShowAlternate(true)}
               />
               {showAlternate && (

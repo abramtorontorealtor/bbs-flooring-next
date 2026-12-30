@@ -22,6 +22,7 @@ import { stairsImages, flooringImages } from '@/data/galleryImages';
 import { GOOGLE_RATING } from '@/lib/service-constants';
 import { interpretBookingSubmit, readJsonSafe } from '@/lib/booking/submit-result';
 import { trackBookingConversion } from '@/lib/booking/conversion';
+import { logBookingStep } from '@/lib/booking/form-events';
 import { BOOKING_COPY, submitFailure, newIdempotencyKey, formatBookingDate, savedSlotFromResponse } from '@/lib/booking/picker-model';
 
 const QUOTE_PROOF = [
@@ -95,6 +96,7 @@ export default function QuoteBookingClient() {
   const [slotOverride, setSlotOverride] = useState(null);
   const [showAlternate, setShowAlternate] = useState(false);
   const [submittedSlot, setSubmittedSlot] = useState(null);
+  const timePickedRef = useRef(false); // booking_time_picked is logged once per booking
 
   useEffect(() => {
     if (submitted) return;
@@ -120,21 +122,37 @@ export default function QuoteBookingClient() {
       return;
     }
     setStep(2);
+    logBookingStep('booking_step2');
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
+  const pickTime = (t) => {
+    setError('');
+    setFormData((f) => (f.preferred_time === t ? f : { ...f, preferred_time: t }));
+    if (t && !timePickedRef.current) {
+      timePickedRef.current = true;
+      logBookingStep('booking_time_picked');
+    }
+  };
+
+  const refuse = (code, message) => {
+    setError(message);
+    logBookingStep('booking_error', code);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.customer_name) { setError('Full name is required'); return; }
-    if (!formData.customer_phone) { setError('Phone number is required'); return; }
-    if (!formData.customer_email) { setError('Email is required'); return; }
-    if (!formData.customer_address) { setError('Street address is required'); return; }
-    if (!formData.preferred_date) { setError('Please select a preferred date'); return; }
-    if (!formData.preferred_time) { setError('Please select a preferred time'); return; }
-    if (!validatePhone(formData.customer_phone)) { setError('Please enter a valid phone number'); return; }
-    if (!validateEmail(formData.customer_email)) { setError('Please enter a valid email address'); return; }
+    if (!formData.customer_name) { refuse('name_missing', 'Full name is required'); return; }
+    if (!formData.customer_phone) { refuse('phone_missing', 'Phone number is required'); return; }
+    if (!formData.customer_email) { refuse('email_invalid', 'Email is required'); return; }
+    if (!formData.customer_address) { refuse('address_missing', 'Street address is required'); return; }
+    if (!formData.preferred_date) { refuse('date_missing', 'Please select a preferred date'); return; }
+    if (!formData.preferred_time) { refuse('time_missing', 'Please select a preferred time'); return; }
+    if (!validatePhone(formData.customer_phone)) { refuse('phone_invalid', 'Please enter a valid phone number'); return; }
+    if (!validateEmail(formData.customer_email)) { refuse('email_invalid', 'Please enter a valid email address'); return; }
     setError('');
     setIsSubmitting(true);
+    logBookingStep('booking_submit');
 
     try {
       // 1. Create booking record → shows in admin calendar, sends customer + admin emails
@@ -181,7 +199,7 @@ export default function QuoteBookingClient() {
           setSlotOverride(f.availability);
           setFormData((d) => ({ ...d, preferred_time: '' }));
         }
-        setError(f.message);
+        refuse(`http_${res.status}`, f.message);
         return;
       }
       // R-B2-REPLAY: show the SAVED slot from the server (a replay may differ from what was just sent).
@@ -190,6 +208,7 @@ export default function QuoteBookingClient() {
       // R3: the booking is saved. Commit the success UI now, before any optional work,
       // so analytics or the secondary quote save can never show "failed" for a saved booking.
       setSubmitted(true);
+      logBookingStep('booking_saved');
       if (outcome.fireConversion && typeof window !== 'undefined') {
         trackBookingConversion(window, 'quote_booking', { quoteValue: estimate, productName }, {
           email: String(formData.customer_email || '').trim().toLowerCase() || undefined,
@@ -232,7 +251,7 @@ export default function QuoteBookingClient() {
 
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* ignore */ }
     } catch {
-      setError('We couldn\'t send your request. Please try again or call (647) 428-1111.');
+      refuse('network', 'We couldn\'t send your request. Please try again or call (647) 428-1111.');
     } finally {
       setIsSubmitting(false);
     }
@@ -405,7 +424,7 @@ export default function QuoteBookingClient() {
                       time={formData.preferred_time}
                       override={slotOverride}
                       onDateChange={(d) => { setError(''); setSlotOverride(null); setFormData((f) => ({ ...f, preferred_date: d, preferred_time: '' })); }}
-                      onTimeChange={(t) => { setError(''); setFormData((f) => (f.preferred_time === t ? f : { ...f, preferred_time: t })); }}
+                      onTimeChange={pickTime}
                       onAlternate={() => setShowAlternate(true)}
                     />
                     {showAlternate && (
