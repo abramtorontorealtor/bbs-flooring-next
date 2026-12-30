@@ -21,6 +21,7 @@ import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -41,29 +42,6 @@ function mapLegacyVeneerValues(values) {
 const VENEER_GA_OPTION = {
   [VENEER_3PLUS_LABEL]: '3mm_plus',
   [VENEER_UNDER_LABEL]: 'under_3mm',
-};
-
-const WIDTH_BUCKETS = [
-  { value: 'narrow', label: 'Narrow (< 5")', test: (w) => w < 5 },
-  { value: 'standard', label: 'Standard (5–7")', test: (w) => w >= 5 && w <= 7 },
-  { value: 'wide', label: 'Wide Plank (7"+)', test: (w) => w > 7 },
-];
-
-const getProductWidth = (product) => {
-  const text = (product.name || '') + ' ' + (product.dimensions || '') + ' ' + (product.product_description || '');
-  const match = text.match(/(\d+)\s+(\d+)\/(\d+)\s*["']?|(\d+(?:\.\d+)?)\s*["']?\s*(?:inch|in\b|wide\b)/i);
-  let width = null;
-  if (match) {
-    if (match[1] && match[2] && match[3]) {
-      width = parseFloat(match[1]) + parseFloat(match[2]) / parseFloat(match[3]);
-    } else if (match[4]) {
-      width = parseFloat(match[4]);
-    }
-  }
-  if (width === null) return null;
-  if (width < 5) return 'narrow';
-  if (width <= 7) return 'standard';
-  return 'wide';
 };
 
 // ── Collapsible Filter Section ──
@@ -194,11 +172,11 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance || defaults.isClick ||
       defaults.sortBy !== 'recommended' || defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== null;
 
-    if (hasUrlFilters) return defaults;
+    if (hasUrlFilters) return cleanSelection(defaults);
 
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem(`${sessionKey}_filters_v2`);
-      if (saved) { try { return JSON.parse(saved); } catch {} }
+      if (saved) { try { return cleanSelection(JSON.parse(saved)); } catch {} }
     }
     return defaults;
   };
@@ -291,27 +269,19 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
   // ── Dynamic filter options with counts ──
   const filterOptions = useMemo(() => {
-    const countBy = (arr, field) => {
-      const counts = {};
-      arr.forEach(p => { const v = p[field]; if (v) counts[v] = (counts[v] || 0) + 1; });
-      return Object.entries(counts)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([value, count]) => ({ value, label: value, count }));
-    };
-
     // Collections scoped to selected brand(s)
     const brandFiltered = filters.brands.length
       ? products.filter(p => filters.brands.includes(p.brand))
       : products;
 
     return {
-      brands: countBy(products, 'brand'),
-      collections: countBy(brandFiltered, 'collection'),
-      species: showSpecies ? countBy(products, 'species') : [],
-      colours: countBy(products, 'colour'),
-      thicknesses: countBy(products, 'thickness'),
-      finishes: countBy(products, 'finish'),
-      grades: showGrades ? countBy(products, 'grade') : [],
+      brands: filterOptionsFor(products, 'brand'),
+      collections: filterOptionsFor(brandFiltered, 'collection'),
+      species: showSpecies ? filterOptionsFor(products, 'species') : [],
+      colours: filterOptionsFor(products, 'colour'),
+      thicknesses: filterOptionsFor(products, 'thickness'),
+      finishes: filterOptionsFor(products, 'finish'),
+      grades: showGrades ? filterOptionsFor(products, 'grade') : [],
       wearLayers: showWearLayer
         ? (bucketVeneer
             ? (() => {
@@ -319,10 +289,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
                 products.forEach(p => { veneerFilterBuckets(p).forEach(b => { counts[b] = (counts[b] || 0) + 1; }); });
                 return VENEER_FILTER_OPTIONS.filter(b => counts[b]).map(b => ({ value: b, label: b, count: counts[b] }));
               })()
-            : countBy(products, 'wear_layer'))
+            : filterOptionsFor(products, 'wear_layer'))
         : [],
-      acRatings: showAcRating ? countBy(products, 'ac_rating') : [],
-      categories: isMixedCategory ? countBy(products, 'category') : [],
+      acRatings: showAcRating ? filterOptionsFor(products, 'ac_rating') : [],
+      categories: isMixedCategory ? filterOptionsFor(products, 'category') : [],
     };
   }, [products, filters.brands, showSpecies, showGrades, showWearLayer, showAcRating, isMixedCategory, bucketVeneer]);
   const veneer3PlusCount = bucketVeneer ? (filterOptions.wearLayers.find(o => o.value === VENEER_3PLUS_LABEL)?.count || 0) : 0;
@@ -366,11 +336,11 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.collections.length) result = result.filter(p => filters.collections.includes(p.collection));
     if (filters.species.length) result = result.filter(p => filters.species.includes(p.species));
     if (filters.colours.length) result = result.filter(p => filters.colours.includes(p.colour));
-    if (filters.widths.length) result = result.filter(p => filters.widths.includes(getProductWidth(p)));
-    if (filters.thicknesses.length) result = result.filter(p => filters.thicknesses.includes(p.thickness));
+    if (filters.widths.length) result = result.filter(p => filters.widths.includes(widthBucket(p)));
+    if (filters.thicknesses.length) result = result.filter(p => matchesValue(p, 'thickness', filters.thicknesses));
     if (filters.finishes.length) result = result.filter(p => filters.finishes.includes(p.finish));
-    if (filters.grades.length) result = result.filter(p => filters.grades.includes(p.grade));
-    if (wearLayerValues.length) result = result.filter(p => (bucketVeneer ? veneerFilterBuckets(p).some(b => wearLayerValues.includes(b)) : wearLayerValues.includes(p.wear_layer)));
+    if (filters.grades.length) result = result.filter(p => matchesValue(p, 'grade', filters.grades));
+    if (wearLayerValues.length) result = result.filter(p => (bucketVeneer ? veneerFilterBuckets(p).some(b => wearLayerValues.includes(b)) : matchesValue(p, 'wear_layer', wearLayerValues)));
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
     if (filters.categories.length) result = result.filter(p => filters.categories.includes(p.category));
 

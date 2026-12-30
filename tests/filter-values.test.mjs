@@ -1,0 +1,113 @@
+// lib/filter-values.js: what the grid filters mean by a value. Run with `npm test`.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  sameValue, sameValues, cleanSelection, matchesValue, belongsInList, filterOptionsFor,
+  plankWidth, widthBucket, WIDTH_BUCKETS,
+} from '../lib/filter-values.js';
+
+const times = (n, row) => Array.from({ length: n }, () => row);
+
+test('thickness: 8.0mm and 8mm are one box, its count is the sum', () => {
+  const rows = [...times(3, { thickness: '8mm' }), ...times(2, { thickness: '8.0mm' }), { thickness: '6.5mm' }];
+  assert.deepEqual(filterOptionsFor(rows, 'thickness'), [
+    { value: '6.5mm', label: '6.5mm', count: 1 },
+    { value: '8mm', label: '8mm', count: 5 },
+  ]);
+  for (const n of [5, 7, 8, 9]) assert.equal(sameValue('thickness', `${n}.0mm`), `${n}mm`);
+});
+
+test('wear layer: 20 mil = 20mil, and the Top Layer wording = the plain number', () => {
+  assert.equal(sameValue('wear_layer', '20 mil'), '20mil');
+  assert.equal(sameValue('wear_layer', '2mm Top Layer'), '2mm');
+  assert.equal(sameValue('wear_layer', '3mm Top Layer'), '3mm');
+});
+
+test('grade: the two word orders are one grade', () => {
+  assert.equal(sameValue('grade', 'AB (Select & Better)'), 'Select & Better (AB)');
+  assert.equal(sameValue('grade', 'ABCD (Character)'), 'Character (ABCD)');
+});
+
+test('a near miss is NOT merged', () => {
+  for (const v of ['6.55mm', '6.5mm', '6.5mm (5+1.5mm IXPE underpad)', '8mm (6+2mm IXPE underpad)', '12.3mm', '10mm', '3/4"']) {
+    assert.equal(sameValue('thickness', v), v);
+  }
+  for (const v of ['20mil (0.5mm)', '0.5mm', '12mil', '2mm']) assert.equal(sameValue('wear_layer', v), v);
+  for (const v of ['AB', 'Select', 'Select & Better', 'ABC', 'Select (ABC)', 'Character']) assert.equal(sameValue('grade', v), v);
+  // a rule belongs to its own column, and a blank stays blank
+  assert.equal(sameValue('collection', '8.0mm'), '8.0mm');
+  assert.equal(sameValue('species', 'American White Oak'), 'American White Oak');
+  assert.equal(sameValue('thickness', null), null);
+});
+
+test('an address or saved choice with either spelling ticks the one box, once', () => {
+  const f = cleanSelection({ thicknesses: ['8.0mm', '8mm', '6.55mm'], wearLayers: ['20 mil'], grades: ['ABCD (Character)'], finishes: ['x'], sortBy: 'newest' });
+  assert.deepEqual(f, { thicknesses: ['8mm', '6.55mm'], wearLayers: ['20mil'], grades: ['Character (ABCD)'], finishes: ['x'], sortBy: 'newest' });
+  assert.deepEqual(cleanSelection({ search: 'oak' }), { search: 'oak' }); // an older saved shape
+  assert.equal(sameValues('thickness', undefined), undefined);
+});
+
+test('ticking the one box shows the floors of every spelling', () => {
+  const rows = [{ id: 1, thickness: '8mm' }, { id: 2, thickness: '8.0mm' }, { id: 3, thickness: '9.0mm' }, { id: 4, thickness: null }];
+  assert.deepEqual(rows.filter((p) => matchesValue(p, 'thickness', ['8mm'])).map((p) => p.id), [1, 2]);
+});
+
+test('wear and AC values are not offered as a grade', () => {
+  for (const v of ['0.5mm', '12mil', '20mil', '20 mil', '20mil (0.5mm)', 'AC3', 'AC4', 'AC5', 'Commercial']) assert.equal(belongsInList('grade', v), false, v);
+  for (const v of ['AB', 'ABC', 'Character (ABCD)', 'Select & Better', 'Rustic', 'ABCD']) assert.equal(belongsInList('grade', v), true, v);
+  assert.deepEqual(filterOptionsFor([{ grade: 'AC5' }, { grade: 'AB' }, { grade: '20mil' }], 'grade').map((o) => o.value), ['AB']);
+});
+
+test('AC ratings and Commercial are not offered as a wear layer, LVT is not a species', () => {
+  assert.equal(belongsInList('wear_layer', 'AC5'), false);
+  assert.equal(belongsInList('wear_layer', 'Commercial'), false);
+  for (const v of ['20mil', '0.5mm', '3mm']) assert.equal(belongsInList('wear_layer', v), true, v);
+  assert.equal(belongsInList('species', 'LVT'), false);
+  assert.equal(belongsInList('species', 'White Oak'), true);
+  assert.equal(belongsInList('ac_rating', 'AC5'), true); // its own list keeps it
+});
+
+test('width is read from every form the catalogue prints', () => {
+  const cases = [
+    ['7mm x 182mm x 1524mm', 7.2], ['1220mm x 183mm x 6.5mm', 7.2], ['230mm x 1220mm x 6.5mm+1.5mm', 9.1],
+    ['1215mm x 126mm 12.3mm', 5], ['12mm x 125mm x 400-1210mm (RL)', 4.9],
+    ['7mm x 7" x 48"', 7], ['7" x 48" x 6mm', 7], ['7" x 5.5mm x 60"', 7], ['12.3mm x 7.68" x 47.8"', 7.68],
+    ['7mm x 7 1/4" x 60"', 7.25], ['7 3/4" x 60"', 7.75], ['7.7" x 72" x 12.3mm', 7.7],
+    ['60" × 9" (1524mm × 229mm)', 9], ['48" × 7" (1219mm × 178mm)', 7], ['7mm x 305mm x 610mm (12" x 24")', 12],
+    ['6 1/2" x 3/4" x RL', 6.5], ['3/4" x 6" x RL', 6], ['3/4" x 7-1/2" x RL', 7.5], ['75" (RL) × 7-1/2" × 5/8"', 7.5],
+    ['86-3/4" (RL) × 9-1/2" × 3/4"', 9.5], ['7½" x 18mm x 1900mm (RL)', 7.5], ['1/2" x 5" x 4\' Click', 5],
+    ['5.9" x 3/4" x 35.4"', 5.9], ['4 1/4" x 3/4" x RL (Available in 2 1/4 and 3 1/4)', 4.25],
+    ['7 1/2" x 3/4" x 1900 mm (6.2 ft), all full length', 7.5], ['1/2" x 5" x random length up to 47" Click', 5],
+  ];
+  for (const [dimensions, inches] of cases) assert.equal(plankWidth({ dimensions }), inches, dimensions);
+});
+
+test('a thickness or a length alone is never taken for the width; no size = null', () => {
+  assert.equal(plankWidth({ dimensions: '3/4" x RL' }), null);
+  assert.equal(plankWidth({ dimensions: '12mm' }), null);
+  assert.equal(plankWidth({ name: 'Honey Oak 3/4" Engineered (2mm Top Layer)', dimensions: null }), null);
+  assert.equal(widthBucket({}), null);
+});
+
+test('the name speaks when the size line has no width, or has it in mm only', () => {
+  assert.equal(plankWidth({ name: 'Natural Oak 9.5" Wide Plank', dimensions: null }), 9.5);
+  assert.equal(plankWidth({ name: 'Golden - NAF 5-inch White Oak Click', dimensions: '12mm x 125mm x 400-1210mm (RL)' }), 5);
+  assert.equal(plankWidth({ name: 'Something 5"', dimensions: '3/4" x 6" x RL' }), 6);
+});
+
+test('the three width choices and their edges are as they were', () => {
+  assert.deepEqual(WIDTH_BUCKETS.map((b) => [b.value, b.label]), [['narrow', 'Narrow (< 5")'], ['standard', 'Standard (5–7")'], ['wide', 'Wide Plank (7"+)']]);
+  const at = (d) => widthBucket({ dimensions: d });
+  assert.deepEqual([at('4 3/4" x 3/4"'), at('5" x 3/4"'), at('7" x 48"'), at('1219mm x 178mm'), at('7 1/4" x 60"')], ['narrow', 'standard', 'standard', 'standard', 'wide']);
+});
+
+test('both grids read this file and keep no copy of their own', () => {
+  for (const f of ['CategoryFilterGrid', 'ProductsClient']) {
+    const src = fs.readFileSync(new URL(`../components/${f}.jsx`, import.meta.url), 'utf8');
+    assert.match(src, /from '@\/lib\/filter-values'/, f);
+    assert.doesNotMatch(src, /const (?:countBy|getProductWidth|WIDTH_BUCKETS)\b/, f);
+    assert.equal((src.match(/return cleanSelection\(/g) || []).length, 2, `${f}: address and saved choice`);
+    for (const column of ['thickness', 'grade', 'wear_layer']) assert.match(src, new RegExp(`matchesValue\\(p, '${column}'`), `${f} ${column}`);
+  }
+});

@@ -21,6 +21,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -34,29 +35,6 @@ const CATEGORIES = [
 ];
 
 const HARDWOOD_CATEGORIES = ['solid_hardwood', 'engineered_hardwood'];
-
-const WIDTH_BUCKETS = [
-  { value: 'narrow', label: 'Narrow (< 5")', test: (w) => w < 5 },
-  { value: 'standard', label: 'Standard (5–7")', test: (w) => w >= 5 && w <= 7 },
-  { value: 'wide', label: 'Wide Plank (7"+)', test: (w) => w > 7 },
-];
-
-const getProductWidth = (product) => {
-  const text = (product.name || '') + ' ' + (product.dimensions || '') + ' ' + (product.product_description || '');
-  const match = text.match(/(\d+)\s+(\d+)\/(\d+)\s*["']?|(\d+(?:\.\d+)?)\s*["']?\s*(?:inch|in\b|wide\b)/i);
-  let width = null;
-  if (match) {
-    if (match[1] && match[2] && match[3]) {
-      width = parseFloat(match[1]) + parseFloat(match[2]) / parseFloat(match[3]);
-    } else if (match[4]) {
-      width = parseFloat(match[4]);
-    }
-  }
-  if (width === null) return null;
-  if (width < 5) return 'narrow';
-  if (width <= 7) return 'standard';
-  return 'wide';
-};
 
 // ── Collapsible Filter Section ──
 function FilterSection({ title, defaultOpen = true, children }) {
@@ -166,11 +144,11 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       defaults.isNewArrival || defaults.isClearance || defaults.sortBy !== 'recommended' ||
       defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== 50;
 
-    if (hasUrlFilters) return defaults;
+    if (hasUrlFilters) return cleanSelection(defaults);
 
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('products_filters_v2');
-      if (saved) { try { return JSON.parse(saved); } catch {} }
+      if (saved) { try { return cleanSelection(JSON.parse(saved)); } catch {} }
     }
     return defaults;
   };
@@ -208,23 +186,15 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       ? products
       : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === filters.category.toLowerCase());
 
-    const countBy = (arr, field) => {
-      const counts = {};
-      arr.forEach(p => { const v = p[field]; if (v) counts[v] = (counts[v] || 0) + 1; });
-      return Object.entries(counts)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([value, count]) => ({ value, label: value, count }));
-    };
-
     return {
-      brands: countBy(categoryFiltered, 'brand'),
-      species: countBy(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'species'),
-      thicknesses: countBy(categoryFiltered, 'thickness'),
-      finishes: countBy(categoryFiltered, 'finish'),
-      grades: countBy(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'grade'),
-      wearLayers: countBy(categoryFiltered.filter(p => p.category === 'vinyl'), 'wear_layer'),
-      acRatings: countBy(categoryFiltered.filter(p => p.category === 'laminate'), 'ac_rating'),
-      colours: countBy(categoryFiltered, 'colour'),
+      brands: filterOptionsFor(categoryFiltered, 'brand'),
+      species: filterOptionsFor(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'species'),
+      thicknesses: filterOptionsFor(categoryFiltered, 'thickness'),
+      finishes: filterOptionsFor(categoryFiltered, 'finish'),
+      grades: filterOptionsFor(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'grade'),
+      wearLayers: filterOptionsFor(categoryFiltered.filter(p => p.category === 'vinyl'), 'wear_layer'),
+      acRatings: filterOptionsFor(categoryFiltered.filter(p => p.category === 'laminate'), 'ac_rating'),
+      colours: filterOptionsFor(categoryFiltered, 'colour'),
     };
   }, [products, filters.category]);
 
@@ -290,11 +260,11 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.isClearance) result = result.filter(p => p.is_clearance);
     if (filters.brands.length) result = result.filter(p => filters.brands.includes(p.brand));
     if (filters.species.length) result = result.filter(p => filters.species.includes(p.species));
-    if (filters.widths.length) result = result.filter(p => filters.widths.includes(getProductWidth(p)));
-    if (filters.thicknesses.length) result = result.filter(p => filters.thicknesses.includes(p.thickness));
+    if (filters.widths.length) result = result.filter(p => filters.widths.includes(widthBucket(p)));
+    if (filters.thicknesses.length) result = result.filter(p => matchesValue(p, 'thickness', filters.thicknesses));
     if (filters.finishes.length) result = result.filter(p => filters.finishes.includes(p.finish));
-    if (filters.grades.length) result = result.filter(p => filters.grades.includes(p.grade));
-    if (filters.wearLayers.length) result = result.filter(p => filters.wearLayers.includes(p.wear_layer));
+    if (filters.grades.length) result = result.filter(p => matchesValue(p, 'grade', filters.grades));
+    if (filters.wearLayers.length) result = result.filter(p => matchesValue(p, 'wear_layer', filters.wearLayers));
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
 
     result = result.filter(p => {
