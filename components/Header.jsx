@@ -44,7 +44,7 @@ export default function Header({ cartCount = 0 }) {
     <header className="fixed inset-x-0 top-0 z-50 bg-ink text-page shadow-control">
       {/* 44 + 84 px from sm, 56 px on phones. Keep --header-h in sync. */}
       <div className="hidden bg-band text-ink sm:block">
-        <div className="mx-auto flex h-tap max-w-7xl items-center justify-between gap-2 px-4 lg:px-gutter">
+        <div className="mx-auto flex h-tap max-w-[1360px] items-center justify-between gap-2 px-4 min-[1344px]:px-gutter">
           <div data-topbar-trust className="flex items-center gap-3 text-label md:text-note">
             <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
             <span className="inline-flex items-center gap-2 font-semibold">
@@ -64,7 +64,7 @@ export default function Header({ cartCount = 0 }) {
       </div>
 
       {/* ── Main header ── */}
-      <div className="max-w-7xl mx-auto px-4 h-14 sm:h-[calc(var(--header-h)-var(--tap))] lg:px-gutter">
+      <div className="max-w-[1360px] mx-auto px-4 h-14 sm:h-[calc(var(--header-h)-var(--tap))] min-[1344px]:px-gutter">
         <div className="h-full flex items-center justify-between">
 
           {/* Logo */}
@@ -76,7 +76,7 @@ export default function Header({ cartCount = 0 }) {
           </Link>
 
           {/* ── Desktop Nav — pure CSS dropdowns, zero Radix ── */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center min-[1344px]:gap-1">
             {desktopNav.map((item) =>
               item.submenu ? (
                 <div key={item.name} className="relative group">
@@ -88,8 +88,8 @@ export default function Header({ cartCount = 0 }) {
                     {/* ChevronDown */}
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                  {/* Dropdown panel — CSS only, no JS */}
-                  <div className="absolute top-full left-0 w-60 max-h-[calc(100dvh-var(--header-h))] overflow-y-auto bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-150 z-50">
+                  {/* Fade opacity only: transitioning visibility can skip links on Tab in WebKit. */}
+                  <div className="absolute top-full left-0 w-60 max-h-[calc(100dvh-var(--header-h))] overflow-y-auto bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity duration-150 z-50">
                     {item.submenu.map((sub) => (
                       <Link
                         key={sub.name}
@@ -118,7 +118,7 @@ export default function Header({ cartCount = 0 }) {
 
             {/* Free Measure CTA — desktop */}
             <div className="hidden shrink-0 lg:block">
-              <Button kind="second" asChild>
+              <Button kind="second" className="lg:!px-3" asChild>
                 <Link href="/free-measurement">
                   {/* Ruler icon */}
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
@@ -128,7 +128,7 @@ export default function Header({ cartCount = 0 }) {
             </div>
 
             {/* Desktop search — lazy-loaded, rendered once opened */}
-            <div className="hidden md:block w-56 lg:w-48">
+            <div className="hidden md:block w-56 lg:w-[180px]">
               {searchLoaded ? (
                 <Suspense fallback={<SearchPlaceholder />}>
                   <AdvancedSearchBar />
