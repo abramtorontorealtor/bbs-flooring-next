@@ -3,8 +3,8 @@
 import React, { useState, lazy, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import useBusinessHours from '@/components/useBusinessHours';
-import { CLOSE_HOUR } from '@/lib/business-hours';
+import { useTodayHours } from '@/components/TodayHours';
+import { desktopNav } from './header-nav';
 import { Button } from '@/components/ui/button';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
 import { pdpProductFields, trackPdpTap } from '@/lib/pdp-contact';
@@ -14,59 +14,13 @@ import { track } from '@/lib/track';
 const MobileMenu = lazy(() => import('./MobileMenu'));
 const AdvancedSearchBar = lazy(() => import('./AdvancedSearchBar'));
 
-// Desktop nav = 8 top-level items + the Free Measure button. `mobileOnly` items only
-// appear in the slide-out menu. Home = logo. About lives in the menu + footer.
-// Keep overflow items in the menu below xl.
-const NAV_ITEMS = [
-  { name: 'Home', path: '/', mobileOnly: true },
-  {
-    name: 'Products',
-    submenu: [
-      { name: 'All Products', path: '/products' },
-      { name: 'Vinyl', path: '/vinyl' },
-      { name: 'Laminate', path: '/laminate' },
-      { name: 'Engineered Hardwood', path: '/engineered-hardwood' },
-      { name: 'Solid Hardwood', path: '/solid-hardwood' },
-      { name: 'White Oak Flooring', path: '/white-oak-flooring' },
-      { name: 'Walnut Flooring', path: '/walnut-flooring' },
-      { name: 'BBS Reserve — Our Label', path: '/bbs-reserve' },
-      { name: 'Waterproof Flooring', path: '/waterproof-flooring' },
-      { name: 'Accessories & Supplies', path: '/flooring-accessories' },
-    ],
-  },
-  {
-    name: 'Services',
-    submenu: [
-      { name: 'Installation', path: '/installation' },
-      { name: 'Stairs', path: '/stairs' },
-      { name: 'Hardwood Refinishing', path: '/hardwood-refinishing' },
-      { name: 'Carpet Removal', path: '/carpet-removal' },
-      { name: 'Quote Calculator', path: '/quote-calculator' },
-      { name: 'Project Planner', path: '/planner' },
-      { name: 'Find My Floor', path: '/floor-finder' },
-      { name: 'Contractor & Trade Pricing', path: '/contractor-flooring' },
-    ],
-  },
-  { name: 'Clearance', path: '/clearance', accent: true },
-  { name: 'Gallery', path: '/gallery', wide: true },
-  { name: 'Financing', path: '/financing', wide: true },
-  { name: 'Pro', path: '/contractor-flooring', wide: true },
-  { name: 'Blog', path: '/blog', wide: true },
-  { name: 'About', path: '/about', mobileOnly: true },
-  { name: 'Contact', path: '/contact', wide: true },
-];
-const DESKTOP_NAV_ITEMS = NAV_ITEMS.filter((i) => !i.mobileOnly);
-
 export default function Header({ cartCount = 0 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuLoaded, setMobileMenuLoaded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoaded, setSearchLoaded] = useState(false);
   const { user, logout, navigateToLogin } = useAuth();
-  // Hydration-safe: `open === null` until mounted → reserve the status line.
-  const { open: showroomOpen, nextOpen } = useBusinessHours();
-  const statusLabel =
-    showroomOpen === null ? null : showroomOpen ? `Open now · until ${CLOSE_HOUR > 12 ? CLOSE_HOUR - 12 : CLOSE_HOUR}pm` : `Closed · opens ${nextOpen}`;
+  const hours = useTodayHours();
 
   const openMobileMenu = () => {
     setMobileMenuLoaded(true);
@@ -94,8 +48,8 @@ export default function Header({ cartCount = 0 }) {
           <div data-topbar-trust className="flex items-center gap-3 text-label md:text-note">
             <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
             <span className="inline-flex items-center gap-2 font-semibold">
-              <span className={`size-2 shrink-0 rounded-full ${showroomOpen ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
-              Showroom{statusLabel && `: ${statusLabel}`}
+              <span className={`size-2 shrink-0 rounded-full ${hours?.state === 'Open now' ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
+              <span>Showroom{hours && `: ${hours.state} · ${hours.line}`}</span>
             </span>
           </div>
           <a
@@ -122,12 +76,12 @@ export default function Header({ cartCount = 0 }) {
           </Link>
 
           {/* ── Desktop Nav — pure CSS dropdowns, zero Radix ── */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
-            {DESKTOP_NAV_ITEMS.map((item) =>
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center">
+            {desktopNav.map((item) =>
               item.submenu ? (
                 <div key={item.name} className="relative group">
                   <button
-                    className={`text-note font-medium transition-colors ${hoverColor} px-2 min-h-tap flex items-center gap-1 whitespace-nowrap`}
+                    className={`text-note font-medium transition-colors ${hoverColor} px-1 min-h-tap flex items-center gap-1 whitespace-nowrap`}
                     aria-haspopup="true"
                   >
                     {item.name}
@@ -135,7 +89,7 @@ export default function Header({ cartCount = 0 }) {
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
                   {/* Dropdown panel — CSS only, no JS */}
-                  <div className="absolute top-full left-0 w-60 bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-150 z-50">
+                  <div className="absolute top-full left-0 w-60 max-h-[calc(100dvh-var(--header-h))] overflow-y-auto bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-150 z-50">
                     {item.submenu.map((sub) => (
                       <Link
                         key={sub.name}
@@ -151,7 +105,7 @@ export default function Header({ cartCount = 0 }) {
                 <Link
                   key={item.name}
                   href={item.path}
-                  className={`text-note min-h-tap min-w-tap justify-center items-center ${hoverColor} px-2 whitespace-nowrap ${item.wide ? 'hidden xl:flex' : 'flex'} ${item.accent ? 'font-semibold' : 'font-medium'}`}
+                  className={`text-note min-h-tap min-w-tap justify-center items-center ${hoverColor} px-1 whitespace-nowrap ${item.wide ? 'hidden xl:flex' : 'flex'} ${item.accent ? 'font-semibold' : 'font-medium'}`}
                 >
                   {item.name}
                 </Link>
@@ -242,7 +196,7 @@ export default function Header({ cartCount = 0 }) {
               )}
             </Link>
 
-            {/* Menu button (below xl: the desktop nav shows 3 items there) — lazy-loads Sheet on first tap */}
+            {/* Menu button (below xl: the desktop nav shows 4 items there) — lazy-loads Sheet on first tap */}
             <button
               className={`xl:hidden size-tap flex items-center justify-center sm:p-2 rounded-card transition-colors hover:bg-page/10`}
               onClick={openMobileMenu}
@@ -270,7 +224,7 @@ export default function Header({ cartCount = 0 }) {
           <MobileMenu
             open={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
-            navItems={NAV_ITEMS}
+            hours={hours}
             user={user}
             onLogin={navigateToLogin}
             onLogout={logout}

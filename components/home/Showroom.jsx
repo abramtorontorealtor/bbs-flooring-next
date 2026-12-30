@@ -2,7 +2,7 @@ import { Band, Heading } from '@/components/ui/storefront';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Star, Tag } from 'lucide-react';
 import { GOOGLE_REVIEW_STATS } from '@/data/googleReviews';
 import HeroCtaLink from '@/components/HeroCtaLink';
 
@@ -81,7 +81,13 @@ export default function Showroom() {
                 <Image src={image} alt={`${name} flooring sample`} fill sizes="(max-width: 1023px) 32vw, 190px" className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
               </div>
               <div className="flex items-center justify-between text-note font-bold tracking-tight group-hover:underline sm:text-card-title">
-                {name}<ArrowUpRight className="hidden size-4 sm:block" aria-hidden />
+                {href === '/clearance' ? (
+                  <span className="inline-flex items-center gap-1 rounded-card bg-sale px-1.5 text-page">
+                    <Tag className="hidden size-3.5 min-[384px]:block" aria-hidden />
+                    {name}
+                  </span>
+                ) : name}
+                <ArrowUpRight className="hidden size-4 sm:block" aria-hidden />
               </div>
               <p className="mt-0.5 text-label font-medium text-second max-[349px]:tracking-tight sm:text-note">{note}</p>
             </Link>

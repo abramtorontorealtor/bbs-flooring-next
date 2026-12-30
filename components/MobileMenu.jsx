@@ -2,84 +2,96 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { ChevronDown, ChevronRight, User, X } from 'lucide-react';
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { PHONE_DISPLAY, callUrl } from '@/lib/contact';
 import { trackPdpTap } from '@/lib/pdp-contact';
+import { allFloors, clearance, explore, finder, materials, moreFloors, services, showroom, trade } from './header-nav';
 
-const ACCOUNT_ROW = 'flex items-center gap-3 min-h-[48px] text-base font-medium text-slate-700 border-b border-slate-100';
-const USER_ICON = (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-);
+const ROW = 'flex min-h-tap items-center gap-2 border-b border-line text-body hover:text-link focus-visible:outline-offset-[-2px]';
+const SHOP = [allFloors, ...materials, clearance];
+const MORE = [trade, ...explore, { name: 'About', path: '/about' }, { name: 'Home', path: '/' }];
 
-export default function MobileMenu({ open, onOpenChange, navItems, user, onLogin, onLogout }) {
+function MenuGroup({ label, children }) {
+  return (
+    <details className="group">
+      <summary className={`${ROW} cursor-pointer list-none justify-between font-semibold [&::-webkit-details-marker]:hidden`}>
+        {label}<ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="pl-3">{children}</div>
+    </details>
+  );
+}
+
+export default function MobileMenu({ open, onOpenChange, hours, user, onLogin, onLogout }) {
+  const close = () => onOpenChange(false);
+  const menuLink = ({ path, name, accent }) => (
+    <Link key={path} href={path} onClick={close}
+      className={`${ROW} justify-between ${accent ? 'font-bold text-link' : ''}`}>
+      {name}<ChevronRight className="size-4 shrink-0" aria-hidden />
+    </Link>
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-80 flex flex-col">
-        <div className="flex flex-col gap-6 mt-8 overflow-y-auto flex-1 min-h-0 overscroll-contain pb-[max(2rem,env(safe-area-inset-bottom))]">
-          {/* Free Measurement — prominent CTA */}
-          <Link
-            href="/free-measurement"
-            onClick={() => onOpenChange(false)}
-            className="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-3.5 rounded-xl transition-colors text-base"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
-            Book Free Measurement
+      <SheetContent side="right" hideClose aria-describedby={undefined}
+        className="flex w-80 max-w-full flex-col gap-0 border-0 bg-page p-0 text-ink">
+        <div className="flex h-14 shrink-0 items-center justify-between px-4">
+          <SheetTitle className="font-bold text-ink">Menu</SheetTitle>
+          <SheetClose className="flex size-tap items-center justify-center rounded-card hover:bg-band">
+            <X className="size-5" aria-hidden />
+            <span className="sr-only">Close</span>
+          </SheetClose>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          <Link href="/free-measurement" onClick={close}
+            className="flex min-h-action items-center justify-center rounded-button bg-ink text-card-title text-page hover:underline focus-visible:outline-offset-[-4px]">
+            Book free measurement
           </Link>
+          <a href={callUrl()} onClick={() => trackPdpTap('call', 'menu_mobile')}
+            className="flex min-h-action items-center text-card-title tabular-nums hover:underline">
+            Call or Text: {PHONE_DISPLAY}
+          </a>
+          <Link href={showroom.path} onClick={close} className="block rounded-info bg-band px-3 py-2 text-note text-second">
+            <span className="flex items-center justify-between text-card-title text-ink">
+              {showroom.name}<ChevronRight className="size-4 text-link" aria-hidden />
+            </span>
+            6061 Highway 7, Unit B, Markham
+            <span className="mt-1 block min-h-[60px]">
+              {hours && (
+                <>
+                  <span className={`block font-semibold ${hours.state === 'Open now' ? 'text-good' : 'text-ink'}`}>{hours.state}</span>
+                  {hours.line}
+                </>
+              )}
+            </span>
+          </Link>
+          {menuLink({ ...finder, accent: true })}
+          <p className="pb-1 pt-4 text-label font-semibold uppercase tracking-wide text-second">Shop floors</p>
+          {SHOP.map(menuLink)}
+          <MenuGroup label="More flooring & supplies">{moreFloors.map(menuLink)}</MenuGroup>
+          <MenuGroup label="Services & planning">{services.map(menuLink)}</MenuGroup>
+          {MORE.map(menuLink)}
 
-          {/* Phones only: the number and the account link left the header row for this menu. */}
-          <div className="sm:hidden -mt-3 flex flex-col">
-            <a
-              href={callUrl()}
-              onClick={() => trackPdpTap('call', 'menu_mobile')}
-              className="flex items-center gap-3 min-h-[48px] text-base font-bold text-slate-900 border-b border-slate-100"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0 text-amber-700" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              Call or Text: {PHONE_DISPLAY}
-            </a>
+          {/* From sm up the account controls are in the header. */}
+          <div className="flex flex-col sm:hidden">
             {user ? (
               <>
-                <Link href="/account" onClick={() => onOpenChange(false)} data-menu-account className={ACCOUNT_ROW}>{USER_ICON}My Account</Link>
+                <Link href="/account" onClick={close} data-menu-account className={ROW}><User size={18} aria-hidden />My Account</Link>
                 {user.role === 'admin' && (
                   <>
-                    <Link href="/admin" onClick={() => onOpenChange(false)} className={ACCOUNT_ROW}>Admin Dashboard</Link>
-                    <Link href="/admin/crm" onClick={() => onOpenChange(false)} className={ACCOUNT_ROW}>CRM</Link>
+                    <Link href="/admin" onClick={close} className={ROW}>Admin Dashboard</Link>
+                    <Link href="/admin/crm" onClick={close} className={ROW}>CRM</Link>
                   </>
                 )}
-                <button type="button" onClick={() => { onOpenChange(false); onLogout?.(); }} className={`${ACCOUNT_ROW} text-red-600`}>Sign Out</button>
+                <button type="button" onClick={() => { close(); onLogout?.(); }} className={ROW}>Sign Out</button>
               </>
             ) : (
-              <button type="button" onClick={() => { onOpenChange(false); onLogin?.(); }} data-menu-account className={ACCOUNT_ROW}>{USER_ICON}Login</button>
+              <button type="button" onClick={() => { close(); onLogin?.(); }} data-menu-account className={ROW}>
+                <User size={18} aria-hidden />Login
+              </button>
             )}
           </div>
-
-          {navItems.map((item) =>
-            item.submenu ? (
-              <div key={item.name} className="py-2 border-b border-slate-100">
-                <p className="text-sm font-semibold text-slate-700 mb-2">{item.name}</p>
-                <div className="flex flex-col gap-2 ml-4">
-                  {item.submenu.map((sub) => (
-                    <Link
-                      key={sub.name}
-                      href={sub.path}
-                      onClick={() => onOpenChange(false)}
-                      className="text-sm text-slate-600 hover:text-amber-500 transition-colors"
-                    >
-                      {sub.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <Link
-                key={item.name}
-                href={item.path}
-                onClick={() => onOpenChange(false)}
-                className="text-lg font-medium text-slate-700 hover:text-amber-500 transition-colors py-2 border-b border-slate-100"
-              >
-                {item.name}
-              </Link>
-            )
-          )}
         </div>
       </SheetContent>
     </Sheet>
