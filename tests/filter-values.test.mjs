@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  sameValue, sameValues, cleanSelection, matchesValue, belongsInList, filterOptionsFor,
+  sameValue, sameValues, cleanSelection, cleanSearch, matchesValue, belongsInList, filterOptionsFor,
   plankWidth, widthBucket, WIDTH_BUCKETS,
 } from '../lib/filter-values.js';
 
@@ -46,6 +46,15 @@ test('an address or saved choice with either spelling ticks the one box, once', 
   assert.deepEqual(f, { thicknesses: ['8mm', '6.55mm'], wearLayers: ['20mil'], grades: ['Character (ABCD)'], finishes: ['x'], sortBy: 'newest' });
   assert.deepEqual(cleanSelection({ search: 'oak' }), { search: 'oak' }); // an older saved shape
   assert.equal(sameValues('thickness', undefined), undefined);
+});
+
+test('an address with an old spelling already says the same thing: no rewrite on arrival', () => {
+  const now = (q) => cleanSearch(new URLSearchParams(q));
+  const one = (o) => new URLSearchParams(o).toString();
+  assert.equal(now('thickness=8.0mm,8mm&sort=newest'), one({ thickness: '8mm', sort: 'newest' }));
+  assert.equal(now('wearLayer=20%20mil'), one({ wearLayer: '20mil' }));
+  assert.equal(now('category=vinyl&grade=ABCD%20(Character)'), one({ category: 'vinyl', grade: 'Character (ABCD)' }));
+  assert.equal(now('brand=8.0mm&width=wide'), 'brand=8.0mm&width=wide');
 });
 
 test('ticking the one box shows the floors of every spelling', () => {
@@ -110,6 +119,7 @@ test('both grids read this file and keep no copy of their own', () => {
     assert.match(src, /from '@\/lib\/filter-values'/, f);
     assert.doesNotMatch(src, /const (?:countBy|getProductWidth|WIDTH_BUCKETS)\b/, f);
     assert.equal((src.match(/return cleanSelection\(/g) || []).length, 2, `${f}: address and saved choice`);
+    assert.match(src, /currentSearch = cleanSearch\(searchParams\)/, f);
     for (const column of ['thickness', 'grade', 'wear_layer']) assert.match(src, new RegExp(`matchesValue\\(p, '${column}'`), `${f} ${column}`);
   }
 });

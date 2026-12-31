@@ -21,7 +21,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
-import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -384,7 +384,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.priceRange[1] < priceMax) params.set('priceMax', String(filters.priceRange[1]));
 
     const newSearch = params.toString();
-    const currentSearch = searchParams.toString();
+    const currentSearch = cleanSearch(searchParams);
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }

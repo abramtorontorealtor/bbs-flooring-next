@@ -21,7 +21,7 @@ import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
-import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -461,7 +461,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.priceRange[1] != null) params.set('priceMax', String(filters.priceRange[1]));
 
     const newSearch = params.toString();
-    const currentSearch = searchParams.toString();
+    const currentSearch = cleanSearch(searchParams);
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }
