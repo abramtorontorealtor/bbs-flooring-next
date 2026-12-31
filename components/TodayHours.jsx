@@ -3,14 +3,15 @@
 import { useEffect, useState } from 'react';
 import { todayHours } from '@/lib/today-hours';
 
-export function useTodayHours() {
+/** rule: todayHours (contact page) or headerHours (header), both in lib/today-hours.js. */
+export function useTodayHours(rule = todayHours) {
   const [t, setT] = useState(null);
   useEffect(() => {
-    const tick = () => setT(todayHours());
+    const tick = () => setT(rule());
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [rule]);
   return t;
 }
 

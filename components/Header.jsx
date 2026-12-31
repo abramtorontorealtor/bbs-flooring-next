@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useRef, useState, lazy, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useTodayHours } from '@/components/TodayHours';
+import { headerHours } from '@/lib/today-hours';
 import { desktopNav } from './header-nav';
 import { Button } from '@/components/ui/button';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
@@ -20,7 +21,8 @@ export default function Header({ cartCount = 0 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoaded, setSearchLoaded] = useState(false);
   const { user, logout, navigateToLogin } = useAuth();
-  const hours = useTodayHours();
+  const hours = useTodayHours(headerHours);
+  const menuButton = useRef(null);
 
   const openMobileMenu = () => {
     setMobileMenuLoaded(true);
@@ -49,7 +51,13 @@ export default function Header({ cartCount = 0 }) {
             <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
             <span className="inline-flex items-center gap-2 font-semibold">
               <span className={`size-2 shrink-0 rounded-full ${hours?.state === 'Open now' ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
-              <span>Showroom{hours && `: ${hours.state} · ${hours.line}`}</span>
+              {/* One line at every width: the longest long form needs 839 px, so the short one shows below 860. */}
+              <span>Showroom{hours && (
+                <>
+                  <span className="min-[860px]:hidden">{`: ${hours.short}`}</span>
+                  <span className="hidden min-[860px]:inline">{`: ${hours.state} · ${hours.line}`}</span>
+                </>
+              )}</span>
             </span>
           </div>
           <a
@@ -57,7 +65,8 @@ export default function Header({ cartCount = 0 }) {
             onClick={trackHeaderCall}
             className="flex min-h-tap shrink-0 touch-manipulation items-center gap-2 text-note font-bold tabular-nums hover:underline md:text-body md:font-bold"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {/* A dated line ("opens 10am Wednesday, May 20") needs the icon's room on the narrowest tablets. */}
+            <svg xmlns="http://www.w3.org/2000/svg" className={`w-4 h-4 flex-shrink-0 ${hours?.short.includes(',') ? 'max-[679px]:hidden' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             Call/Text: 647-428-1111
           </a>
         </div>
@@ -76,7 +85,8 @@ export default function Header({ cartCount = 0 }) {
           </Link>
 
           {/* ── Desktop Nav — pure CSS dropdowns, zero Radix ── */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center min-[1344px]:gap-1">
+          {/* No gap from 1280 to 1299: eight items there leave 1 px beside the logo with one. */}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 xl:gap-0 min-[1300px]:gap-1">
             {desktopNav.map((item) =>
               item.submenu ? (
                 <div key={item.name} className="relative group">
@@ -198,6 +208,7 @@ export default function Header({ cartCount = 0 }) {
 
             {/* Menu button (below xl: the desktop nav shows 4 items there) — lazy-loads Sheet on first tap */}
             <button
+              ref={menuButton}
               className={`xl:hidden size-tap flex items-center justify-center sm:p-2 rounded-card transition-colors hover:bg-page/10`}
               onClick={openMobileMenu}
               aria-label="Open menu"
@@ -225,6 +236,7 @@ export default function Header({ cartCount = 0 }) {
             open={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
             hours={hours}
+            menuButton={menuButton}
             user={user}
             onLogin={navigateToLogin}
             onLogout={logout}

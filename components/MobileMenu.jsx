@@ -23,7 +23,7 @@ function MenuGroup({ label, children }) {
   );
 }
 
-export default function MobileMenu({ open, onOpenChange, hours, user, onLogin, onLogout }) {
+export default function MobileMenu({ open, onOpenChange, hours, menuButton, user, onLogin, onLogout }) {
   const close = () => onOpenChange(false);
   const menuLink = ({ path, name, accent }) => (
     <Link key={path} href={path} onClick={close}
@@ -35,7 +35,8 @@ export default function MobileMenu({ open, onOpenChange, hours, user, onLogin, o
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" hideClose aria-describedby={undefined}
-        className="flex w-80 max-w-full flex-col gap-0 border-0 bg-page p-0 text-ink">
+        onCloseAutoFocus={(e) => { e.preventDefault(); menuButton?.current?.focus(); }}
+        className="flex w-80 max-w-full flex-col gap-0 border-0 bg-page p-0 text-ink motion-reduce:!animate-none motion-reduce:!transition-none">
         <div className="flex h-14 shrink-0 items-center justify-between px-4">
           <SheetTitle className="font-bold text-ink">Menu</SheetTitle>
           <SheetClose className="flex size-tap items-center justify-center rounded-card hover:bg-band">
@@ -84,7 +85,7 @@ export default function MobileMenu({ open, onOpenChange, hours, user, onLogin, o
                     <Link href="/admin/crm" onClick={close} className={ROW}>CRM</Link>
                   </>
                 )}
-                <button type="button" onClick={() => { close(); onLogout?.(); }} className={ROW}>Sign Out</button>
+                <button type="button" onClick={() => { close(); onLogout?.(); }} className={`${ROW} text-red-600`}>Sign Out</button>
               </>
             ) : (
               <button type="button" onClick={() => { close(); onLogin?.(); }} data-menu-account className={ROW}>
