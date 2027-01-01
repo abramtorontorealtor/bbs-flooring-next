@@ -285,7 +285,7 @@ for (const path of ['/products', '/vinyl']) {
       const stale = location.search.slice(1); away(g);
       const back = arrive(t, path, stale, { tab: g.store });
       assert.deepEqual([back.ticked('Finish'), back.here(), back.page.lists.length], [[BONA], `${path}?${ADS}&finish=BONA+UV+Lacquer%2C+Ultra-Matte%2C+Wire-Brushed`, 1]);
-      const again = arrive(t, path, stale, { tab: new Map([...g.store].filter(([k]) => k === 'bbs_grid_late')) });
+      const again = arrive(t, path, stale, { tab: new Map([...g.store].filter(([k]) => k === 'bbs_grid_left')) });
       assert.deepEqual([again.ticked('Finish'), again.page.writes], [['Smooth', BONA], []], 'the note is used once');
     }
   });
@@ -299,6 +299,19 @@ for (const path of ['/products', '/vinyl']) {
     assert.deepEqual([back.pills(), back.shown(), back.page.writes], [[], FLOORS.length, [path]]);
   });
 }
+
+test('a write that lands while a reload is already under way is not lost; one from before it changes nothing', async (t) => {
+  const g = arrive(t, '/products', '', { products: DEAR });
+  g.slide(20); g.slide(30);
+  const stale = g.here(); const asked = Date.now() + 1; // the browser asks the server for this address now
+  g.wait(1000);
+  assert.equal(g.here(), '/products?priceMax=30');
+  g.at(stale.split('?')[1]);
+  const next = await import(new URL('../lib/grid-address.js?reloaded', import.meta.url).href); // the page that comes back
+  const real = globalThis.performance;
+  const reads = (timeOrigin) => { globalThis.performance = { timeOrigin }; try { return next.readAddress(g.page.params).get('priceMax'); } finally { globalThis.performance = real; } };
+  assert.deepEqual([reads(asked), reads(asked + 500), reads(asked + 9000)], ['30', '30', '20']);
+});
 
 test('/products: letters typed faster than the address follows are not taken back; a search from the header still counts', (t) => {
   const g = arrive(t, '/products');
