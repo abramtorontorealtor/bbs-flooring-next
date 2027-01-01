@@ -21,6 +21,7 @@ import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { writeAddress } from '@/lib/grid-address';
 import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
 
 // ── Constants ──
@@ -213,6 +214,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   };
 
   const [filters, setFilters] = useState(getInitialFilters);
+  const [arrivedWith] = useState(filters);
   // The list came after the page (the server had none): read the choices once more against it.
   const [hadProducts, setHadProducts] = useState(products.length > 0);
   if (!hadProducts && products.length) {
@@ -436,8 +438,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     };
     setFilters(reset);
     sessionStorage.removeItem(`${sessionKey}_filters_v2`);
-    router.replace(pathname, { scroll: false });
-  }, [router, pathname, sessionKey]);
+  }, [sessionKey]);
 
   // ── Persist filters to sessionStorage ──
   useEffect(() => { sessionStorage.setItem(`${sessionKey}_filters_v2`, JSON.stringify(filters)); }, [filters, sessionKey]);
@@ -468,9 +469,9 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
     const newSearch = params.toString();
     const currentSearch = cleanSearch(searchParams, products);
-    if (newSearch !== currentSearch) {
-      router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
-    }
+    // An address that asks for nothing ('?utm_source=…', '?sort=recommended') stays as it came.
+    if (!newSearch && filters === arrivedWith) return;
+    if (newSearch !== currentSearch) writeAddress(pathname, newSearch);
   }, [filters, wearLayerValues, clickOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── GA4: view_item_list + select_item (same list name → position-CTR) ──

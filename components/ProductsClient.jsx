@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
-import { createPageUrl } from '@/lib/routes';
 import CollectionCard from '@/components/CollectionCard';
 import { groupByCollection } from '@/lib/collection-groups';
 import { CATEGORY_PAGES } from '@/lib/breadcrumbs';
@@ -21,6 +20,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { writeAddress } from '@/lib/grid-address';
 import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
 
 // ── Constants ──
@@ -35,6 +35,30 @@ const CATEGORIES = [
 ];
 
 const HARDWOOD_CATEGORIES = ['solid_hardwood', 'engineered_hardwood'];
+
+const DEFAULT_TOP = 50; // 'no upper price' in a saved choice or an address without one
+
+const inCategory = (products, category) => (category === 'all'
+  ? products
+  : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === category.toLowerCase()));
+
+// The price slider ends at the dearest floor of the category, rounded up to the next dollar and
+// never under 5 so it is always usable. (A fixed 0–50 had every floor in the first third.)
+function priceCeiling(products, category) {
+  if (!products.length) return DEFAULT_TOP; // the floors are still on their way: nothing to cap yet
+  let max = 0;
+  inCategory(products, category).forEach(p => {
+    const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
+    if (price > max) max = price;
+  });
+  return Math.max(5, Math.ceil(max));
+}
+
+/** An upper price over the ceiling (the default 50, an old link) is the ceiling. */
+function underCeiling(filters, ceiling) {
+  const [low, high] = filters.priceRange;
+  return high > ceiling ? { ...filters, priceRange: [Math.min(low, ceiling), ceiling] } : filters;
+}
 
 // ── Collapsible Filter Section ──
 function FilterSection({ title, defaultOpen = true, children }) {
@@ -140,7 +164,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       search: p('search'),
       priceRange: [
         p('priceMin') ? parseFloat(p('priceMin')) : 0,
-        p('priceMax') ? parseFloat(p('priceMax')) : 50,
+        p('priceMax') ? parseFloat(p('priceMax')) : DEFAULT_TOP,
       ],
       isOnSale: searchParams.get('sale') === 'true',
       isWaterproof: searchParams.get('waterproof') === 'true',
@@ -162,18 +186,22 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       defaults.finishes.length || defaults.grades.length || defaults.wearLayers.length ||
       defaults.acRatings.length || defaults.isOnSale || defaults.isWaterproof ||
       defaults.isNewArrival || defaults.isClearance || defaults.sortBy !== 'recommended' ||
-      defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== 50;
+      defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== DEFAULT_TOP;
 
-    if (hasUrlFilters) return cleanSelection(defaults, products);
+    // The price is put under the ceiling here, not in an effect after the first paint: that was a
+    // second change of the filters on every arrival (address written and view_item_list sent twice).
+    const ready = (f) => underCeiling(cleanSelection(f, products), priceCeiling(products, f.category));
+    if (hasUrlFilters) return ready(defaults);
 
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('products_filters_v2');
-      if (saved) { try { return cleanSelection(JSON.parse(saved), products); } catch {} }
+      if (saved) { try { return ready(JSON.parse(saved)); } catch {} }
     }
-    return defaults;
+    return ready(defaults);
   };
 
   const [filters, setFilters] = useState(getInitialFilters);
+  const [arrivedWith] = useState(filters);
   // The list came after the page (the server had none): read the choices once more against it.
   const [hadProducts, setHadProducts] = useState(products.length > 0);
   if (!hadProducts && products.length) {
@@ -204,20 +232,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     };
   }, [products, filters.category]);
 
-  // ── Dynamic price ceiling from the loaded catalog (category-aware) ──
-  // Replaces the old hardcoded 0–50 slider (everything sat in the first ~30% of the track).
-  const priceMax = useMemo(() => {
-    const scope = filters.category === 'all'
-      ? products
-      : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === filters.category.toLowerCase());
-    let max = 0;
-    scope.forEach(p => {
-      const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
-      if (price > max) max = price;
-    });
-    // Round up to the next whole dollar, clamp to a sane floor so the slider is always usable.
-    return Math.max(5, Math.ceil(max));
-  }, [products, filters.category]);
+  const priceMax = useMemo(() => priceCeiling(products, filters.category), [products, filters.category]);
 
   // Preset budget bands — mirror the Floor Finder quiz buckets.
   const priceBands = useMemo(() => {
@@ -315,20 +330,17 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   // Reset visible count when filters change
   useEffect(() => { setVisibleCount(ITEMS_PER_PAGE); }, [filters]);
 
-  // Clamp the price upper bound to the live catalog ceiling (handles the legacy default
-  // of 50 and category switches that lower the max). Only pulls DOWN an untouched/overflowing
-  // handle — never overrides a deliberate narrower selection.
+  // A category with a lower ceiling pulls the upper price down with it. Only ever DOWN: a
+  // narrower price the shopper set stays.
   useEffect(() => {
-    if (filters.priceRange[1] > priceMax) {
-      setFilters(f => ({ ...f, priceRange: [Math.min(f.priceRange[0], priceMax), priceMax] }));
-    }
+    if (filters.priceRange[1] > priceMax) setFilters(f => underCeiling(f, priceMax));
   }, [priceMax]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Active filter tracking ──
   const activeFilters = useMemo(() => {
     const pills = [];
     if (filters.category !== 'all') pills.push({ key: 'category', label: CATEGORIES.find(c => c.value === filters.category)?.label, clear: () => setFilters(f => ({ ...f, category: 'all' })) });
-    if (filters.search || isSearchMode) pills.push({ key: 'search', label: `"${filters.search || urlSearchParam}"`, clear: () => { setFilters(f => ({ ...f, search: '' })); const p = new URLSearchParams(searchParams.toString()); p.delete('search'); router.replace(p.toString() ? `${pathname}?${p}` : pathname, { scroll: false }); } });
+    if (filters.search || isSearchMode) pills.push({ key: 'search', label: `"${filters.search || urlSearchParam}"`, clear: () => setFilters(f => ({ ...f, search: '' })) });
     if (filters.isOnSale) pills.push({ key: 'sale', label: 'On Sale', clear: () => setFilters(f => ({ ...f, isOnSale: false })) });
     if (filters.isWaterproof) pills.push({ key: 'waterproof', label: 'Waterproof', clear: () => setFilters(f => ({ ...f, isWaterproof: false })) });
     if (filters.isNewArrival) pills.push({ key: 'new', label: 'New Arrivals', clear: () => setFilters(f => ({ ...f, isNewArrival: false })) });
@@ -343,7 +355,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
     if (priceIsActive) pills.push({ key: 'price', label: `C$${filters.priceRange[0]}–C$${Math.min(filters.priceRange[1], priceMax)} /sq ft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, priceMax] })) });
     return pills;
-  }, [filters, isSearchMode, urlSearchParam, searchParams, router, pathname, priceMax, priceIsActive]);
+  }, [filters, isSearchMode, urlSearchParam, priceMax, priceIsActive]);
 
   const activeFilterCount = activeFilters.length;
 
@@ -357,8 +369,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     };
     setFilters(reset);
     sessionStorage.removeItem('products_filters_v2');
-    router.replace(createPageUrl('Products'), { scroll: false });
-  }, [router, priceMax]);
+  }, [priceMax]);
 
   // ── Sync URL ↔ filters ──
   useEffect(() => {
@@ -391,9 +402,9 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
     const newSearch = params.toString();
     const currentSearch = cleanSearch(searchParams, products);
-    if (newSearch !== currentSearch) {
-      router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
-    }
+    // An address that asks for nothing ('?utm_source=…', '?sort=recommended') stays as it came.
+    if (!newSearch && filters === arrivedWith) return;
+    if (newSearch !== currentSearch) writeAddress(pathname, newSearch);
   }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getCategoryTitle = () => {
