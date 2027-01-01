@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  sameValue, sameValues, cleanSelection, cleanSearch, matchesValue, belongsInList, filterOptionsFor,
+  sameValue, sameValues, readValues, cleanSelection, cleanSearch, matchesValue, belongsInList, filterOptionsFor,
   plankWidth, widthBucket, WIDTH_BUCKETS,
 } from '../lib/filter-values.js';
 
@@ -118,8 +118,42 @@ test('both grids read this file and keep no copy of their own', () => {
     const src = fs.readFileSync(new URL(`../components/${f}.jsx`, import.meta.url), 'utf8');
     assert.match(src, /from '@\/lib\/filter-values'/, f);
     assert.doesNotMatch(src, /const (?:countBy|getProductWidth|WIDTH_BUCKETS)\b/, f);
-    assert.equal((src.match(/return cleanSelection\(/g) || []).length, 2, `${f}: address and saved choice`);
-    assert.match(src, /currentSearch = cleanSearch\(searchParams\)/, f);
+    for (const from of ['defaults', 'JSON\\.parse\\(saved\\)']) assert.match(src, new RegExp(`return (?:cleanSelection|ready)\\(${from}`), `${f}: address and saved choice`);
+    assert.match(src, /currentSearch = cleanSearch\(searchParams, products\)/, f);
     for (const column of ['thickness', 'grade', 'wear_layer']) assert.match(src, new RegExp(`matchesValue\\(p, '${column}'`), `${f} ${column}`);
+  }
+});
+
+// ── An address the site wrote is read back to the same ticks: a value may have commas of its own ──
+const BONA = 'BONA UV Lacquer, Ultra-Matte, Wire-Brushed';
+const EIR = 'Embossed (EIR), Medium Gloss';
+const FLOORS = [BONA, EIR, 'Wire Brushed', 'Smooth'].map((finish) => ({ finish }));
+const q = (o) => new URLSearchParams(o).toString();
+
+test('a value with commas in it is read back whole, alone and next to another, in either order', () => {
+  for (const ticks of [[BONA], [EIR], [BONA, 'Smooth'], ['Smooth', BONA], [EIR, BONA], ['Wire Brushed', BONA, 'Smooth']]) assert.deepEqual(readValues(ticks.join(','), FLOORS, 'finish'), ticks);
+  assert.deepEqual(readValues('', FLOORS, 'finish'), []);
+});
+
+test('the longest value somebody carries wins over its own parts', () => {
+  const rows = ['Oak', 'Oak, Natural', 'Oak, Natural, Matte', 'Matte'].map((finish) => ({ finish }));
+  assert.deepEqual(readValues('Oak, Natural, Matte', rows, 'finish'), ['Oak, Natural, Matte']);
+  assert.deepEqual(readValues('Oak, Natural,Matte', rows, 'finish'), ['Oak, Natural', 'Matte']);
+  assert.deepEqual(readValues('Oak,Matte', rows, 'finish'), ['Oak', 'Matte']);
+});
+
+test('a value nobody has is cut at its commas as before, and a long typed address is no trouble', () => {
+  assert.deepEqual(readValues('Foo, Bar', FLOORS, 'finish'), ['Foo', ' Bar']);
+  assert.deepEqual(readValues(`Foo,${BONA}`, FLOORS, 'finish'), ['Foo', BONA]);
+  assert.equal(readValues(Array.from({ length: 4000 }, (_, i) => `v${i}`).join(','), FLOORS, 'finish').length, 4000);
+});
+
+test('it holds for every list, not only Finish', () => {
+  const lists = { brands: ['brand', 'brand'], collections: ['collection', 'collection'], species: ['species', 'species'], colours: ['colour', 'colour'], thicknesses: ['thickness', 'thickness'], finishes: ['finish', 'finish'], grades: ['grade', 'grade'], wearLayers: ['wear_layer', 'wearLayer'], acRatings: ['ac_rating', 'acRating'], categories: ['category', 'cat'] };
+  for (const [key, [column, param]] of Object.entries(lists)) {
+    const rows = [{ [column]: 'Made, Up' }, { [column]: 'Other' }];
+    assert.deepEqual(cleanSelection({ [key]: ['Other', 'Made', ' Up'] }, rows), { [key]: ['Other', 'Made, Up'] }, key);
+    const search = q({ [param]: 'Made, Up,Other' });
+    assert.equal(cleanSearch(new URLSearchParams(search), rows), search, `${param}: the address already says it`);
   }
 });

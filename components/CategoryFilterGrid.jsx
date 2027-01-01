@@ -137,6 +137,37 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   });
   const savedProductIds = useMemo(() => new Set(savedItems.map(s => s.product_id)), [savedItems]);
 
+  // ── Load products (pre-filtered by category on server, or all for brand pages) ──
+  const { data: allProducts = [], isLoading } = useQuery({
+    queryKey: [queryKey],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (category) params.set('category', category);
+      // Brand pages: no category param → fetches all products, filtered client-side
+      const res = await fetch(`/api/products/grid?${params}`);
+      if (!res.ok) throw new Error(`Products grid API ${res.status}`);
+      const data = await res.json();
+      if (!data || data.length === 0) throw new Error('EMPTY_CATALOG');
+      return data;
+    },
+    // SSR: server passes initialProducts → skip client fetch on first render
+    initialData: initialProducts?.length ? initialProducts : undefined,
+    staleTime: 5 * 60 * 1000,
+    retry: 4,
+    retryDelay: (attempt) => Math.min(1000 * Math.pow(2, attempt), 5000),
+    refetchOnWindowFocus: false,
+  });
+
+  const products = useMemo(() =>
+    allProducts.filter(p => {
+      if (!p.image_url || p.is_variant) return false;
+      if (p.name && (p.name.toLowerCase().includes('installation') || p.name.toLowerCase().includes('removal'))) return false;
+      // Apply client-side brand/landing filter if provided
+      if (categoryFilter && !categoryFilter(p)) return false;
+      return true;
+    }), [allProducts, categoryFilter]
+  );
+
   // ── Initial filters from URL → sessionStorage → defaults ──
   const getInitialFilters = () => {
     const p = (k) => searchParams.get(k) || '';
@@ -172,51 +203,26 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance || defaults.isClick ||
       defaults.sortBy !== 'recommended' || defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== null;
 
-    if (hasUrlFilters) return cleanSelection(defaults);
+    if (hasUrlFilters) return cleanSelection(defaults, products);
 
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem(`${sessionKey}_filters_v2`);
-      if (saved) { try { return cleanSelection(JSON.parse(saved)); } catch {} }
+      if (saved) { try { return cleanSelection(JSON.parse(saved), products); } catch {} }
     }
     return defaults;
   };
 
   const [filters, setFilters] = useState(getInitialFilters);
+  // The list came after the page (the server had none): read the choices once more against it.
+  const [hadProducts, setHadProducts] = useState(products.length > 0);
+  if (!hadProducts && products.length) {
+    setHadProducts(true);
+    setFilters(cleanSelection(filters, products));
+  }
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const keepPlace = useKeepPlace(visibleCount);
   const [viewMode, setViewMode] = useState('grid');
-
-  // ── Load products (pre-filtered by category on server, or all for brand pages) ──
-  const { data: allProducts = [], isLoading } = useQuery({
-    queryKey: [queryKey],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (category) params.set('category', category);
-      // Brand pages: no category param → fetches all products, filtered client-side
-      const res = await fetch(`/api/products/grid?${params}`);
-      if (!res.ok) throw new Error(`Products grid API ${res.status}`);
-      const data = await res.json();
-      if (!data || data.length === 0) throw new Error('EMPTY_CATALOG');
-      return data;
-    },
-    // SSR: server passes initialProducts → skip client fetch on first render
-    initialData: initialProducts?.length ? initialProducts : undefined,
-    staleTime: 5 * 60 * 1000,
-    retry: 4,
-    retryDelay: (attempt) => Math.min(1000 * Math.pow(2, attempt), 5000),
-    refetchOnWindowFocus: false,
-  });
-
-  const products = useMemo(() =>
-    allProducts.filter(p => {
-      if (!p.image_url || p.is_variant) return false;
-      if (p.name && (p.name.toLowerCase().includes('installation') || p.name.toLowerCase().includes('removal'))) return false;
-      // Apply client-side brand/landing filter if provided
-      if (categoryFilter && !categoryFilter(p)) return false;
-      return true;
-    }), [allProducts, categoryFilter]
-  );
 
   // Dynamic price ceiling — the slider tops out at the real max price of the
   // products on THIS grid (rounded up to the next dollar), not a hardcoded $50.
@@ -461,7 +467,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.priceRange[1] != null) params.set('priceMax', String(filters.priceRange[1]));
 
     const newSearch = params.toString();
-    const currentSearch = cleanSearch(searchParams);
+    const currentSearch = cleanSearch(searchParams, products);
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }

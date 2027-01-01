@@ -108,6 +108,26 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   });
   const savedProductIds = useMemo(() => new Set(savedItems.map(s => s.product_id)), [savedItems]);
 
+  // ── Load products ──
+  const { data: allProducts = [], isLoading } = useQuery({
+    queryKey: ['products-grid'],
+    queryFn: async () => {
+      const res = await fetch('/api/products/grid');
+      if (!res.ok) throw new Error(`Products grid API ${res.status}`);
+      const data = await res.json();
+      if (!data || data.length === 0) throw new Error('EMPTY_CATALOG');
+      return data;
+    },
+    // SSR: server passes initialProducts → skip client fetch on first render
+    initialData: initialProducts?.length ? initialProducts : undefined,
+    staleTime: 5 * 60 * 1000,
+    retry: 4,
+    retryDelay: (attempt) => Math.min(1000 * Math.pow(2, attempt), 5000),
+    refetchOnWindowFocus: false,
+  });
+
+  const products = useMemo(() => allProducts.filter(p => p.image_url && !p.is_archived_variant), [allProducts]);
+
   // ── URL-derived state ──
   const urlSearchParam = searchParams.get('search') || '';
   const isSearchMode = urlSearchParam.trim().length >= 2;
@@ -144,40 +164,26 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       defaults.isNewArrival || defaults.isClearance || defaults.sortBy !== 'recommended' ||
       defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== 50;
 
-    if (hasUrlFilters) return cleanSelection(defaults);
+    if (hasUrlFilters) return cleanSelection(defaults, products);
 
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('products_filters_v2');
-      if (saved) { try { return cleanSelection(JSON.parse(saved)); } catch {} }
+      if (saved) { try { return cleanSelection(JSON.parse(saved), products); } catch {} }
     }
     return defaults;
   };
 
   const [filters, setFilters] = useState(getInitialFilters);
+  // The list came after the page (the server had none): read the choices once more against it.
+  const [hadProducts, setHadProducts] = useState(products.length > 0);
+  if (!hadProducts && products.length) {
+    setHadProducts(true);
+    setFilters(cleanSelection(filters, products));
+  }
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const keepPlace = useKeepPlace(visibleCount);
   const [viewMode, setViewMode] = useState('grid');
-
-  // ── Load products ──
-  const { data: allProducts = [], isLoading } = useQuery({
-    queryKey: ['products-grid'],
-    queryFn: async () => {
-      const res = await fetch('/api/products/grid');
-      if (!res.ok) throw new Error(`Products grid API ${res.status}`);
-      const data = await res.json();
-      if (!data || data.length === 0) throw new Error('EMPTY_CATALOG');
-      return data;
-    },
-    // SSR: server passes initialProducts → skip client fetch on first render
-    initialData: initialProducts?.length ? initialProducts : undefined,
-    staleTime: 5 * 60 * 1000,
-    retry: 4,
-    retryDelay: (attempt) => Math.min(1000 * Math.pow(2, attempt), 5000),
-    refetchOnWindowFocus: false,
-  });
-
-  const products = useMemo(() => allProducts.filter(p => p.image_url && !p.is_archived_variant), [allProducts]);
 
   // ── Dynamic filter options with counts ──
   const filterOptions = useMemo(() => {
@@ -384,7 +390,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.priceRange[1] < priceMax) params.set('priceMax', String(filters.priceRange[1]));
 
     const newSearch = params.toString();
-    const currentSearch = cleanSearch(searchParams);
+    const currentSearch = cleanSearch(searchParams, products);
     if (newSearch !== currentSearch) {
       router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
     }
