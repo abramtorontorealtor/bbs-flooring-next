@@ -42,6 +42,7 @@ globalThis.fetch = async (input, init = {}) => {
   return json([]);
 };
 const { POST } = await import('@/app/api/quotes/send/route.js');
+let shopper = 0; // one IP each: the route takes 5 per IP (tests/quote-send-guard.test.mjs)
 
 const CUSTOMER = 'c@example.com';
 function fresh(role = null) {
@@ -51,7 +52,7 @@ function fresh(role = null) {
 }
 async function send(body) {
   world.emails = []; world.alerts = [];
-  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', body: JSON.stringify(body) }));
+  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', headers: { 'x-forwarded-for': `shopper-${++shopper}` }, body: JSON.stringify(body) }));
   assert.equal(res.status, 200);
   const to = (mine) => world.emails.filter((m) => (m.to[0].email === CUSTOMER) === mine);
   return { data: await res.json(), toCustomer: to(true), toShop: to(false), alerts: world.alerts };

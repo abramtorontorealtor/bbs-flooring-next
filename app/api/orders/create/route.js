@@ -16,6 +16,11 @@ import { getTradeSession } from '@/lib/trade/session';
 import { tradeAlertLine } from '@/lib/trade-price';
 import { normalizeTiming, saveTiming } from '@/lib/delivery-timing';
 import { hasNoFlooringLines } from '@/lib/fulfilment';
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
+
+// An order holds clearance boxes and emails the posted address before any payment, so one IP address
+// gets this many tries. A refused cart (sold out, lot too small) counts as a try.
+const RATE = { maxRequests: 8, windowMs: 15 * 60 * 1000 };
 
 async function generateOrderNumber(supabase) {
   // Sequential: BBS-10001, BBS-10002, etc. via Postgres sequence
@@ -46,6 +51,12 @@ export async function POST(request) {
         { success: false, error: 'Missing required order data (customer_email, items)' },
         { status: 400 }
       );
+    }
+
+    const limit = checkRateLimit(`ordercreate:${getClientIP(request)}`, RATE);
+    if (!limit.ok) {
+      return NextResponse.json({ success: false, error: `Too many requests. Please call us at ${PHONE_DISPLAY}.` },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((limit.resetAt - Date.now()) / 1000)) } });
     }
 
     const supabase = getSupabaseAdminClient();

@@ -11,6 +11,12 @@ import { confirmQuoteTrade } from '@/lib/trade/quote-price';
 import { postedOption, withOptionNote } from '@/lib/quote-option';
 import { checkQuotePrice, customerEmailFor, priceCheckAdminLine } from '@/lib/quote-price-check';
 import { attachBooking, findSavedQuote, hasCostLines } from '@/lib/quote-booking-step';
+import { cleanPostedQuote, isOneEmail } from '@/lib/quote-posted';
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
+import { PHONE_DISPLAY } from '@/lib/contact';
+
+// The same limit as the cart's quote box (app/api/quotes/cart): this route emails the posted address.
+const RATE = { maxRequests: 5, windowMs: 15 * 60 * 1000 };
 
 // Who is trade, and is a trade price in this quote real? (Dec 25 2026)
 // The body says so twice: is_member, and trade_price when the calculator worked the quote out at a
@@ -78,14 +84,21 @@ function checkPrice(quote, product, tradeNote) {
 
 export async function POST(request) {
   try {
-    const { quote, is_member, quote_id: quoteId } = await request.json();
+    const { quote: posted, is_member, quote_id: quoteId } = await request.json();
 
-    if (!quote?.customer_email) {
+    if (!isOneEmail(posted?.customer_email)) {
       return NextResponse.json(
         { success: false, error: 'Customer email is required' },
         { status: 400 }
       );
     }
+
+    const limit = checkRateLimit(`quotesend:${getClientIP(request)}`, RATE);
+    if (!limit.ok) {
+      return NextResponse.json({ success: false, error: `Too many requests. Please call us at ${PHONE_DISPLAY}.` },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((limit.resetAt - Date.now()) / 1000)) } });
+    }
+    const quote = cleanPostedQuote(posted);
 
     // The booking step after a finished quote (QuoteBookingClient) is the only sender of a preferred
     // date. The customer already has the quote email and gets the booking's own one, so this step

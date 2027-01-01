@@ -201,6 +201,7 @@ globalThis.fetch = async (input, init = {}) => {
   return json([]);
 };
 const { POST } = await import('@/app/api/quotes/send/route.js');
+let shopper = 0; // one IP each: the route takes 5 per IP (tests/quote-send-guard.test.mjs)
 const { GET: resume } = await import('@/app/api/quotes/resume/route.js');
 
 const full = (unit, over = {}) => {
@@ -211,7 +212,7 @@ const full = (unit, over = {}) => {
 const D = { option_sku: 'D', option_label: '4 1/4" Select & Better (AB)' };
 async function send(quote, floor = oak(), quote_id) {
   world = { emails: [], alerts: [], quotes: quote_id ? world.quotes : [], floor };
-  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', body: JSON.stringify({ quote, quote_id }) }));
+  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', headers: { 'x-forwarded-for': `shopper-${++shopper}` }, body: JSON.stringify({ quote, quote_id }) }));
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.success, true);
