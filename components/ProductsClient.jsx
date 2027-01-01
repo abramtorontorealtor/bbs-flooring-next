@@ -403,8 +403,8 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     const newSearch = params.toString();
     const currentSearch = cleanSearch(searchParams, products);
     // An address that asks for nothing ('?utm_source=…', '?sort=recommended') stays as it came.
-    if (!newSearch && filters === arrivedWith) return;
-    if (newSearch !== currentSearch) writeAddress(pathname, newSearch);
+    if (newSearch === currentSearch || (!newSearch && filters === arrivedWith)) return undefined;
+    return writeAddress(pathname, newSearch);
   }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getCategoryTitle = () => {

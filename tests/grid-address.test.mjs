@@ -128,6 +128,16 @@ test('/products: a search is taken off with one write, the rest of the address s
   assert.deepEqual([g.page.writes, g.page.routed, g.pills()], [['/products?sale=true'], [], ['On Sale']]);
 });
 
+test('a price slider played with for long never writes more than 40 addresses in 30 seconds, and the last one still lands', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + 3600000 });
+  const g = arrive(t, '/products', '', { products: [...FLOORS, floor({ price_per_sqft: 60 })] });
+  const slide = (top) => { g.grid.find((p) => p.onValueChange && p.step === 0.5).onValueChange([0, top]); g.grid.renderAgain(); };
+  for (let i = 1; i <= 55; i += 1) { slide(i); t.mock.timers.tick(100); }
+  assert.equal(g.page.writes.length, 40);
+  t.mock.timers.tick(30000);
+  assert.deepEqual([g.page.writes.length, g.page.writes.at(-1)], [41, '/products?priceMax=55']);
+});
+
 test('the campaign of the visit is kept before a write takes it off the address', (t) => {
   const g = arrive(t, '/products', 'utm_source=google&sale=true');
   assert.equal(globalThis.location.search, '?sale=true');
