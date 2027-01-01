@@ -24,6 +24,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.host === 'api.telegram.org') { world.alerts.push(body.text); return json({ ok: true }); }
   if (url.host !== 'db.test') throw new Error(`no network in tests: ${url.host}`);
   world.db += 1;
+  if (url.pathname === '/rest/v1/visitor_identities') world.identities.push(...[].concat(body));
   if (url.pathname === '/rest/v1/quotes' && init.method === 'POST') {
     const row = Array.isArray(body) ? body[0] : body;
     world.saved.push(row);
@@ -35,7 +36,7 @@ const { POST } = await import('@/app/api/quotes/send/route.js');
 
 let shopper = 0;
 async function send(quote, { ip = `guard-${++shopper}`, dbDown = false } = {}) {
-  world = { emails: [], alerts: [], saved: [], db: 0, dbDown };
+  world = { emails: [], alerts: [], saved: [], identities: [], db: 0, dbDown };
   const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify({ quote }) }));
   return { ...world, status: res.status, retryAfter: res.headers.get('retry-after'), data: await res.json() };
 }
@@ -68,18 +69,63 @@ test('the 15 minutes end: the same IP can quote again', async (t) => {
   assert.equal((await send(quote(), { ip: '3.3.3.3' })).status, 200);
 });
 
-test('customer_email: one plain address, else 400 in the words of a missing one, and nothing goes out', async () => {
-  const bad = [undefined, null, '', 'a@b.ca,c@d.ca', 'a@b.ca;c@d.ca', 'a@b.ca c@d.ca', ' a@b.ca', 'Sam <a@b.ca>', 'a@b.ca\nBcc: c@d.ca', 'a@b.ca\r\n', 'a@b', 'sam', 'a@b@c.ca',
-    `${'a'.repeat(250)}@b.ca`, ['a@b.ca'], { email: 'a@b.ca' }, 42];
-  for (const customer_email of bad) {
-    const r = await send(quote({ customer_email }));
+test('no customer_email at all: 400 as before, nothing goes out', async () => {
+  for (const customer_email of [undefined, null, '']) {
+    const r = await send(quote({ customer_email, email: 'other@example.com' }));
     assert.deepEqual([r.status, r.data], [400, { success: false, error: 'Customer email is required' }], JSON.stringify(customer_email));
     silent(r);
   }
+});
+
+const BAD = ['a@b.ca,c@d.ca', 'a@b.ca;c@d.ca', 'a@b.ca c@d.ca', ' a@b.ca', ' ', 'Sam <a@b.ca>', 'a@b.ca\nBcc: c@d.ca', 'a@b.ca\r\n', 'a@b', 'sam', '12345', 'a@b@c.ca',
+  `${'a'.repeat(250)}@b.ca`, `${'a'.repeat(249)}@b.ca.example.com`, ['a@b.ca'], { email: 'a@b.ca' }, 42, true];
+test('a bad customer_email: the lead is saved and the shop told, nothing is emailed to it', async () => {
+  for (const customer_email of BAD) {
+    // `email` is the field name an older caller used: it must not slip in as the address.
+    const r = await send(quote({ customer_email, email: 'other@example.com', visitor_id: '11111111-1111-4111-8111-111111111111' }));
+    const why = JSON.stringify(customer_email);
+    assert.deepEqual([r.status, r.data], [200, { success: true, emailSent: false, quoteId: 'q1' }], why);
+    assert.deepEqual(r.emails.map((m) => m.to), [[{ email: 'info@bbsflooring.ca' }]], why);
+    assert.deepEqual(['replyTo', 'cc', 'bcc'].filter((k) => k in r.emails[0]), [], why);
+    assert.equal(r.saved.length, 1);
+    assert.deepEqual([r.saved[0].customer_email, r.saved[0].customer_phone, r.saved[0].total], [null, '6470000000', 4740.35], why);
+    assert.deepEqual(r.identities.map((i) => [i.email, i.phone]), [[null, '6470000000']], why);
+    assert.equal(r.alerts.length, 1, why);
+    assert.match(r.alerts[0], /📞 6470000000\n/);
+  }
+});
+
+test('a bad customer_email: the shop sees what was typed, the rest as on any quote', async () => {
+  const [bad, good] = [await send(quote({ customer_email: '12345' })), await send(quote())];
+  const shop = (r) => r.emails.find((m) => m.to[0].email === 'info@bbsflooring.ca');
+  assert.equal(bad.alerts[0], good.alerts[0].replace('c@example.com', '12345'));
+  assert.equal(shop(bad).htmlContent, shop(good).htmlContent.replaceAll('c@example.com', '12345'));
+  assert.equal(shop(bad).subject, shop(good).subject);
+  assert.deepEqual([bad.data.success, bad.data.quoteId, bad.status], [good.data.success, good.data.quoteId, good.status]);
+  const down = await send(quote({ customer_email: '12345' }), { dbDown: true });
+  assert.deepEqual([down.status, down.emails.map((m) => m.to[0].email), down.alerts.length], [200, ['info@bbsflooring.ca'], 1]);
+  const tagged = await send(stairs({ customer_email: '<i id=evil>' }));
+  assert.doesNotMatch(tagged.emails[0].htmlContent + tagged.alerts[0], /<i id=evil/);
+  assert.ok(tagged.alerts[0].includes('📧 &lt;i id=evil&gt;'));
+});
+
+test('a bad customer_email counts as a try, and never emails the customer at the booking step either', async () => {
+  for (let i = 1; i <= 5; i += 1) assert.equal((await send(quote({ customer_email: 'sam' }), { ip: '4.4.4.4' })).status, 200);
+  const sixth = await send(quote({ customer_email: 'sam' }), { ip: '4.4.4.4' });
+  assert.equal(sixth.status, 429);
+  silent(sixth);
+  const booked = await send(quote({ customer_email: 'sam', preferred_date: '2027-01-12' }));
+  assert.deepEqual([booked.status, booked.saved[0].customer_email, booked.emails.map((m) => m.to[0].email)], [200, null, ['info@bbsflooring.ca']]);
+});
+
+test('a plain address is saved and emailed as typed, and the shop can reply to it', async () => {
   for (const good of ['a@b.ca', "o'neil+floor@mail.example.co.uk", `${'a'.repeat(249)}@b.ca`]) assert.ok(isOneEmail(good), good);
+  for (const bad of BAD) assert.equal(isOneEmail(bad), false, JSON.stringify(bad));
   const r = await send(quote({ customer_email: "o'neil+floor@example.com" }));
   assert.equal(r.status, 200);
   assert.deepEqual(r.emails.map((m) => m.to), [[{ email: "o'neil+floor@example.com" }], [{ email: 'info@bbsflooring.ca' }]]);
+  assert.deepEqual(r.emails[1].replyTo, { email: "o'neil+floor@example.com" });
+  assert.equal(r.saved[0].customer_email, "o'neil+floor@example.com");
 });
 
 test('removal_type: the calculator\'s own list, anything else is none', async () => {
@@ -114,7 +160,7 @@ test('removal_type already saved on a row is escaped by the emails themselves', 
 // posted quote itself, resume_token included.
 const TAG = '<i id=evil>x</i>';
 const FIELDS = {
-  'customer_name': quote({ customer_name: TAG }), 'customer_phone': quote({ customer_phone: `6470000000${TAG}` }), 'customer_address': quote({ customer_address: TAG }),
+  'customer_name': quote({ customer_name: TAG }), 'customer_email': quote({ customer_email: TAG }), 'customer_phone': quote({ customer_phone: `6470000000${TAG}` }), 'customer_address': quote({ customer_address: TAG }),
   'notes': quote({ notes: TAG }), 'product_name': quote({ product_name: TAG }), 'option_label': quote({ option_sku: 'D', option_label: TAG }), 'option_sku': quote({ option_sku: TAG, option_label: 'x' }),
   'square_footage': quote({ square_footage: TAG }), 'price_per_sqft': quote({ price_per_sqft: TAG }), 'removal_type': quote({ removal_type: TAG }), 'install_method': quote({ install_method: TAG }),
   'preferred_date': quote({ preferred_date: TAG }), 'preferred_time': quote({ preferred_date: '2027-01-12', preferred_time: TAG }), 'resume_token': quote({ resume_token: `"></a>${TAG}` }),

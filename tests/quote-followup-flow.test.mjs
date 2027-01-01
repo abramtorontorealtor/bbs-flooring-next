@@ -51,6 +51,19 @@ const hourly = async (from, days) => {
 const templates = (list) => list.map(([t]) => t);
 const words = (html) => html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<br>\n?/g, '\n').replace(/<\/p>\s*/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 
+// /api/quotes/send saves no address when the typed one is not one plain address (tests/quote-send-guard.test.mjs).
+test('a quote saved without an address is never picked, on any day, texted or not', async () => {
+  const q = quote(START - 26 * HOUR, { customer_email: null });
+  assert.equal((await run(true)).quote_plan.find((p) => p.id === q.id).reason, 'no_email');
+  assert.deepEqual(await hourly(START, 16), []);
+  text(START - 25 * HOUR);
+  assert.deepEqual(await hourly(START, 16), []);
+  assert.equal(world.emails.length, 0);
+  // Why the address is left off: the cron sends to whatever the row holds.
+  world.tables.comms_events = []; q.customer_email = '12345'; at(START);
+  assert.deepEqual((await run()).mails.map((m) => m.to[0].email), ['12345']);
+});
+
 test('email A: Abram\'s exact words, 2 business days after his text, plain look', async () => {
   quote(START - 26 * HOUR);
   text(START - 25 * HOUR); // Monday 9:15

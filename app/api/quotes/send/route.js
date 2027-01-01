@@ -86,7 +86,7 @@ export async function POST(request) {
   try {
     const { quote: posted, is_member, quote_id: quoteId } = await request.json();
 
-    if (!isOneEmail(posted?.customer_email)) {
+    if (!posted?.customer_email) {
       return NextResponse.json(
         { success: false, error: 'Customer email is required' },
         { status: 400 }
@@ -99,6 +99,10 @@ export async function POST(request) {
         { status: 429, headers: { 'Retry-After': String(Math.ceil((limit.resetAt - Date.now()) / 1000)) } });
     }
     const quote = cleanPostedQuote(posted);
+    // The lead is worth more than the refusal: a quote with an address we cannot use ('12345', two
+    // addresses) is still saved and the shop still told, with what was typed. Nothing is emailed to it,
+    // and the row holds no address, which is what keeps the follow-up cron off it (Jan 1 2027).
+    const email = isOneEmail(posted.customer_email) ? posted.customer_email : null;
 
     // The booking step after a finished quote (QuoteBookingClient) is the only sender of a preferred
     // date. The customer already has the quote email and gets the booking's own one, so this step
@@ -128,7 +132,7 @@ export async function POST(request) {
       .from('quotes')
       .insert({
         customer_name: quote.customer_name || quote.name,
-        customer_email: quote.customer_email || quote.email,
+        customer_email: email,
         customer_phone: quote.customer_phone || quote.phone,
         customer_address: quote.customer_address || quote.address,
         preferred_date: quote.preferred_date,
@@ -176,7 +180,7 @@ export async function POST(request) {
 
     await identifyVisitor(supabase, {
       visitorId,
-      email: quote.customer_email || quote.email,
+      email,
       phone: quote.customer_phone || quote.phone,
       name: quote.customer_name || quote.name,
       source: 'quote',
@@ -189,6 +193,7 @@ export async function POST(request) {
     const emailQuote = {
       ...(savedQuote || quote), install_method: normalizeInstallMethod(quote.install_method),
       option_label: option?.label, ...(option && { notes: quote.notes }),
+      ...(!email && { customer_email: quote.customer_email }),
     };
 
     // Lead-context enrichment for the admin email + Telegram alert (bounded; null on failure).
@@ -196,7 +201,7 @@ export async function POST(request) {
     try {
       const sessionId = typeof quote.session_id === 'string' && quote.session_id.length <= 128 ? quote.session_id : null;
       leadContext = await buildLeadContext(supabase, {
-        email: quote.customer_email || quote.email, phone: quote.customer_phone || quote.phone, name: quote.customer_name || quote.name,
+        email, phone: quote.customer_phone || quote.phone, name: quote.customer_name || quote.name,
         address: quote.customer_address || quote.address, session_id: sessionId, visitor_id: visitorId,
       }, { budgetMs: 1200 });
     } catch (e) {
@@ -205,8 +210,8 @@ export async function POST(request) {
 
     // Send emails in parallel (non-blocking)
     const results = await Promise.allSettled([
-      bookingStep || customerEmailFor(priceNote) === 'hold' ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote, priceNote }),
-      sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote, priceNote }),
+      bookingStep || !email || customerEmailFor(priceNote) === 'hold' ? null : sendQuoteToCustomer({ quote: emailQuote, isMember, tradeNote, priceNote }),
+      sendQuoteAdminNotification({ quote: emailQuote, isMember, leadContext, tradeNote, priceNote, replyToCustomer: !!email }),
       !unlocked && savedQuote?.id && priceCheckAdminLine(priceNote)
         ? saveWarningLine(supabase, savedQuote, priceCheckAdminLine(priceNote))
         : null,
@@ -216,7 +221,7 @@ export async function POST(request) {
     const customerSent = customerResult.status === 'fulfilled' && customerResult.value?.success;
 
     if (!customerSent && !bookingStep) {
-      console.warn('[Quote] Customer email failed:', customerResult.reason || customerResult.value);
+      console.warn('[Quote] Customer email failed:', email ? customerResult.reason || customerResult.value : 'not one plain address');
     }
 
     // Fire Telegram alert — AWAIT so the serverless function doesn't terminate
