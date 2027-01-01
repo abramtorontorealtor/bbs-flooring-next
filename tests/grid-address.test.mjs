@@ -223,9 +223,7 @@ test('a slider dragged without a pause: the address is never 400 ms behind and S
 });
 
 test('on a Safari that counts over 30 seconds (16 and older) the writes are further apart, and nothing is lost on leaving', async (t) => {
-  const { union } = Set.prototype; delete Set.prototype.union;
-  const old = await import(new URL('../lib/grid-address.js?safari16', import.meta.url).href);
-  if (union) Object.defineProperty(Set.prototype, 'union', { value: union, configurable: true, writable: true });
+  const old = await gridAddressIn('safari 16, a long drag', { union: false, navigator: { vendor: 'Apple Computer, Inc.' } });
   const g = arrive(t, '/products'); const times = [];
   for (let i = 0; i < 1800; i += 1) { const n = g.page.writes.length; old.syncAddress('/products', PRODUCTS_PARAMS, `priceMax=${i}`, { products: FLOORS }); g.wait(20); if (g.page.writes.length > n) times.push(Date.now()); }
   const most = Math.max(...times.map((from) => times.filter((at) => at >= from && at < from + 30000).length)) * 2;
@@ -233,6 +231,36 @@ test('on a Safari that counts over 30 seconds (16 and older) the writes are furt
   tapOn(true);
   assert.equal(g.here(), '/products?priceMax=1799');
 });
+
+/** lib/grid-address.js as another browser loads it: has it Safari 17's Set.union, and what does it say its maker is? */
+async function gridAddressIn(browser, { union, navigator }) {
+  const was = { union: Object.getOwnPropertyDescriptor(Set.prototype, 'union'), navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator') };
+  const put = (on, key, value) => (value ? Object.defineProperty(on, key, { ...value, configurable: true }) : delete on[key]);
+  put(Set.prototype, 'union', union ? { value: () => {} } : null);
+  put(globalThis, 'navigator', { value: navigator });
+  try { return await import(new URL(`../lib/grid-address.js?${encodeURIComponent(browser)}`, import.meta.url).href); } finally { put(Set.prototype, 'union', was.union); put(globalThis, 'navigator', was.navigator); }
+}
+
+for (const [browser, pace, is] of [
+  ['Safari 17 and newer', 300, { union: true, navigator: { vendor: 'Apple Computer, Inc.' } }],
+  ['Safari 16 and older, and every other browser on such an iPhone', 700, { union: false, navigator: { vendor: 'Apple Computer, Inc.' } }],
+  ['a Chrome, Edge or Android browser from before Set.union', 300, { union: false, navigator: { vendor: 'Google Inc.' } }],
+  ['a Firefox from before Set.union', 300, { union: false, navigator: { vendor: '' } }],
+  ['a browser that does not say who made it (cannot tell)', 700, { union: false, navigator: {} }],
+  ['a browser that says nothing at all (cannot tell)', 700, { union: false, navigator: undefined }],
+  ['a browser that answers with nothing (cannot tell)', 700, { union: false, navigator: { vendor: null } }],
+  ['a browser that does not say who made it, but has Set.union', 300, { union: true, navigator: {} }],
+]) {
+  test(`the pace in ${browser}: one address write in ${pace} ms`, async (t) => {
+    const { syncAddress } = await gridAddressIn(browser, is);
+    const g = arrive(t, '/products');
+    for (const top of [1, 2]) syncAddress('/products', PRODUCTS_PARAMS, `priceMax=${top}`, { products: FLOORS });
+    g.wait(pace - 20);
+    assert.deepEqual(g.page.writes, ['/products?priceMax=1']);
+    g.wait(20);
+    assert.deepEqual(g.page.writes, ['/products?priceMax=1', '/products?priceMax=2']);
+  });
+}
 
 for (const [road, leave] of [['a floor is tapped', () => tapOn(true)], ['Enter in the search box', () => tell('keydown', { key: 'Enter' })], ['the tab is hidden', () => tell('visibilitychange')], ['the page is closed or reloaded', () => tell('pagehide')]]) {
   test(`what still waits is written first when ${road}`, (t) => {
@@ -309,8 +337,21 @@ test('a write that lands while a reload is already under way is not lost; one fr
   g.at(stale.split('?')[1]);
   const next = await import(new URL('../lib/grid-address.js?reloaded', import.meta.url).href); // the page that comes back
   const real = globalThis.performance;
-  const reads = (timeOrigin) => { globalThis.performance = { timeOrigin }; try { return next.readAddress(g.page.params).get('priceMax'); } finally { globalThis.performance = real; } };
+  const reads = (since) => { globalThis.performance = { now: () => Date.now() - since }; try { return next.readAddress(g.page.params).get('priceMax'); } finally { globalThis.performance = real; } };
   assert.deepEqual([reads(asked), reads(asked + 500), reads(asked + 9000)], ['30', '30', '20']);
+});
+
+test('two writes that land while a reload is under way: the page that comes back shows the last one', async (t) => {
+  const g = arrive(t, '/products', '', { products: DEAR });
+  g.slide(20); g.wait(5000);
+  const stale = g.here(); const asked = Date.now(); // a slow answer: the shopper still has the old page in his hands
+  g.slide(30); g.wait(400); g.slide(40); g.slide(45); g.wait(600);
+  assert.equal(g.here(), '/products?priceMax=45');
+  g.at(stale.split('?')[1]);
+  const next = await import(new URL('../lib/grid-address.js?reloaded twice', import.meta.url).href);
+  const real = globalThis.performance; globalThis.performance = { now: () => Date.now() - asked };
+  const asks = () => next.readAddress(g.page.params).get('priceMax');
+  try { assert.equal(asks(), '45'); g.at('priceMax=45'); assert.equal(asks(), '45'); g.at('priceMax=12'); assert.equal(asks(), '12', 'an address nobody left behind is read as it is'); } finally { globalThis.performance = real; }
 });
 
 test('/products: letters typed faster than the address follows are not taken back; a search from the header still counts', (t) => {
@@ -335,6 +376,49 @@ test("/products: 'Clear all' from a cheaper tab leaves no price behind: every fl
     const again = arrive(t, '/products', to.split('?')[1], { tab: g.store });
     assert.deepEqual([again.shown(), again.pills(), again.page.writes], [FLOORS.length, [], []]);
   }
+});
+
+// ── Tabs: a price limit the shopper did not set never survives a tab change ──
+const tab = (g, name) => g.press((p) => p.onClick && [p.children].flat(Infinity).includes(name) && /shrink-0/.test(p.className || ''));
+const sideTab = (g, name) => g.press((p) => /w-full text-left/.test(p.className || '') && p.children?.[0]?.props?.children === name);
+const top = (g) => g.grid.find((p) => p.onValueChange && p.step === 0.5);
+
+for (const [what, go] of [['the tab row', tab], ['the filter panel', sideTab]]) {
+  test(`/products, ${what}: from a cheaper tab to 'All Flooring' with no price set: every floor, no price pill, a bare address, the campaign stays`, (t) => {
+    for (const [query, bare] of [['', '/products'], [ADS, `/products?${ADS}`]]) {
+      const g = arrive(t, '/products', query);
+      go(g, 'Vinyl / LVP');
+      assert.deepEqual([g.here(), g.shown(), g.pills()], [`${bare}${query ? '&' : '?'}category=vinyl`, 1, ['Vinyl / LVP']]);
+      go(g, 'All Flooring');
+      assert.deepEqual([g.here(), g.shown(), g.pills(), top(g).value], [bare, FLOORS.length, [], [0, 9]]);
+      go(g, 'Laminate'); go(g, 'Engineered Hardwood');
+      assert.deepEqual([g.shown(), g.pills(), top(g).value], [3, ['Engineered Hardwood'], [0, 9]], 'tab to dearer tab');
+    }
+    const g = arrive(t, '/products', 'category=vinyl&priceMax=5');
+    go(g, 'All Flooring');
+    assert.deepEqual([g.here(), g.shown()], ['/products', FLOORS.length], 'a limit at the top of the tab is no limit');
+  });
+}
+
+test("/products: the tab's own pill taken off is the same as a tap on 'All Flooring'", (t) => {
+  const g = arrive(t, '/products', 'category=vinyl');
+  g.press(isPill);
+  assert.deepEqual([g.here(), g.shown(), g.pills()], ['/products', FLOORS.length, []]);
+});
+
+test('/products: a price the shopper set under the top goes with him to any tab, and so does a lowest price', (t) => {
+  const g = arrive(t, '/products', 'category=vinyl');
+  g.slide(4.5); g.wait(400); tab(g, 'All Flooring');
+  assert.deepEqual([g.here(), g.shown(), g.pills()], ['/products?priceMax=4.5', 2, ['C$0–C$4.5 /sq ft']]);
+  const low = arrive(t, '/products', 'category=vinyl&priceMin=4');
+  tab(low, 'All Flooring');
+  assert.deepEqual([low.here(), low.shown(), top(low).value], ['/products?priceMin=4', 4, [4, 9]]);
+  // over the next tab's ceiling it becomes that tab's top, as before; from there it is no limit any more
+  const over = arrive(t, '/products', 'priceMax=7');
+  tab(over, 'Vinyl / LVP');
+  assert.deepEqual([over.here(), over.pills(), top(over).value], ['/products?category=vinyl', ['Vinyl / LVP'], [0, 5]]);
+  tab(over, 'All Flooring');
+  assert.deepEqual([over.here(), over.shown()], ['/products', FLOORS.length]);
 });
 
 test('/products: the number on an AC box is the number of floors its tick returns', (t) => {

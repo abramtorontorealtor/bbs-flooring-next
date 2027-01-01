@@ -60,6 +60,13 @@ function underCeiling(filters, ceiling) {
   return high > ceiling ? { ...filters, priceRange: [Math.min(low, ceiling), ceiling] } : filters;
 }
 
+/** To another tab: a slider at the top of this one (no upper price) is at the top of that one too. A price under the top stays. */
+function toCategory(filters, category, products) {
+  const [low, high] = filters.priceRange;
+  const top = high >= priceCeiling(products, filters.category);
+  return { ...filters, category, priceRange: [low, top ? priceCeiling(products, category) : high] };
+}
+
 // ── Collapsible Filter Section ──
 function FilterSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -340,7 +347,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   // ── Active filter tracking ──
   const activeFilters = useMemo(() => {
     const pills = [];
-    if (filters.category !== 'all') pills.push({ key: 'category', label: CATEGORIES.find(c => c.value === filters.category)?.label, clear: () => setFilters(f => ({ ...f, category: 'all' })) });
+    if (filters.category !== 'all') pills.push({ key: 'category', label: CATEGORIES.find(c => c.value === filters.category)?.label, clear: () => setFilters(f => toCategory(f, 'all', products)) });
     if (filters.search || isSearchMode) pills.push({ key: 'search', label: `"${filters.search || urlSearchParam}"`, clear: () => setFilters(f => ({ ...f, search: '' })) });
     if (filters.isOnSale) pills.push({ key: 'sale', label: 'On Sale', clear: () => setFilters(f => ({ ...f, isOnSale: false })) });
     if (filters.isWaterproof) pills.push({ key: 'waterproof', label: 'Waterproof', clear: () => setFilters(f => ({ ...f, isWaterproof: false })) });
@@ -356,7 +363,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
     if (priceIsActive) pills.push({ key: 'price', label: `C$${filters.priceRange[0]}–C$${Math.min(filters.priceRange[1], priceMax)} /sq ft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, priceMax] })) });
     return pills;
-  }, [filters, isSearchMode, urlSearchParam, priceMax, priceIsActive]);
+  }, [filters, isSearchMode, urlSearchParam, priceMax, priceIsActive, products]);
 
   const activeFilterCount = activeFilters.length;
 
@@ -442,7 +449,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
           {CATEGORIES.map((cat) => (
             <button
               key={cat.value}
-              onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
+              onClick={() => setFilters(f => toCategory(f, cat.value, products))}
               className={`flex min-h-tap items-center justify-between w-full text-left px-2.5 py-1.5 rounded-card text-note transition-colors ${
                 filters.category === cat.value
                   ? 'bg-band text-link font-medium'
@@ -648,7 +655,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         {CATEGORIES.map((cat) => (
           <button
             key={cat.value}
-            onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
+            onClick={() => setFilters(f => toCategory(f, cat.value, products))}
             className={`min-h-tap shrink-0 whitespace-nowrap rounded-button border px-3 text-note font-semibold transition-colors ${
               filters.category === cat.value
                 ? 'bg-ink text-page border-ink'
