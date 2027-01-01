@@ -21,8 +21,8 @@ import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
-import { writeAddress } from '@/lib/grid-address';
-import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
+import { CATEGORY_PARAMS, readAddress, syncAddress } from '@/lib/grid-address';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -171,18 +171,19 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
   // ── Initial filters from URL → sessionStorage → defaults ──
   const getInitialFilters = () => {
-    const p = (k) => searchParams.get(k) || '';
+    const asked = readAddress(searchParams);
+    const p = (k) => asked.get(k) || '';
     const defaults = {
       search: p('search'),
       priceRange: [
         p('priceMin') ? parseFloat(p('priceMin')) : 0,
         p('priceMax') ? parseFloat(p('priceMax')) : null,
       ],
-      isOnSale: searchParams.get('sale') === 'true',
-      isWaterproof: searchParams.get('waterproof') === 'true',
-      isNewArrival: searchParams.get('new') === 'true',
-      isClearance: searchParams.get('clearance') === 'true',
-      isClick: searchParams.get('click') === 'true',
+      isOnSale: asked.get('sale') === 'true',
+      isWaterproof: asked.get('waterproof') === 'true',
+      isNewArrival: asked.get('new') === 'true',
+      isClearance: asked.get('clearance') === 'true',
+      isClick: asked.get('click') === 'true',
       brands: p('brand') ? p('brand').split(',') : [],
       collections: p('collection') ? p('collection').split(',') : [],
       species: p('species') ? p('species').split(',') : [],
@@ -467,11 +468,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if ((filters.priceRange[0] || 0) !== 0) params.set('priceMin', String(filters.priceRange[0]));
     if (filters.priceRange[1] != null) params.set('priceMax', String(filters.priceRange[1]));
 
-    const newSearch = params.toString();
-    const currentSearch = cleanSearch(searchParams, products);
-    // An address that asks for nothing ('?utm_source=…', '?sort=recommended') stays as it came.
-    if (newSearch === currentSearch || (!newSearch && filters === arrivedWith)) return undefined;
-    return writeAddress(pathname, newSearch);
+    syncAddress(pathname, CATEGORY_PARAMS, params.toString(), { products, untouched: filters === arrivedWith });
   }, [filters, wearLayerValues, clickOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── GA4: view_item_list + select_item (same list name → position-CTR) ──

@@ -20,8 +20,8 @@ import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
-import { writeAddress } from '@/lib/grid-address';
-import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection, cleanSearch } from '@/lib/filter-values';
+import { PRODUCTS_PARAMS, changedElsewhere, readAddress, syncAddress } from '@/lib/grid-address';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -158,7 +158,8 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
   // ── Initial filters from URL → sessionStorage → defaults ──
   const getInitialFilters = () => {
-    const p = (k) => searchParams.get(k) || '';
+    const asked = readAddress(searchParams);
+    const p = (k) => asked.get(k) || '';
     const defaults = {
       category: p('category') || 'all',
       search: p('search'),
@@ -166,10 +167,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         p('priceMin') ? parseFloat(p('priceMin')) : 0,
         p('priceMax') ? parseFloat(p('priceMax')) : DEFAULT_TOP,
       ],
-      isOnSale: searchParams.get('sale') === 'true',
-      isWaterproof: searchParams.get('waterproof') === 'true',
-      isNewArrival: searchParams.get('new') === 'true',
-      isClearance: searchParams.get('clearance') === 'true',
+      isOnSale: asked.get('sale') === 'true',
+      isWaterproof: asked.get('waterproof') === 'true',
+      isNewArrival: asked.get('new') === 'true',
+      isClearance: asked.get('clearance') === 'true',
       brands: p('brand') ? p('brand').split(',') : [],
       species: p('species') ? p('species').split(',') : [],
       widths: p('width') ? p('width').split(',') : [],
@@ -362,18 +363,19 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   // ── Clear all filters ──
   const clearAllFilters = useCallback(() => {
     const reset = {
-      category: 'all', search: '', priceRange: [0, priceMax],
+      category: 'all', search: '', priceRange: [0, priceCeiling(products, 'all')], // not the ceiling of the tab it leaves
       isOnSale: false, isWaterproof: false, isNewArrival: false, isClearance: false,
       brands: [], species: [], widths: [], thicknesses: [], finishes: [],
       grades: [], wearLayers: [], acRatings: [], sortBy: 'recommended',
     };
     setFilters(reset);
     sessionStorage.removeItem('products_filters_v2');
-  }, [priceMax]);
+  }, [products]);
 
   // ── Sync URL ↔ filters ──
   useEffect(() => {
-    const urlSearch = searchParams.get('search') || '';
+    if (!changedElsewhere()) return; // our own write, and the box can be a few letters ahead of it
+    const urlSearch = readAddress(searchParams).get('search') || '';
     if (urlSearch && urlSearch !== filters.search) setFilters(prev => ({ ...prev, search: urlSearch }));
     else if (!urlSearch && filters.search) setFilters(prev => ({ ...prev, search: '' }));
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -400,11 +402,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.priceRange[0] !== 0) params.set('priceMin', String(filters.priceRange[0]));
     if (filters.priceRange[1] < priceMax) params.set('priceMax', String(filters.priceRange[1]));
 
-    const newSearch = params.toString();
-    const currentSearch = cleanSearch(searchParams, products);
-    // An address that asks for nothing ('?utm_source=…', '?sort=recommended') stays as it came.
-    if (newSearch === currentSearch || (!newSearch && filters === arrivedWith)) return undefined;
-    return writeAddress(pathname, newSearch);
+    syncAddress(pathname, PRODUCTS_PARAMS, params.toString(), { products, untouched: filters === arrivedWith });
   }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getCategoryTitle = () => {

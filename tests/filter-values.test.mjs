@@ -36,13 +36,14 @@ test('wear layer: a vinyl given in mm sits in the mil box within half a mil of i
   const boxes = (rows) => filterOptionsFor(rows, 'wear_layer').map((o) => `${o.value} ${o.count}`);
   assert.deepEqual(boxes(['20mil', '20 mil', '0.5mm', '20mil (0.5mm)', '0.5mm (20mil)'].map(vinyl)), ['20mil 5']);
   assert.deepEqual(boxes(['0.3mm', '0.5mm', '0.55mm', '0.7mm'].map(vinyl)), ['12mil 1', '20mil 1', '22mil 1', '28mil 1']);
+  assert.deepEqual(boxes(['0.53mm', '20mil', '22mil'].map(vinyl)), ['0.53mm 1', '20mil 1', '22mil 1'], '0.87 mil away is not half a mil');
   assert.deepEqual(boxes(['0.4mm', '0.6mm', '1mm', '2mm', '3mm'].map(vinyl)), ['0.4mm 1', '0.6mm 1', '1mm 1', '2mm 1', '3mm 1'], 'no box within half a mil: its own box');
   assert.deepEqual(boxes(['0.76mm', '30mil'].map(vinyl)), ['30mil 2'], 'a mil size the page brings along counts too');
   assert.deepEqual(['0.5mm', '20mil (0.5mm)', '20 mil', '12mil', '0.6mm'].filter((v) => matchesValue(vinyl(v), 'wear_layer', ['20mil'])), ['0.5mm', '20mil (0.5mm)', '20 mil']);
 });
 
-test('the veneer of a hardwood never moves into a mil box', () => {
-  const rows = ['2mm', '3mm', '0.5mm', '0.7mm'].map((wear_layer) => ({ category: 'engineered_hardwood', wear_layer })).concat({ category: 'vinyl', wear_layer: '20mil' });
+for (const category of ['engineered_hardwood', 'solid_hardwood']) test(`the veneer of a hardwood never moves into a mil box: ${category}`, () => {
+  const rows = ['2mm', '3mm', '0.5mm', '0.7mm'].map((wear_layer) => ({ category, wear_layer })).concat({ category: 'vinyl', wear_layer: '20mil' });
   assert.deepEqual(filterOptionsFor(rows, 'wear_layer').map((o) => `${o.value} ${o.count}`), ['0.5mm 1', '0.7mm 1', '20mil 1', '2mm 1', '3mm 1']);
   assert.equal(rows.filter((p) => matchesValue(p, 'wear_layer', ['20mil'])).length, 1);
   for (const v of ['2mm', '3mm', '4mm', '2mm or less', '3mm or thicker', 'Under 3mm']) assert.deepEqual(readValues(v, rows, 'wear_layer'), [v]);
@@ -80,6 +81,8 @@ test('an address is read whatever its case and with spaces around a value', () =
   for (const v of ['ab (select & better)', 'AB', 'select & better ']) assert.deepEqual(readValues(v, rows, 'grade'), ['Select & Better (AB)'], v);
   assert.deepEqual(readValues('select (abc)', rows, 'grade'), ['Select (ABC)']);
   assert.deepEqual(readValues(`SMOOTH,${BONA.toUpperCase()}`, rows, 'finish'), ['Smooth', BONA]);
+  assert.deepEqual(readValues(` Smooth ,  ${BONA.replace(', ', ',  ')} `, rows, 'finish'), ['Smooth', BONA]);
+  assert.deepEqual(readValues(' Simba  Flooring ,Vidar ', [{ brand: 'Simba Flooring' }, { brand: 'Vidar' }], 'brand'), ['Simba Flooring', 'Vidar']);
   assert.deepEqual(readValues('99mm', rows, 'thickness'), ['99mm']);
 });
 
@@ -160,7 +163,7 @@ test('both grids read this file and keep no copy of their own', () => {
     assert.match(src, /from '@\/lib\/filter-values'/, f);
     assert.doesNotMatch(src, /const (?:countBy|getProductWidth|WIDTH_BUCKETS)\b/, f);
     for (const from of ['defaults', 'JSON\\.parse\\(saved\\)']) assert.match(src, new RegExp(`return (?:cleanSelection|ready)\\(${from}`), `${f}: address and saved choice`);
-    assert.match(src, /currentSearch = cleanSearch\(searchParams, products\)/, f);
+    assert.match(src, /syncAddress\(pathname, \w+, params\.toString\(\), \{ products,/, f); // which reads the address with cleanSearch
     for (const column of ['thickness', 'grade', 'wear_layer']) assert.match(src, new RegExp(`matchesValue\\(p, '${column}'`), `${f} ${column}`);
   }
 });
