@@ -3,10 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  sameValue, sameValues, readValues, cleanSelection, cleanSearch, matchesValue, belongsInList, filterOptionsFor,
+  sameValue, readValues, cleanSelection, cleanSearch, matchesValue, belongsInList, filterOptionsFor,
   plankWidth, widthBucket, WIDTH_BUCKETS,
 } from '../lib/filter-values.js';
 
+const BONA = 'BONA UV Lacquer, Ultra-Matte, Wire-Brushed';
+const EIR = 'Embossed (EIR), Medium Gloss';
 const times = (n, row) => Array.from({ length: n }, () => row);
 
 test('thickness: 8.0mm and 8mm are one box, its count is the sum', () => {
@@ -29,23 +31,62 @@ test('grade: the two word orders are one grade', () => {
   assert.equal(sameValue('grade', 'ABCD (Character)'), 'Character (ABCD)');
 });
 
-test('a near miss is NOT merged', () => {
-  for (const v of ['6.55mm', '6.5mm', '6.5mm (5+1.5mm IXPE underpad)', '8mm (6+2mm IXPE underpad)', '12.3mm', '10mm', '3/4"']) {
-    assert.equal(sameValue('thickness', v), v);
-  }
-  for (const v of ['20mil (0.5mm)', '0.5mm', '12mil', '2mm']) assert.equal(sameValue('wear_layer', v), v);
-  for (const v of ['AB', 'Select', 'Select & Better', 'ABC', 'Select (ABC)', 'Character']) assert.equal(sameValue('grade', v), v);
+test('wear layer: a vinyl given in mm sits in the mil box within half a mil of it, and only that one', () => {
+  const vinyl = (wear_layer) => ({ category: 'vinyl', wear_layer });
+  const boxes = (rows) => filterOptionsFor(rows, 'wear_layer').map((o) => `${o.value} ${o.count}`);
+  assert.deepEqual(boxes(['20mil', '20 mil', '0.5mm', '20mil (0.5mm)', '0.5mm (20mil)'].map(vinyl)), ['20mil 5']);
+  assert.deepEqual(boxes(['0.3mm', '0.5mm', '0.55mm', '0.7mm'].map(vinyl)), ['12mil 1', '20mil 1', '22mil 1', '28mil 1']);
+  assert.deepEqual(boxes(['0.4mm', '0.6mm', '1mm', '2mm', '3mm'].map(vinyl)), ['0.4mm 1', '0.6mm 1', '1mm 1', '2mm 1', '3mm 1'], 'no box within half a mil: its own box');
+  assert.deepEqual(boxes(['0.76mm', '30mil'].map(vinyl)), ['30mil 2'], 'a mil size the page brings along counts too');
+  assert.deepEqual(['0.5mm', '20mil (0.5mm)', '20 mil', '12mil', '0.6mm'].filter((v) => matchesValue(vinyl(v), 'wear_layer', ['20mil'])), ['0.5mm', '20mil (0.5mm)', '20 mil']);
+});
+
+test('the veneer of a hardwood never moves into a mil box', () => {
+  const rows = ['2mm', '3mm', '0.5mm', '0.7mm'].map((wear_layer) => ({ category: 'engineered_hardwood', wear_layer })).concat({ category: 'vinyl', wear_layer: '20mil' });
+  assert.deepEqual(filterOptionsFor(rows, 'wear_layer').map((o) => `${o.value} ${o.count}`), ['0.5mm 1', '0.7mm 1', '20mil 1', '2mm 1', '3mm 1']);
+  assert.equal(rows.filter((p) => matchesValue(p, 'wear_layer', ['20mil'])).length, 1);
+  for (const v of ['2mm', '3mm', '4mm', '2mm or less', '3mm or thicker', 'Under 3mm']) assert.deepEqual(readValues(v, rows, 'wear_layer'), [v]);
+});
+
+test('thickness: the size before the note, never the one inside it; 6.55mm is the one named exception', () => {
+  assert.equal(sameValue('thickness', '6.5mm (5+1.5mm IXPE underpad)'), '6.5mm');
+  assert.equal(sameValue('thickness', '8mm (6+2mm IXPE underpad)'), '8mm');
+  assert.equal(sameValue('thickness', '14mm (12+2mm IXPE underpad)'), '14mm');
+  assert.equal(sameValue('thickness', '6.55mm'), '6.5mm');
+  for (const v of ['6.45mm', '6.6mm', '12.3mm', '12mm', '7.5mm']) assert.equal(sameValue('thickness', v), v, 'not a rounding rule');
+});
+
+test('grade: AB and Select & Better are Select & Better (AB), Character is Character (ABCD)', () => {
+  for (const v of ['AB', 'Select & Better', 'AB (Select & Better)']) assert.equal(sameValue('grade', v), 'Select & Better (AB)');
+  assert.equal(sameValue('grade', 'Character'), 'Character (ABCD)');
+});
+
+test('what the owner keeps apart stays apart', () => {
+  for (const v of ['Select', 'ABC', 'Select (ABC)', 'Rustic', 'Distressed', 'ABCD']) assert.equal(sameValue('grade', v), v);
+  for (const v of ['12.3mm', '10mm', '3/4"']) assert.equal(sameValue('thickness', v), v);
+  const same = (column, values) => assert.deepEqual(filterOptionsFor(values.map((v) => ({ [column]: v })), column).map((o) => o.value), values);
+  same('species', ['American White Oak', 'European White Oak', 'Northern Red Oak', 'Oak', 'Red Oak', 'White Oak']);
+  same('finish', [BONA, EIR, 'Embossed In Register (EIR)', 'Wire Brushed']);
+  same('collection', ['6 1/2 Monte Rosa Collection', 'Monte Rosa Collection']);
   // a rule belongs to its own column, and a blank stays blank
   assert.equal(sameValue('collection', '8.0mm'), '8.0mm');
-  assert.equal(sameValue('species', 'American White Oak'), 'American White Oak');
   assert.equal(sameValue('thickness', null), null);
 });
 
+test('an address is read whatever its case and with spaces around a value', () => {
+  const rows = [{ thickness: '8.0mm', wear_layer: '20 mil', grade: 'AB (Select & Better)', finish: BONA, category: 'vinyl' }, { thickness: '8mm', wear_layer: '0.5mm', grade: 'Select (ABC)', finish: 'Smooth', category: 'vinyl' }];
+  for (const v of ['8.0MM', '8.0mm ', ' 8MM', '8.0mm,8MM']) assert.deepEqual(readValues(v, rows, 'thickness'), ['8mm'], v);
+  for (const v of ['20MIL', '20 MIL', '0.5mm', '0.5MM', '20mil (0.5mm)']) assert.deepEqual(readValues(v, rows, 'wear_layer'), ['20mil'], v);
+  for (const v of ['ab (select & better)', 'AB', 'select & better ']) assert.deepEqual(readValues(v, rows, 'grade'), ['Select & Better (AB)'], v);
+  assert.deepEqual(readValues('select (abc)', rows, 'grade'), ['Select (ABC)']);
+  assert.deepEqual(readValues(`SMOOTH,${BONA.toUpperCase()}`, rows, 'finish'), ['Smooth', BONA]);
+  assert.deepEqual(readValues('99mm', rows, 'thickness'), ['99mm']);
+});
+
 test('an address or saved choice with either spelling ticks the one box, once', () => {
-  const f = cleanSelection({ thicknesses: ['8.0mm', '8mm', '6.55mm'], wearLayers: ['20 mil'], grades: ['ABCD (Character)'], finishes: ['x'], sortBy: 'newest' });
-  assert.deepEqual(f, { thicknesses: ['8mm', '6.55mm'], wearLayers: ['20mil'], grades: ['Character (ABCD)'], finishes: ['x'], sortBy: 'newest' });
+  const f = cleanSelection({ thicknesses: ['8.0mm', '8mm', '6.55mm'], wearLayers: ['20 mil', '0.5mm'], grades: ['ABCD (Character)'], finishes: ['x'], sortBy: 'newest' });
+  assert.deepEqual(f, { thicknesses: ['8mm', '6.5mm'], wearLayers: ['20mil'], grades: ['Character (ABCD)'], finishes: ['x'], sortBy: 'newest' });
   assert.deepEqual(cleanSelection({ search: 'oak' }), { search: 'oak' }); // an older saved shape
-  assert.equal(sameValues('thickness', undefined), undefined);
 });
 
 test('an address with an old spelling already says the same thing: no rewrite on arrival', () => {
@@ -65,7 +106,7 @@ test('ticking the one box shows the floors of every spelling', () => {
 test('wear and AC values are not offered as a grade', () => {
   for (const v of ['0.5mm', '12mil', '20mil', '20 mil', '20mil (0.5mm)', 'AC3', 'AC4', 'AC5', 'Commercial']) assert.equal(belongsInList('grade', v), false, v);
   for (const v of ['AB', 'ABC', 'Character (ABCD)', 'Select & Better', 'Rustic', 'ABCD']) assert.equal(belongsInList('grade', v), true, v);
-  assert.deepEqual(filterOptionsFor([{ grade: 'AC5' }, { grade: 'AB' }, { grade: '20mil' }], 'grade').map((o) => o.value), ['AB']);
+  assert.deepEqual(filterOptionsFor([{ grade: 'AC5' }, { grade: 'Rustic' }, { grade: '20mil' }], 'grade').map((o) => o.value), ['Rustic']);
 });
 
 test('AC ratings and Commercial are not offered as a wear layer, LVT is not a species', () => {
@@ -125,8 +166,6 @@ test('both grids read this file and keep no copy of their own', () => {
 });
 
 // ── An address the site wrote is read back to the same ticks: a value may have commas of its own ──
-const BONA = 'BONA UV Lacquer, Ultra-Matte, Wire-Brushed';
-const EIR = 'Embossed (EIR), Medium Gloss';
 const FLOORS = [BONA, EIR, 'Wire Brushed', 'Smooth'].map((finish) => ({ finish }));
 const q = (o) => new URLSearchParams(o).toString();
 

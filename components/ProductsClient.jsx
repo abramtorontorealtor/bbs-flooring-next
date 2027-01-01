@@ -227,7 +227,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       finishes: filterOptionsFor(categoryFiltered, 'finish'),
       grades: filterOptionsFor(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'grade'),
       wearLayers: filterOptionsFor(categoryFiltered.filter(p => p.category === 'vinyl'), 'wear_layer'),
-      acRatings: filterOptionsFor(categoryFiltered.filter(p => p.category === 'laminate'), 'ac_rating'),
+      acRatings: filterOptionsFor(categoryFiltered, 'ac_rating'), // 37 NAF vinyls are rated AC5 by their maker: the tick returns them, so the count has them
       colours: filterOptionsFor(categoryFiltered, 'colour'),
     };
   }, [products, filters.category]);
@@ -609,7 +609,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         </FilterSection>
       )}
 
-      {/* AC Rating — laminate only */}
+      {/* AC Rating — not on the hardwood and vinyl tabs */}
       {filterOptions.acRatings.length > 0 && (filters.category === 'all' || filters.category === 'laminate') && (
         <FilterSection title="AC Rating" defaultOpen={filters.acRatings.length > 0}>
           <CheckboxFilterList

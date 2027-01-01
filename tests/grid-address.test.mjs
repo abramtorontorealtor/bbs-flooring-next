@@ -133,3 +133,23 @@ test('the campaign of the visit is kept before a write takes it off the address'
   assert.equal(globalThis.location.search, '?sale=true');
   assert.equal(g.store.get('bbs_utm'), '{"utm_source":"google"}');
 });
+
+test('/products: the number on an AC box is the number of floors its tick returns', (t) => {
+  const rows = [floor({ category: 'laminate', ac_rating: 'AC5' }), floor({ category: 'vinyl', ac_rating: 'AC5' }), floor({ category: 'laminate', ac_rating: 'AC4' })];
+  const g = arrive(t, '/products', '', { products: rows });
+  const box = g.grid.find((p) => p.title === 'AC Rating').children.props.options.find((o) => o.value === 'AC5');
+  g.tick('AC Rating', 'AC5');
+  assert.deepEqual([box.count, g.shown()], [2, 2]);
+});
+
+test('an address with another spelling ticks the one box, shows one pill and is left as typed', (t) => {
+  const rows = [floor({ category: 'vinyl', thickness: '8.0mm', wear_layer: '0.5mm' }), floor({ category: 'vinyl', thickness: '8mm (6+2mm IXPE underpad)', wear_layer: '20mil' }), floor({ category: 'vinyl', thickness: '6mm' })];
+  for (const path of ['/products', '/vinyl']) {
+    for (const from of ['thickness=8.0MM', 'thickness=8.0mm%20', 'thickness=8mm+(6%2B2mm+IXPE+underpad),8.0mm']) {
+      const g = arrive(t, path, from, { products: rows });
+      assert.deepEqual([g.shown(), g.pills(), g.ticked('Thickness'), g.page.writes], [2, ['8mm'], ['8mm'], []], path + from);
+    }
+  }
+  const g = arrive(t, '/products', 'wearLayer=0.5mm', { products: rows });
+  assert.deepEqual([g.shown(), g.pills(), g.page.writes], [2, ['20mil Wear Layer'], []]);
+});
