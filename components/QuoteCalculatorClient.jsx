@@ -29,6 +29,7 @@ import { TradePriceNote } from '@/components/TradeCardPrice';
 import { Analytics } from '@/components/analytics';
 import { validatePhone } from '@/lib/validations';
 import { track } from '@/lib/track';
+import { stepLogger } from '@/lib/calculator-steps';
 import { isPatternFloor, hardwoodMethodFor } from '@/lib/installMethods';
 import { TRIM, money } from '@/data/flooringCostFigures';
 import StairCalculatorWidget from '@/components/StairCalculatorWidget';
@@ -186,6 +187,8 @@ export default function QuoteCalculatorClient() {
   const intentParam = searchParams.get('intent');
   const initialIntent = ['stairs', 'removal', 'flooring'].includes(intentParam) ? intentParam : 'flooring';
   const [intent, setIntent] = useState(initialIntent);
+  // How the visitor arrived, fixed for the whole visit. The stair calculator on this page logs through it too.
+  const [logStep] = useState(() => stepLogger(preselectedProductId ? 'product' : intentParam === 'stairs' ? 'stairs' : 'bare'));
 
   const changeIntent = (next) => {
     setIntent(next);
@@ -328,6 +331,16 @@ export default function QuoteCalculatorClient() {
       setStep(2);
     }
   }, [preselectedProductId, products]);
+
+  // ─── Step events: each step of the flooring wizard, the first time it is on screen ───
+  const roomShownRef = useRef(false);
+  useEffect(() => {
+    if (intent !== 'flooring' || (preselectedProductId && productsLoading)) return;
+    if (step === 2) roomShownRef.current = true;
+    // A floor picked on its product page: the jump to step 2 (just above) has not landed yet.
+    if (step === 1 && preselectedProductId && selectedProduct && !roomShownRef.current) return;
+    logStep('flooring', step === 4 ? (quoteState === 'unlocked' ? 'quote' : 'contact') : ['product', 'room', 'addons'][step - 1]);
+  }, [intent, step, quoteState, preselectedProductId, productsLoading, selectedProduct, logStep]);
 
   // ─── Product filtering ───
   const filteredProducts = useMemo(() => {
@@ -530,6 +543,7 @@ export default function QuoteCalculatorClient() {
           product_name: selectedProduct?.name,
           meta: { total: quote.total, sqft: parseFloat(formData.square_footage) },
         });
+        logStep('flooring', 'saved');
       }
       if (data.emailSent === false) toast.success('Quote saved. We\'ll follow up with you.');
       else toast.success('Quote sent! We\'ll follow up with you. Check your email for details.');
@@ -592,7 +606,7 @@ export default function QuoteCalculatorClient() {
               <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1 flex items-center gap-2"><Footprints className="w-5 h-5 text-link" /> Stair Renovation Quote</h2>
               <p className="text-note text-second">Configure your staircase, then add your contact details to see the estimate. No flooring purchase required.</p>
             </div>
-            <StairCalculatorWidget storefront />
+            <StairCalculatorWidget storefront logStep={logStep} />
           </CardContent>
         </Card>
       )}
@@ -670,11 +684,13 @@ export default function QuoteCalculatorClient() {
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-32px)] p-0" align="start" style={{ maxHeight: '60vh' }}>
-                  <Command className="flex flex-col max-h-[60vh]">
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-32px)] flex flex-col overflow-hidden p-0" align="start"
+                  style={{ maxHeight: 'min(60vh, var(--radix-popover-content-available-height))' }}>
+                  {/* The search field keeps its height, the results take what is left and scroll. */}
+                  <Command className="min-h-0">
                     <CommandInput className="min-h-action text-base" placeholder="Search products…" />
                     <CommandEmpty>{productsLoading ? 'Loading…' : productsError ? 'Failed to load products.' : 'No product found.'}</CommandEmpty>
-                    <div className="overflow-auto flex-1">
+                    <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
                       {groupedProducts.map(([groupName, groupProducts]) => (
                         <CommandGroup key={groupName} heading={groupName}>
                           {groupProducts.map(product => {
@@ -871,7 +887,7 @@ export default function QuoteCalculatorClient() {
                     <p className="text-label font-semibold text-link"><Calculator className="inline size-4" aria-hidden /> Stair Cost Estimator — configure your staircase below</p>
                   </div>
                   <div className="p-1 sm:p-4">
-                    <StairCalculatorWidget storefront embedded={true} onTotalChange={setStairTotal} />
+                    <StairCalculatorWidget storefront logStep={logStep} embedded={true} onTotalChange={setStairTotal} />
                   </div>
                 </div>
               )}
