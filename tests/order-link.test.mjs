@@ -289,9 +289,10 @@ test('the page of a recovery link: the button sends the key, also after a reload
   const store = {};
   const first = await press('?utm_source=email&resume_order=BBS-10999&k=KEY_1', store);
   assert.deepEqual(first.sent, { orderNumber: 'BBS-10999', k: 'KEY_1' });
-  assert.equal(first.loc.search, '?utm_source=email&resume_order=BBS-10999');
+  assert.equal(first.loc.search, '?utm_source=email&resume_order=BBS-10999&k=KEY_1', 'this screen keeps the key: a copied or forwarded link still opens');
   assert.deepEqual(first.calls.at(-1), { went: 'https://pay.test/session' });
-  assert.deepEqual((await press(first.loc.search, store)).sent, { orderNumber: 'BBS-10999', k: 'KEY_1' }, 'reload: this tab kept it');
+  assert.deepEqual((await press(first.loc.search, {})).sent, { orderNumber: 'BBS-10999', k: 'KEY_1' }, 'the same address in another browser');
+  assert.deepEqual((await press('?utm_source=email&resume_order=BBS-10999', store)).sent, { orderNumber: 'BBS-10999', k: 'KEY_1' }, 'an address without it: this tab kept it');
   assert.deepEqual((await press('?resume_order=BBS-10998', store)).sent, { orderNumber: 'BBS-10998' });
   assert.deepEqual((await press('?resume_order=BBS-10999', {})).sent, { orderNumber: 'BBS-10999' }, 'an old link');
   assert.deepEqual((await press('?resume_order=BBS-10999', {}, { error: LINE })).toasts, [LINE]);

@@ -287,7 +287,7 @@ export default function CheckoutClient() {
     } else if (resumeOrderNum) {
       // Customer returned from abandoned Stripe checkout or clicked recovery email
       const decodedOrderNum = decodeURIComponent(resumeOrderNum);
-      orderKeyRef.current = takeOrderKey(decodedOrderNum);
+      orderKeyRef.current = takeOrderKey(decodedOrderNum, true); // the resume link keeps its key
       setResumeOrder(decodedOrderNum);
     }
   }, [paymentSuccess, orderNum, resumeOrderNum]);
