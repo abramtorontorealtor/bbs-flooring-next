@@ -3,7 +3,7 @@
 import React from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
-import { priceSpread } from '@/lib/collection-groups';
+import { buyableColours, priceSpread } from '@/lib/collection-groups';
 import CollectionColourStrip from '@/components/CollectionColourStrip';
 
 /**
@@ -20,5 +20,5 @@ export default function TradeColourStrip({ group, children }) {
 
 function TradeStrip({ group }) {
   const { pay } = useTradePrices();
-  return <CollectionColourStrip group={{ ...group, ...priceSpread(group.colours, pay) }} priceOf={pay} />;
+  return <CollectionColourStrip group={{ ...group, ...priceSpread(buyableColours(group.colours), pay) }} priceOf={pay} />;
 }

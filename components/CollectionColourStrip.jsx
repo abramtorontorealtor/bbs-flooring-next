@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createPageUrl } from '@/lib/routes';
-import { shownPrice, formatPrice } from '@/lib/collection-groups';
+import { shownPrice, formatPrice, isSoldOut } from '@/lib/collection-groups';
 import { swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 
 const MAX_SWATCHES = 4; // from sm up
@@ -41,6 +41,8 @@ function visibility(small, phone, wide) {
  * small swatch has a green '3mm+' bar along its bottom edge (swatchVeneer, lib/veneer.js);
  * on a phone the bar is a plain green edge.
  *
+ * Jan 2 2027: the range is the price of colours in stock, so a sold-out colour comes last,
+ * carries the product page's 'Sold out' mark (CollectionSiblings) and no price.
  */
 export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
   const {
@@ -49,11 +51,10 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
   } = group;
   if (!hero || count <= 1) return null;
 
-  // Mixed-price collection: lead with the colours that cost what the card says.
+  // Sold out last. Mixed-price collection: lead with the colours that cost what the card says.
   const heroPrice = pricesVary ? priceOf(hero) : null;
-  const ordered = heroPrice != null
-    ? [...colours.filter((c) => priceOf(c) === heroPrice), ...colours.filter((c) => priceOf(c) !== heroPrice)]
-    : colours;
+  const offHeroPrice = (c) => heroPrice != null && priceOf(c) !== heroPrice;
+  const ordered = [...colours].sort((a, b) => isSoldOut(a) - isSoldOut(b) || offHeroPrice(a) - offHeroPrice(b));
   const swatches = ordered.slice(0, SLOTS_PHONE);
   const onSmall = Math.min(swatches.length, shownIn(SLOTS_SMALL, count));
   const onPhone = Math.min(swatches.length, shownIn(SLOTS_PHONE, count));
@@ -105,18 +106,20 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
       )}
       <div data-swatch-row className={`mt-1 flex flex-wrap gap-1 ${pricesVary ? 'items-start' : 'items-center'}`}>
         {swatches.map((c, i) => {
-          const price = pricesVary ? priceOf(c) : null;
+          const soldOut = isSoldOut(c);
+          const price = pricesVary && !soldOut ? priceOf(c) : null;
           const thick = swatchVeneer(c);
-          const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sq ft` : c.name}${thick ? ', 3mm+ veneer' : ''}`;
+          const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sq ft` : c.name}${thick ? ', 3mm+ veneer' : ''}${soldOut ? ', Sold out' : ''}`;
           return (
             <Link
               key={c.id || c.slug}
               href={createPageUrl(`ProductDetail?slug=${c.slug || c.sku || c.id}`)}
               title={label}
               aria-label={label}
+              data-swatch={soldOut ? 'sold-out' : 'in-stock'}
               className={`group/sw w-tap shrink-0 flex-col items-center gap-0.5 ${visibility(i < onSmall, i < onPhone, i < onWide)}`}
             >
-              <span className="relative block h-tap w-tap overflow-hidden rounded-photo border border-line group-hover/sw:ring-2 group-hover/sw:ring-ink">
+              <span className={`relative block h-tap w-tap overflow-hidden rounded-photo border border-line group-hover/sw:ring-2 group-hover/sw:ring-ink${soldOut ? ' [&_img]:opacity-50' : ''}`}>
                 {c.image_url ? (
                   <Image
                     src={c.image_url}
@@ -129,9 +132,12 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
                   />
                 ) : null}
                 {thick && (
-                  <span data-swatch-veneer className="absolute inset-x-0 bottom-0 h-1 sm:h-auto bg-good text-page text-label font-bold text-center">
+                  <span data-swatch-veneer className={`absolute inset-x-0 ${soldOut ? 'bottom-4' : 'bottom-0'} h-1 sm:h-auto bg-good text-page text-label font-bold text-center`}>
                     <span className="hidden sm:inline">{VENEER_SWATCH_TAG}</span>
                   </span>
+                )}
+                {soldOut && ( /* 12px words on a 42px tile: tightened to fit one line */
+                  <span className="absolute inset-x-0 bottom-0 whitespace-nowrap bg-ink/80 py-px text-center text-xs font-semibold leading-tight tracking-[-0.07em] text-page">Sold out</span>
                 )}
               </span>
               {price != null && (

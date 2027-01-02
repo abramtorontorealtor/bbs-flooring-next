@@ -304,7 +304,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     // Sort
     if (isSearchMode && filters.sortBy === 'recommended') return result;
 
-    const sortPrice = (p) => trade.card(p)?.unit ?? (p.price_per_sqft || p.sale_price_per_sqft || 0);
+    // The price the card prints, sale price included: the first colour in stock leads its card
+    // (groupByCollection), so it has to be the cheapest one. A call-for-price floor prints none
+    // and keeps the place it had.
+    const sortPrice = (p) => trade.pay(p) ?? (p.price_per_sqft || p.sale_price_per_sqft || 0);
     switch (filters.sortBy) {
       case 'recommended': {
         // All Flooring → global `sort_score_all`; a single category tab → per-category `sort_score`.
