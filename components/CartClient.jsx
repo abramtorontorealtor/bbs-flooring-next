@@ -33,8 +33,9 @@ const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 const STEP = `inline-flex h-tap w-tap shrink-0 items-center justify-center rounded-button border-button border-ink bg-page text-ink transition-colors hover:bg-band disabled:pointer-events-none disabled:opacity-50 ${RING}`;
 const FIELD = `h-tap w-[82px] min-w-0 rounded-button border border-second bg-page px-1 text-center text-body text-ink ${RING}`;
 const BIN = `-mr-3 -mt-[11px] inline-flex h-tap w-tap shrink-0 items-center justify-center rounded-button text-second transition-colors hover:text-red-700 ${RING}`;
-// A link inside a sentence: the padding makes it 44 px high to the finger and leaves the lines where they are.
-const INLINE_LINK = 'py-[14px] text-link underline underline-offset-4';
+// A link inside a sentence: the padding makes it 44 px high to the finger and leaves the lines where they are;
+// relative keeps the words on the next line from taking the lower half of it.
+const INLINE_LINK = 'relative py-[14px] text-link underline underline-offset-4';
 // A long caption wraps and the button grows.
 const PURCHASE = 'w-full !h-auto min-h-action !whitespace-normal py-2.5 text-center';
 
@@ -703,7 +704,7 @@ export default function CartClient() {
                   ) : (
                     <><strong>Trade account.</strong> The trade price is C${TRADE_RATE.toFixed(2)} a sq ft off regular-price floors. Sale, clearance and promo prices stay as they are.</>
                   )}{' '}
-                  Over 2,000 sq ft? Call or text <a href="tel:+16474281111" className="whitespace-nowrap py-[14px] underline underline-offset-4">(647) 428-1111</a> for a project price.
+                  Over 2,000 sq ft? Call or text <a href="tel:+16474281111" className="relative whitespace-nowrap py-[14px] underline underline-offset-4">(647) 428-1111</a> for a project price.
                 </span>
               </div>
             )}
