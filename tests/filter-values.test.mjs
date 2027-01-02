@@ -151,10 +151,14 @@ test('the name speaks when the size line has no width, or has it in mm only', ()
   assert.equal(plankWidth({ name: 'Something 5"', dimensions: '3/4" x 6" x RL' }), 6);
 });
 
-test('the three width choices and their edges are as they were', () => {
-  assert.deepEqual(WIDTH_BUCKETS.map((b) => [b.value, b.label]), [['narrow', 'Narrow (< 5")'], ['standard', 'Standard (5–7")'], ['wide', 'Wide Plank (7"+)']]);
+test('the three width choices and their edges: a 7" plank is a wide plank', () => {
+  assert.deepEqual(WIDTH_BUCKETS.map((b) => [b.value, b.label]), [['narrow', 'Narrow (< 5")'], ['standard', 'Standard (5" to under 7")'], ['wide', 'Wide Plank (7"+)']]);
   const at = (d) => widthBucket({ dimensions: d });
-  assert.deepEqual([at('4 3/4" x 3/4"'), at('5" x 3/4"'), at('7" x 48"'), at('1219mm x 178mm'), at('7 1/4" x 60"')], ['narrow', 'standard', 'standard', 'standard', 'wide']);
+  const edges = [
+    ['4 3/4" x 3/4"', 'narrow'], ['5" x 3/4"', 'standard'], ['6.6" x 48"', 'standard'], ['6 7/8" x 48"', 'standard'],
+    ['7" x 48"', 'wide'], ['1219mm x 177mm', 'wide'], ['1219mm x 178mm', 'wide'], ['1219mm x 179mm', 'wide'], ['7 1/4" x 60"', 'wide'],
+  ];
+  for (const [dimensions, box] of edges) assert.equal(at(dimensions), box, dimensions);
 });
 
 test('both grids read this file and keep no copy of their own', () => {
