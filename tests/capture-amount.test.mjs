@@ -42,7 +42,7 @@ globalThis.fetch = async (input, init = {}) => {
   }
   const taken = body.amount_to_capture ? Number(body.amount_to_capture) : intent.amount_capturable;
   world.charges.push(taken);
-  Object.assign(intent, { status: 'succeeded', amount_capturable: 0, amount_received: taken, amount_captured: taken });
+  Object.assign(intent, { status: 'succeeded', amount_capturable: 0, amount_received: taken });
   world.saved[key] = { ...intent };
   return json(intent);
 };
@@ -72,7 +72,7 @@ const nothingTaken = () => assert.deepEqual([captures(), world.charges, world.em
 test('the total equals the hold: the whole hold, no amount sent', async () => {
   setup();
   const r = await press();
-  assert.deepEqual(captures(), [{ method: 'POST', path: PATH, body: {}, key: 'capture-pi_1-145373' }]);
+  assert.deepEqual(captures(), [{ method: 'POST', path: PATH, body: {}, key: null }]);
   assert.deepEqual(r, { status: 200, data: { success: true, status: 'succeeded', amount_captured: 1453.73, partial: false, hold_amount: 1453.73, orderUpdated: true, emailSent: true } });
   assert.deepEqual(world.log, ['capture', 'row', 'email']);
 });
@@ -80,7 +80,7 @@ test('the total equals the hold: the whole hold, no amount sent', async () => {
 test('the total is lower: exactly that many cents, and the email carries the lower total', async () => {
   setup({ subtotal: 1070.23, tax: 157.33, processing_fee: 39.66, total: 1407.22 });
   const r = await press();
-  assert.deepEqual(captures(), [{ method: 'POST', path: PATH, body: { amount_to_capture: '140722' }, key: 'capture-pi_1-140722' }]);
+  assert.deepEqual(captures(), [{ method: 'POST', path: PATH, body: { amount_to_capture: '140722' }, key: null }]);
   assert.deepEqual(r, { status: 200, data: { success: true, status: 'succeeded', amount_captured: 1407.22, partial: true, hold_amount: 1453.73, orderUpdated: true, emailSent: true } });
   assert.deepEqual(world.log, ['capture', 'row', 'email']);
   assert.deepEqual([world.order.payment_status, world.order.status], ['captured', 'confirmed']);

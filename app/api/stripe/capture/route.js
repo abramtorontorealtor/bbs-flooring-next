@@ -82,10 +82,11 @@ export async function POST(request) {
       }
       partial = take.partial;
       if (partial) console.log(`[Capture] ${order.order_number}: taking ${take.cents} of the ${holdCents} held (cents, ${hold.currency})`);
+      // No idempotency key of ours: Stripe takes one capture per hold anyway, and a fixed key
+      // repeated a saved Stripe error for 24 h and let a double press email the customer twice.
       paymentIntent = await stripe.paymentIntents.capture(
         piId,
-        partial ? { amount_to_capture: take.cents } : {},
-        { idempotencyKey: `capture-${piId}-${take.cents}` } // the same capture sent twice is one capture
+        partial ? { amount_to_capture: take.cents } : {}
       );
     } else {
       // No order given: the whole hold. Nothing left to capture: Stripe's own error comes back.
@@ -95,7 +96,7 @@ export async function POST(request) {
     // From here the card IS charged. Whatever fails below is reported, never hidden: the reply
     // says whether the order row changed (`orderUpdated`) and whether the customer was emailed
     // (`emailSent`), and carries a `warning` sentence when either did not happen.
-    const amount = paymentIntent.amount_captured / 100;
+    const amount = paymentIntent.amount_received / 100; // a payment intent has no `amount_captured` (that is a charge's field)
     let orderUpdated = null;
     let emailSent = null;
     const problems = [];
