@@ -104,41 +104,46 @@ export default function CartFloorAddons({ item, cartItems, sessionId, lotLeft, c
   };
 
   const shown = showAll ? picks : picks.slice(0, 3);
-  const rowCls = 'flex items-center gap-3 px-4 py-2.5 border-t border-slate-100 text-sm text-slate-900';
-  const btnCls = 'ml-auto flex-shrink-0 min-h-[40px] rounded-lg border-[1.5px] border-slate-900 px-3 text-xs font-bold text-slate-900 hover:bg-slate-900 hover:text-white disabled:opacity-50';
+  const rowCls = 'flex items-center gap-2 border-t border-line py-1.5';
+  const nameCls = 'text-note font-semibold text-ink';
+  const subCls = 'block text-label text-second';
+  const btnCls = 'ml-auto inline-flex min-h-tap shrink-0 items-center justify-center whitespace-nowrap rounded-button border-button border-ink bg-page px-3 text-note font-bold text-ink transition-colors hover:bg-band disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+  // Each button is read out with the name of its own row: both are already on the page.
+  const ids = (key) => ({ name: `addon-${item.id}-${key}-name`, btn: `addon-${item.id}-${key}-btn` });
+  const named = (key) => ({ id: ids(key).btn, 'aria-labelledby': `${ids(key).btn} ${ids(key).name}` });
 
   return (
-    <div className="mt-2 rounded-2xl border border-slate-200 bg-white" data-cart-addons>
-      <div className="px-4 pt-3 pb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Often needed with this floor</div>
+    <div className="mt-1.5 rounded-info bg-band px-3 text-ink" data-cart-addons>
+      <div className="pb-2 pt-3 text-label font-bold uppercase tracking-wide text-second">Often needed with this floor</div>
       {cut && (
         <div className={rowCls} data-addon="extra_10">
           <div className="min-w-0">
-            10% extra for cuts
-            <small className="block text-xs text-slate-500">+{cut.extraBoxes} {cut.extraBoxes === 1 ? 'box' : 'boxes'} · {money(cut.price)}</small>
+            <span id={ids('extra_10').name} className={nameCls}>10% extra for cuts</span>
+            <small className={subCls}>+{cut.extraBoxes} {cut.extraBoxes === 1 ? 'box' : 'boxes'} · {money(cut.price)}</small>
           </div>
-          <button type="button" className={btnCls} disabled={busy} onClick={() => { send('extra_10', cut.extraBoxes, cut.price); onCutAdd(cut); }}>+ Add</button>
+          <button type="button" {...named('extra_10')} className={btnCls} disabled={busy} onClick={() => { send('extra_10', cut.extraBoxes, cut.price); onCutAdd(cut); }}>+ Add</button>
         </div>
       )}
       {cutPrev != null && (
         <div className={rowCls} data-addon="extra_10_added">
           <div className="min-w-0">
-            <span className="font-semibold text-emerald-700">✓ 10% extra for cuts added</span>
-            <small className="block text-xs text-slate-500">Was {cutPrev} sq ft before the extra</small>
+            <span id={ids('extra_10_added').name} className="text-note font-semibold text-good">✓ 10% extra for cuts added</span>
+            <small className={subCls}>Was {cutPrev} sq ft before the extra</small>
           </div>
-          <button type="button" className={btnCls} disabled={busy} onClick={onCutUndo}>Undo</button>
+          <button type="button" {...named('extra_10_added')} className={btnCls} disabled={busy} onClick={onCutUndo}>Undo</button>
         </div>
       )}
       {shown.map((p) => (
         <div key={`${p.kind}-${p.key}`} className={rowCls} data-addon={p.key}>
           <div className="min-w-0">
-            {p.name}
-            <small className="block text-xs text-slate-500">{p.sub}</small>
+            <span id={ids(p.key).name} className={nameCls}>{p.name}</span>
+            <small className={subCls}>{p.sub}</small>
           </div>
-          <button type="button" className={btnCls} disabled={busyKey === p.key} onClick={() => addPick(p)}>{busyKey === p.key ? 'Adding' : '+ Add'}</button>
+          <button type="button" {...named(p.key)} className={btnCls} disabled={busyKey === p.key} onClick={() => addPick(p)}>{busyKey === p.key ? 'Adding' : '+ Add'}</button>
         </div>
       ))}
       {!showAll && picks.length > 3 && (
-        <button type="button" onClick={() => setShowAll(true)} className="block w-full border-t border-slate-100 px-4 py-3 text-left text-sm font-semibold text-amber-800 hover:underline" data-addon-more>
+        <button type="button" onClick={() => setShowAll(true)} className="flex min-h-tap w-full items-center border-t border-line text-left text-note font-semibold text-link underline-offset-4 hover:underline" data-addon-more>
           Show {picks.length - 3} more
         </button>
       )}

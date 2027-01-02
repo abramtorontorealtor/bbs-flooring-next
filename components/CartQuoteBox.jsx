@@ -66,24 +66,24 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4" data-cart-quote>
-      <p className="text-base font-bold text-slate-900">Not ready to pay today?</p>
+    <div className="mt-4 rounded-info border border-line bg-page p-4 text-ink" data-cart-quote>
+      <p className="text-card-title text-ink">Not ready to pay today?</p>
       {status === 'sent' ? (
         <div data-cart-quote-sent>
-          <p className="mt-1 text-sm text-emerald-800" role="status">
+          <p className="mt-1 text-note text-good" role="status">
             Sent to <span className="font-semibold break-all">{sentTo}</span>. It should arrive in a minute; check the junk folder too.
           </p>
           {holdDateLabel(sentHeldTo) && (
-            <p className="mt-1 text-sm text-slate-700" data-cart-quote-held>
-              Your price is held to <span className="font-semibold">{holdDateLabel(sentHeldTo)}</span>, while stock lasts.
+            <p className="mt-1 text-note text-second" data-cart-quote-held>
+              Your price is held to <span className="font-semibold text-ink">{holdDateLabel(sentHeldTo)}</span>, while stock lasts.
             </p>
           )}
           {holdClosureNote(sentHeldTo) && (
-            <p className="mt-1 text-sm font-medium text-amber-800" data-cart-quote-closure>{holdClosureNote(sentHeldTo)}</p>
+            <p className="mt-1 text-note font-medium text-link" data-cart-quote-closure>{holdClosureNote(sentHeldTo)}</p>
           )}
           <button
             type="button"
-            className="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900"
+            className="inline-flex min-h-tap items-center text-note font-semibold text-link underline underline-offset-4"
             onClick={() => { setStatus('idle'); setEmail(''); }}
             data-cart-quote-again
           >
@@ -92,13 +92,13 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
         </div>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-600" data-cart-quote-pitch>
+          <p className="mt-1 text-note text-second" data-cart-quote-pitch>
             {holdDateLabel(heldTo)
-              ? <>We send you this price in writing and hold it to <span className="font-semibold text-slate-800">{holdDateLabel(heldTo)}</span>, while stock lasts. No payment, no account.</>
+              ? <>We send you this price in writing and hold it to <span className="font-semibold text-ink">{holdDateLabel(heldTo)}</span>, while stock lasts. No payment, no account.</>
               : 'We send you this price in writing. No payment, no account.'}
           </p>
           {holdClosureNote(heldTo) && (
-            <p className="mt-1 text-sm font-medium text-amber-800" data-cart-quote-closure>{holdClosureNote(heldTo)}</p>
+            <p className="mt-1 text-note font-medium text-link" data-cart-quote-closure>{holdClosureNote(heldTo)}</p>
           )}
           {/* Stacked: side by side the field was 112 px wide on a phone, too narrow to read an address in. */}
           <form onSubmit={submit} className="mt-3 flex flex-col gap-2" noValidate>
@@ -114,7 +114,7 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
               // w-full, not only min-w-0: a text field's built-in width (about 20 characters) still counts toward
               // the narrowest the summary column can be, and on a 390 px phone that pushed the whole cart 100 px
               // past the screen edge. A percentage width takes the field out of that sum.
-              className="h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
+              className="h-action w-full min-w-0 rounded-button border border-second bg-page px-3 text-body text-ink placeholder:text-second focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               aria-invalid={status === 'error'}
               aria-describedby={message ? 'cart-quote-msg' : undefined}
               data-cart-quote-input
@@ -133,19 +133,19 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
             <button
               type="submit"
               disabled={status === 'sending' || !sessionId}
-              className="h-11 w-full whitespace-nowrap rounded-lg bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="min-h-action w-full rounded-button bg-ink px-4 py-2.5 text-body font-bold text-page hover:bg-ink/90 disabled:opacity-60"
               data-cart-quote-send
             >
               {status === 'sending' ? 'Sending…' : 'Send my quote'}
             </button>
           </form>
-          {message && <p id="cart-quote-msg" className="mt-2 text-sm text-red-700" role="alert" data-cart-quote-error>{message}</p>}
+          {message && <p id="cart-quote-msg" className="mt-2 text-note text-red-700" role="alert" data-cart-quote-error>{message}</p>}
         </>
       )}
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
+      <div className="mt-2 flex flex-wrap gap-x-5">
         <Link
           href="/free-measurement"
-          className="underline underline-offset-2 hover:text-slate-900"
+          className="inline-flex min-h-tap items-center text-note font-semibold text-link underline underline-offset-4"
           onClick={() => track('cta_click', { meta: { cta: 'cart_measure' } })}
           data-cart-quote-measure
         >
@@ -153,7 +153,7 @@ export default function CartQuoteBox({ sessionId, lineCount = 0, heldTo = null }
         </Link>
         <a
           href={callUrl()}
-          className="underline underline-offset-2 hover:text-slate-900"
+          className="inline-flex min-h-tap items-center text-note font-semibold text-link underline underline-offset-4"
           onClick={() => track('cta_click', { meta: { cta: 'cart_call' } })}
           data-cart-quote-call
         >
