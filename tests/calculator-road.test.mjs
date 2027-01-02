@@ -115,12 +115,15 @@ const stairs = (from, ...names) => names.map((step) => ({ calc: 'stairs', step, 
 
 test('flooring, no floor picked yet: one row per step in the order shown, one when saved, and nothing typed', async (t) => {
   arrive(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const form = wizard();
   assert.deepEqual(await steps(), flooring('bare', 'product'));
   form.find((p) => p.value === 'Oak Natural' && p.onSelect).onSelect();
   form.find(button('Continue to Room Details')).onClick();
   form.find(button('500 sqft')).onClick();
   form.find(button('Continue to Add-Ons')).onClick();
+  form.renderAgain();
+  t.mock.timers.tick(10_000); // past the 5 second dedupe of lib/track.js
   form.find(button('Back')).onClick(); // back and forth: still one row each
   form.find(button('Continue to Add-Ons')).onClick();
   form.find(button('Get My Free Quote')).onClick();
