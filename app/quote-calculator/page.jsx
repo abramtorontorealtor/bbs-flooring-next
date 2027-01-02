@@ -21,35 +21,39 @@ export default function QuoteCalculatorPage() {
           <Breadcrumbs items={getStaticBreadcrumbs('/quote-calculator')} />
         </Suspense>
 
-        {/* SSR: Header — Google sees H1 + description */}
+        {/* SSR: Header — Google sees H1 + description.
+            Below lg the wizard comes right after the first two sentences: the intro wrappers step out of the way
+            (contents) and the pieces are put in order. From lg up nothing moves. */}
         <div className="flex flex-col gap-2 sm:gap-3">
           <h1 className="font-display text-product-name tracking-title text-balance">Get Your Custom Installation Quote</h1>
-          <div data-intro>
-            <p className="text-body text-second">
-              Build an itemized quote in about a minute: materials, installation and extras. At the last step, add your name, phone and email to see the total. We email you a copy.
-              Choose from over 1,000 flooring products including engineered hardwood, solid hardwood,
-              vinyl, and laminate from top brands like Vidar, Wickham, NAF, and more.
+          <div data-intro className="max-lg:contents">
+            <p className="text-body text-second max-lg:contents">
+              <span className="max-lg:order-1">Build an itemized quote in about a minute: materials, installation and extras. At the last step, add your name, phone and email to see the total.</span>{' '}
+              <span className="max-lg:order-3">We email you a copy. Choose from over 1,000 flooring products including engineered hardwood, solid hardwood,
+              vinyl, and laminate from top brands like Vidar, Wickham, NAF, and more.</span>
             </p>
-            <div className="mt-2 inline-flex gap-2 items-center text-good text-note font-semibold">
+            <div className="mt-2 inline-flex gap-2 max-lg:order-3 max-lg:mt-0 items-center text-good text-note font-semibold">
               <CheckCircle size={18} aria-hidden /> Have a written quote from another store? Send it over.
             </div>
           </div>
 
-          {/* Phone CTA strip — visible above the fold before calculator loads */}
-          <div className="flex flex-wrap items-center gap-2 text-label text-second">
+          {/* Phone CTA strip: above the calculator from lg up, under it on phones and tablets */}
+          <div className="max-lg:order-3 flex flex-wrap items-center gap-2 text-label text-second">
             <Button kind="second" asChild><a href="tel:6474281111"><Phone size={16} aria-hidden /> Call (647) 428-1111</a></Button>
             <span className="hidden sm:block">or use the calculator below</span>
             <span className="flex-1 text-center sm:hidden">— or use the calculator below —</span>
           </div>
 
           {/* Client Island: The interactive 4-step calculator wizard */}
-          <Suspense fallback={
-            <div className="border-2 border-line rounded-info p-8 text-center min-h-[400px] flex items-center justify-center">
-              <p className="text-second">Loading quote calculator…</p>
-            </div>
-          }>
-            <QuoteCalculatorClient />
-          </Suspense>
+          <div className="min-w-0 max-lg:order-2">
+            <Suspense fallback={
+              <div className="border-2 border-line rounded-info p-8 text-center min-h-[400px] flex items-center justify-center">
+                <p className="text-second">Loading quote calculator…</p>
+              </div>
+            }>
+              <QuoteCalculatorClient />
+            </Suspense>
+          </div>
 
         </div>
 
