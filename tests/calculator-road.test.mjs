@@ -60,7 +60,9 @@ function wizard(client = new QueryClient(), floors = [FLOOR]) {
 const unlock = async (form, name, action) => {
   for (const [key, value] of [[name, 'Jane Smith'], [name === 'Your Name *' ? 'Phone Number *' : 'Phone number *', '647-527-6077'],
     [name === 'Your Name *' ? 'Email Address *' : 'Email address *', 'jane@example.com']]) form.type(key, value);
-  await form.find(button(action)).onClick();
+  const sent = form.find(button(action)).onClick();
+  form.renderAgain(); // the screen changes before the server answers
+  await sent;
 };
 
 // ── the bottom bar ──────────────────────────────────────────────────────────────────────────────
