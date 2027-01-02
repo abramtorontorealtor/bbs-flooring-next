@@ -55,7 +55,7 @@ export default function CheckoutTiming({ pickup, askInstall, value, onChange }) 
           <Input
             id="timing_from" type="date" {...dates}
             value={from || ''} onChange={(e) => set({ requested_from: e.target.value || null })}
-            className="mt-1 sm:max-w-xs" aria-describedby="timing_from_hint"
+            className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm sm:max-w-xs" aria-describedby="timing_from_hint"
           />
           {!isUsableDay(from, today) && <p id="timing_from_hint" className="mt-1.5 text-xs text-slate-500">{TIMING_NO_DATE_HINT}</p>}
         </div>
@@ -69,10 +69,10 @@ export default function CheckoutTiming({ pickup, askInstall, value, onChange }) 
               <Input
                 id="timing_install" type="date" {...dates} disabled={noInstaller}
                 value={installDate || ''} onChange={(e) => set({ install_date: e.target.value || null })}
-                className="mt-1" aria-describedby="timing_install_hint"
+                className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm" aria-describedby="timing_install_hint"
               />
             </div>
-            <label className="flex min-h-tap sm:min-h-0 sm:h-9 items-center gap-3 text-sm font-medium text-slate-800 cursor-pointer">
+            <label className="flex min-h-tap lg:min-h-0 lg:h-9 items-center gap-3 text-sm font-medium text-slate-800 cursor-pointer">
               <input
                 type="checkbox" checked={noInstaller} data-testid="timing-no-installer"
                 onChange={(e) => set({ needs_installer: e.target.checked, ...(e.target.checked && { install_date: null }) })}
