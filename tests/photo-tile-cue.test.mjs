@@ -60,3 +60,9 @@ test('/gallery: no button inside a link, the two links at the foot go where they
   assert.deepEqual([...page.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(Book Free Measurement|Contact Us)<\/a>/g)].map((m) => [m[1], m[2]]),
     [['/free-measurement', 'Book Free Measurement'], ['/contact', 'Contact Us']]);
 });
+
+test('the cue fades for motion-safe only: with reduce motion on it shows at once', () => {
+  const cue = readFileSync(new URL('../components/PhotoTileCue.jsx', import.meta.url), 'utf8');
+  assert.match(cue, /motion-safe:transition-opacity motion-safe:duration-150/);
+  assert.doesNotMatch(cue, /(?<!motion-safe:)duration-\d/, 'a bare duration fades every property, reduce motion included');
+});

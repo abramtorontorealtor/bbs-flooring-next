@@ -20,6 +20,7 @@ test('a calculator step says which calculator and which step; the page view and 
       row(2, { event_type: 'calculator_step', meta: { calc: 'flooring', step: 'room' } }),
       row(3, { event_type: 'calculator_step', meta: {} }),
       row(4, { event_type: 'calculator_step' }),
+      row(5, { event_type: 'photo_open', path: '/stairs' }),
     ],
   });
   globalThis.fetch = async (input, init) => (new URL(input).pathname.endsWith('/emails') ? Response.json([]) : world.fetch(input, init)); // the array filter on emails is not in fake-rest
@@ -30,6 +31,7 @@ test('a calculator step says which calculator and which step; the page view and 
   assert.equal(title(1), 'Visited /quote-calculator');
   assert.equal(title(2), 'Calculator step: flooring room');
   for (const n of [3, 4]) assert.equal(title(n), 'Calculator step:'); // no 'undefined'
+  assert.equal(title(5), 'Opened a job photo on /stairs'); // it read 'Visited /stairs': a tap is not a visit
   assert.equal(summary.page_views, 1);
   assert.equal(world.writes, 0);
 });
