@@ -1,4 +1,4 @@
-import { Suspense, cache } from 'react';
+import { cache } from 'react';
 import ClearanceClient from '@/components/ClearanceClient';
 import { getClearanceProducts } from '@/lib/products-server';
 import { brandAggregateOfferSchema, JsonLd } from '@/lib/schemas';
@@ -49,10 +49,10 @@ export default async function ClearancePage() {
       <JsonLd data={offerSchema} />
       {/* ClearanceClient is seeded with server-fetched products, so its grid renders
           in the initial SSR HTML (crawler-visible, no empty-page problem, no loading flash),
-          then hydrates for interactive filtering. */}
-      <Suspense>
-        <ClearanceClient initialProducts={products} />
-      </Suspense>
+          then hydrates for interactive filtering. No <Suspense> here: React holds a big
+          boundary back to the end of the HTML, so the footer was painted first and then
+          pushed off the screen (Jan 2 2027). Nothing in it reads the address bar. */}
+      <ClearanceClient initialProducts={products} />
     </>
   );
 }
