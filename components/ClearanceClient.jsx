@@ -375,55 +375,6 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
       </div>
 
       <div className="flex flex-col">
-        {/* Info Banner */}
-        <div className="order-last mt-6 bg-band rounded-info p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-          <div className="text-lead flex-shrink-0">🏷️</div>
-          <div className="flex-1">
-            <h2 className="font-bold text-ink mb-1">What Is BBS Clearance Flooring?</h2>
-            <p className="text-ink text-note">
-              These are <strong>brand-new, first-quality products</strong> — not seconds or defects.
-              Sale and clearance items include promotional pricing, overstock shipments, discontinued lines,
-              and end-of-lot quantities from premium brands. Inventory and pricing change regularly.
-            </p>
-          </div>
-          <div className="flex-shrink-0">
-            <Button kind="second" className="max-w-full !whitespace-normal" asChild>
-              <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
-            </Button>
-          </div>
-        </div>
-
-        {/* Featured: BBS Reserve (house brand) spotlight */}
-        {reserveStats && (
-          <div className="order-last my-6 rounded-info border border-line bg-page">
-            <div className="flex flex-col md:flex-row md:items-center gap-5 p-4">
-              <div className="flex-1">
-                <div className="inline-flex items-center gap-2 bg-ink text-page text-label font-bold px-3 py-1 rounded-button mb-3 uppercase tracking-wider">
-                  <Tag className="w-3.5 h-3.5" />
-                  Featured Deal
-                </div>
-                <h2 className="font-display text-section text-ink mb-2">
-                  BBS Reserve — Our Own Line, Our Own Price
-                </h2>
-                <p className="text-ink text-body max-w-2xl">
-                  Real engineered American oak from <strong className="text-sale">C$3.59 /sq ft</strong> and
-                  22mil waterproof vinyl from <strong className="text-sale">C$1.89 /sq ft</strong>.
-                  Sourced direct from the mill and sold under our own name — {reserveStats.count} colours,
-                  in stock, reorderable anytime, and backed by BBS.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 flex-shrink-0 w-full md:w-auto">
-                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
-                  <Link href={createPageUrl('BbsReserve')}>Shop BBS Reserve →</Link>
-                </Button>
-                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
-                  <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {isLoading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-link" />
@@ -557,6 +508,57 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* These two sit after the floors in the HTML too: a browser paints a page while it still
+            arrives, and with order-last they showed at the top first and then jumped away. */}
+        {/* Info Banner */}
+        <div className="mt-6 bg-band rounded-info p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          <div className="text-lead flex-shrink-0">🏷️</div>
+          <div className="flex-1">
+            <h2 className="font-bold text-ink mb-1">What Is BBS Clearance Flooring?</h2>
+            <p className="text-ink text-note">
+              These are <strong>brand-new, first-quality products</strong> — not seconds or defects.
+              Sale and clearance items include promotional pricing, overstock shipments, discontinued lines,
+              and end-of-lot quantities from premium brands. Inventory and pricing change regularly.
+            </p>
+          </div>
+          <div className="flex-shrink-0">
+            <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+              <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
+            </Button>
+          </div>
+        </div>
+
+        {/* Featured: BBS Reserve (house brand) spotlight */}
+        {reserveStats && (
+          <div className="my-6 rounded-info border border-line bg-page">
+            <div className="flex flex-col md:flex-row md:items-center gap-5 p-4">
+              <div className="flex-1">
+                <div className="inline-flex items-center gap-2 bg-ink text-page text-label font-bold px-3 py-1 rounded-button mb-3 uppercase tracking-wider">
+                  <Tag className="w-3.5 h-3.5" />
+                  Featured Deal
+                </div>
+                <h2 className="font-display text-section text-ink mb-2">
+                  BBS Reserve — Our Own Line, Our Own Price
+                </h2>
+                <p className="text-ink text-body max-w-2xl">
+                  Real engineered American oak from <strong className="text-sale">C$3.59 /sq ft</strong> and
+                  22mil waterproof vinyl from <strong className="text-sale">C$1.89 /sq ft</strong>.
+                  Sourced direct from the mill and sold under our own name — {reserveStats.count} colours,
+                  in stock, reorderable anytime, and backed by BBS.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 flex-shrink-0 w-full md:w-auto">
+                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+                  <Link href={createPageUrl('BbsReserve')}>Shop BBS Reserve →</Link>
+                </Button>
+                <Button kind="second" className="max-w-full !whitespace-normal" asChild>
+                  <a href="tel:+16474281111">Check Stock: (647) 428-1111</a>
+                </Button>
+              </div>
             </div>
           </div>
         )}

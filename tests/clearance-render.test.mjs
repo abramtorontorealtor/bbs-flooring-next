@@ -35,5 +35,7 @@ test('the heading and the floors are inside <main>, before the footer', async ()
   const at = (piece) => { const i = page.indexOf(piece); assert.ok(i >= 0, `${piece} is in the page`); return i; };
   assert.ok(at('<h1') < at('</main>'), 'the heading comes before the end of <main>');
   assert.ok(at('/products/oak-') < at('<footer'), 'a floor comes before the footer');
+  // What is drawn under the floors comes after them in the file: painted early, it would be pushed away.
+  assert.ok(page.lastIndexOf('/products/oak-') < at('What Is BBS Clearance Flooring?'), 'the info box comes after the floors');
   assert.equal(page.includes('<template'), false, 'nothing is held back to be put in place by script');
 });
