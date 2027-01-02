@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { requireAdmin } from '@/lib/api-auth';
 import { sendOrderPaymentConfirmed } from '@/lib/email';
+import { captureAmount } from '@/lib/capture-amount';
 
 export async function POST(request) {
   try {
@@ -18,16 +19,18 @@ export async function POST(request) {
 
     const stripe = require('stripe')(stripeKey);
     let piId = paymentIntentId;
+    let order = null;
 
     // If orderId is provided, read the order first: it gives the payment intent and the state guard.
     if (orderId) {
       const supabase = getSupabaseAdminClient();
-      const { data: order, error } = await supabase
+      const { data, error } = await supabase
         .from('orders')
-        .select('order_number, status, payment_status, stripe_payment_intent_id')
+        .select('order_number, status, payment_status, stripe_payment_intent_id, total')
         .eq('id', orderId)
         .single();
 
+      order = data;
       if (error || !order) {
         return NextResponse.json({ error: 'Order not found. The card was NOT charged.' }, { status: 404 });
       }
@@ -59,7 +62,35 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Missing paymentIntentId or orderId' }, { status: 400 });
     }
 
-    const paymentIntent = await stripe.paymentIntents.capture(piId);
+    // An order is charged what its row says, never more than the hold: the row can be lower when a piece
+    // is not supplied. Stripe takes ONE capture per hold and releases the rest, so it is settled here.
+    let paymentIntent;
+    let holdCents = null;
+    let partial = false;
+    const hold = order && await stripe.paymentIntents.retrieve(piId);
+    if (hold && hold.status === 'requires_capture' && hold.amount_capturable !== 0) {
+      holdCents = hold.amount_capturable;
+      const take = captureAmount(order.total, holdCents);
+      if (!take.ok) {
+        const ref = order.order_number || 'This order';
+        const why = {
+          above_hold: () => `${ref} now totals $${(take.cents / 100).toFixed(2)} but the card hold is only $${(holdCents / 100).toFixed(2)}.`,
+          no_total: () => `${ref} has no usable total.`,
+          no_hold: () => `The card hold for ${ref} could not be read.`,
+        }[take.reason]();
+        return NextResponse.json({ error: `${why} The card was NOT charged.`, code: take.reason }, { status: 409 });
+      }
+      partial = take.partial;
+      if (partial) console.log(`[Capture] ${order.order_number}: taking ${take.cents} of the ${holdCents} held (cents, ${hold.currency})`);
+      paymentIntent = await stripe.paymentIntents.capture(
+        piId,
+        partial ? { amount_to_capture: take.cents } : {},
+        { idempotencyKey: `capture-${piId}-${take.cents}` } // the same capture sent twice is one capture
+      );
+    } else {
+      // No order given: the whole hold. Nothing left to capture: Stripe's own error comes back.
+      paymentIntent = await stripe.paymentIntents.capture(piId);
+    }
 
     // From here the card IS charged. Whatever fails below is reported, never hidden: the reply
     // says whether the order row changed (`orderUpdated`) and whether the customer was emailed
@@ -111,6 +142,8 @@ export async function POST(request) {
       success: true,
       status: paymentIntent.status,
       amount_captured: amount,
+      partial,
+      hold_amount: holdCents === null ? amount : holdCents / 100,
       orderUpdated,
       emailSent,
       ...(problems.length && { warning: `Card charged $${amount.toFixed(2)}, but ${problems.join(' and ')}.` }),
