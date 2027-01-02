@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { getSessionUser } from '@/lib/api-auth';
+import { orderKey } from '@/lib/order-link';
+
+// The orders the dashboard shows 'Complete Payment' on: that link needs the order's key.
+const unpaidCard = (o) => ['awaiting_payment', 'abandoned'].includes(o.status) && o.payment_method === 'credit_card';
 
 export async function GET() {
   try {
@@ -33,7 +37,7 @@ export async function GET() {
 
     if (error) throw error;
 
-    return NextResponse.json({ orders: orders || [] });
+    return NextResponse.json({ orders: (orders || []).map((o) => (unpaidCard(o) ? { ...o, resume_key: orderKey(o) } : o)) });
   } catch (error) {
     console.error('My orders error:', error);
     return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });

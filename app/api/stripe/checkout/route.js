@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
+import { orderKey } from '@/lib/order-link';
+import { paidPath, resumePath } from '@/lib/order-link-address';
 
 // ── Fraud: Velocity limiting ────────────────────────────────────
 // Max orders per email within a time window (prevents card testing)
@@ -45,7 +47,7 @@ export async function POST(request) {
     // ── SECURITY: authoritative amount comes from the DB, not the client ──
     const { data: dbOrder, error: orderErr } = await supabase
       .from('orders')
-      .select('total, customer_email, order_number, customer_name, shipping_city, shipping_postal_code, payment_status')
+      .select('id, total, customer_email, order_number, customer_name, shipping_city, shipping_postal_code, payment_status')
       .eq('id', orderId)
       .single();
 
@@ -86,6 +88,7 @@ export async function POST(request) {
 
     const stripe = require('stripe')(stripeKey);
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://bbsflooring.ca';
+    const key = orderKey(dbOrder); // from the row's own id, never from what the browser posted
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -134,8 +137,8 @@ export async function POST(request) {
         quantity: 1,
       }],
 
-      success_url: `${siteUrl}/checkout?payment_success=true&order_number=${encodeURIComponent(orderNumber)}`,
-      cancel_url: `${siteUrl}/checkout?resume_order=${encodeURIComponent(orderNumber)}`,
+      success_url: `${siteUrl}${paidPath(orderNumber, key)}`,
+      cancel_url: `${siteUrl}${resumePath(orderNumber, key)}`,
 
       metadata: {
         order_id: orderId,

@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, Lock } from 'lucide-react';
 import { PRICE_LINK_KEY } from '@/lib/price-link/use-price-link';
+import { resumePath } from '@/lib/order-link-address';
 
 // The button on a price link page (app/q/[code]). It puts the quoted lines in this browser's cart
 // and remembers the link's code, which checkout posts with the order. The price itself is billed
 // from the server's copy of the link, not from the cart.
-export default function PriceLinkClient({ code, resumeOrder }) {
+export default function PriceLinkClient({ code, resumeOrder, resumeKey }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -46,7 +47,7 @@ export default function PriceLinkClient({ code, resumeOrder }) {
       {resumeOrder && (
         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-base text-slate-800" data-price-link-resume>
           <div className="font-semibold">You started order {resumeOrder} at this price.</div>
-          <a href={`/checkout?resume_order=${encodeURIComponent(resumeOrder)}`} className="mt-1 inline-block font-semibold text-amber-800 underline">Finish paying for it</a>
+          <a href={resumePath(resumeOrder, resumeKey)} className="mt-1 inline-block font-semibold text-amber-800 underline">Finish paying for it</a>
           <span className="text-slate-600">, or start again below.</span>
         </div>
       )}

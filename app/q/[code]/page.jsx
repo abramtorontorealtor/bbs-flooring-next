@@ -122,7 +122,7 @@ export default async function PriceLinkPage({ params }) {
         <span className="text-xl font-extrabold text-slate-900">{money(link.subtotal)}</span>
       </div>
       <p className="text-sm text-slate-500 mt-1">HST and your choice of delivery or warehouse pickup are added at checkout.</p>
-      <PriceLinkClient code={code} resumeOrder={link.resume_order} />
+      <PriceLinkClient code={code} resumeOrder={link.resume_order} resumeKey={link.resume_key} />
       <p className="text-sm text-slate-500 mt-4">
         This price is for the quantity shown. Need more or less? Tell us and we will update it.
       </p>

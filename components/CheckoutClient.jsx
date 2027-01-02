@@ -30,6 +30,7 @@ import { CARD_FEE_LINE, CHOOSE_PAYMENT_ERROR, CHOOSE_PAYMENT_LINE, DELIVERY_OPTI
 import { orderRequest } from '@/lib/checkout-order';
 import { emptyTiming } from '@/lib/delivery-timing';
 import { buildCapture, createCaptureQueue } from '@/lib/checkout-capture';
+import { lookupPath, takeOrderKey, withoutOrderKey } from '@/lib/order-link-address';
 
 // sessionStorage note for a saved Pay monthly order: { orderNumber, total, delivery, suppliesOnly, at }.
 const FINANCING_DONE_KEY = 'bbs_financing_done';
@@ -72,6 +73,7 @@ export default function CheckoutClient() {
   const [copiedField, setCopiedField] = useState(null);
   const [resumeOrder, setResumeOrder] = useState(null);
   const [isResuming, setIsResuming] = useState(false);
+  const orderKeyRef = useRef(null); // the key of the order link this page was opened with
   const [confirmedDeliveryPref, setConfirmedDeliveryPref] = useState(null);
   // S4 (Sep 12 2026): whether THIS placed order was supplies-only — captured at
   // submit time (before cart rows are deleted) or from the persisted order on
@@ -210,13 +212,15 @@ export default function CheckoutClient() {
   };
 
   // Check for Stripe payment success or abandoned order resume on mount
+  // The values, not `searchParams`, are what the effect follows: takeOrderKey changes the address, and a
+  // second run would stop the paid re-checks and start them over.
+  const paymentSuccess = searchParams.get('payment_success');
+  const orderNum = searchParams.get('order_number');
+  const resumeOrderNum = searchParams.get('resume_order');
   useEffect(() => {
-    const paymentSuccess = searchParams.get('payment_success');
-    const orderNum = searchParams.get('order_number');
-    const resumeOrderNum = searchParams.get('resume_order');
-    
     if (paymentSuccess === 'true' && orderNum) {
       const decodedOrderNum = decodeURIComponent(orderNum);
+      const k = takeOrderKey(decodedOrderNum);
       setIsStripeSuccess(true);
       setOrderComplete(true);
       setOrderNumber(decodedOrderNum);
@@ -237,7 +241,7 @@ export default function CheckoutClient() {
         }
       };
       const lookupOrder = (attempt) => {
-        fetch(`/api/orders/lookup?order_number=${encodeURIComponent(decodedOrderNum)}`)
+        fetch(lookupPath(decodedOrderNum, k))
           .then(r => r.json())
           .then(data => {
             if (cancelled) return;
@@ -282,9 +286,11 @@ export default function CheckoutClient() {
       return () => { cancelled = true; if (recheckTimer) clearTimeout(recheckTimer); };
     } else if (resumeOrderNum) {
       // Customer returned from abandoned Stripe checkout or clicked recovery email
-      setResumeOrder(decodeURIComponent(resumeOrderNum));
+      const decodedOrderNum = decodeURIComponent(resumeOrderNum);
+      orderKeyRef.current = takeOrderKey(decodedOrderNum);
+      setResumeOrder(decodedOrderNum);
     }
-  }, [searchParams]);
+  }, [paymentSuccess, orderNum, resumeOrderNum]);
 
   useEffect(() => {
     if (orderComplete) {
@@ -307,7 +313,7 @@ export default function CheckoutClient() {
 
   // Runs on every change of the contact fields, so an email the browser filled in (no blur) counts.
   useEffect(() => {
-    const payload = orderComplete ? null : buildCapture({ form: formData, cartItems, pageUrl: window.location.href });
+    const payload = orderComplete ? null : buildCapture({ form: formData, cartItems, pageUrl: withoutOrderKey(window.location.href) });
     getCapture().queue(payload, cartItems);
   }, [formData.customer_name, formData.customer_email, formData.customer_phone, cartItems, orderComplete]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -456,7 +462,7 @@ export default function CheckoutClient() {
       const res = await fetch('/api/orders/resume', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderNumber: resumeOrder }),
+        body: JSON.stringify({ orderNumber: resumeOrder, k: orderKeyRef.current || undefined }),
       });
       const result = await res.json();
       if (result.checkoutUrl) {
