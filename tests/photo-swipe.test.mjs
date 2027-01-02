@@ -152,6 +152,21 @@ for (const engine of ['chromium', 'safari']) {
   }
 }
 
+for (const way of ['X', 'Back']) {
+  test(`${way}, then the photo tapped again before the close has put the browser's setting back: still 'auto' on every entry`, () => {
+    const win = tab({ url: 'https://x.test/floor#colours' }); win.scrollY = 150;
+    const first = backCloses(win, () => {});
+    let second;
+    win.setTimeout(() => { second = backCloses(win, () => {}); }); // runs after the close's popstate, before its own timer
+    if (way === 'X') first.close(); else win.history.back();
+    assert.deepEqual([win.depth, win.stack.map((entry) => entry.scrollRestoration)], [1, ['auto', 'auto']]);
+    second.close();
+    const third = backCloses(win, () => {}); third.close();
+    assert.deepEqual([win.scrollY, win.depth, win.heard.size], [150, 0, 0]);
+    assert.equal(win.stack.every((entry) => entry.scrollRestoration === 'auto'), true);
+  });
+}
+
 test('Back past this page leaves the page before it to the browser', () => {
   const win = tab({ url: 'https://x.test/grid#row' }); let closed = 0;
   win.history.pushState({ __NA: true }, '', 'https://x.test/floor'); win.scrollY = 150;
