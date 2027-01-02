@@ -42,7 +42,8 @@ function visibility(small, phone, wide) {
  * on a phone the bar is a plain green edge.
  *
  * Jan 2 2027: the range is the price of colours in stock, so a sold-out colour comes last,
- * carries the product page's 'Sold out' mark (CollectionSiblings) and no price.
+ * carries the grid's own two-line 'Sold out' mark (the product page keeps its own) and no price.
+ * Same day: on a phone the header is one wide link, a discount number stands under it.
  */
 export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
   const {
@@ -70,18 +71,18 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
 
   return (
     <div className="rounded-b-card border border-t-0 border-line bg-band px-2 pb-2 text-ink sm:px-3 sm:pb-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-1">
-        <Link
-          href={seeAllHref}
-          className="flex min-h-tap items-center text-label font-bold hover:text-link sm:inline-block sm:py-3 sm:text-note sm:font-bold"
-        >
-          <span className="hidden sm:inline">Available in </span>{count} colours
+      {/* Phone: one wide link. From sm up: the line below, where a phone shows only the discount. */}
+      <Link
+        href={seeAllHref}
+        className="flex w-full min-h-tap flex-wrap items-center justify-between gap-x-1 py-1 text-label font-bold sm:hidden"
+      >
+        <span className="whitespace-nowrap">{count} colours</span>{' '}
+        <span className="whitespace-nowrap text-link">{upToBadge ? `See all ${count} →` : 'See all →'}</span>
+      </Link>
+      <div className={`${upToBadge ? 'mb-1 flex sm:mb-0' : 'hidden sm:flex'} flex-wrap items-center justify-between gap-x-1`}>
+        <Link href={seeAllHref} className="hidden min-h-tap text-label hover:text-link sm:inline-block sm:py-3 sm:text-note sm:font-bold">
+          Available in {count} colours
         </Link>
-        {!upToBadge && (
-          <Link href={seeAllHref} className="inline-flex min-h-tap items-center whitespace-nowrap text-label font-bold text-link sm:hidden">
-            See all →
-          </Link>
-        )}
         {upToBadge && (
           <span className="rounded-card bg-sale px-1.5 py-0.5 text-label font-bold text-page whitespace-nowrap">
             Up to -{maxDiscountPct}%
@@ -104,12 +105,23 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
           {clickNote}
         </p>
       )}
-      <div data-swatch-row className={`mt-1 flex flex-wrap gap-1 ${pricesVary ? 'items-start' : 'items-center'}`}>
+      <div data-swatch-row className={`mt-1 flex flex-wrap gap-1 ${pricesVary || swatches.some(isSoldOut) ? 'items-start' : 'items-center'}`}>
         {swatches.map((c, i) => {
           const soldOut = isSoldOut(c);
           const price = pricesVary && !soldOut ? priceOf(c) : null;
           const thick = swatchVeneer(c);
           const label = `${price != null ? `${c.name}, ${formatPrice(price)} per sq ft` : c.name}${thick ? ', 3mm+ veneer' : ''}${soldOut ? ', Sold out' : ''}`;
+          const image = c.image_url ? (
+            <Image
+              src={c.image_url}
+              alt={c.name || 'colour'}
+              fill
+              sizes="44px"
+              quality={50}
+              loading="lazy"
+              className="object-cover"
+            />
+          ) : null;
           return (
             <Link
               key={c.id || c.slug}
@@ -119,25 +131,18 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
               data-swatch={soldOut ? 'sold-out' : 'in-stock'}
               className={`group/sw w-tap shrink-0 flex-col items-center gap-0.5 ${visibility(i < onSmall, i < onPhone, i < onWide)}`}
             >
-              <span className={`relative block h-tap w-tap overflow-hidden rounded-photo border border-line group-hover/sw:ring-2 group-hover/sw:ring-ink${soldOut ? ' [&_img]:opacity-50' : ''}`}>
-                {c.image_url ? (
-                  <Image
-                    src={c.image_url}
-                    alt={c.name || 'colour'}
-                    fill
-                    sizes="44px"
-                    quality={50}
-                    loading="lazy"
-                    className="object-cover"
-                  />
-                ) : null}
+              {/* Sold out: wood, veneer bar and words stacked, so the tile grows with its words. */}
+              <span className={`${soldOut ? 'flex flex-col [&_img]:opacity-50' : 'relative block h-tap'} w-tap overflow-hidden rounded-photo border border-line group-hover/sw:ring-2 group-hover/sw:ring-ink`}>
+                {soldOut ? <span className="relative block h-6 shrink-0">{image}</span> : image}
                 {thick && (
-                  <span data-swatch-veneer className={`absolute inset-x-0 ${soldOut ? 'bottom-4' : 'bottom-0'} h-1 sm:h-auto bg-good text-page text-label font-bold text-center`}>
+                  <span data-swatch-veneer className={`${soldOut ? 'block shrink-0' : 'absolute inset-x-0 bottom-0'} h-1 sm:h-auto bg-good text-page text-label font-bold text-center`}>
                     <span className="hidden sm:inline">{VENEER_SWATCH_TAG}</span>
                   </span>
                 )}
-                {soldOut && ( /* 12px words on a 42px tile: tightened to fit one line */
-                  <span className="absolute inset-x-0 bottom-0 whitespace-nowrap bg-ink/80 py-px text-center text-xs font-semibold leading-tight tracking-[-0.07em] text-page">Sold out</span>
+                {soldOut && (
+                  <span className="block bg-ink px-px py-0.5 text-center text-xs font-bold leading-[1.1667] text-page">
+                    <span className="block">Sold</span><span className="block">out</span>
+                  </span>
                 )}
               </span>
               {price != null && (
@@ -164,12 +169,6 @@ export default function CollectionColourStrip({ group, priceOf = shownPrice }) {
           See all {count} →
         </Link>
       </div>
-      {/* Phone, when the discount badge has the corner: 'See all' gets its own line. */}
-      {upToBadge && (
-        <Link href={seeAllHref} className="inline-flex min-h-tap items-center text-label font-semibold text-link sm:hidden">
-          See all {count} →
-        </Link>
-      )}
     </div>
   );
 }
