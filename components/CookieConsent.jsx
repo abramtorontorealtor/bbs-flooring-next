@@ -49,7 +49,7 @@ export default function CookieConsent() {
     // most): the bottom bars rise by exactly that while it is up (app/globals.css).
     <div data-sticky-bar data-cookie-consent className="fixed bottom-0 left-0 right-0 z-50 p-2 lg:p-4 animate-slide-up">
       <div className="max-w-3xl mx-auto bg-slate-900 text-white rounded-xl lg:rounded-2xl shadow-2xl px-3 py-2.5 lg:px-5 lg:py-3.5 flex flex-row items-center gap-3">
-        <div className="flex-1 max-h-[3.25rem] overflow-y-auto text-xs leading-tight lg:max-h-none lg:overflow-visible lg:text-sm lg:leading-snug">
+        <div className="flex-1 max-h-[3.25rem] overflow-y-auto text-xs leading-tight lg:max-h-none lg:overflow-visible lg:text-sm">
           <p>
             <span className="hidden sm:inline">We use cookies to improve your experience, analyze traffic, and measure advertising. </span>
             <span className="sm:hidden">We use cookies for analytics &amp; ads. </span>
