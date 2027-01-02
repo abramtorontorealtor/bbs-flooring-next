@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { Calculator, Lightbulb, Lock, TriangleAlert, CheckCircle, CreditCard } from 'lucide-react';
+import { seenRef, stepLogger } from '@/lib/calculator-steps';
 import { validatePhone } from '@/lib/validations';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT } from '@/lib/service-constants';
 import { getMonthlyPayment, FINANCEIT_LINKS, FINANCEIT_RATE } from '@/lib/financing';
@@ -145,7 +146,7 @@ function Toggle({ checked, onChange }) {
 }
 
 // ─── Main exported widget ──────────────────────────────────────────────────────
-export default function StairCalculatorWidget({ storefront = false, embedded = false, onTotalChange = null }) {
+export default function StairCalculatorWidget({ storefront = false, embedded = false, onTotalChange = null, logStep = null }) {
   const Action = storefront ? Button : 'button';
   const [s, setS] = useState(DEFAULT_STATE);
   const [gate, setGate] = useState('locked'); // 'locked' | 'unlocked'
@@ -167,6 +168,13 @@ export default function StairCalculatorWidget({ storefront = false, embedded = f
     }).catch(() => {});
   };
   const calcRef = useRef(null);
+  // Step events. On the quote page the page's own logger comes in, so a step counts once however often this
+  // widget is opened there; on the stair pages the visitor came for stairs.
+  const [log] = useState(() => logStep || stepLogger('stairs'));
+  const [seen] = useState(() => ({
+    configure: seenRef(() => log('stairs', 'configure')),
+    contact: seenRef(() => log('stairs', 'contact')),
+  }));
 
   const set = (key, val) => setS(prev => {
     const next = { ...prev, [key]: val };
@@ -208,7 +216,7 @@ export default function StairCalculatorWidget({ storefront = false, embedded = f
         {/* ── Left: Inputs ── */}
         <div className="space-y-6">
           {/* Tread mode */}
-          <div className="bg-white rounded-xl border border-stone-200 p-5">
+          <div ref={seen.configure} data-calc-step="configure" className="bg-white rounded-xl border border-stone-200 p-5">
             <p className="font-semibold text-stone-800 mb-3">What are we doing to the treads?</p>
             <div className="flex flex-wrap gap-2 mb-4">
               <RadioPill checked={s.treadMode === 'new'} onChange={() => set('treadMode', 'new')}>Install New Treads</RadioPill>
@@ -424,7 +432,7 @@ export default function StairCalculatorWidget({ storefront = false, embedded = f
                       </div>
                     </div>
                     <p className="text-sm font-semibold text-stone-800">Where should we send your stair quote?</p>
-                    <div>
+                    <div ref={seen.contact} data-calc-step="contact">
                       <input type="text" placeholder="Your name *" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={`w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none ${formErrors.name ? 'border-red-400' : 'border-stone-300'}`} />
                       {formErrors.name && <p className="text-xs text-red-500 mt-1">{formErrors.name}</p>}
                     </div>
@@ -459,6 +467,8 @@ export default function StairCalculatorWidget({ storefront = false, embedded = f
                         savedQuoteIdRef.current = data.quoteId || null;
                         setFinancingAsked(false);
                         setGate('unlocked');
+                        log('stairs', 'quote');
+                        if (data.quoteId) log('stairs', 'saved');
                         if (data.quoteId && typeof window !== 'undefined' && window.gtag) window.gtag('event', 'submit_quote', { event_category: 'conversion', event_label: 'Stair Renovation', value: total, currency: 'CAD' });
                         if (typeof window !== 'undefined' && window.gtag) window.gtag('event', 'conversion', { send_to: 'AW-11095246827/BBS_Lead_Form_Submit' });
                         if (typeof window !== 'undefined' && typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'Stair Calculator', value: total, currency: 'CAD' });

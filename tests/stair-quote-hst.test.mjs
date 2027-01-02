@@ -38,6 +38,7 @@ globalThis.fetch = async (input, init = {}) => {
   return json([]);
 };
 const { POST } = await import('@/app/api/quotes/send/route.js');
+let shopper = 0; // one IP each: the route takes 5 per IP (tests/quote-send-guard.test.mjs)
 const { default: StairCalculatorWidget } = await import('@/components/StairCalculatorWidget.jsx');
 
 /** Tags out, one space between: what a reader sees, in order. */
@@ -45,7 +46,7 @@ const text = (html) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replac
 
 async function send(quote) {
   world = { emails: [], alerts: [] };
-  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', body: JSON.stringify({ quote }) }));
+  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', headers: { 'x-forwarded-for': `shopper-${++shopper}` }, body: JSON.stringify({ quote }) }));
   assert.equal(res.status, 200);
   const to = (mine) => text(world.emails.find((m) => (m.to[0].email === 'c@example.com') === mine).htmlContent);
   return { customer: to(true), admin: to(false), alert: text(world.alerts[0]) };

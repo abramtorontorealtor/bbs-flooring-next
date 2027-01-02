@@ -21,6 +21,8 @@ import { pickScoreKey } from '@/lib/sort-score';
 import { VENEER_FILTER_OPTIONS, VENEER_3PLUS_LABEL, VENEER_UNDER_LABEL, veneerFilterBuckets } from '@/lib/veneer';
 import { clickMix, CLICK_CHIP } from '@/lib/clickFloor';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { CATEGORY_PARAMS, readAddress, syncAddress } from '@/lib/grid-address';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -41,29 +43,6 @@ function mapLegacyVeneerValues(values) {
 const VENEER_GA_OPTION = {
   [VENEER_3PLUS_LABEL]: '3mm_plus',
   [VENEER_UNDER_LABEL]: 'under_3mm',
-};
-
-const WIDTH_BUCKETS = [
-  { value: 'narrow', label: 'Narrow (< 5")', test: (w) => w < 5 },
-  { value: 'standard', label: 'Standard (5–7")', test: (w) => w >= 5 && w <= 7 },
-  { value: 'wide', label: 'Wide Plank (7"+)', test: (w) => w > 7 },
-];
-
-const getProductWidth = (product) => {
-  const text = (product.name || '') + ' ' + (product.dimensions || '') + ' ' + (product.product_description || '');
-  const match = text.match(/(\d+)\s+(\d+)\/(\d+)\s*["']?|(\d+(?:\.\d+)?)\s*["']?\s*(?:inch|in\b|wide\b)/i);
-  let width = null;
-  if (match) {
-    if (match[1] && match[2] && match[3]) {
-      width = parseFloat(match[1]) + parseFloat(match[2]) / parseFloat(match[3]);
-    } else if (match[4]) {
-      width = parseFloat(match[4]);
-    }
-  }
-  if (width === null) return null;
-  if (width < 5) return 'narrow';
-  if (width <= 7) return 'standard';
-  return 'wide';
 };
 
 // ── Collapsible Filter Section ──
@@ -159,56 +138,6 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
   });
   const savedProductIds = useMemo(() => new Set(savedItems.map(s => s.product_id)), [savedItems]);
 
-  // ── Initial filters from URL → sessionStorage → defaults ──
-  const getInitialFilters = () => {
-    const p = (k) => searchParams.get(k) || '';
-    const defaults = {
-      search: p('search'),
-      priceRange: [
-        p('priceMin') ? parseFloat(p('priceMin')) : 0,
-        p('priceMax') ? parseFloat(p('priceMax')) : null,
-      ],
-      isOnSale: searchParams.get('sale') === 'true',
-      isWaterproof: searchParams.get('waterproof') === 'true',
-      isNewArrival: searchParams.get('new') === 'true',
-      isClearance: searchParams.get('clearance') === 'true',
-      isClick: searchParams.get('click') === 'true',
-      brands: p('brand') ? p('brand').split(',') : [],
-      collections: p('collection') ? p('collection').split(',') : [],
-      species: p('species') ? p('species').split(',') : [],
-      colours: p('colour') ? p('colour').split(',') : [],
-      widths: p('width') ? p('width').split(',') : [],
-      thicknesses: p('thickness') ? p('thickness').split(',') : [],
-      finishes: p('finish') ? p('finish').split(',') : [],
-      grades: p('grade') ? p('grade').split(',') : [],
-      wearLayers: p('wearLayer') ? p('wearLayer').split(',') : [],
-      acRatings: p('acRating') ? p('acRating').split(',') : [],
-      categories: p('cat') ? p('cat').split(',') : [],
-      sortBy: p('sort') || 'recommended',
-    };
-
-    const hasUrlFilters = defaults.search || defaults.brands.length || defaults.collections.length ||
-      defaults.species.length || defaults.colours.length || defaults.widths.length ||
-      defaults.thicknesses.length || defaults.finishes.length || defaults.grades.length ||
-      defaults.wearLayers.length || defaults.acRatings.length || defaults.categories.length ||
-      defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance || defaults.isClick ||
-      defaults.sortBy !== 'recommended' || defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== null;
-
-    if (hasUrlFilters) return defaults;
-
-    if (typeof window !== 'undefined') {
-      const saved = sessionStorage.getItem(`${sessionKey}_filters_v2`);
-      if (saved) { try { return JSON.parse(saved); } catch {} }
-    }
-    return defaults;
-  };
-
-  const [filters, setFilters] = useState(getInitialFilters);
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
-  const keepPlace = useKeepPlace(visibleCount);
-  const [viewMode, setViewMode] = useState('grid');
-
   // ── Load products (pre-filtered by category on server, or all for brand pages) ──
   const { data: allProducts = [], isLoading } = useQuery({
     queryKey: [queryKey],
@@ -239,6 +168,64 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
       return true;
     }), [allProducts, categoryFilter]
   );
+
+  // ── Initial filters from URL → sessionStorage → defaults ──
+  const getInitialFilters = () => {
+    const asked = readAddress(searchParams);
+    const p = (k) => asked.get(k) || '';
+    const defaults = {
+      search: p('search'),
+      priceRange: [
+        p('priceMin') ? parseFloat(p('priceMin')) : 0,
+        p('priceMax') ? parseFloat(p('priceMax')) : null,
+      ],
+      isOnSale: asked.get('sale') === 'true',
+      isWaterproof: asked.get('waterproof') === 'true',
+      isNewArrival: asked.get('new') === 'true',
+      isClearance: asked.get('clearance') === 'true',
+      isClick: asked.get('click') === 'true',
+      brands: p('brand') ? p('brand').split(',') : [],
+      collections: p('collection') ? p('collection').split(',') : [],
+      species: p('species') ? p('species').split(',') : [],
+      colours: p('colour') ? p('colour').split(',') : [],
+      widths: p('width') ? p('width').split(',') : [],
+      thicknesses: p('thickness') ? p('thickness').split(',') : [],
+      finishes: p('finish') ? p('finish').split(',') : [],
+      grades: p('grade') ? p('grade').split(',') : [],
+      wearLayers: p('wearLayer') ? p('wearLayer').split(',') : [],
+      acRatings: p('acRating') ? p('acRating').split(',') : [],
+      categories: p('cat') ? p('cat').split(',') : [],
+      sortBy: p('sort') || 'recommended',
+    };
+
+    const hasUrlFilters = defaults.search || defaults.brands.length || defaults.collections.length ||
+      defaults.species.length || defaults.colours.length || defaults.widths.length ||
+      defaults.thicknesses.length || defaults.finishes.length || defaults.grades.length ||
+      defaults.wearLayers.length || defaults.acRatings.length || defaults.categories.length ||
+      defaults.isOnSale || defaults.isWaterproof || defaults.isNewArrival || defaults.isClearance || defaults.isClick ||
+      defaults.sortBy !== 'recommended' || defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== null;
+
+    if (hasUrlFilters) return cleanSelection(defaults, products);
+
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem(`${sessionKey}_filters_v2`);
+      if (saved) { try { return cleanSelection(JSON.parse(saved), products); } catch {} }
+    }
+    return defaults;
+  };
+
+  const [filters, setFilters] = useState(getInitialFilters);
+  const [arrivedWith] = useState(filters);
+  // The list came after the page (the server had none): read the choices once more against it.
+  const [hadProducts, setHadProducts] = useState(products.length > 0);
+  if (!hadProducts && products.length) {
+    setHadProducts(true);
+    setFilters(cleanSelection(filters, products));
+  }
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const keepPlace = useKeepPlace(visibleCount);
+  const [viewMode, setViewMode] = useState('grid');
 
   // Dynamic price ceiling — the slider tops out at the real max price of the
   // products on THIS grid (rounded up to the next dollar), not a hardcoded $50.
@@ -291,27 +278,19 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
 
   // ── Dynamic filter options with counts ──
   const filterOptions = useMemo(() => {
-    const countBy = (arr, field) => {
-      const counts = {};
-      arr.forEach(p => { const v = p[field]; if (v) counts[v] = (counts[v] || 0) + 1; });
-      return Object.entries(counts)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([value, count]) => ({ value, label: value, count }));
-    };
-
     // Collections scoped to selected brand(s)
     const brandFiltered = filters.brands.length
       ? products.filter(p => filters.brands.includes(p.brand))
       : products;
 
     return {
-      brands: countBy(products, 'brand'),
-      collections: countBy(brandFiltered, 'collection'),
-      species: showSpecies ? countBy(products, 'species') : [],
-      colours: countBy(products, 'colour'),
-      thicknesses: countBy(products, 'thickness'),
-      finishes: countBy(products, 'finish'),
-      grades: showGrades ? countBy(products, 'grade') : [],
+      brands: filterOptionsFor(products, 'brand'),
+      collections: filterOptionsFor(brandFiltered, 'collection'),
+      species: showSpecies ? filterOptionsFor(products, 'species') : [],
+      colours: filterOptionsFor(products, 'colour'),
+      thicknesses: filterOptionsFor(products, 'thickness'),
+      finishes: filterOptionsFor(products, 'finish'),
+      grades: showGrades ? filterOptionsFor(products, 'grade') : [],
       wearLayers: showWearLayer
         ? (bucketVeneer
             ? (() => {
@@ -319,10 +298,10 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
                 products.forEach(p => { veneerFilterBuckets(p).forEach(b => { counts[b] = (counts[b] || 0) + 1; }); });
                 return VENEER_FILTER_OPTIONS.filter(b => counts[b]).map(b => ({ value: b, label: b, count: counts[b] }));
               })()
-            : countBy(products, 'wear_layer'))
+            : filterOptionsFor(products, 'wear_layer'))
         : [],
-      acRatings: showAcRating ? countBy(products, 'ac_rating') : [],
-      categories: isMixedCategory ? countBy(products, 'category') : [],
+      acRatings: showAcRating ? filterOptionsFor(products, 'ac_rating') : [],
+      categories: isMixedCategory ? filterOptionsFor(products, 'category') : [],
     };
   }, [products, filters.brands, showSpecies, showGrades, showWearLayer, showAcRating, isMixedCategory, bucketVeneer]);
   const veneer3PlusCount = bucketVeneer ? (filterOptions.wearLayers.find(o => o.value === VENEER_3PLUS_LABEL)?.count || 0) : 0;
@@ -366,11 +345,11 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if (filters.collections.length) result = result.filter(p => filters.collections.includes(p.collection));
     if (filters.species.length) result = result.filter(p => filters.species.includes(p.species));
     if (filters.colours.length) result = result.filter(p => filters.colours.includes(p.colour));
-    if (filters.widths.length) result = result.filter(p => filters.widths.includes(getProductWidth(p)));
-    if (filters.thicknesses.length) result = result.filter(p => filters.thicknesses.includes(p.thickness));
+    if (filters.widths.length) result = result.filter(p => filters.widths.includes(widthBucket(p)));
+    if (filters.thicknesses.length) result = result.filter(p => matchesValue(p, 'thickness', filters.thicknesses));
     if (filters.finishes.length) result = result.filter(p => filters.finishes.includes(p.finish));
-    if (filters.grades.length) result = result.filter(p => filters.grades.includes(p.grade));
-    if (wearLayerValues.length) result = result.filter(p => (bucketVeneer ? veneerFilterBuckets(p).some(b => wearLayerValues.includes(b)) : wearLayerValues.includes(p.wear_layer)));
+    if (filters.grades.length) result = result.filter(p => matchesValue(p, 'grade', filters.grades));
+    if (wearLayerValues.length) result = result.filter(p => (bucketVeneer ? veneerFilterBuckets(p).some(b => wearLayerValues.includes(b)) : matchesValue(p, 'wear_layer', wearLayerValues)));
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
     if (filters.categories.length) result = result.filter(p => filters.categories.includes(p.category));
 
@@ -460,8 +439,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     };
     setFilters(reset);
     sessionStorage.removeItem(`${sessionKey}_filters_v2`);
-    router.replace(pathname, { scroll: false });
-  }, [router, pathname, sessionKey]);
+  }, [sessionKey]);
 
   // ── Persist filters to sessionStorage ──
   useEffect(() => { sessionStorage.setItem(`${sessionKey}_filters_v2`, JSON.stringify(filters)); }, [filters, sessionKey]);
@@ -490,11 +468,7 @@ export default function CategoryFilterGrid({ category, categoryFilter, sessionKe
     if ((filters.priceRange[0] || 0) !== 0) params.set('priceMin', String(filters.priceRange[0]));
     if (filters.priceRange[1] != null) params.set('priceMax', String(filters.priceRange[1]));
 
-    const newSearch = params.toString();
-    const currentSearch = searchParams.toString();
-    if (newSearch !== currentSearch) {
-      router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
-    }
+    syncAddress(pathname, CATEGORY_PARAMS, params.toString(), { products, untouched: filters === arrivedWith });
   }, [filters, wearLayerValues, clickOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── GA4: view_item_list + select_item (same list name → position-CTR) ──

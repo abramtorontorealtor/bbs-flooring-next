@@ -8,6 +8,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   'page_view',
   'pdp_view',
   'calculator',
+  // both calculators (Jan 2 2027): one per step shown, one when saved (lib/calculator-steps.js lists the names)
+  'calculator_step',
   'doc_download',
   'add_to_cart',
   'sample_request',
@@ -42,6 +44,13 @@ const ALLOWED_EVENT_TYPES = new Set([
   'finder_pick',
   // PDP monthly line shown under the buy-box total (Dec 2026): meta.amount = total with HST, meta.monthly
   'financing_line',
+  // /free-measurement and /quote-booking (Dec 30 2026): step 2 opened, the first time picked, Submit pressed with
+  // every check passed, the server said saved, and a refusal (meta.code = lib/booking/form-events.js)
+  'booking_step2',
+  'booking_time_picked',
+  'booking_submit',
+  'booking_saved',
+  'booking_error',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

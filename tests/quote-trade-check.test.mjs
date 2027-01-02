@@ -83,13 +83,14 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const { POST } = await import('@/app/api/quotes/send/route.js');
+let shopper = 0; // one IP each: the route takes 5 per IP (tests/quote-send-guard.test.mjs)
 
 /** Post a quote. `role` = the signed-in account's users.role; null = signed out. */
 async function send(body, { role = null, product = floor(), dbDown = false } = {}) {
   world = { emails: [], alerts: [], saved: [], reads: [], role, product, dbDown };
   const session = { access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u1' } };
   globalThis.__testCookies = role ? [{ name: 'sb-db-auth-token', value: JSON.stringify(session) }] : [];
-  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', body: JSON.stringify(body) }));
+  const res = await POST(new Request('https://bbsflooring.ca/api/quotes/send', { method: 'POST', headers: { 'x-forwarded-for': `shopper-${++shopper}` }, body: JSON.stringify(body) }));
   assert.equal(res.status, 200);
   const to = (mine) => world.emails.find((m) => (m.to[0].email === 'c@example.com') === mine)?.htmlContent;
   return { ...world, saved: world.saved[0], alert: world.alerts[0], customer: to(true), admin: to(false) };

@@ -50,7 +50,20 @@ test('contact_start is saved, and is not swallowed by the steps fired in the sam
   assert.equal(saved[1].meta.via, 'input');
 });
 
+test('calculator_step is saved: different steps in the same moment are all kept, a repeat of one is not', async () => {
+  const step = (calc, name) => track('calculator_step', { meta: { calc, step: name, from: 'product' } });
+  step('flooring', 'room'); step('flooring', 'addons'); step('flooring', 'addons'); step('flooring', 'contact');
+  step('stairs', 'contact'); // the same word in the other calculator is its own step
+  const saved = await deliver();
+  assert.deepEqual(saved.map((r) => [r.event_type, r.meta.calc, r.meta.step]), [
+    ['calculator_step', 'flooring', 'room'], ['calculator_step', 'flooring', 'addons'], ['calculator_step', 'flooring', 'contact'],
+    ['calculator_step', 'stairs', 'contact'],
+  ]);
+  assert.deepEqual(saved[0].meta, { calc: 'flooring', step: 'room', from: 'product' });
+});
+
 test('an event name the route does not know is dropped', async () => {
   track('not_a_real_event');
+  track('calculator_steps');
   assert.deepEqual(await deliver(), []);
 });

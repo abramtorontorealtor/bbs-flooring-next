@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useRef, useState, lazy, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import useBusinessHours from '@/components/useBusinessHours';
-import { CLOSE_HOUR } from '@/lib/business-hours';
+import { useTodayHours } from '@/components/TodayHours';
+import { headerHours } from '@/lib/today-hours';
+import { desktopNav } from './header-nav';
 import { Button } from '@/components/ui/button';
 import { GOOGLE_MAPS_URL } from '@/lib/service-constants';
 import { pdpProductFields, trackPdpTap } from '@/lib/pdp-contact';
@@ -14,59 +15,14 @@ import { track } from '@/lib/track';
 const MobileMenu = lazy(() => import('./MobileMenu'));
 const AdvancedSearchBar = lazy(() => import('./AdvancedSearchBar'));
 
-// Desktop nav = 8 top-level items + the Free Measure button. `mobileOnly` items only
-// appear in the slide-out menu. Home = logo. About lives in the menu + footer.
-// Keep overflow items in the menu below xl.
-const NAV_ITEMS = [
-  { name: 'Home', path: '/', mobileOnly: true },
-  {
-    name: 'Products',
-    submenu: [
-      { name: 'All Products', path: '/products' },
-      { name: 'Vinyl', path: '/vinyl' },
-      { name: 'Laminate', path: '/laminate' },
-      { name: 'Engineered Hardwood', path: '/engineered-hardwood' },
-      { name: 'Solid Hardwood', path: '/solid-hardwood' },
-      { name: 'White Oak Flooring', path: '/white-oak-flooring' },
-      { name: 'Walnut Flooring', path: '/walnut-flooring' },
-      { name: 'BBS Reserve — Our Label', path: '/bbs-reserve' },
-      { name: 'Waterproof Flooring', path: '/waterproof-flooring' },
-      { name: 'Accessories & Supplies', path: '/flooring-accessories' },
-    ],
-  },
-  {
-    name: 'Services',
-    submenu: [
-      { name: 'Installation', path: '/installation' },
-      { name: 'Stairs', path: '/stairs' },
-      { name: 'Hardwood Refinishing', path: '/hardwood-refinishing' },
-      { name: 'Carpet Removal', path: '/carpet-removal' },
-      { name: 'Quote Calculator', path: '/quote-calculator' },
-      { name: 'Project Planner', path: '/planner' },
-      { name: 'Find My Floor', path: '/floor-finder' },
-      { name: 'Contractor & Trade Pricing', path: '/contractor-flooring' },
-    ],
-  },
-  { name: 'Clearance', path: '/clearance', accent: true },
-  { name: 'Gallery', path: '/gallery', wide: true },
-  { name: 'Financing', path: '/financing', wide: true },
-  { name: 'Pro', path: '/contractor-flooring', wide: true },
-  { name: 'Blog', path: '/blog', wide: true },
-  { name: 'About', path: '/about', mobileOnly: true },
-  { name: 'Contact', path: '/contact', wide: true },
-];
-const DESKTOP_NAV_ITEMS = NAV_ITEMS.filter((i) => !i.mobileOnly);
-
 export default function Header({ cartCount = 0 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuLoaded, setMobileMenuLoaded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoaded, setSearchLoaded] = useState(false);
   const { user, logout, navigateToLogin } = useAuth();
-  // Hydration-safe: `open === null` until mounted → reserve the status line.
-  const { open: showroomOpen, nextOpen } = useBusinessHours();
-  const statusLabel =
-    showroomOpen === null ? null : showroomOpen ? `Open now · until ${CLOSE_HOUR > 12 ? CLOSE_HOUR - 12 : CLOSE_HOUR}pm` : `Closed · opens ${nextOpen}`;
+  const hours = useTodayHours(headerHours);
+  const menuButton = useRef(null);
 
   const openMobileMenu = () => {
     setMobileMenuLoaded(true);
@@ -90,12 +46,18 @@ export default function Header({ cartCount = 0 }) {
     <header className="fixed inset-x-0 top-0 z-50 bg-ink text-page shadow-control">
       {/* 44 + 84 px from sm, 56 px on phones. Keep --header-h in sync. */}
       <div className="hidden bg-band text-ink sm:block">
-        <div className="mx-auto flex h-tap max-w-7xl items-center justify-between gap-2 px-4 lg:px-gutter">
+        <div className="mx-auto flex h-tap max-w-[1360px] items-center justify-between gap-2 px-4 min-[1344px]:px-gutter">
           <div data-topbar-trust className="flex items-center gap-3 text-label md:text-note">
             <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-tap items-center font-semibold text-link underline underline-offset-4">Directions</a>
             <span className="inline-flex items-center gap-2 font-semibold">
-              <span className={`size-2 shrink-0 rounded-full ${showroomOpen ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
-              Showroom{statusLabel && `: ${statusLabel}`}
+              <span className={`size-2 shrink-0 rounded-full ${hours?.state === 'Open now' ? 'bg-good' : 'bg-second'}`} aria-hidden="true" />
+              {/* One line at every width: the longest long form needs 839 px, so the short one shows below 860. */}
+              <span>Showroom{hours && (
+                <>
+                  <span className="min-[860px]:hidden">{`: ${hours.short}`}</span>
+                  <span className="hidden min-[860px]:inline">{`: ${hours.state} · ${hours.line}`}</span>
+                </>
+              )}</span>
             </span>
           </div>
           <a
@@ -103,14 +65,15 @@ export default function Header({ cartCount = 0 }) {
             onClick={trackHeaderCall}
             className="flex min-h-tap shrink-0 touch-manipulation items-center gap-2 text-note font-bold tabular-nums hover:underline md:text-body md:font-bold"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {/* A dated line ("opens 10am Wednesday, May 20") needs the icon's room on the narrowest tablets. */}
+            <svg xmlns="http://www.w3.org/2000/svg" className={`w-4 h-4 flex-shrink-0 ${hours?.short.includes(',') ? 'max-[679px]:hidden' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.29 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             Call/Text: 647-428-1111
           </a>
         </div>
       </div>
 
       {/* ── Main header ── */}
-      <div className="max-w-7xl mx-auto px-4 h-14 sm:h-[calc(var(--header-h)-var(--tap))] lg:px-gutter">
+      <div className="max-w-[1360px] mx-auto px-4 h-14 sm:h-[calc(var(--header-h)-var(--tap))] min-[1344px]:px-gutter">
         <div className="h-full flex items-center justify-between">
 
           {/* Logo */}
@@ -122,20 +85,21 @@ export default function Header({ cartCount = 0 }) {
           </Link>
 
           {/* ── Desktop Nav — pure CSS dropdowns, zero Radix ── */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
-            {DESKTOP_NAV_ITEMS.map((item) =>
+          {/* No gap from 1280 to 1299: eight items there leave 1 px beside the logo with one. */}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 xl:gap-0 min-[1300px]:gap-1">
+            {desktopNav.map((item) =>
               item.submenu ? (
                 <div key={item.name} className="relative group">
                   <button
-                    className={`text-note font-medium transition-colors ${hoverColor} px-2 min-h-tap flex items-center gap-1 whitespace-nowrap`}
+                    className={`text-note font-medium transition-colors ${hoverColor} px-1 min-h-tap flex items-center gap-1 whitespace-nowrap`}
                     aria-haspopup="true"
                   >
                     {item.name}
                     {/* ChevronDown */}
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                  {/* Dropdown panel — CSS only, no JS */}
-                  <div className="absolute top-full left-0 w-60 bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-150 z-50">
+                  {/* Fade opacity only: transitioning visibility can skip links on Tab in WebKit. */}
+                  <div className="absolute top-full left-0 w-60 max-h-[calc(100dvh-var(--header-h))] overflow-y-auto bg-page text-ink rounded-card shadow-panel border border-line opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity duration-150 z-50">
                     {item.submenu.map((sub) => (
                       <Link
                         key={sub.name}
@@ -151,7 +115,7 @@ export default function Header({ cartCount = 0 }) {
                 <Link
                   key={item.name}
                   href={item.path}
-                  className={`text-note min-h-tap min-w-tap justify-center items-center ${hoverColor} px-2 whitespace-nowrap ${item.wide ? 'hidden xl:flex' : 'flex'} ${item.accent ? 'font-semibold' : 'font-medium'}`}
+                  className={`text-note min-h-tap min-w-tap justify-center items-center ${hoverColor} px-1 whitespace-nowrap ${item.wide ? 'hidden xl:flex' : 'flex'} ${item.accent ? 'font-semibold' : 'font-medium'}`}
                 >
                   {item.name}
                 </Link>
@@ -164,7 +128,7 @@ export default function Header({ cartCount = 0 }) {
 
             {/* Free Measure CTA — desktop */}
             <div className="hidden shrink-0 lg:block">
-              <Button kind="second" asChild>
+              <Button kind="second" className="lg:!px-3" asChild>
                 <Link href="/free-measurement">
                   {/* Ruler icon */}
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
@@ -174,7 +138,7 @@ export default function Header({ cartCount = 0 }) {
             </div>
 
             {/* Desktop search — lazy-loaded, rendered once opened */}
-            <div className="hidden md:block w-56 lg:w-48">
+            <div className="hidden md:block w-56 lg:w-[180px]">
               {searchLoaded ? (
                 <Suspense fallback={<SearchPlaceholder />}>
                   <AdvancedSearchBar />
@@ -242,8 +206,9 @@ export default function Header({ cartCount = 0 }) {
               )}
             </Link>
 
-            {/* Menu button (below xl: the desktop nav shows 3 items there) — lazy-loads Sheet on first tap */}
+            {/* Menu button (below xl: the desktop nav shows 4 items there) — lazy-loads Sheet on first tap */}
             <button
+              ref={menuButton}
               className={`xl:hidden size-tap flex items-center justify-center sm:p-2 rounded-card transition-colors hover:bg-page/10`}
               onClick={openMobileMenu}
               aria-label="Open menu"
@@ -270,7 +235,8 @@ export default function Header({ cartCount = 0 }) {
           <MobileMenu
             open={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
-            navItems={NAV_ITEMS}
+            hours={hours}
+            menuButton={menuButton}
             user={user}
             onLogin={navigateToLogin}
             onLogout={logout}

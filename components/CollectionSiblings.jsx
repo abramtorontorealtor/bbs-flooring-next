@@ -50,7 +50,7 @@ import Image from 'next/image';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Analytics } from '@/components/analytics';
 import { BRAND_PAGES } from '@/lib/breadcrumbs';
-import { shownPrice, priceSpread, formatPrice } from '@/lib/collection-groups';
+import { shownPrice, priceSpread, buyableColours, formatPrice } from '@/lib/collection-groups';
 import { groupVeneer, swatchVeneer, VENEER_SWATCH_TAG } from '@/lib/veneer';
 import { groupClick, clickMix } from '@/lib/clickFloor';
 
@@ -95,9 +95,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
   // Dec 20 2026: the range and the 'prices vary' switch read the colours that can be
   // bought. A sold-out colour used to set the low end of the range (NAF Royal said
   // 'C$2.59 to C$3.39' with every 2.59 colour sold out). No colour in stock = all rows, as before.
-  const buyable = siblings.filter((p) => p.in_stock !== false);
-  const priced = buyable.length ? buyable : siblings;
-  const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(priced);
+  const { priceMin, priceMax, pricesVary: spreadVaries } = hidePrice ? { pricesVary: false } : priceSpread(buyableColours(siblings));
   const pricesVary = Boolean(spreadVaries);
   // Part of the collection is 3mm+ veneer: note text is '3mm+ veneer on N of M colours', else null.
   const { veneerNote } = groupVeneer(siblings);

@@ -12,13 +12,14 @@ const STUBS = {
   '@/lib/auth-context': js('export const useAuth = () => ({ user: globalThis.__testUser || null, isLoadingAuth: false });'),
   '@/components/analytics': js('export const Analytics = new Proxy({}, { get: () => () => {} }); const none = () => ({}); export { none as setEnhancedUserData, none as splitName, none as toE164 };'),
   'next/navigation': js(`export const useSearchParams = () => new URLSearchParams(globalThis.__testSearch || '');
-    export const useRouter = () => ({ push() {}, replace() {} }); export const usePathname = () => '/';`),
+    export const useRouter = () => ({ push() {}, replace() {} }); export const usePathname = () => globalThis.__testPath || '/';`),
 };
 const IMAGE = js(`import React from ${JSON.stringify(pathToFileURL(createRequire(import.meta.url).resolve('react')).href)};
   export default ({ src, alt }) => React.createElement('img', { src, alt });`);
 
 export async function resolve(specifier, context, nextResolve) {
   if (STUBS[specifier]) return { url: STUBS[specifier], shortCircuit: true };
+  if (specifier.endsWith('.css')) return { url: js(''), shortCircuit: true };
   if (specifier === 'next/image') return { url: IMAGE, shortCircuit: true };
   if (/^next\/\w+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
   if (/^\.\.?\//.test(specifier) && context.parentURL?.startsWith('file:') && !context.parentURL.includes('/node_modules/')) {

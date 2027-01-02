@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Clock, Heart, ShoppingCart, User, Phone, Building2, Mail, RefreshCw, Calculator, ChevronDown, ChevronUp, ExternalLink, Trash2, Package, Truck, MapPin, CreditCard, Ban, CalendarCheck, Calendar as CalendarIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { finishRememberedActivation } from '@/lib/trade/activate-client';
+import { resumePath } from '@/lib/order-link-address';
 
 export default function AccountDashboardClient() {
   const router = useRouter();
@@ -501,7 +502,7 @@ export default function AccountDashboardClient() {
                           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                             <p className="text-sm text-amber-800 mb-2">Your payment wasn't completed. Click below to finish checking out.</p>
                             <a
-                              href={`/checkout?resume_order=${encodeURIComponent(order.order_number)}`}
+                              href={resumePath(order.order_number, order.resume_key)}
                               className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm px-4 py-2 rounded-lg transition-colors"
                             >
                               Complete Payment →

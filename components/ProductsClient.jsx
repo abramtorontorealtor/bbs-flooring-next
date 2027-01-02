@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { entities } from '@/lib/base44-compat';
-import { createPageUrl } from '@/lib/routes';
 import CollectionCard from '@/components/CollectionCard';
 import { groupByCollection } from '@/lib/collection-groups';
 import { CATEGORY_PAGES } from '@/lib/breadcrumbs';
@@ -21,6 +20,8 @@ import { useAuth } from '@/lib/auth-context';
 import { useTradePrices } from '@/lib/trade/use-trade-prices';
 import { Analytics } from '@/components/analytics';
 import { useKeepPlace, NO_ANCHOR } from '@/lib/use-keep-place';
+import { PRODUCTS_PARAMS, changedElsewhere, readAddress, syncAddress } from '@/lib/grid-address';
+import { WIDTH_BUCKETS, widthBucket, filterOptionsFor, matchesValue, cleanSelection } from '@/lib/filter-values';
 
 // ── Constants ──
 const ITEMS_PER_PAGE = 24;
@@ -35,28 +36,36 @@ const CATEGORIES = [
 
 const HARDWOOD_CATEGORIES = ['solid_hardwood', 'engineered_hardwood'];
 
-const WIDTH_BUCKETS = [
-  { value: 'narrow', label: 'Narrow (< 5")', test: (w) => w < 5 },
-  { value: 'standard', label: 'Standard (5–7")', test: (w) => w >= 5 && w <= 7 },
-  { value: 'wide', label: 'Wide Plank (7"+)', test: (w) => w > 7 },
-];
+const DEFAULT_TOP = 50; // 'no upper price' in a saved choice or an address without one
 
-const getProductWidth = (product) => {
-  const text = (product.name || '') + ' ' + (product.dimensions || '') + ' ' + (product.product_description || '');
-  const match = text.match(/(\d+)\s+(\d+)\/(\d+)\s*["']?|(\d+(?:\.\d+)?)\s*["']?\s*(?:inch|in\b|wide\b)/i);
-  let width = null;
-  if (match) {
-    if (match[1] && match[2] && match[3]) {
-      width = parseFloat(match[1]) + parseFloat(match[2]) / parseFloat(match[3]);
-    } else if (match[4]) {
-      width = parseFloat(match[4]);
-    }
-  }
-  if (width === null) return null;
-  if (width < 5) return 'narrow';
-  if (width <= 7) return 'standard';
-  return 'wide';
-};
+const inCategory = (products, category) => (category === 'all'
+  ? products
+  : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === category.toLowerCase()));
+
+// The price slider ends at the dearest floor of the category, rounded up to the next dollar and
+// never under 5 so it is always usable. (A fixed 0–50 had every floor in the first third.)
+function priceCeiling(products, category) {
+  if (!products.length) return DEFAULT_TOP; // the floors are still on their way: nothing to cap yet
+  let max = 0;
+  inCategory(products, category).forEach(p => {
+    const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
+    if (price > max) max = price;
+  });
+  return Math.max(5, Math.ceil(max));
+}
+
+/** An upper price over the ceiling (the default 50, an old link) is the ceiling. */
+function underCeiling(filters, ceiling) {
+  const [low, high] = filters.priceRange;
+  return high > ceiling ? { ...filters, priceRange: [Math.min(low, ceiling), ceiling] } : filters;
+}
+
+/** To another tab: a slider at the top of this one (no upper price) is at the top of that one too. A price under the top stays. */
+function toCategory(filters, category, products) {
+  const [low, high] = filters.priceRange;
+  const top = high >= priceCeiling(products, filters.category);
+  return { ...filters, category, priceRange: [low, top ? priceCeiling(products, category) : high] };
+}
 
 // ── Collapsible Filter Section ──
 function FilterSection({ title, defaultOpen = true, children }) {
@@ -130,57 +139,6 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   });
   const savedProductIds = useMemo(() => new Set(savedItems.map(s => s.product_id)), [savedItems]);
 
-  // ── URL-derived state ──
-  const urlSearchParam = searchParams.get('search') || '';
-  const isSearchMode = urlSearchParam.trim().length >= 2;
-
-  // ── Initial filters from URL → sessionStorage → defaults ──
-  const getInitialFilters = () => {
-    const p = (k) => searchParams.get(k) || '';
-    const defaults = {
-      category: p('category') || 'all',
-      search: p('search'),
-      priceRange: [
-        p('priceMin') ? parseFloat(p('priceMin')) : 0,
-        p('priceMax') ? parseFloat(p('priceMax')) : 50,
-      ],
-      isOnSale: searchParams.get('sale') === 'true',
-      isWaterproof: searchParams.get('waterproof') === 'true',
-      isNewArrival: searchParams.get('new') === 'true',
-      isClearance: searchParams.get('clearance') === 'true',
-      brands: p('brand') ? p('brand').split(',') : [],
-      species: p('species') ? p('species').split(',') : [],
-      widths: p('width') ? p('width').split(',') : [],
-      thicknesses: p('thickness') ? p('thickness').split(',') : [],
-      finishes: p('finish') ? p('finish').split(',') : [],
-      grades: p('grade') ? p('grade').split(',') : [],
-      wearLayers: p('wearLayer') ? p('wearLayer').split(',') : [],
-      acRatings: p('acRating') ? p('acRating').split(',') : [],
-      sortBy: p('sort') || 'recommended',
-    };
-
-    const hasUrlFilters = defaults.category !== 'all' || defaults.search || defaults.brands.length ||
-      defaults.species.length || defaults.widths.length || defaults.thicknesses.length ||
-      defaults.finishes.length || defaults.grades.length || defaults.wearLayers.length ||
-      defaults.acRatings.length || defaults.isOnSale || defaults.isWaterproof ||
-      defaults.isNewArrival || defaults.isClearance || defaults.sortBy !== 'recommended' ||
-      defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== 50;
-
-    if (hasUrlFilters) return defaults;
-
-    if (typeof window !== 'undefined') {
-      const saved = sessionStorage.getItem('products_filters_v2');
-      if (saved) { try { return JSON.parse(saved); } catch {} }
-    }
-    return defaults;
-  };
-
-  const [filters, setFilters] = useState(getInitialFilters);
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
-  const keepPlace = useKeepPlace(visibleCount);
-  const [viewMode, setViewMode] = useState('grid');
-
   // ── Load products ──
   const { data: allProducts = [], isLoading } = useQuery({
     queryKey: ['products-grid'],
@@ -201,6 +159,68 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
 
   const products = useMemo(() => allProducts.filter(p => p.image_url && !p.is_archived_variant), [allProducts]);
 
+  // ── URL-derived state ──
+  const urlSearchParam = searchParams.get('search') || '';
+  const isSearchMode = urlSearchParam.trim().length >= 2;
+
+  // ── Initial filters from URL → sessionStorage → defaults ──
+  const getInitialFilters = () => {
+    const asked = readAddress(searchParams);
+    const p = (k) => asked.get(k) || '';
+    const defaults = {
+      category: p('category') || 'all',
+      search: p('search'),
+      priceRange: [
+        p('priceMin') ? parseFloat(p('priceMin')) : 0,
+        p('priceMax') ? parseFloat(p('priceMax')) : DEFAULT_TOP,
+      ],
+      isOnSale: asked.get('sale') === 'true',
+      isWaterproof: asked.get('waterproof') === 'true',
+      isNewArrival: asked.get('new') === 'true',
+      isClearance: asked.get('clearance') === 'true',
+      brands: p('brand') ? p('brand').split(',') : [],
+      species: p('species') ? p('species').split(',') : [],
+      widths: p('width') ? p('width').split(',') : [],
+      thicknesses: p('thickness') ? p('thickness').split(',') : [],
+      finishes: p('finish') ? p('finish').split(',') : [],
+      grades: p('grade') ? p('grade').split(',') : [],
+      wearLayers: p('wearLayer') ? p('wearLayer').split(',') : [],
+      acRatings: p('acRating') ? p('acRating').split(',') : [],
+      sortBy: p('sort') || 'recommended',
+    };
+
+    const hasUrlFilters = defaults.category !== 'all' || defaults.search || defaults.brands.length ||
+      defaults.species.length || defaults.widths.length || defaults.thicknesses.length ||
+      defaults.finishes.length || defaults.grades.length || defaults.wearLayers.length ||
+      defaults.acRatings.length || defaults.isOnSale || defaults.isWaterproof ||
+      defaults.isNewArrival || defaults.isClearance || defaults.sortBy !== 'recommended' ||
+      defaults.priceRange[0] !== 0 || defaults.priceRange[1] !== DEFAULT_TOP;
+
+    // The price is put under the ceiling here, not in an effect after the first paint: that was a
+    // second change of the filters on every arrival (address written and view_item_list sent twice).
+    const ready = (f) => underCeiling(cleanSelection(f, products), priceCeiling(products, f.category));
+    if (hasUrlFilters) return ready(defaults);
+
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('products_filters_v2');
+      if (saved) { try { return ready(JSON.parse(saved)); } catch {} }
+    }
+    return ready(defaults);
+  };
+
+  const [filters, setFilters] = useState(getInitialFilters);
+  const [arrivedWith] = useState(filters);
+  // The list came after the page (the server had none): read the choices once more against it.
+  const [hadProducts, setHadProducts] = useState(products.length > 0);
+  if (!hadProducts && products.length) {
+    setHadProducts(true);
+    setFilters(cleanSelection(filters, products));
+  }
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+  const keepPlace = useKeepPlace(visibleCount);
+  const [viewMode, setViewMode] = useState('grid');
+
   // ── Dynamic filter options with counts ──
   const filterOptions = useMemo(() => {
     // Base filtered by category only (so brand counts reflect category filter)
@@ -208,40 +228,19 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
       ? products
       : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === filters.category.toLowerCase());
 
-    const countBy = (arr, field) => {
-      const counts = {};
-      arr.forEach(p => { const v = p[field]; if (v) counts[v] = (counts[v] || 0) + 1; });
-      return Object.entries(counts)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([value, count]) => ({ value, label: value, count }));
-    };
-
     return {
-      brands: countBy(categoryFiltered, 'brand'),
-      species: countBy(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'species'),
-      thicknesses: countBy(categoryFiltered, 'thickness'),
-      finishes: countBy(categoryFiltered, 'finish'),
-      grades: countBy(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'grade'),
-      wearLayers: countBy(categoryFiltered.filter(p => p.category === 'vinyl'), 'wear_layer'),
-      acRatings: countBy(categoryFiltered.filter(p => p.category === 'laminate'), 'ac_rating'),
-      colours: countBy(categoryFiltered, 'colour'),
+      brands: filterOptionsFor(categoryFiltered, 'brand'),
+      species: filterOptionsFor(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'species'),
+      thicknesses: filterOptionsFor(categoryFiltered, 'thickness'),
+      finishes: filterOptionsFor(categoryFiltered, 'finish'),
+      grades: filterOptionsFor(categoryFiltered.filter(p => HARDWOOD_CATEGORIES.includes(p.category)), 'grade'),
+      wearLayers: filterOptionsFor(categoryFiltered.filter(p => p.category === 'vinyl'), 'wear_layer'),
+      acRatings: filterOptionsFor(categoryFiltered, 'ac_rating'), // 37 NAF vinyls are rated AC5 by their maker: the tick returns them, so the count has them
+      colours: filterOptionsFor(categoryFiltered, 'colour'),
     };
   }, [products, filters.category]);
 
-  // ── Dynamic price ceiling from the loaded catalog (category-aware) ──
-  // Replaces the old hardcoded 0–50 slider (everything sat in the first ~30% of the track).
-  const priceMax = useMemo(() => {
-    const scope = filters.category === 'all'
-      ? products
-      : products.filter(p => (p.category || '').toLowerCase().replace(/\s+/g, '_') === filters.category.toLowerCase());
-    let max = 0;
-    scope.forEach(p => {
-      const price = p.sale_price_per_sqft || p.price_per_sqft || 0;
-      if (price > max) max = price;
-    });
-    // Round up to the next whole dollar, clamp to a sane floor so the slider is always usable.
-    return Math.max(5, Math.ceil(max));
-  }, [products, filters.category]);
+  const priceMax = useMemo(() => priceCeiling(products, filters.category), [products, filters.category]);
 
   // Preset budget bands — mirror the Floor Finder quiz buckets.
   const priceBands = useMemo(() => {
@@ -290,11 +289,11 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.isClearance) result = result.filter(p => p.is_clearance);
     if (filters.brands.length) result = result.filter(p => filters.brands.includes(p.brand));
     if (filters.species.length) result = result.filter(p => filters.species.includes(p.species));
-    if (filters.widths.length) result = result.filter(p => filters.widths.includes(getProductWidth(p)));
-    if (filters.thicknesses.length) result = result.filter(p => filters.thicknesses.includes(p.thickness));
+    if (filters.widths.length) result = result.filter(p => filters.widths.includes(widthBucket(p)));
+    if (filters.thicknesses.length) result = result.filter(p => matchesValue(p, 'thickness', filters.thicknesses));
     if (filters.finishes.length) result = result.filter(p => filters.finishes.includes(p.finish));
-    if (filters.grades.length) result = result.filter(p => filters.grades.includes(p.grade));
-    if (filters.wearLayers.length) result = result.filter(p => filters.wearLayers.includes(p.wear_layer));
+    if (filters.grades.length) result = result.filter(p => matchesValue(p, 'grade', filters.grades));
+    if (filters.wearLayers.length) result = result.filter(p => matchesValue(p, 'wear_layer', filters.wearLayers));
     if (filters.acRatings.length) result = result.filter(p => filters.acRatings.includes(p.ac_rating));
 
     result = result.filter(p => {
@@ -305,7 +304,10 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     // Sort
     if (isSearchMode && filters.sortBy === 'recommended') return result;
 
-    const sortPrice = (p) => trade.card(p)?.unit ?? (p.price_per_sqft || p.sale_price_per_sqft || 0);
+    // The price the card prints, sale price included: the first colour in stock leads its card
+    // (groupByCollection), so it has to be the cheapest one. A call-for-price floor prints none
+    // and keeps the place it had.
+    const sortPrice = (p) => trade.pay(p) ?? (p.price_per_sqft || p.sale_price_per_sqft || 0);
     switch (filters.sortBy) {
       case 'recommended': {
         // All Flooring → global `sort_score_all`; a single category tab → per-category `sort_score`.
@@ -339,20 +341,17 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
   // Reset visible count when filters change
   useEffect(() => { setVisibleCount(ITEMS_PER_PAGE); }, [filters]);
 
-  // Clamp the price upper bound to the live catalog ceiling (handles the legacy default
-  // of 50 and category switches that lower the max). Only pulls DOWN an untouched/overflowing
-  // handle — never overrides a deliberate narrower selection.
+  // A category with a lower ceiling pulls the upper price down with it. Only ever DOWN: a
+  // narrower price the shopper set stays.
   useEffect(() => {
-    if (filters.priceRange[1] > priceMax) {
-      setFilters(f => ({ ...f, priceRange: [Math.min(f.priceRange[0], priceMax), priceMax] }));
-    }
+    if (filters.priceRange[1] > priceMax) setFilters(f => underCeiling(f, priceMax));
   }, [priceMax]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Active filter tracking ──
   const activeFilters = useMemo(() => {
     const pills = [];
-    if (filters.category !== 'all') pills.push({ key: 'category', label: CATEGORIES.find(c => c.value === filters.category)?.label, clear: () => setFilters(f => ({ ...f, category: 'all' })) });
-    if (filters.search || isSearchMode) pills.push({ key: 'search', label: `"${filters.search || urlSearchParam}"`, clear: () => { setFilters(f => ({ ...f, search: '' })); const p = new URLSearchParams(searchParams.toString()); p.delete('search'); router.replace(p.toString() ? `${pathname}?${p}` : pathname, { scroll: false }); } });
+    if (filters.category !== 'all') pills.push({ key: 'category', label: CATEGORIES.find(c => c.value === filters.category)?.label, clear: () => setFilters(f => toCategory(f, 'all', products)) });
+    if (filters.search || isSearchMode) pills.push({ key: 'search', label: `"${filters.search || urlSearchParam}"`, clear: () => setFilters(f => ({ ...f, search: '' })) });
     if (filters.isOnSale) pills.push({ key: 'sale', label: 'On Sale', clear: () => setFilters(f => ({ ...f, isOnSale: false })) });
     if (filters.isWaterproof) pills.push({ key: 'waterproof', label: 'Waterproof', clear: () => setFilters(f => ({ ...f, isWaterproof: false })) });
     if (filters.isNewArrival) pills.push({ key: 'new', label: 'New Arrivals', clear: () => setFilters(f => ({ ...f, isNewArrival: false })) });
@@ -367,26 +366,26 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     filters.acRatings.forEach(a => pills.push({ key: `ac-${a}`, label: a, clear: () => setFilters(f => ({ ...f, acRatings: f.acRatings.filter(x => x !== a) })) }));
     if (priceIsActive) pills.push({ key: 'price', label: `C$${filters.priceRange[0]}–C$${Math.min(filters.priceRange[1], priceMax)} /sq ft`, clear: () => setFilters(f => ({ ...f, priceRange: [0, priceMax] })) });
     return pills;
-  }, [filters, isSearchMode, urlSearchParam, searchParams, router, pathname, priceMax, priceIsActive]);
+  }, [filters, isSearchMode, urlSearchParam, priceMax, priceIsActive, products]);
 
   const activeFilterCount = activeFilters.length;
 
   // ── Clear all filters ──
   const clearAllFilters = useCallback(() => {
     const reset = {
-      category: 'all', search: '', priceRange: [0, priceMax],
+      category: 'all', search: '', priceRange: [0, priceCeiling(products, 'all')], // not the ceiling of the tab it leaves
       isOnSale: false, isWaterproof: false, isNewArrival: false, isClearance: false,
       brands: [], species: [], widths: [], thicknesses: [], finishes: [],
       grades: [], wearLayers: [], acRatings: [], sortBy: 'recommended',
     };
     setFilters(reset);
     sessionStorage.removeItem('products_filters_v2');
-    router.replace(createPageUrl('Products'), { scroll: false });
-  }, [router, priceMax]);
+  }, [products]);
 
   // ── Sync URL ↔ filters ──
   useEffect(() => {
-    const urlSearch = searchParams.get('search') || '';
+    if (!changedElsewhere()) return; // our own write, and the box can be a few letters ahead of it
+    const urlSearch = readAddress(searchParams).get('search') || '';
     if (urlSearch && urlSearch !== filters.search) setFilters(prev => ({ ...prev, search: urlSearch }));
     else if (!urlSearch && filters.search) setFilters(prev => ({ ...prev, search: '' }));
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -413,11 +412,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
     if (filters.priceRange[0] !== 0) params.set('priceMin', String(filters.priceRange[0]));
     if (filters.priceRange[1] < priceMax) params.set('priceMax', String(filters.priceRange[1]));
 
-    const newSearch = params.toString();
-    const currentSearch = searchParams.toString();
-    if (newSearch !== currentSearch) {
-      router.replace(newSearch ? `${pathname}?${newSearch}` : pathname, { scroll: false });
-    }
+    syncAddress(pathname, PRODUCTS_PARAMS, params.toString(), { products, untouched: filters === arrivedWith });
   }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getCategoryTitle = () => {
@@ -457,7 +452,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
           {CATEGORIES.map((cat) => (
             <button
               key={cat.value}
-              onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
+              onClick={() => setFilters(f => toCategory(f, cat.value, products))}
               className={`flex min-h-tap items-center justify-between w-full text-left px-2.5 py-1.5 rounded-card text-note transition-colors ${
                 filters.category === cat.value
                   ? 'bg-band text-link font-medium'
@@ -622,7 +617,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         </FilterSection>
       )}
 
-      {/* AC Rating — laminate only */}
+      {/* AC Rating — not on the hardwood and vinyl tabs */}
       {filterOptions.acRatings.length > 0 && (filters.category === 'all' || filters.category === 'laminate') && (
         <FilterSection title="AC Rating" defaultOpen={filters.acRatings.length > 0}>
           <CheckboxFilterList
@@ -663,7 +658,7 @@ export default function ProductsClient({ initialProducts, children, serverGrid }
         {CATEGORIES.map((cat) => (
           <button
             key={cat.value}
-            onClick={() => setFilters(f => ({ ...f, category: cat.value }))}
+            onClick={() => setFilters(f => toCategory(f, cat.value, products))}
             className={`min-h-tap shrink-0 whitespace-nowrap rounded-button border px-3 text-note font-semibold transition-colors ${
               filters.category === cat.value
                 ? 'bg-ink text-page border-ink'
