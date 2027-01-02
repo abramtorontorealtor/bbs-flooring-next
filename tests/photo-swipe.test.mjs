@@ -89,20 +89,35 @@ test('service page grid: every photo is a button that opens it, same order and a
   assert.equal(html.match(/<img/g).length, 3);
 });
 
-// A browser tab: history with states, Back, popstate.
-function tab(state = { __NA: true }) {
-  const stack = [{ state }];
-  const heard = new Set();
+// A browser tab: history with states, Back, popstate. On an address ending in #colours (534 px down) Back
+// scrolls there, as measured: Chromium after popstate unless told 'manual', Safari before it, whatever it is told.
+function tab({ url = 'https://x.test/floor', engine = 'chromium' } = {}) {
+  const stack = [{ state: { __NA: true }, url, scrollRestoration: 'auto' }];
+  const heard = new Map();
+  const later = [];
   let at = 0;
+  const toHash = () => { if (stack[at].url.includes('#')) win.scrollY = 534; };
   const win = {
+    scrollY: 0,
+    scrollTo({ top, behavior }) { assert.equal(behavior, 'instant', 'the site scrolls smoothly unless told'); win.scrollY = top; },
+    location: { get href() { return stack[at].url; } },
+    setTimeout: (fn) => later.push(fn),
     history: {
       get state() { return stack[at].state; },
-      pushState(s) { stack.splice(at + 1); stack.push({ state: s }); at += 1; },
-      back() { win.backs += 1; at -= 1; [...heard].forEach((fn) => fn()); },
+      get scrollRestoration() { return stack[at].scrollRestoration; },
+      set scrollRestoration(how) { stack[at].scrollRestoration = how; },
+      pushState(s, _, to) { stack.splice(at + 1); stack.push({ ...stack[at], state: s, url: to || stack[at].url }); at += 1; },
+      back(steps = 1) {
+        win.backs += 1; at -= steps;
+        if (engine === 'safari') toHash();
+        [...heard].forEach(([fn, once]) => { if (once) heard.delete(fn); fn(); });
+        if (engine === 'chromium' && stack[at].scrollRestoration === 'auto') toHash();
+        later.splice(0).forEach((fn) => fn());
+      },
     },
-    addEventListener: (_, fn) => heard.add(fn),
+    addEventListener: (_, fn, { once } = {}) => heard.set(fn, once),
     removeEventListener: (_, fn) => heard.delete(fn),
-    backs: 0, heard, get depth() { return at; },
+    backs: 0, heard, stack, get depth() { return at; },
   };
   return win;
 }
@@ -120,6 +135,29 @@ test('X, tap outside, Esc and swipe down take the extra history step off again, 
   const viewer = backCloses(win, () => { closed += 1; });
   viewer.close(); viewer.close();
   assert.deepEqual([closed, win.depth, win.backs], [1, 0, 1]);
+});
+
+for (const engine of ['chromium', 'safari']) {
+  for (const way of ['X', 'Back']) {
+    test(`${engine}, ${way}: on an address ending in #colours the page stays where the viewer opened`, () => {
+      const url = 'https://x.test/floor#colours';
+      const win = tab({ url, engine }); win.scrollY = 150;
+      for (let visit = 0; visit < 2; visit += 1) {
+        const viewer = backCloses(win, () => {});
+        if (way === 'X') viewer.close(); else win.history.back();
+        assert.deepEqual([win.scrollY, win.location.href, win.depth, win.heard.size], [150, url, 0, 0]);
+      }
+      assert.equal(win.stack.every((entry) => entry.scrollRestoration === 'auto'), true, 'the browser restores scrolling as usual again');
+    });
+  }
+}
+
+test('Back past this page leaves the page before it to the browser', () => {
+  const win = tab({ url: 'https://x.test/grid#row' }); let closed = 0;
+  win.history.pushState({ __NA: true }, '', 'https://x.test/floor'); win.scrollY = 150;
+  backCloses(win, () => { closed += 1; });
+  win.history.back(2);
+  assert.deepEqual([closed, win.scrollY, win.stack[0].scrollRestoration], [1, 534, 'auto']);
 });
 
 test('a link followed from the viewer is not undone', () => {
