@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Phone, MessageCircle, FileText, Compass, MapPin } from 'lucide-react';
+import { Phone, MessageCircle, FileText, MapPin } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import useBusinessHours from '@/components/useBusinessHours';
@@ -15,6 +15,7 @@ const HIDDEN_PATHS = [
   '/checkout',
   '/view-booking',
   '/quote-booking',
+  '/quote-calculator', // the bar sat on the lower edge of Continue / Get My Free Quote and took those taps
 ];
 
 // Deep-link the Instant Quote to the right intent based on the page the visitor is on,
@@ -73,17 +74,7 @@ export default function StickyMobileCTA() {
     trackStickyClick('quote');
   };
 
-  const handleFinderClick = () => {
-    trackStickyClick('finder');
-  };
-
-  // While `open` is unresolved (pre-mount, hydration-safe), fall back to the
-  // default open-hours UI (Instant Quote).
-  // Not on the finder itself: 'Find my floor' there is a link to the page you are on.
-  const showFinder = open === false && pathname !== '/floor-finder';
-
   const cell = 'flex min-h-14 flex-col items-center justify-center gap-1 text-label font-semibold whitespace-nowrap active:brightness-95 sm:flex-row sm:gap-2 sm:text-note sm:font-semibold';
-  const DestinationIcon = showFinder ? Compass : FileText;
 
   return (
     <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] text-ink shadow-panel lg:hidden">
@@ -96,9 +87,10 @@ export default function StickyMobileCTA() {
           <MessageCircle size={18} aria-hidden />
           WhatsApp
         </a>
-        <Link href={showFinder ? '/floor-finder' : quoteHref} onClick={showFinder ? handleFinderClick : handleQuoteClick} className={cell}>
-          <DestinationIcon size={18} aria-hidden />
-          {showFinder ? 'Find my floor' : 'Free Quote'}
+        {/* Open or closed: after hours this is the one way to a price without a person. */}
+        <Link href={quoteHref} onClick={handleQuoteClick} className={cell}>
+          <FileText size={18} aria-hidden />
+          Free Quote
         </Link>
         <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className={cell}
           onClick={() => track('cta_click', { meta: { cta: 'directions', placement: 'bottom_bar' } })}>
