@@ -997,7 +997,7 @@ export default function CheckoutClient() {
                     onFocus={() => trackStep('contact_start', { via: 'focus' })}
                     onBlur={saveContactNow}
                     required
-                    className="mt-1"
+                    className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                     aria-describedby="customer_email_note"
                     data-testid="checkout-email"
                   />
@@ -1015,7 +1015,7 @@ export default function CheckoutClient() {
                       onBlur={saveContactNow}
                       autoComplete="name"
                       required
-                      className="mt-1"
+                      className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                     />
                   </div>
                   <div>
@@ -1031,7 +1031,7 @@ export default function CheckoutClient() {
                       onFocus={() => trackStep('contact_start', { via: 'focus' })}
                       onBlur={saveContactNow}
                       required
-                      className="mt-1"
+                      className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                       placeholder="647-XXX-XXXX"
                     />
                   </div>
@@ -1063,9 +1063,9 @@ export default function CheckoutClient() {
                     onValueChange={(value) => { setFormData(prev => ({ ...prev, delivery_preference: value })); saveDeliveryChoice(value); trackStep('delivery_selected', { choice: value }); }}
                     className="space-y-4"
                   >
-                    <div className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'delivery' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
+                    <label htmlFor="delivery" className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'delivery' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
                      <RadioGroupItem value="delivery" id="delivery" />
-                     <Label htmlFor="delivery" className="flex-1 cursor-pointer">
+                     <div className="flex-1 cursor-pointer text-sm font-medium leading-none">
                        <div className="flex items-center gap-3">
                          <Truck className="w-5 h-5 text-amber-600" />
                          <div>
@@ -1074,11 +1074,11 @@ export default function CheckoutClient() {
                          </div>
                          <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">{feeLabel('delivery')}</span>
                        </div>
-                     </Label>
-                    </div>
-                    <div className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'inside' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
+                     </div>
+                    </label>
+                    <label htmlFor="inside" className={`flex items-center space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'inside' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
                       <RadioGroupItem value="inside" id="inside" />
-                      <Label htmlFor="inside" className="flex-1 cursor-pointer">
+                      <div className="flex-1 cursor-pointer text-sm font-medium leading-none">
                         <div className="flex items-center gap-3">
                           <Truck className="w-5 h-5 text-amber-600" />
                           <div>
@@ -1087,11 +1087,11 @@ export default function CheckoutClient() {
                           </div>
                           <span className="ml-auto font-semibold text-slate-800 whitespace-nowrap">{feeLabel('inside')}</span>
                         </div>
-                      </Label>
-                    </div>
-                    <div className={`flex items-start space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'pickup' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
+                      </div>
+                    </label>
+                    <label htmlFor="pickup" className={`flex items-start space-x-4 p-4 rounded-xl border-2 cursor-pointer transition-colors ${formData.delivery_preference === 'pickup' ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}`}>
                       <RadioGroupItem value="pickup" id="pickup" className="mt-1" />
-                      <Label htmlFor="pickup" className="flex-1 cursor-pointer">
+                      <div className="flex-1 cursor-pointer text-sm font-medium leading-none">
                         <div className="flex items-start gap-3">
                           <Store className="w-5 h-5 text-amber-600 mt-0.5" />
                           <div className="flex-1">
@@ -1112,8 +1112,8 @@ export default function CheckoutClient() {
                           </div>
                           <span className="ml-auto font-semibold text-emerald-700 whitespace-nowrap">Free</span>
                         </div>
-                      </Label>
-                    </div>
+                      </div>
+                    </label>
                   </RadioGroup>
                 )}
                 {(isCustomZone || formData.delivery_preference) && (
@@ -1139,7 +1139,7 @@ export default function CheckoutClient() {
                         onChange={handleInputChange}
                         autoComplete="street-address"
                         required
-                        className="mt-1"
+                        className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                       />
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -1152,7 +1152,7 @@ export default function CheckoutClient() {
                           onChange={handleInputChange}
                           autoComplete="address-level2"
                           required
-                          className="mt-1"
+                          className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                         />
                       </div>
                       <div>
@@ -1165,7 +1165,7 @@ export default function CheckoutClient() {
                           autoComplete="postal-code"
                           autoCapitalize="characters"
                           required
-                          className="mt-1"
+                          className="mt-1 h-11 md:text-base lg:h-9 lg:text-sm"
                           placeholder="L3P 3B2"
                         />
                       </div>
@@ -1207,7 +1207,7 @@ export default function CheckoutClient() {
                       <div className="flex-1 min-w-0 overflow-hidden">
                         <div className="font-semibold text-emerald-800">E-Transfer</div>
                         <div className="text-sm font-semibold text-slate-800" data-testid="pay-total-etransfer">{payTotal('etransfer')}</div>
-                        <div className="text-sm text-emerald-700 truncate">Send to: info@bbsflooring.ca</div>
+                        <div className="text-sm text-emerald-700 break-words">Send to: info@bbsflooring.ca</div>
                         <div className="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-xs font-bold inline-block mt-2">
                           SAVE 2.9%
                         </div>
@@ -1322,17 +1322,17 @@ export default function CheckoutClient() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Items */}
-                <div className="space-y-3 max-h-64 overflow-auto">
+                <div className="space-y-3">
                   {cartItems.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm">
-                      <div>
+                    <div key={item.id} className="flex justify-between gap-3 text-sm">
+                      <div className="min-w-0">
                         <p className="font-medium">{item.product_name}</p>
                         {item.variant_label && <p className="text-slate-600">{item.variant_label}</p>}
                         <p className="text-slate-500">{(item.item_type === 'accessory' || item.item_type === 'transition')
                           ? formatItemQty(item)
                           : <>{item.boxes_required} boxes × {item.sqft_per_box} sq.ft</>}</p>
                       </div>
-                      <span className="font-medium">C${item.line_total?.toFixed(2)}</span>
+                      <span className="font-medium whitespace-nowrap">C${item.line_total?.toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
@@ -1482,7 +1482,7 @@ export default function CheckoutClient() {
                   ref={submitRef}
                   type="submit"
                   size="lg"
-                  className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900"
+                  className="w-full h-auto min-h-[48px] whitespace-normal py-2.5 lg:h-10 lg:min-h-0 lg:whitespace-nowrap lg:py-0 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -1528,7 +1528,7 @@ export default function CheckoutClient() {
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <a
                       href="tel:6474281111"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 px-3.5 py-2 text-sm font-semibold text-slate-900 transition-colors"
+                      className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 px-3.5 py-2 text-sm font-semibold text-slate-900 transition-colors"
                     >
                       <Phone className="w-4 h-4" /> (647) 428-1111
                     </a>
@@ -1536,7 +1536,7 @@ export default function CheckoutClient() {
                       href="https://wa.me/message/CQQRGZKI3U2VH1"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-green-500 px-3 py-2 text-sm font-semibold text-green-600 hover:bg-green-50 transition-colors"
+                      className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 rounded-lg border border-green-500 px-3 py-2 text-sm font-semibold text-green-600 hover:bg-green-50 transition-colors"
                     >
                       <MessageSquare className="w-4 h-4" /> WhatsApp
                     </a>
