@@ -302,3 +302,39 @@ test('the saved checkout lead never holds the key', () => {
   assert.ok(page.includes('pageUrl: withoutOrderKey(window.location.href)'));
   assert.equal(page.match(/location\.(href|search)(?! = )/g).length, 1, 'the only place that reads the address');
 });
+
+const payFirst = async () => answer(await checkout(new Request('https://bbsflooring.ca/api/stripe/checkout', { method: 'POST', body: JSON.stringify({ orderId: ID }) })));
+const payAgain = () => askResume({ orderNumber: 'BBS-10999', k: orderKey({ id: ID }) });
+
+test('a resumed order opens the very same Stripe session as its first checkout', async (t) => {
+  at(t, '2027-01-20T12:00:00Z');
+  db(row({ customer_name: 'Sam Lee', shipping_city: 'Markham', shipping_postal_code: 'L3P 3B2' }));
+  await payFirst();
+  await payAgain();
+  const [first, again] = stripeCalls;
+  assert.deepEqual(again, first);
+  const { success_url: _s, cancel_url: _c, line_items: [line], payment_intent_data: pi, ...rest } = first;
+  assert.deepEqual([line.price_data.unit_amount, line.price_data.currency, line.quantity], [58139, 'cad', 1]);
+  assert.deepEqual([pi.capture_method, pi.statement_descriptor, pi.statement_descriptor_suffix], ['manual', 'BBS FLOORING', 'BBS-10999']);
+  assert.deepEqual(pi.metadata, { order_id: ID, order_number: 'BBS-10999', customer_name: 'Sam Lee', shipping_city: 'Markham', shipping_postal_code: 'L3P 3B2' });
+  assert.deepEqual([rest.billing_address_collection, rest.payment_method_options.card.request_three_d_secure, rest.customer_email, rest.metadata], ['required', 'automatic', 'sam@example.com', { order_id: ID, order_number: 'BBS-10999' }]);
+  assert.equal(rest.expires_at, Date.parse('2027-01-20T13:00:00Z') / 1000, '60 minutes');
+});
+
+test('the checks of a first checkout hold for a resumed one: the plain line, no pay page, the order untouched', async () => {
+  const soon = (n) => Array.from({ length: n }, (_, i) => row({ id: `o${i}`, order_number: `BBS-${i}` }));
+  for (const [orders, words, status] of [
+    [[row(), ...soon(2)], /^\{"error":"Too many orders from this email/, 429],
+    [[row({ total: 9.99 })], /^\{"error":"Minimum order amount for credit card is \$10\. /, 400],
+    [[row({ total: null })], /^\{"error":"Order total is invalid\./, 400],
+  ]) {
+    db(...orders);
+    assert.deepEqual(await payAgain(), REFUSED);
+    const first = await payFirst();
+    assert.equal(first.status, status);
+    assert.match(first.body, words);
+    assert.deepEqual([stripeCalls.length, world.writes, world.tables.orders[0].status], [0, 0, 'abandoned']);
+  }
+  db(row(), ...soon(1));
+  assert.deepEqual(await payAgain(), OPENED, 'two orders this hour is fine');
+});

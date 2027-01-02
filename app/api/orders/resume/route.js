@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
-import { bareResumeOpens, keyMatches, orderKey } from '@/lib/order-link';
-import { paidPath, resumePath } from '@/lib/order-link-address';
+import { bareResumeOpens, keyMatches } from '@/lib/order-link';
+import { openCardSession } from '@/lib/order-card-session';
 
 const RATE = { maxRequests: 5, windowMs: 15 * 60 * 1000 };
 // One answer for every refusal: a stranger who counts order numbers must not learn which ones exist,
@@ -58,35 +58,9 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 });
     }
 
-    const stripe = require('stripe')(stripeKey);
-
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://bbsflooring.ca';
-    const key = orderKey(order);
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      mode: 'payment',
-      payment_intent_data: {
-        capture_method: 'manual', // Same as original — authorize only
-      },
-      customer_email: order.customer_email,
-      line_items: [{
-        price_data: {
-          currency: 'cad',
-          product_data: {
-            name: `BBS Flooring Order ${order.order_number}`,
-          },
-          unit_amount: Math.round(order.total * 100),
-        },
-        quantity: 1,
-      }],
-      success_url: `${siteUrl}${paidPath(order.order_number, key)}`,
-      cancel_url: `${siteUrl}${resumePath(order.order_number, key)}`,
-      metadata: {
-        order_id: order.id,
-        order_number: order.order_number,
-      },
-    });
+    // Same session and same checks as a first checkout (amount, orders per hour from one email).
+    const opened = await openCardSession(supabase, stripeKey, order);
+    if (opened.refused) return refuse();
 
     // Update order back to awaiting_payment (in case it was marked abandoned)
     await supabase
@@ -94,7 +68,7 @@ export async function POST(request) {
       .update({ status: 'awaiting_payment', payment_status: 'awaiting_payment' })
       .eq('id', order.id);
 
-    return NextResponse.json({ checkoutUrl: session.url });
+    return NextResponse.json({ checkoutUrl: opened.url });
   } catch (error) {
     console.error('Resume order error:', error);
     return refuse(500);
