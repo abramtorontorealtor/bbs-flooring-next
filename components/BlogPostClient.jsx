@@ -12,6 +12,10 @@ import { watchTableSwipe } from '@/lib/table-swipe';
 import { getBlogPostBreadcrumbs } from '@/lib/breadcrumbs';
 import MidArticleCTA from '@/components/MidArticleCTA';
 import { GOOGLE_RATING } from '@/lib/service-constants';
+import { Heading } from '@/components/ui/storefront';
+import { Button } from '@/components/ui/button';
+import { track } from '@/lib/track';
+import { titleParts } from '@/lib/blog-top-link';
 
 // Mirror of inferProductType() in app/blog/[slug]/page.jsx so the mid-article
 // CTA speaks to the same category as the bottom DeepPageCapture. Keep in sync.
@@ -133,7 +137,7 @@ const ArticleBody = memo(function ArticleBody({ content, productType }) {
   );
 });
 
-export default function BlogPostClient({ slug, initialPost = null }) {
+export default function BlogPostClient({ slug, initialPost = null, topLink = null }) {
   const [post, setPost] = useState(initialPost);
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(!initialPost);
@@ -218,83 +222,94 @@ export default function BlogPostClient({ slug, initialPost = null }) {
   }
 
   const topic = detectTopic(post);
+  // The one shop link of the first screen. page.jsx moved it here from the foot of the page.
+  const shopButton = (className) => (
+    <Button kind="main" asChild className={`${className} w-full !whitespace-normal !h-auto min-h-action py-2.5 text-center sm:w-fit sm:!px-5`}>
+      <Link href={topLink.href} onClick={() => track('cta_click', { meta: { cta: 'blog_top_shop' } })}>{topLink.label}</Link>
+    </Button>
+  );
 
   return (
-    <div className="max-w-3xl mx-auto px-4 pt-8 pb-12 md:pt-12 md:pb-16">
-      <Breadcrumbs items={getBlogPostBreadcrumbs(post.title)} />
+    <div className="max-w-3xl mx-auto px-gutter pb-12 md:pb-16">
+      {/* The crumb's look on a post is set from here: Breadcrumbs.jsx is shared with every other page. */}
+      <div className="[&_nav]:mb-2 md:[&_nav]:mb-4 [&_ol]:flex-nowrap [&_ol]:gap-1 [&_ol]:text-label [&_li]:min-w-0 [&_li]:gap-1 [&_li:not(:last-child)]:shrink-0 [&_li>span]:text-second [&_svg]:shrink-0 [&_a]:inline-flex [&_a]:min-h-tap [&_a]:min-w-tap [&_a]:items-center [&_a]:justify-center [&_a]:text-link">
+        <Breadcrumbs items={getBlogPostBreadcrumbs(post.title)} />
+      </div>
 
-      {/* Article header — title FIRST, then image */}
+      {/* Article header: title FIRST, then image */}
       <article>
-        {/* Meta badges */}
-        <div className="flex flex-wrap items-center gap-2 mb-4">
-          <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">
-            {topic}
-          </span>
+        {/* Topic + place */}
+        <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-label font-bold text-link">
+          <span>{topic}</span>
           {post.neighbourhood && (
-            <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1">
               <MapPin className="w-3 h-3" />
               {post.neighbourhood}
             </span>
           )}
         </div>
 
-        {/* Title */}
-        <h1 className="text-3xl sm:text-4xl md:text-[2.75rem] md:leading-[1.15] font-extrabold text-slate-800 mb-4">
-          {post.title}
-        </h1>
+        {/* Title. A short hyphenated word ("72-Hour") stays on one line; inherit because app/globals.css gives every element Inter. */}
+        <Heading page className="break-words text-ink">
+          {titleParts(post.title).map(({ text, keep }, i) => (keep
+            ? <span key={i} className="inline-block whitespace-nowrap" style={{ font: 'inherit', letterSpacing: 'inherit' }}>{text}</span>
+            : text))}
+        </Heading>
 
-        {/* Author + date + share row */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 mb-6 pb-6 border-b border-slate-200">
-          <span className="font-medium text-slate-700">
-            {post.author_name || 'BBS Flooring Team'}
-          </span>
-          {post.published_at && (
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" />
-              {formatDate(post.published_at, true)}
+        {/* Picture + author, date, read time + share, one row. The picture stays right after the title in the HTML.
+            A post with no picture gets the plank panel in the same small box. */}
+        <div className="mb-4 mt-3 flex items-center gap-2 min-[375px]:gap-3">
+          <div className="relative h-[60px] w-14 shrink-0 overflow-hidden rounded-photo bg-band min-[375px]:h-[68px] min-[375px]:w-[76px] sm:h-[72px] sm:w-[104px]">
+            <BlogImage
+              src={post.featured_image}
+              alt={post.image_alt_text || post.title}
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 768px"
+              priority
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-[3px] text-label text-second sm:text-note">
+            <span className="font-bold">
+              {post.author_name || 'BBS Flooring Team'}
             </span>
-          )}
-          {post.read_time && (
-            <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {post.read_time} min read
-            </span>
-          )}
+            {post.published_at && (
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5" />
+                {formatDate(post.published_at, true)}
+              </span>
+            )}
+            {post.read_time && (
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                {post.read_time} min read
+              </span>
+            )}
+          </div>
           <button
             onClick={handleShare}
-            className="ml-auto inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+            className="inline-flex min-h-tap min-w-tap shrink-0 flex-col items-center justify-center gap-0.5 rounded-button text-note font-semibold text-link underline-offset-4 hover:underline min-[375px]:flex-row min-[375px]:gap-1.5"
             aria-label="Share article"
           >
             <Share2 className="w-4 h-4" /> Share
           </button>
         </div>
 
-        {/* Hero image, below the title. A post with no picture gets a low plank band, so the
-            answer box is not pushed a screen down by a drawing. */}
-        <div className={`relative rounded-2xl overflow-hidden mb-10 ${blogImageUrl(post.featured_image) ? 'aspect-[16/9]' : 'h-24 sm:h-32'}`}>
-          <BlogImage
-            src={post.featured_image}
-            alt={post.image_alt_text || post.title}
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 768px"
-            priority
-          />
-        </div>
-
-        {/* Quick-reference / "short answer" card — scannable TL;DR above the body.
-            Serves the quick-reference ask, lifts CTR, and is AEO/AI-Overview bait.
-            Uses the existing excerpt — no copy is written. */}
-        {post.excerpt && (
-          <aside className="mb-9 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
-            <div className="flex items-center gap-2 mb-2">
-              <Zap className="w-4 h-4 text-amber-600" />
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">The Short Answer</span>
-            </div>
-            <p className="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
-              {post.excerpt}
-            </p>
-          </aside>
-        )}
+        {/* Quick-reference / "short answer" card: the existing excerpt above the body, and the one shop link under it.
+            The link stays OUTSIDE the <aside>: that block is what an AI answer quotes. */}
+        {post.excerpt ? (
+          <div className="mb-5 flex flex-col rounded-info bg-band p-4">
+            <aside>
+              <div className="mb-1.5 flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-link" />
+                <span className="text-label font-bold uppercase tracking-wider text-link">The Short Answer</span>
+              </div>
+              <p className="text-body font-medium text-ink">
+                {post.excerpt}
+              </p>
+            </aside>
+            {topLink && shopButton('mt-3')}
+          </div>
+        ) : topLink && <div className="mb-4 flex">{shopButton('')}</div>}
 
         <ArticleBody content={post.content} productType={inferProductType(post)} />
       </article>

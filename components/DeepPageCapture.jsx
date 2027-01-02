@@ -51,7 +51,9 @@ function ArrowIcon({ className }) {
   );
 }
 
-export default function DeepPageCapture({ productType, className = '' }) {
+// withoutBrowseLink: only for a page that already draws this same "Shop our ..." link higher up (a blog post
+// with no floor category): the link moved there, so it is not drawn a second time here.
+export default function DeepPageCapture({ productType, className = '', withoutBrowseLink = false }) {
   const cat = CATEGORY[productType] || null;
   const browseNoun = cat ? cat.noun : 'flooring options';
   const browseHref = cat ? cat.href : '/products';
@@ -94,13 +96,15 @@ export default function DeepPageCapture({ productType, className = '' }) {
 
         {/* Category browse link — underlined + coloured + hover, clearly a link */}
         <div className="mt-6 border-t border-amber-200 pt-5">
-          <Link
-            href={browseHref}
-            className="group inline-flex items-center gap-1.5 text-base font-semibold text-amber-700 underline underline-offset-4 decoration-amber-300 transition-colors hover:text-amber-900 hover:decoration-amber-500"
-          >
-            Shop our {browseCount}in-stock {browseNoun}
-            <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          {!withoutBrowseLink && (
+            <Link
+              href={browseHref}
+              className="group inline-flex items-center gap-1.5 text-base font-semibold text-amber-700 underline underline-offset-4 decoration-amber-300 transition-colors hover:text-amber-900 hover:decoration-amber-500"
+            >
+              Shop our {browseCount}in-stock {browseNoun}
+              <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
           <p className="mt-2 text-sm text-slate-500">
             {GOOGLE_RATING}★ on Google · Family-owned since 2012 · Our own install crew · Free in-home measurement
           </p>

@@ -5,6 +5,7 @@ import DeepPageCapture from '@/components/DeepPageCapture';
 import { JsonLd } from '@/lib/schemas';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { blogImageUrl } from '@/lib/blog-image';
+import { keepsTopLink } from '@/lib/blog-top-link';
 
 // --- Server-side internal-link computation (Phase A: blog -> money pages) ---
 // Only cities with a live /flooring-in/{slug} page.
@@ -283,15 +284,23 @@ export default async function BlogPostPage({ params }) {
 
   const faqSchema = post ? buildFaqSchema(post, slug) : null;
 
-  const internalLinks = buildInternalLinks(post);
+  const allLinks = buildInternalLinks(post);
   const captureProductType = post ? inferProductType(post) : null;
+  // The link to this post's floor is MOVED to the first screen, not copied: out of the list below when the
+  // category is right for the subject (lib/blog-top-link.js), or out of DeepPageCapture when there is none.
+  const generic = Boolean(post) && !captureProductType;
+  const moved = captureProductType && keepsTopLink({ ...post, type: captureProductType })
+    ? allLinks.find((l) => l.href === PRODUCT_CATEGORY_PAGE[captureProductType])
+    : null;
+  const topLink = generic ? { href: '/products', label: 'Shop our in-stock flooring options' } : moved || null;
+  const internalLinks = allLinks.filter((l) => l !== moved);
 
   return (
     <>
       {articleSchema && (
         <JsonLd data={faqSchema ? [articleSchema, breadcrumbSchema, faqSchema] : [articleSchema, breadcrumbSchema]} />
       )}
-      <BlogPostClient slug={slug} initialPost={post} />
+      <BlogPostClient slug={slug} initialPost={post} topLink={topLink} />
       {internalLinks.length > 0 && (
         <nav
           aria-label="Related local flooring pages"
@@ -316,7 +325,7 @@ export default async function BlogPostPage({ params }) {
           </div>
         </nav>
       )}
-      {post && <DeepPageCapture productType={captureProductType} />}
+      {post && <DeepPageCapture productType={captureProductType} withoutBrowseLink={generic} />}
     </>
   );
 }
