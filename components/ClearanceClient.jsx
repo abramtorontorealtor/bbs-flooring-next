@@ -439,20 +439,22 @@ export default function ClearanceClient({ initialProducts = [] } = {}) {
                     maxPriceInStock={maxPriceInStock}
                   />
                 )}
+                activeFilterCount={activeFilterCount}
                 resultCount={displayedProducts.length}
+                phoneCount={{ collections: collectionGroups.length, colours: displayedProducts.length, note: 'on clearance' }}
                 onSearchSubmit={handleSearchSubmit}
               />
 
-              {/* Results count */}
-              <div className="flex flex-wrap items-center justify-between mb-2">
-                <p className="text-note text-second">
+              {/* Results count — a phone has it in the toolbar */}
+              <div className="flex flex-wrap items-center justify-between sm:mb-2">
+                <p className="text-note text-second max-sm:hidden">
                   {collectionGroups.length} collection{collectionGroups.length !== 1 ? 's' : ''} ·{' '}
                   {displayedProducts.length} colour{displayedProducts.length !== 1 ? 's' : ''} on clearance
                 </p>
                 {filters.category !== 'All' && (
                   <button
                     onClick={() => setFilters((prev) => ({ ...prev, category: 'All' }))}
-                    className="min-h-tap text-label text-link hover:underline flex items-center gap-1"
+                    className="min-h-tap text-label text-link hover:underline flex items-center gap-1 max-sm:mb-2"
                   >
                     <X className="w-3 h-3" />
                     Clear category filter
