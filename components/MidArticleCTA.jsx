@@ -56,7 +56,7 @@ function WhatsAppIcon({ className }) {
 
 export default function MidArticleCTA({ productType }) {
   const cat = CATEGORY[productType] || GENERIC;
-  const quoteHref = productType === 'stair' ? '/quote-calculator?type=stair' : '/quote-calculator';
+  const quoteHref = productType === 'stair' ? '/quote-calculator?intent=stairs' : '/quote-calculator';
 
   const handleWhatsAppClick = () => {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {

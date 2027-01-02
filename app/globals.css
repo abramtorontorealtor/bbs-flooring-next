@@ -185,11 +185,16 @@ main:has([data-install-path]) ~ [data-sticky-bar] a[href^="tel:"] {
 [data-install-path] :is(input:not([type="range"]), button[role="combobox"]) {
   border-radius: var(--button-radius);
 }
-/* Keep the generic introduction in static HTML. Floor arrivals get the wizard first. */
+/* Keep the generic introduction in static HTML. Floor arrivals get the wizard first.
+   From lg up the intro is one box and moves as a whole; below lg its box is gone (contents)
+   and its first span moves, to the other pieces under the wizard. */
 [data-install-path]:has([data-floor-arrival]) [data-intro],
 [data-floor-arrival] > [data-intents] {
   order: 1;
   margin-top: 1rem;
+}
+[data-install-path]:has([data-floor-arrival]) [data-intro] span:first-child {
+  order: 3;
 }
 
 /* Bottom padding for sticky mobile CTA bar */

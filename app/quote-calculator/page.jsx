@@ -23,7 +23,8 @@ export default function QuoteCalculatorPage() {
 
         {/* SSR: Header — Google sees H1 + description.
             Below lg the wizard comes right after the first two sentences: the intro wrappers step out of the way
-            (contents) and the pieces are put in order. From lg up nothing moves. */}
+            (contents) and the pieces are put in order. With a floor picked the wizard comes first (app/globals.css).
+            From lg up nothing moves. */}
         <div className="flex flex-col gap-2 sm:gap-3">
           <h1 className="font-display text-product-name tracking-title text-balance">Get Your Custom Installation Quote</h1>
           <div data-intro className="max-lg:contents">
@@ -37,11 +38,11 @@ export default function QuoteCalculatorPage() {
             </div>
           </div>
 
-          {/* Phone CTA strip: above the calculator from lg up, under it on phones and tablets */}
+          {/* Phone CTA strip: above the calculator from lg up. Under it on phones and tablets, without the "below" line */}
           <div className="max-lg:order-3 flex flex-wrap items-center gap-2 text-label text-second">
             <Button kind="second" asChild><a href="tel:6474281111"><Phone size={16} aria-hidden /> Call (647) 428-1111</a></Button>
-            <span className="hidden sm:block">or use the calculator below</span>
-            <span className="flex-1 text-center sm:hidden">— or use the calculator below —</span>
+            <span className="hidden lg:block">or use the calculator below</span>
+            <span className="flex-1 text-center sm:hidden max-lg:hidden">— or use the calculator below —</span>
           </div>
 
           {/* Client Island: The interactive 4-step calculator wizard */}

@@ -2,7 +2,9 @@
 // flooring wizard, stair calculator and lib/track.js, without a browser. Run: npm test.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
+import postcss from 'postcss';
 
 register('./fixtures/jsx-hooks.mjs', import.meta.url);
 const { mount } = await import('./fixtures/drive-form.mjs');
@@ -11,6 +13,7 @@ const { default: StickyMobileCTA } = await import('@/components/StickyMobileCTA'
 const { default: QuoteCalculatorPage } = await import('@/app/quote-calculator/page.jsx');
 const { default: QuoteCalculatorClient } = await import('@/components/QuoteCalculatorClient');
 const { default: StairCalculatorWidget } = await import('@/components/StairCalculatorWidget');
+const { default: MidArticleCTA } = await import('@/components/MidArticleCTA');
 
 const words = (node) => (Array.isArray(node) ? node.map(words).join('') : typeof node === 'string' ? node : words(node?.props?.children ?? ''));
 const button = (text) => (p) => p.onClick && words(p.children).includes(text);
@@ -107,6 +110,39 @@ test('calculator page on a phone: title, two sentences, the wizard, then the res
   assert.equal(order(3).length, 3);
   const intro = page.find((p) => 'data-intro' in p);
   assert.equal(words(intro.children).replace(/\s+/g, ' ').trim(), 'Build an itemized quote in about a minute: materials, installation and extras. At the last step, add your name, phone and email to see the total. We email you a copy. Choose from over 1,000 flooring products including engineered hardwood, solid hardwood, vinyl, and laminate from top brands like Vidar, Wickham, NAF, and more. Have a written quote from another store? Send it over.');
+});
+
+test('calculator page on a phone with a floor picked: the wizard first, both sentences under it', () => {
+  const place = (selector) => { // the order app/globals.css gives this selector, when its rule holds at every width
+    const found = [];
+    postcss.parse(readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')).each((rule) => {
+      if (rule.selectors?.includes(selector)) rule.walkDecls('order', (d) => { found.push(Number(d.value)); });
+    });
+    return found;
+  };
+  const arrival = '[data-install-path]:has([data-floor-arrival]) [data-intro]';
+  assert.deepEqual(place(`${arrival} span:first-child`), [3]); // the wizard is 2, the other pieces are 3
+  assert.deepEqual(place(arrival), [1]); // from lg up: the whole intro, after the wizard (0)
+  const intro = mount(QuoteCalculatorPage).find((p) => 'data-intro' in p);
+  assert.match(words(intro.children[0].props.children[0]), /^Build an itemized quote/); // the span the rule moves
+});
+
+test('calculator page: "or use the calculator below" shows from lg up only, the Call button everywhere', () => {
+  const page = mount(QuoteCalculatorPage);
+  const lines = [];
+  page.has((p) => { if (typeof p.children === 'string' && p.children.includes('or use the calculator below')) lines.push(p.className.split(' ')); return false; });
+  assert.equal(lines.length, 2);
+  assert.ok(['hidden', 'lg:block'].every((c) => lines[0].includes(c)) && !lines[0].includes('sm:block'));
+  assert.ok(['sm:hidden', 'max-lg:hidden'].every((c) => lines[1].includes(c))); // never from sm up before, so now at no width
+  assert.doesNotMatch(page.find((p) => p.href === 'tel:6474281111').className ?? '', /hidden/);
+});
+
+test('blog, the box in the middle of an article: a stair reader lands on the stair calculator', (t) => {
+  const link = (productType) => mount(MidArticleCTA, { props: { productType } }).find((p) => p.href?.startsWith('/quote-calculator')).href;
+  assert.equal(link('stair'), '/quote-calculator?intent=stairs');
+  for (const other of ['vinyl', 'hardwood', 'solid-hardwood', 'laminate', null]) assert.equal(link(other), '/quote-calculator');
+  arrive(t, { search: link('stair').split('?')[1] }); // and the page reads that link as stairs
+  assert.equal(wizard().find((p) => p.intent && p.onChange).intent, 'stairs');
 });
 
 // ── step events ─────────────────────────────────────────────────────────────────────────────────
