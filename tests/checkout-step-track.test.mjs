@@ -62,6 +62,16 @@ test('calculator_step is saved: different steps in the same moment are all kept,
   assert.deepEqual(saved[0].meta, { calc: 'flooring', step: 'room', from: 'product' });
 });
 
+test('photo_open is saved with its page and nothing about the photo; a second photo in the same moment is not a second row', async () => {
+  location.pathname = '/stairs';
+  track('photo_open'); track('photo_open');
+  location.pathname = '/gallery';
+  track('photo_open');
+  location.pathname = '/checkout';
+  const saved = await deliver();
+  assert.deepEqual(saved.map((r) => [r.event_type, r.path, r.meta, r.product_name]), [['photo_open', '/stairs', null, null], ['photo_open', '/gallery', null, null]]);
+});
+
 test('an event name the route does not know is dropped', async () => {
   track('not_a_real_event');
   track('calculator_steps');

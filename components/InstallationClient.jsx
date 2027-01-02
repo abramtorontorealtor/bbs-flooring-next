@@ -277,8 +277,8 @@ export default function InstallationClient({ answerBlock = null }) {
           <PhotoGrid
             photos={GALLERY_ITEMS.map((img, i) => ({ url: img.url, alt: img.alt_text || img.alt || `BBS Flooring project ${i + 1}`, caption: img.caption }))}
             className="grid grid-cols-2 md:grid-cols-4 gap-3"
-            tileClassName="relative aspect-[4/3] rounded-xl"
-            imageClassName="object-cover group-hover:scale-105 transition-transform duration-300"
+            tileClassName="aspect-[4/3]"
+            imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
             fill
             sizes="(max-width: 768px) 50vw, 25vw"
           />

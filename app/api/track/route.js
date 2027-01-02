@@ -51,6 +51,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   'booking_submit',
   'booking_saved',
   'booking_error',
+  // a job photo opened from a grid or from /gallery (Jan 2 2027): the path says which page, never which photo
+  'photo_open',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

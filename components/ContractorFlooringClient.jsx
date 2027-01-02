@@ -442,8 +442,8 @@ export default function ContractorFlooringClient() {
           <PhotoGrid
             photos={GALLERY_IMAGES}
             className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4"
-            tileClassName="relative aspect-[4/3] rounded-xl"
-            imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+            tileClassName="aspect-[4/3]"
+            imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 33vw"
           />

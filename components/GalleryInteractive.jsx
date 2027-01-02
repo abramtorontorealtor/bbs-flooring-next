@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { stairsImages, flooringImages, commercialImages } from '@/data/galleryImages';
 import PhotoViewer from '@/components/PhotoViewer';
+import PhotoTileCue from '@/components/PhotoTileCue';
+import { track } from '@/lib/track';
 
 export default function GalleryInteractive() {
   const [activeTab, setActiveTab] = useState('stairs');
@@ -22,8 +24,10 @@ export default function GalleryInteractive() {
         {tabs.map(tab => (
           <button
             key={tab.id}
+            type="button"
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+            className={`min-h-tap px-5 py-2.5 rounded-full text-sm font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
               activeTab === tab.id
                 ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-200'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -36,18 +40,21 @@ export default function GalleryInteractive() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {images.map((img, idx) => (
-          <div
+          <button
             key={idx}
-            className="group cursor-pointer rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all"
-            onClick={() => setOpenPhoto(idx)}
+            type="button"
+            aria-haspopup="dialog"
+            className="group relative block w-full min-w-0 overflow-hidden rounded-photo cursor-pointer shadow-sm transition-shadow [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            onClick={() => { track('photo_open'); setOpenPhoto(idx); }}
           >
             <img
               src={img.url}
               alt={img.alt_text || img.alt || 'BBS Flooring project'}
-              className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+              className="w-full aspect-square object-cover group-active:brightness-90 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
               loading="lazy"
             />
-          </div>
+            <PhotoTileCue />
+          </button>
         ))}
       </div>
 
