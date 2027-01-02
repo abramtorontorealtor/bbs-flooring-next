@@ -45,6 +45,23 @@ test('every link of the header and the drawer is there, and both dial the busine
   assert.match(words(drawer.find((p) => p.href?.startsWith('tel:')).children), /\(647\) 428-1111/);
 });
 
+// The order a phone shopper reads, top to bottom. The calculator is the second row, outside every closed group.
+test('the drawer, top to bottom: the calculator right under the measurement, the showroom after the floors', (t) => {
+  const { drawer } = headerAt(t, '2027-01-12T17:05:00-05:00');
+  assert.deepEqual(hrefs(drawer), ['/free-measurement', '/quote-calculator', 'tel:6474281111', '/floor-finder',
+    '/products', '/vinyl', '/laminate', '/engineered-hardwood', '/solid-hardwood', '/waterproof-flooring', '/clearance', '/contact',
+    '/white-oak-flooring', '/walnut-flooring', '/bbs-reserve', '/flooring-accessories',
+    '/planner', '/installation', '/stairs', '/hardwood-refinishing', '/carpet-removal', '/contractor-flooring',
+    '/contractor-flooring', '/gallery', '/financing', '/blog', '/about', '/']);
+  assert.equal(words(drawer.find((p) => p.href === '/quote-calculator').children), 'Quote Calculator');
+  const groups = [];
+  drawer.has((p) => { if (p.label) groups.push([p.label, [p.children].flat().map((c) => c.props.href)]); return false; });
+  assert.deepEqual(groups.map(([label]) => label), ['More flooring & supplies', 'Services & planning']);
+  assert.ok(groups.every(([, paths]) => !paths.includes('/quote-calculator')), 'not inside a closed group');
+  // The desktop menu keeps it first under Services.
+  assert.equal(lists.desktopNav.find((i) => i.name === 'Services').submenu[0].path, '/quote-calculator');
+});
+
 test('each shared list names a page once', () => {
   for (const [name, list] of Object.entries(lists)) {
     if (!Array.isArray(list)) continue;

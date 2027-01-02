@@ -10,6 +10,9 @@ import { allFloors, clearance, explore, finder, materials, moreFloors, services,
 
 const ROW = 'flex min-h-tap items-center gap-2 border-b border-line text-body hover:text-link focus-visible:outline-offset-[-2px]';
 const SHOP = [allFloors, ...materials, clearance];
+// On a phone the calculator has its own row at the top, so it leaves the closed group.
+const calculator = services.find((s) => s.path === '/quote-calculator');
+const planning = services.filter((s) => s !== calculator);
 const MORE = [trade, ...explore, { name: 'About', path: '/about' }, { name: 'Home', path: '/' }];
 
 function MenuGroup({ label, children }) {
@@ -49,11 +52,15 @@ export default function MobileMenu({ open, onOpenChange, hours, menuButton, user
             className="flex min-h-action items-center justify-center rounded-button bg-ink text-card-title text-page hover:underline focus-visible:outline-offset-[-4px]">
             Book free measurement
           </Link>
+          {menuLink({ ...calculator, accent: true })}
           <a href={callUrl()} onClick={() => trackPdpTap('call', 'menu_mobile')}
             className="flex min-h-action items-center text-card-title tabular-nums hover:underline">
             Call or Text: {PHONE_DISPLAY}
           </a>
-          <Link href={showroom.path} onClick={close} className="block rounded-info bg-band px-3 py-2 text-note text-second">
+          {menuLink({ ...finder, accent: true })}
+          <p className="pb-1 pt-4 text-label font-semibold uppercase tracking-wide text-second">Shop floors</p>
+          {SHOP.map(menuLink)}
+          <Link href={showroom.path} onClick={close} className="my-2 block rounded-info bg-band px-3 py-2 text-note text-second">
             <span className="flex items-center justify-between text-card-title text-ink">
               {showroom.name}<ChevronRight className="size-4 text-link" aria-hidden />
             </span>
@@ -67,11 +74,8 @@ export default function MobileMenu({ open, onOpenChange, hours, menuButton, user
               )}
             </span>
           </Link>
-          {menuLink({ ...finder, accent: true })}
-          <p className="pb-1 pt-4 text-label font-semibold uppercase tracking-wide text-second">Shop floors</p>
-          {SHOP.map(menuLink)}
           <MenuGroup label="More flooring & supplies">{moreFloors.map(menuLink)}</MenuGroup>
-          <MenuGroup label="Services & planning">{services.map(menuLink)}</MenuGroup>
+          <MenuGroup label="Services & planning">{planning.map(menuLink)}</MenuGroup>
           {MORE.map(menuLink)}
 
           {/* From sm up the account controls are in the header. */}
