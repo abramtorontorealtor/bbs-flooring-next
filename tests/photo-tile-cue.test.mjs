@@ -47,6 +47,12 @@ test('/gallery: every photo is a button with the cue, and the filters say which 
   assert.equal(all.length, 50);
 });
 
+test('/gallery: the photos shown while the page loads have the corners of the tiles that replace them', () => {
+  const standIn = readFileSync(new URL('../app/gallery/page.jsx', import.meta.url), 'utf8').match(/fallback=\{\s*<div.*?<\/div>\s*\}>/s)[0];
+  assert.match(standIn, /rounded-photo/);
+  assert.doesNotMatch(standIn, /rounded-(xl|lg)/);
+});
+
 test('/gallery: no button inside a link, the two links at the foot go where they went', () => {
   const page = html(GalleryPage);
   assert.doesNotMatch(page, /<a\b[^>]*>(?:(?!<\/a>).)*<button/s);

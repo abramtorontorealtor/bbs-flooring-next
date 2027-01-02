@@ -40,7 +40,7 @@ export default function GalleryPage() {
       <Suspense fallback={
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {stairsImages.slice(0, 8).map((img, idx) => (
-            <div key={idx} className="rounded-xl overflow-hidden shadow-sm">
+            <div key={idx} className="rounded-photo overflow-hidden shadow-sm">
               <img
                 src={img.url}
                 alt={img.alt_text || img.alt || 'BBS Flooring project'}
