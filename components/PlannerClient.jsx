@@ -725,7 +725,7 @@ export default function PlannerClient() {
       <div className="mt-6 lg:hidden">
         <TotalsPanel totals={totals} onAddAll={addAllToCart} adding={adding} installHref={installHref} onInstall={onInstall} onPrint={onPrint} onReset={reset} />
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden print:hidden">
+      <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden print:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] text-slate-500">{totals.readyRooms} {totals.readyRooms === 1 ? 'room' : 'rooms'} · {Math.round(totals.sqft)} sqft · incl. HST</p>

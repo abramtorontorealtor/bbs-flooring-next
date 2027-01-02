@@ -45,9 +45,11 @@ export default function CookieConsent() {
   return (
     // Compact by design (Sep 15 2026 audit): the old card ate ~30% of a phone's first
     // screen and covered the homepage category strip. One line of copy, buttons inline.
-    <div data-sticky-bar data-cookie-consent className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 animate-slide-up">
-      <div className="max-w-3xl mx-auto bg-slate-900 text-white rounded-xl sm:rounded-2xl shadow-2xl px-3 py-2.5 sm:px-5 sm:py-3.5 flex flex-row items-center gap-3">
-        <div className="flex-1 text-xs sm:text-sm leading-snug">
+    // Below lg it is never taller than 5.5rem (1rem outside, 1.25rem inside, 3.25rem of text at
+    // most): the bottom bars rise by exactly that while it is up (app/globals.css).
+    <div data-sticky-bar data-cookie-consent className="fixed bottom-0 left-0 right-0 z-50 p-2 lg:p-4 animate-slide-up">
+      <div className="max-w-3xl mx-auto bg-slate-900 text-white rounded-xl lg:rounded-2xl shadow-2xl px-3 py-2.5 lg:px-5 lg:py-3.5 flex flex-row items-center gap-3">
+        <div className="flex-1 max-h-[3.25rem] overflow-y-auto text-xs leading-tight lg:max-h-none lg:overflow-visible lg:text-sm lg:leading-snug">
           <p>
             <span className="hidden sm:inline">We use cookies to improve your experience, analyze traffic, and measure advertising. </span>
             <span className="sm:hidden">We use cookies for analytics &amp; ads. </span>
@@ -59,13 +61,13 @@ export default function CookieConsent() {
         <div className="flex gap-2 shrink-0">
           <button
             onClick={handleDecline}
-            className="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white border border-slate-600 rounded-lg hover:border-slate-400 transition-colors"
+            className="px-3 py-1.5 text-xs lg:text-sm font-medium text-slate-300 hover:text-white border border-slate-600 rounded-lg hover:border-slate-400 transition-colors"
           >
             Decline
           </button>
           <button
             onClick={handleAccept}
-            className="px-3.5 py-1.5 text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg transition-colors shadow-lg shadow-amber-500/20"
+            className="px-3.5 py-1.5 text-xs lg:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg transition-colors shadow-lg shadow-amber-500/20"
           >
             Accept
           </button>

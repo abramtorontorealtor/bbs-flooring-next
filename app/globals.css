@@ -235,6 +235,29 @@ html:has([data-cookie-consent]) :is(.checkout-total-bar, .cart-checkout-bar) {
   padding-bottom: 5.5rem;
 }
 
+/* Every other bottom bar (phone): while the cookie banner is up it took the taps meant for
+   the bar. The bar grows by the banner's height, so its buttons stand above the banner
+   (CookieConsent.jsx never gets taller than 5.5rem). The growth starts below the screen and
+   is moved up, so the browser counts no layout shift when the banner comes or goes. The
+   page's end grows with it. */
+@media (max-width: 1023px) {
+  html:has([data-cookie-consent]) [data-sticky-bar]:not([data-cookie-consent], .checkout-total-bar) {
+    margin-bottom: -5.5rem;
+    transform: translateY(-5.5rem);
+  }
+  html:has([data-cookie-consent]) [data-sticky-bar]:not([data-cookie-consent], .checkout-total-bar)::after {
+    content: '';
+    display: block;
+    height: 5.5rem;
+  }
+  html:has([data-cookie-consent]) body {
+    padding-bottom: calc(72px + 5.5rem);
+  }
+  html:has([data-cookie-consent]) body:has([data-product-page] [data-sticky-bar]) {
+    padding-bottom: calc(15.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Hide scrollbar but keep scroll functionality */
 .scrollbar-none {
   -ms-overflow-style: none;
