@@ -26,10 +26,10 @@ export default function ColourStrip({ product, colours, priceOf, onPick }) {
       <p className="text-xs font-semibold text-slate-700">
         {colours.length} colours in {product.collection || 'this collection'}. Tap one to switch.
       </p>
-      <div ref={stripRef} role="group" aria-label="Colours in this collection" className="-mx-1 mt-1 flex items-start gap-1.5 overflow-x-auto p-1 pb-2">
+      <div ref={stripRef} role="group" aria-label="Colours in this collection" className="-mx-1 mt-1 flex items-start snap-x snap-mandatory scroll-px-1 gap-1.5 overflow-x-auto overscroll-x-contain p-1 pb-2">
         {colours.map((c) => (
           <ColourTile key={c.id} product={c} colours={colours} priceOf={priceOf} showPrice={pricesVary} selected={c.id === product.id}
-            onPick={(p) => { if (p.id !== product.id) onPick(p); }} className="w-[84px] shrink-0" />
+            onPick={(p) => { if (p.id !== product.id) onPick(p); }} className="w-[84px] shrink-0 snap-start" />
         ))}
       </div>
     </div>

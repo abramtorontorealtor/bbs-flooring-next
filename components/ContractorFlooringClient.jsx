@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import PhotoGrid from '@/components/PhotoGrid';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { createPageUrl } from '@/lib/routes';
@@ -438,19 +439,14 @@ export default function ContractorFlooringClient() {
           <p className="text-slate-600 text-center max-w-xl mx-auto mb-10 text-lg">
             Commercial and residential projects completed by our team across the GTA.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-            {GALLERY_IMAGES.map((img, i) => (
-              <div key={i} className="relative aspect-[4/3] rounded-xl overflow-hidden group">
-                <Image
-                  src={img.url}
-                  alt={img.alt}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 33vw"
-                />
-              </div>
-            ))}
-          </div>
+          <PhotoGrid
+            photos={GALLERY_IMAGES}
+            className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4"
+            tileClassName="aspect-[4/3]"
+            imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 33vw"
+          />
           <div className="text-center mt-6">
             <Link
               href="/gallery"

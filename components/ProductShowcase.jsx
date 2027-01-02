@@ -100,7 +100,7 @@ function Shelf({ tab, title }) {
   }
   const grid = clearance
     ? 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-5'
-    : 'grid grid-flow-col auto-cols-[calc((100%-0.75rem)/2)] gap-3 overflow-x-auto snap-x snap-mandatory motion-safe:scroll-smooth sm:auto-cols-[calc((100%-1.5rem)/3)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+    : 'grid grid-flow-col auto-cols-[calc((100%-0.75rem)/2)] gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory motion-safe:scroll-smooth sm:auto-cols-[calc((100%-1.5rem)/3)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
   const destination = clearance ? '/clearance' : tab === 'new' ? '/products?sort=newest' : '/products';
   return (
     <>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import PhotoGrid from '@/components/PhotoGrid';
 import { createPageUrl } from '@/lib/routes';
 import StaticFAQ from '@/components/StaticFAQ';
 import SpokeLinks from '@/components/SpokeLinks';
@@ -273,19 +273,14 @@ export default function InstallationClient({ answerBlock = null }) {
             Real installations by our crew across Markham, Toronto & Durham.
           </p>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {GALLERY_ITEMS.map((img, i) => (
-              <div key={i} className="relative aspect-[4/3] rounded-xl overflow-hidden group">
-                <Image
-                  src={img.url}
-                  alt={img.alt_text || img.alt || `BBS Flooring project ${i + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            ))}
-          </div>
+          <PhotoGrid
+            photos={GALLERY_ITEMS.map((img, i) => ({ url: img.url, alt: img.alt_text || img.alt || `BBS Flooring project ${i + 1}`, caption: img.caption }))}
+            className="grid grid-cols-2 md:grid-cols-4 gap-3"
+            tileClassName="aspect-[4/3]"
+            imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
+            fill
+            sizes="(max-width: 768px) 50vw, 25vw"
+          />
 
           <div className="mt-6 text-center">
             <Link

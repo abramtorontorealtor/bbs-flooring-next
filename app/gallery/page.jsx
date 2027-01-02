@@ -40,7 +40,7 @@ export default function GalleryPage() {
       <Suspense fallback={
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {stairsImages.slice(0, 8).map((img, idx) => (
-            <div key={idx} className="rounded-xl overflow-hidden shadow-sm">
+            <div key={idx} className="rounded-photo overflow-hidden shadow-sm">
               <img
                 src={img.url}
                 alt={img.alt_text || img.alt || 'BBS Flooring project'}
@@ -62,15 +62,11 @@ export default function GalleryPage() {
           and see how BBS Flooring can transform your space.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
-          <Link href={createPageUrl('FreeMeasurement')}>
-            <button className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
-              Book Free Measurement
-            </button>
+          <Link href={createPageUrl('FreeMeasurement')} className="inline-flex items-center justify-center min-h-tap bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-colors">
+            Book Free Measurement
           </Link>
-          <Link href={createPageUrl('Contact')}>
-            <button className="bg-white hover:bg-slate-50 text-slate-800 font-semibold px-6 py-3 rounded-xl border border-slate-200 transition-colors">
-              Contact Us
-            </button>
+          <Link href={createPageUrl('Contact')} className="inline-flex items-center justify-center min-h-tap bg-white hover:bg-slate-50 text-slate-800 font-semibold px-6 py-3 rounded-xl border border-slate-200 transition-colors">
+            Contact Us
           </Link>
         </div>
       </div>

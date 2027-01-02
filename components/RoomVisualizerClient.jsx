@@ -372,7 +372,7 @@ function BeforeAfterSlider({ beforeSrc, afterCanvas, width, height }) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
-      className="w-full rounded-xl cursor-ew-resize touch-none"
+      className="w-full rounded-xl cursor-ew-resize touch-pan-y"
       style={{ aspectRatio: `${width || 800} / ${height || 600}` }}
     />
   );
@@ -449,6 +449,7 @@ export default function RoomVisualizerClient() {
 
   const workerRef = useRef(null);
   const maskRef = useRef(null);
+  const compositeRef = useRef(null);
 
   const { data: products = [] } = useQuery({
     queryKey: ['products-visualizer'],
@@ -466,25 +467,35 @@ export default function RoomVisualizerClient() {
     const worker = new Worker(url, { type: 'module' });
     workerRef.current = worker;
 
+    const failed = () => {
+      setIsGenerating(false);
+      toast.error('Please try again');
+    };
+    worker.onerror = worker.onmessageerror = failed;
     worker.onmessage = (e) => {
-      const { type } = e.data;
+      const { type } = e.data || {};
       if (type === 'status') {
         setStatusText(e.data.status);
         if (e.data.progress >= 0) setModelProgress(e.data.progress);
       } else if (type === 'ready') {
         setModelStatus('ready');
         setStatusText('AI model ready');
-      } else if (type === 'mask') {
+      } else if (type === 'mask' || type === 'no_floor') {
+        const { width, height } = e.data;
         const mask = new Uint8Array(e.data.mask);
-        maskRef.current = { data: mask, width: e.data.width, height: e.data.height };
-        doComposite(mask, e.data.width, e.data.height);
-      } else if (type === 'no_floor') {
+        if (width && height && mask.length === width * height && mask.includes(255)) {
+          maskRef.current = { data: mask, width, height };
+          compositeRef.current(mask, width, height);
+          return;
+        }
         setIsGenerating(false);
         toast.error('No floor detected. Try a photo with more visible floor area.', { duration: 5000 });
       } else if (type === 'error') {
         setIsGenerating(false);
         setModelStatus('error');
         toast.error('AI Error: ' + e.data.message);
+      } else {
+        failed();
       }
     };
 
@@ -500,6 +511,7 @@ export default function RoomVisualizerClient() {
   const doComposite = useCallback((mask, maskW, maskH) => {
     if (!roomImageObj || !selectedProduct?.image_url) {
       setIsGenerating(false);
+      toast.error('Please try again');
       return;
     }
 
@@ -522,6 +534,9 @@ export default function RoomVisualizerClient() {
     };
     texImg.src = selectedProduct.image_url;
   }, [roomImageObj, selectedProduct]);
+
+  // Keep one model worker, but use the current room and floor when its reply arrives.
+  useEffect(() => { compositeRef.current = doComposite; }, [doComposite]);
 
   useEffect(() => {
     if (maskRef.current && selectedProduct && roomImageObj) {

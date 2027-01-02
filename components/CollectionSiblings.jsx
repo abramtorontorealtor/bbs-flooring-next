@@ -138,7 +138,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         data-swatch-slug={p.slug}
         data-veneer={thick || undefined}
         data-click={click || undefined}
-        className={`group flex-none w-[84px] sm:w-auto min-w-0 snap-start text-center ${extraClass}`}
+        className={`group flex-none w-[calc((100%-1.5rem)/3.5)] max-w-[104px] sm:w-auto sm:max-w-none min-w-0 snap-start text-center ${extraClass}`}
       >
         <div
           className={`relative aspect-square rounded-card overflow-hidden bg-band border-2 transition-all
@@ -149,7 +149,7 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
             src={cleanUrl(p.image_url)}
             alt={p.image_alt_text || `${label} — ${brand} ${collection}`}
             fill
-            sizes="(max-width: 640px) 84px, 96px"
+            sizes="(max-width: 640px) 104px, 96px"
             quality={60}
             loading={idx < EAGER_COUNT ? 'eager' : 'lazy'}
             className="object-cover"
@@ -233,11 +233,11 @@ export default function CollectionSiblings({ siblings = [], current, hidePrice =
         </p>
       )}
 
-      {/* Mobile: horizontal snap strip (~4 visible). Desktop: wrapping grid,
+      {/* Mobile: horizontal snap strip, 3 and a half colours visible: the cut one says there is more. Desktop: wrapping grid,
           first 16 then "+N more". */}
       <div
         ref={stripRef}
-        className="flex sm:grid gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none py-1 -mx-1 px-1 min-w-0 max-w-full [-webkit-overflow-scrolling:touch]
+        className="flex sm:grid gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible overscroll-x-contain snap-x snap-mandatory scroll-px-1 sm:snap-none py-1 -mx-1 px-1 min-w-0 max-w-full [-webkit-overflow-scrolling:touch]
                    sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-5 [scrollbar-width:thin]"
       >
         {ordered.map((p, idx) =>

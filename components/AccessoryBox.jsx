@@ -4,9 +4,10 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Plus, Package, ZoomIn } from 'lucide-react';
 import { toast } from 'sonner';
+import { DialogClose } from '@/components/ui/dialog';
+import PhotoViewer from '@/components/PhotoViewer';
 import { entities } from '@/lib/base44-compat';
 import { UNDERPAD_CATALOG, TRIM_CATALOG, BASEBOARD_CATALOG } from '@/lib/accessoryCatalog';
 // underpadMode + suggestQty moved to lib/installKit.js (Sep 11 2026) so the PDP
@@ -31,7 +32,9 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
   const [showOptionalPad, setShowOptionalPad] = useState(false);
   // Lightbox: profiles matter (8 baseboard shapes, 6 doorstop profiles) — let the
   // customer tap the thumbnail to see the actual profile they're committing to.
-  const [zoomItem, setZoomItem] = useState(null);
+  // { items, index }: the list it was tapped in, so a swipe goes to the next profile of that list.
+  const [zoom, setZoom] = useState(null);
+  const zoomItem = zoom?.items[zoom.index];
 
   const getSessionId = () => {
     let sid = initialSessionId || (typeof window !== 'undefined' && localStorage.getItem('bbs_session_id'));
@@ -81,7 +84,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
     }
   };
 
-  const renderItemRow = (item) => {
+  const renderItemRow = (item, index, items) => {
     const suggested = suggestQty(item, floorSqft);
     const effectiveQty = (quantities[item.key] != null && quantities[item.key] > 0)
       ? quantities[item.key]
@@ -90,7 +93,7 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
     <div key={item.key} className={`grid grid-cols-[auto_1fr] sm:flex items-center gap-3 rounded-card p-2.5 border ${item.recommended ? 'bg-band border-second' : 'bg-page border-line'}`}>
       <button
         type="button"
-        onClick={() => setZoomItem(item)}
+        onClick={() => setZoom({ items, index })}
         className="relative w-12 h-12 rounded overflow-hidden bg-band flex-shrink-0 group focus:outline-none focus:ring-2 focus:ring-ink"
         aria-label={`View ${item.label} profile`}
       >
@@ -189,38 +192,35 @@ export default function AccessoryBox({ product, sessionId: initialSessionId, onA
     </Card>
 
     {/* Profile lightbox — tap any accessory thumbnail to see the actual profile. */}
-    <Dialog open={!!zoomItem} onOpenChange={(o) => !o && setZoomItem(null)}>
-      <DialogContent className="max-w-md p-0 overflow-hidden">
-        {zoomItem && (
-          <div>
-            <div className="bg-band flex items-center justify-center p-4">
-              <img
-                src={zoomItem.image}
-                alt={zoomItem.label}
-                className="max-h-[60vh] w-auto object-contain rounded"
-              />
+    {zoomItem && (
+      <PhotoViewer
+        photos={zoom.items.map((item) => ({ url: item.image, alt: item.label }))}
+        index={zoom.index}
+        onIndexChange={(index) => setZoom((z) => ({ ...z, index }))}
+        onClose={() => setZoom(null)}
+        details={(
+          <div className="p-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="font-bold text-ink">{zoomItem.label}</h4>
+              {zoomItem.recommended && <span className="text-xs font-bold text-good bg-band px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
             </div>
-            <div className="p-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-bold text-ink">{zoomItem.label}</h4>
-                {zoomItem.recommended && <span className="text-xs font-bold text-good bg-band px-1.5 py-0.5 rounded-full">BEST VALUE</span>}
-              </div>
-              {zoomItem.blurb && <p className="text-sm text-second mt-1">{zoomItem.blurb}</p>}
-              <div className="flex items-center justify-between mt-3">
-                <span className="text-sm font-bold text-link">C${zoomItem.price.toFixed(2)}/{zoomItem.unit}</span>
+            {zoomItem.blurb && <p className="text-sm text-second mt-1">{zoomItem.blurb}</p>}
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-sm font-bold text-link">C${zoomItem.price.toFixed(2)}/{zoomItem.unit}</span>
+              <DialogClose asChild>
                 <Button
-                  onClick={() => { const q = Math.max(1, quantities[zoomItem.key] || suggestQty(zoomItem, floorSqft) || 1); handleAdd(zoomItem, q); setZoomItem(null); }}
+                  onClick={() => { const q = Math.max(1, quantities[zoomItem.key] || suggestQty(zoomItem, floorSqft) || 1); handleAdd(zoomItem, q); }}
                   size="sm"
                   className="bg-ink hover:bg-second text-page min-h-tap"
                 >
                   <Plus className="w-4 h-4 mr-1" /> Add to Cart
                 </Button>
-              </div>
+              </DialogClose>
             </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      />
+    )}
    </>
   );
 }
