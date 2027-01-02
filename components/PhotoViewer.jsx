@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import SwipePhotos from '@/components/SwipePhotos';
-import { backCloses, onPicture, pullsClosed, zoomOut } from '@/lib/photo-swipe';
+import { backCloses, focusBack, onPicture, pullsClosed, zoomOut } from '@/lib/photo-swipe';
 
 const PLACEHOLDER = '/images/product-placeholder.svg';
 const ROUND = 'grid size-12 place-content-center rounded-full bg-black/60 text-white ring-1 ring-white/30 transition-colors hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
@@ -57,6 +57,14 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose, thu
     return () => back.current.stop();
   }, []);
   const close = useCallback(() => back.current.close(), []);
+
+  const opener = useRef(null);
+  const focus = useRef(null);
+  useLayoutEffect(() => { // the dialog takes the focus in an effect, after this
+    opener.current ??= document.activeElement;
+    focus.current = focusBack(window, opener.current);
+    return focus.current.stop;
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -151,6 +159,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose, thu
           data-photo-viewer
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => { e.preventDefault(); content.current.focus({ preventScroll: true }); }}
+          onCloseAutoFocus={(e) => { e.preventDefault(); focus.current.give(); }}
           onClick={(e) => { if (e.target === e.currentTarget) close(); }}
           className="fixed inset-0 z-[70] flex flex-col pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] focus:outline-none"
         >

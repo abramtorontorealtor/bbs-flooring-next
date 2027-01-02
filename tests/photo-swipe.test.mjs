@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { backCloses, dragAxis, onPicture, pullsClosed, shortestStep, slidesAround, speed, swipeStep, wrap, zoomOut } from '../lib/photo-swipe.js';
+import { backCloses, dragAxis, focusBack, onPicture, pullsClosed, shortestStep, slidesAround, speed, swipeStep, wrap, zoomOut } from '../lib/photo-swipe.js';
 import { commercialImages, flooringImages, stairsImages } from '../data/galleryImages.js';
 
 register('./fixtures/jsx-hooks.mjs', import.meta.url);
@@ -174,6 +174,27 @@ test('a step left over from a reload is used again, not doubled', () => {
   assert.equal(win.depth, 1);
   viewer.close();
   assert.equal(win.depth, 0);
+});
+
+test('closed with a key the focus goes back to the button that opened the viewer, with a finger or a mouse it does not', () => {
+  const after = ({ openedBy, then = [], gone = false }) => {
+    const heard = {}; const calls = [];
+    const win = { addEventListener: (type, fn) => { heard[type] = fn; }, removeEventListener: (type) => { delete heard[type]; } };
+    const tile = { isConnected: true, matches: (css) => css === ':focus-visible' && openedBy === 'key', focus: (how) => calls.push(how) };
+    const focus = focusBack(win, tile);
+    then.forEach((type) => heard[type]());
+    tile.isConnected = !gone;
+    focus.stop();
+    assert.deepEqual(heard, {});
+    focus.give();
+    return calls;
+  };
+  const back = [{ preventScroll: true }];
+  assert.deepEqual(after({ openedBy: 'key', then: ['keydown'] }), back, 'Enter, then Esc');
+  assert.deepEqual(after({ openedBy: 'finger', then: ['pointerdown', 'keydown'] }), back, 'tapped open, closed with Esc');
+  assert.deepEqual(after({ openedBy: 'finger', then: ['pointerdown'] }), [], 'tapped open, X tapped');
+  assert.deepEqual(after({ openedBy: 'key', then: ['keydown', 'pointerdown'] }), [], 'Enter, then X clicked');
+  assert.deepEqual(after({ openedBy: 'key', gone: true }), [], 'the button is no longer on the page');
 });
 
 test('closing while zoomed in brings the page back to its size, then lets the shopper zoom again', () => {
