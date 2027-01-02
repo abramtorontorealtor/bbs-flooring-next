@@ -54,7 +54,7 @@ export default function Showroom() {
               Markham Flooring Store.{' '}
               <span className="mt-1 block text-lead tracking-lead md:mt-3">1,000+ Floors. Wholesale Prices.</span>
             </Heading>
-            <p className="mt-1 hidden text-body text-second md:block">Installed by our own crew across the GTA.</p>
+            <p className="mt-1 text-body text-second">Installed by our own crew across the GTA.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-6 lg:gap-4">
               <Button asChild kind="main">
                 <HeroCtaLink href="/products" cta="hero_shop">

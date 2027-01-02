@@ -118,7 +118,6 @@ export default function InstallationClient({ answerBlock = null }) {
         pricingPills={[
           { value: '$2.00', label: 'vinyl/laminate per sqft' },
           { value: '$2.25', label: 'hardwood per sqft' },
-          { value: 'FREE', label: 'in-home measurement' },
         ]}
         primaryCTA={{ text: 'Book Free Measurement', route: 'FreeMeasurement' }}
       />
