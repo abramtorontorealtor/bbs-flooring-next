@@ -131,9 +131,8 @@ test('calculator page: "or use the calculator below" shows from lg up only, the 
   const page = mount(QuoteCalculatorPage);
   const lines = [];
   page.has((p) => { if (typeof p.children === 'string' && p.children.includes('or use the calculator below')) lines.push(p.className.split(' ')); return false; });
-  assert.equal(lines.length, 2);
+  assert.equal(lines.length, 1);
   assert.ok(['hidden', 'lg:block'].every((c) => lines[0].includes(c)) && !lines[0].includes('sm:block'));
-  assert.ok(['sm:hidden', 'max-lg:hidden'].every((c) => lines[1].includes(c))); // never from sm up before, so now at no width
   assert.doesNotMatch(page.find((p) => p.href === 'tel:6474281111').className ?? '', /hidden/);
 });
 

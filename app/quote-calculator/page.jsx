@@ -42,7 +42,6 @@ export default function QuoteCalculatorPage() {
           <div className="max-lg:order-3 flex flex-wrap items-center gap-2 text-label text-second">
             <Button kind="second" asChild><a href="tel:6474281111"><Phone size={16} aria-hidden /> Call (647) 428-1111</a></Button>
             <span className="hidden lg:block">or use the calculator below</span>
-            <span className="flex-1 text-center sm:hidden max-lg:hidden">— or use the calculator below —</span>
           </div>
 
           {/* Client Island: The interactive 4-step calculator wizard */}

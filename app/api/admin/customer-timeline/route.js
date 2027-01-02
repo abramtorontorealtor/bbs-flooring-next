@@ -191,6 +191,7 @@ export async function GET(request) {
         case 'finder_results': title = 'Floor finder: saw the results'; break;
         case 'finder_pick': title = `Floor finder: opened ${s.product_name || s.product_slug || ''}`; break;
         case 'compare': title = 'Compared products'; break;
+        case 'calculator_step': title = `Calculator step: ${meta.calc || ''} ${meta.step || ''}`.trim(); break;
         default: title = `Visited ${s.path || '/'}`;
       }
       const bits = [];
