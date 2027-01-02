@@ -8,6 +8,8 @@ const ALLOWED_EVENT_TYPES = new Set([
   'page_view',
   'pdp_view',
   'calculator',
+  // both calculators (Jan 2 2027): one per step shown, one when saved (lib/calculator-steps.js lists the names)
+  'calculator_step',
   'doc_download',
   'add_to_cart',
   'sample_request',
