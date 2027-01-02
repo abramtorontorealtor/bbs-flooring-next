@@ -32,6 +32,7 @@ test('the five tile grids: the photo grows only where a mouse hovers, so a tap l
     const grid = source.match(/<PhotoGrid\b.*?\/>/s)?.[0] || source.match(/images\.map\(\(img, idx\).*?<\/button>/s)?.[0];
     assert.ok(grid, `${file}: no grid found`);
     assert.match(grid, /motion-safe:\[@media\(hover:hover\)_and_\(pointer:fine\)\]:group-hover:scale-105/, file);
+    assert.match(grid, /motion-safe:transition-transform motion-safe:duration-300/, `${file}: a plain duration-300 loses to the 150 ms motion-safe:transition-transform brings along`);
     assert.doesNotMatch(grid, /[\s"'`](group-)?hover:/, `${file}: a bare hover rule`);
     assert.doesNotMatch(grid, /rounded-(xl|lg)/, file);
   }

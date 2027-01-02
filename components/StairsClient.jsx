@@ -192,7 +192,7 @@ export default function StairsClient({ answerBlock = null }) {
             photos={stairsImages.slice(0, 12).map((image, idx) => ({ url: image.url, alt: image.alt || image.alt_text || `Staircase renovation project ${idx + 1} by BBS Flooring in Markham`, caption: image.caption }))}
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
             tileClassName="aspect-square bg-slate-100"
-            imageClassName="w-full h-full object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
+            imageClassName="w-full h-full object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
             loading="lazy"
             width={400}
             height={400}

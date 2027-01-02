@@ -25,7 +25,7 @@ export default function ServiceGallery({ title, subtitle, images, galleryLink, t
           photos={images.map((img, i) => ({ url: img.url, alt: img.alt_text || img.alt || `BBS Flooring project ${i + 1}`, caption: img.caption }))}
           className="grid grid-cols-2 md:grid-cols-3 gap-3"
           tileClassName="aspect-[4/3]"
-          imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
+          imageClassName="object-cover motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
           fill
           sizes="(max-width: 768px) 50vw, 33vw"
         />

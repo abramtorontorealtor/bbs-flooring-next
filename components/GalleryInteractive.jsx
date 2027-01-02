@@ -50,7 +50,7 @@ export default function GalleryInteractive() {
             <img
               src={img.url}
               alt={img.alt_text || img.alt || 'BBS Flooring project'}
-              className="w-full aspect-square object-cover group-active:brightness-90 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform duration-300"
+              className="w-full aspect-square object-cover group-active:brightness-90 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
               loading="lazy"
             />
             <PhotoTileCue />
